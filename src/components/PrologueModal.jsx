@@ -47,7 +47,7 @@ export default function PrologueModal({ onClose }) {
           
           <div style={styles.divider} />
 
-          <h3 style={styles.sectionTitle}>▸ TIGA BANGSA BESAR</h3>
+          <h3 style={styles.sectionTitle}>▸ THREE GREAT FACTIONS</h3>
           {Object.entries(lore.factions).map(([key, f]) => {
             const colors = {
               bionex: '#00e5ff',

@@ -1571,7 +1571,7 @@
     "bonus": {
       "atk": 75
     },
-    "description": "Efek: +2% Accuracy (Damage: 60-90)",
+    "description": "Effect: +2% Accuracy (Damage: 60-90)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -1586,7 +1586,7 @@
     "bonus": {
       "atk": 90
     },
-    "description": "Efek: +2% Accuracy (Damage: 60-90)",
+    "description": "Effect: +2% Accuracy (Damage: 60-90)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -1601,7 +1601,7 @@
     "bonus": {
       "atk": 112
     },
-    "description": "Efek: +2% Accuracy (Damage: 60-90)",
+    "description": "Effect: +2% Accuracy (Damage: 60-90)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -1616,7 +1616,7 @@
     "bonus": {
       "atk": 150
     },
-    "description": "Efek: +2% Accuracy (Damage: 60-90)",
+    "description": "Effect: +2% Accuracy (Damage: 60-90)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -1631,7 +1631,7 @@
     "bonus": {
       "atk": 225
     },
-    "description": "Efek: +2% Accuracy (Damage: 60-90)",
+    "description": "Effect: +2% Accuracy (Damage: 60-90)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -1646,7 +1646,7 @@
     "bonus": {
       "atk": 337
     },
-    "description": "Efek: +2% Accuracy (Damage: 60-90)",
+    "description": "Effect: +2% Accuracy (Damage: 60-90)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -1661,7 +1661,7 @@
     "bonus": {
       "atk": 525
     },
-    "description": "Efek: +2% Accuracy (Damage: 60-90)",
+    "description": "Effect: +2% Accuracy (Damage: 60-90)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -1676,7 +1676,7 @@
     "bonus": {
       "atk": 750
     },
-    "description": "Efek: +2% Accuracy (Damage: 60-90)",
+    "description": "Effect: +2% Accuracy (Damage: 60-90)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -1691,7 +1691,7 @@
     "bonus": {
       "atk": 1125
     },
-    "description": "Efek: +2% Accuracy (Damage: 60-90)",
+    "description": "Effect: +2% Accuracy (Damage: 60-90)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -1706,7 +1706,7 @@
     "bonus": {
       "atk": 1875
     },
-    "description": "Efek: +2% Accuracy (Damage: 60-90)",
+    "description": "Effect: +2% Accuracy (Damage: 60-90)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -1726,7 +1726,7 @@
     "bonus": {
       "atk": 85
     },
-    "description": "Efek: Rapid Fire (Damage: 70-100)",
+    "description": "Effect: Rapid Fire (Damage: 70-100)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -1746,7 +1746,7 @@
     "bonus": {
       "atk": 102
     },
-    "description": "Efek: Rapid Fire (Damage: 70-100)",
+    "description": "Effect: Rapid Fire (Damage: 70-100)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -1766,7 +1766,7 @@
     "bonus": {
       "atk": 127
     },
-    "description": "Efek: Rapid Fire (Damage: 70-100)",
+    "description": "Effect: Rapid Fire (Damage: 70-100)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -1786,7 +1786,7 @@
     "bonus": {
       "atk": 170
     },
-    "description": "Efek: Rapid Fire (Damage: 70-100)",
+    "description": "Effect: Rapid Fire (Damage: 70-100)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -1806,7 +1806,7 @@
     "bonus": {
       "atk": 255
     },
-    "description": "Efek: Rapid Fire (Damage: 70-100)",
+    "description": "Effect: Rapid Fire (Damage: 70-100)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -1826,7 +1826,7 @@
     "bonus": {
       "atk": 382
     },
-    "description": "Efek: Rapid Fire (Damage: 70-100)",
+    "description": "Effect: Rapid Fire (Damage: 70-100)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -1846,7 +1846,7 @@
     "bonus": {
       "atk": 595
     },
-    "description": "Efek: Rapid Fire (Damage: 70-100)",
+    "description": "Effect: Rapid Fire (Damage: 70-100)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -1866,7 +1866,7 @@
     "bonus": {
       "atk": 850
     },
-    "description": "Efek: Rapid Fire (Damage: 70-100)",
+    "description": "Effect: Rapid Fire (Damage: 70-100)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -1886,7 +1886,7 @@
     "bonus": {
       "atk": 1275
     },
-    "description": "Efek: Rapid Fire (Damage: 70-100)",
+    "description": "Effect: Rapid Fire (Damage: 70-100)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -1906,7 +1906,7 @@
     "bonus": {
       "atk": 2125
     },
-    "description": "Efek: Rapid Fire (Damage: 70-100)",
+    "description": "Effect: Rapid Fire (Damage: 70-100)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -1921,7 +1921,7 @@
     "bonus": {
       "atk": 80
     },
-    "description": "Efek: +3% Attack Speed (Damage: 65-95)",
+    "description": "Effect: +3% Attack Speed (Damage: 65-95)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1936,7 +1936,7 @@
     "bonus": {
       "atk": 96
     },
-    "description": "Efek: +3% Attack Speed (Damage: 65-95)",
+    "description": "Effect: +3% Attack Speed (Damage: 65-95)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1951,7 +1951,7 @@
     "bonus": {
       "atk": 120
     },
-    "description": "Efek: +3% Attack Speed (Damage: 65-95)",
+    "description": "Effect: +3% Attack Speed (Damage: 65-95)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1966,7 +1966,7 @@
     "bonus": {
       "atk": 160
     },
-    "description": "Efek: +3% Attack Speed (Damage: 65-95)",
+    "description": "Effect: +3% Attack Speed (Damage: 65-95)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1981,7 +1981,7 @@
     "bonus": {
       "atk": 240
     },
-    "description": "Efek: +3% Attack Speed (Damage: 65-95)",
+    "description": "Effect: +3% Attack Speed (Damage: 65-95)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1996,7 +1996,7 @@
     "bonus": {
       "atk": 360
     },
-    "description": "Efek: +3% Attack Speed (Damage: 65-95)",
+    "description": "Effect: +3% Attack Speed (Damage: 65-95)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2011,7 +2011,7 @@
     "bonus": {
       "atk": 560
     },
-    "description": "Efek: +3% Attack Speed (Damage: 65-95)",
+    "description": "Effect: +3% Attack Speed (Damage: 65-95)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2026,7 +2026,7 @@
     "bonus": {
       "atk": 800
     },
-    "description": "Efek: +3% Attack Speed (Damage: 65-95)",
+    "description": "Effect: +3% Attack Speed (Damage: 65-95)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2041,7 +2041,7 @@
     "bonus": {
       "atk": 1200
     },
-    "description": "Efek: +3% Attack Speed (Damage: 65-95)",
+    "description": "Effect: +3% Attack Speed (Damage: 65-95)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2056,7 +2056,7 @@
     "bonus": {
       "atk": 2000
     },
-    "description": "Efek: +3% Attack Speed (Damage: 65-95)",
+    "description": "Effect: +3% Attack Speed (Damage: 65-95)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2071,7 +2071,7 @@
     "bonus": {
       "atk": 220
     },
-    "description": "Efek: Knockback (Damage: 180-260)",
+    "description": "Effect: Knockback (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Special_Axe_Lv47_RockCrasher.gif"
   },
   {
@@ -2086,7 +2086,7 @@
     "bonus": {
       "atk": 264
     },
-    "description": "Efek: Knockback (Damage: 180-260)",
+    "description": "Effect: Knockback (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Special_Axe_Lv47_RockCrasher.gif"
   },
   {
@@ -2101,7 +2101,7 @@
     "bonus": {
       "atk": 330
     },
-    "description": "Efek: Knockback (Damage: 180-260)",
+    "description": "Effect: Knockback (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Special_Axe_Lv47_RockCrasher.gif"
   },
   {
@@ -2116,7 +2116,7 @@
     "bonus": {
       "atk": 440
     },
-    "description": "Efek: Knockback (Damage: 180-260)",
+    "description": "Effect: Knockback (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Special_Axe_Lv47_RockCrasher.gif"
   },
   {
@@ -2131,7 +2131,7 @@
     "bonus": {
       "atk": 660
     },
-    "description": "Efek: Knockback (Damage: 180-260)",
+    "description": "Effect: Knockback (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Special_Axe_Lv47_RockCrasher.gif"
   },
   {
@@ -2146,7 +2146,7 @@
     "bonus": {
       "atk": 990
     },
-    "description": "Efek: Knockback (Damage: 180-260)",
+    "description": "Effect: Knockback (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Special_Axe_Lv47_RockCrasher.gif"
   },
   {
@@ -2161,7 +2161,7 @@
     "bonus": {
       "atk": 1540
     },
-    "description": "Efek: Knockback (Damage: 180-260)",
+    "description": "Effect: Knockback (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Special_Axe_Lv47_RockCrasher.gif"
   },
   {
@@ -2176,7 +2176,7 @@
     "bonus": {
       "atk": 2200
     },
-    "description": "Efek: Knockback (Damage: 180-260)",
+    "description": "Effect: Knockback (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Special_Axe_Lv47_RockCrasher.gif"
   },
   {
@@ -2191,7 +2191,7 @@
     "bonus": {
       "atk": 3300
     },
-    "description": "Efek: Knockback (Damage: 180-260)",
+    "description": "Effect: Knockback (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Special_Axe_Lv47_RockCrasher.gif"
   },
   {
@@ -2206,7 +2206,7 @@
     "bonus": {
       "atk": 5500
     },
-    "description": "Efek: Knockback (Damage: 180-260)",
+    "description": "Effect: Knockback (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Special_Axe_Lv47_RockCrasher.gif"
   },
   {
@@ -2221,7 +2221,7 @@
     "bonus": {
       "atk": 235
     },
-    "description": "Efek: Area Damage (Damage: 190-280)",
+    "description": "Effect: Area Damage (Damage: 190-280)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2236,7 +2236,7 @@
     "bonus": {
       "atk": 282
     },
-    "description": "Efek: Area Damage (Damage: 190-280)",
+    "description": "Effect: Area Damage (Damage: 190-280)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2251,7 +2251,7 @@
     "bonus": {
       "atk": 352
     },
-    "description": "Efek: Area Damage (Damage: 190-280)",
+    "description": "Effect: Area Damage (Damage: 190-280)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2266,7 +2266,7 @@
     "bonus": {
       "atk": 470
     },
-    "description": "Efek: Area Damage (Damage: 190-280)",
+    "description": "Effect: Area Damage (Damage: 190-280)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2281,7 +2281,7 @@
     "bonus": {
       "atk": 705
     },
-    "description": "Efek: Area Damage (Damage: 190-280)",
+    "description": "Effect: Area Damage (Damage: 190-280)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2296,7 +2296,7 @@
     "bonus": {
       "atk": 1057
     },
-    "description": "Efek: Area Damage (Damage: 190-280)",
+    "description": "Effect: Area Damage (Damage: 190-280)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2311,7 +2311,7 @@
     "bonus": {
       "atk": 1645
     },
-    "description": "Efek: Area Damage (Damage: 190-280)",
+    "description": "Effect: Area Damage (Damage: 190-280)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2326,7 +2326,7 @@
     "bonus": {
       "atk": 2350
     },
-    "description": "Efek: Area Damage (Damage: 190-280)",
+    "description": "Effect: Area Damage (Damage: 190-280)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2341,7 +2341,7 @@
     "bonus": {
       "atk": 3525
     },
-    "description": "Efek: Area Damage (Damage: 190-280)",
+    "description": "Effect: Area Damage (Damage: 190-280)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2356,7 +2356,7 @@
     "bonus": {
       "atk": 5875
     },
-    "description": "Efek: Area Damage (Damage: 190-280)",
+    "description": "Effect: Area Damage (Damage: 190-280)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2371,7 +2371,7 @@
     "bonus": {
       "atk": 205
     },
-    "description": "Efek: Stealth Strike (Damage: 170-240)",
+    "description": "Effect: Stealth Strike (Damage: 170-240)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_Dagger.gif"
   },
   {
@@ -2386,7 +2386,7 @@
     "bonus": {
       "atk": 246
     },
-    "description": "Efek: Stealth Strike (Damage: 170-240)",
+    "description": "Effect: Stealth Strike (Damage: 170-240)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_Dagger.gif"
   },
   {
@@ -2401,7 +2401,7 @@
     "bonus": {
       "atk": 307
     },
-    "description": "Efek: Stealth Strike (Damage: 170-240)",
+    "description": "Effect: Stealth Strike (Damage: 170-240)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_Dagger.gif"
   },
   {
@@ -2416,7 +2416,7 @@
     "bonus": {
       "atk": 410
     },
-    "description": "Efek: Stealth Strike (Damage: 170-240)",
+    "description": "Effect: Stealth Strike (Damage: 170-240)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_Dagger.gif"
   },
   {
@@ -2431,7 +2431,7 @@
     "bonus": {
       "atk": 615
     },
-    "description": "Efek: Stealth Strike (Damage: 170-240)",
+    "description": "Effect: Stealth Strike (Damage: 170-240)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_Dagger.gif"
   },
   {
@@ -2446,7 +2446,7 @@
     "bonus": {
       "atk": 922
     },
-    "description": "Efek: Stealth Strike (Damage: 170-240)",
+    "description": "Effect: Stealth Strike (Damage: 170-240)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_Dagger.gif"
   },
   {
@@ -2461,7 +2461,7 @@
     "bonus": {
       "atk": 1435
     },
-    "description": "Efek: Stealth Strike (Damage: 170-240)",
+    "description": "Effect: Stealth Strike (Damage: 170-240)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_Dagger.gif"
   },
   {
@@ -2476,7 +2476,7 @@
     "bonus": {
       "atk": 2050
     },
-    "description": "Efek: Stealth Strike (Damage: 170-240)",
+    "description": "Effect: Stealth Strike (Damage: 170-240)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_Dagger.gif"
   },
   {
@@ -2491,7 +2491,7 @@
     "bonus": {
       "atk": 3075
     },
-    "description": "Efek: Stealth Strike (Damage: 170-240)",
+    "description": "Effect: Stealth Strike (Damage: 170-240)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_Dagger.gif"
   },
   {
@@ -2506,7 +2506,7 @@
     "bonus": {
       "atk": 5125
     },
-    "description": "Efek: Stealth Strike (Damage: 170-240)",
+    "description": "Effect: Stealth Strike (Damage: 170-240)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_Dagger.gif"
   },
   {
@@ -2521,7 +2521,7 @@
     "bonus": {
       "atk": 425
     },
-    "description": "Efek: Defense Break (Damage: 350-500)",
+    "description": "Effect: Defense Break (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Axe_TowerAxe.gif"
   },
   {
@@ -2536,7 +2536,7 @@
     "bonus": {
       "atk": 510
     },
-    "description": "Efek: Defense Break (Damage: 350-500)",
+    "description": "Effect: Defense Break (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Axe_TowerAxe.gif"
   },
   {
@@ -2551,7 +2551,7 @@
     "bonus": {
       "atk": 637
     },
-    "description": "Efek: Defense Break (Damage: 350-500)",
+    "description": "Effect: Defense Break (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Axe_TowerAxe.gif"
   },
   {
@@ -2566,7 +2566,7 @@
     "bonus": {
       "atk": 850
     },
-    "description": "Efek: Defense Break (Damage: 350-500)",
+    "description": "Effect: Defense Break (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Axe_TowerAxe.gif"
   },
   {
@@ -2581,7 +2581,7 @@
     "bonus": {
       "atk": 1275
     },
-    "description": "Efek: Defense Break (Damage: 350-500)",
+    "description": "Effect: Defense Break (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Axe_TowerAxe.gif"
   },
   {
@@ -2596,7 +2596,7 @@
     "bonus": {
       "atk": 1912
     },
-    "description": "Efek: Defense Break (Damage: 350-500)",
+    "description": "Effect: Defense Break (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Axe_TowerAxe.gif"
   },
   {
@@ -2611,7 +2611,7 @@
     "bonus": {
       "atk": 2975
     },
-    "description": "Efek: Defense Break (Damage: 350-500)",
+    "description": "Effect: Defense Break (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Axe_TowerAxe.gif"
   },
   {
@@ -2626,7 +2626,7 @@
     "bonus": {
       "atk": 4250
     },
-    "description": "Efek: Defense Break (Damage: 350-500)",
+    "description": "Effect: Defense Break (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Axe_TowerAxe.gif"
   },
   {
@@ -2641,7 +2641,7 @@
     "bonus": {
       "atk": 6375
     },
-    "description": "Efek: Defense Break (Damage: 350-500)",
+    "description": "Effect: Defense Break (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Axe_TowerAxe.gif"
   },
   {
@@ -2656,7 +2656,7 @@
     "bonus": {
       "atk": 10625
     },
-    "description": "Efek: Defense Break (Damage: 350-500)",
+    "description": "Effect: Defense Break (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Axe_TowerAxe.gif"
   },
   {
@@ -2671,7 +2671,7 @@
     "bonus": {
       "atk": 465
     },
-    "description": "Efek: Explosion (Damage: 380-550)",
+    "description": "Effect: Explosion (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2686,7 +2686,7 @@
     "bonus": {
       "atk": 558
     },
-    "description": "Efek: Explosion (Damage: 380-550)",
+    "description": "Effect: Explosion (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2701,7 +2701,7 @@
     "bonus": {
       "atk": 697
     },
-    "description": "Efek: Explosion (Damage: 380-550)",
+    "description": "Effect: Explosion (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2716,7 +2716,7 @@
     "bonus": {
       "atk": 930
     },
-    "description": "Efek: Explosion (Damage: 380-550)",
+    "description": "Effect: Explosion (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2731,7 +2731,7 @@
     "bonus": {
       "atk": 1395
     },
-    "description": "Efek: Explosion (Damage: 380-550)",
+    "description": "Effect: Explosion (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2746,7 +2746,7 @@
     "bonus": {
       "atk": 2092
     },
-    "description": "Efek: Explosion (Damage: 380-550)",
+    "description": "Effect: Explosion (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2761,7 +2761,7 @@
     "bonus": {
       "atk": 3255
     },
-    "description": "Efek: Explosion (Damage: 380-550)",
+    "description": "Effect: Explosion (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2776,7 +2776,7 @@
     "bonus": {
       "atk": 4650
     },
-    "description": "Efek: Explosion (Damage: 380-550)",
+    "description": "Effect: Explosion (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2791,7 +2791,7 @@
     "bonus": {
       "atk": 6975
     },
-    "description": "Efek: Explosion (Damage: 380-550)",
+    "description": "Effect: Explosion (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2806,7 +2806,7 @@
     "bonus": {
       "atk": 11625
     },
-    "description": "Efek: Explosion (Damage: 380-550)",
+    "description": "Effect: Explosion (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -2821,7 +2821,7 @@
     "bonus": {
       "atk": 440
     },
-    "description": "Efek: Critical Burst (Damage: 360-520)",
+    "description": "Effect: Critical Burst (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2836,7 +2836,7 @@
     "bonus": {
       "atk": 528
     },
-    "description": "Efek: Critical Burst (Damage: 360-520)",
+    "description": "Effect: Critical Burst (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2851,7 +2851,7 @@
     "bonus": {
       "atk": 660
     },
-    "description": "Efek: Critical Burst (Damage: 360-520)",
+    "description": "Effect: Critical Burst (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2866,7 +2866,7 @@
     "bonus": {
       "atk": 880
     },
-    "description": "Efek: Critical Burst (Damage: 360-520)",
+    "description": "Effect: Critical Burst (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2881,7 +2881,7 @@
     "bonus": {
       "atk": 1320
     },
-    "description": "Efek: Critical Burst (Damage: 360-520)",
+    "description": "Effect: Critical Burst (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2896,7 +2896,7 @@
     "bonus": {
       "atk": 1980
     },
-    "description": "Efek: Critical Burst (Damage: 360-520)",
+    "description": "Effect: Critical Burst (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2911,7 +2911,7 @@
     "bonus": {
       "atk": 3080
     },
-    "description": "Efek: Critical Burst (Damage: 360-520)",
+    "description": "Effect: Critical Burst (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2926,7 +2926,7 @@
     "bonus": {
       "atk": 4400
     },
-    "description": "Efek: Critical Burst (Damage: 360-520)",
+    "description": "Effect: Critical Burst (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2941,7 +2941,7 @@
     "bonus": {
       "atk": 6600
     },
-    "description": "Efek: Critical Burst (Damage: 360-520)",
+    "description": "Effect: Critical Burst (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2956,7 +2956,7 @@
     "bonus": {
       "atk": 11000
     },
-    "description": "Efek: Critical Burst (Damage: 360-520)",
+    "description": "Effect: Critical Burst (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2969,7 +2969,7 @@
     "level": 55,
     "bonus": {
       "atkPercent": 30,
-      "description": "Efek penetrasi armor."
+      "description": "Armor penetration effect."
     },
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Relic_Firearm_Lv55_MetalElvenGattlingCannon.gif"
   },
@@ -5329,7 +5329,7 @@
     "race": "arctron",
     "level": 55,
     "bonus": {
-      "description": "Aura peningkatan damage pasukan."
+      "description": "Aura that raises troop damage."
     },
     "image": "/assets/arctron_cape_upscaled.png"
   },

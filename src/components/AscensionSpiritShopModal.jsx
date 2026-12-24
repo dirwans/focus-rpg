@@ -22,20 +22,20 @@ export default function AscensionSpiritShopModal({ player, raceData }) {
   const animusKeys = Object.keys(raceData.animus || {})
 
   const handleBuy = (animusKey, animusData) => {
-    if (confirm(`Panggil (Summon) ${animusData.name} seharga ${animusData.reaverCost?.toLocaleString()} CRD?`)) {
+    if (confirm(`Summon ${animusData.name} seharga ${animusData.reaverCost?.toLocaleString()} CRD?`)) {
       buyAnimusReaver(animusKey, animusData.reaverCost)
     }
   }
 
   const handleUpgrade = (animusKey, animusData, currentLv) => {
     const upgradeCost = animusData.upgradeCostBase * currentLv
-    if (confirm(`Upgrade ${animusData.name} ke Lv.${currentLv + 1} seharga ${upgradeCost.toLocaleString()} CRD?`)) {
+    if (confirm(`Upgrade ${animusData.name} to Lv.${currentLv + 1} seharga ${upgradeCost.toLocaleString()} CRD?`)) {
       upgradeAnimus(animusKey, upgradeCost)
     }
   }
   
   const handleUnseal = (animusKey, animusData, unsealTarget, cost) => {
-    if (confirm(`Beli Segel (Unseal) untuk ${animusData.name} mencapai Lv.${unsealTarget} seharga ${cost.toLocaleString()} CRD?`)) {
+    if (confirm(`Buy a Seal (Unseal) for ${animusData.name} to reach Lv.${unsealTarget} seharga ${cost.toLocaleString()} CRD?`)) {
       buyAnimusUnseal(animusKey, unsealTarget, cost)
     }
   }
@@ -45,12 +45,12 @@ export default function AscensionSpiritShopModal({ player, raceData }) {
   }
 
   const unsealOptions = raceData.crystals || [
-    { targetLv: 32, name: 'Novice Soul Crystal', cost: 50000000, description: 'Membuka segel Animus pemula (Cap Lv.32)' },
-    { targetLv: 42, name: 'Veteran Soul Crystal', cost: 150000000, description: 'Membuka segel evolusi tahap 2 (Cap Lv.42)' },
-    { targetLv: 50, name: 'Master Soul Crystal', cost: 350000000, description: 'Membuka segel spiritual master (Cap Lv.50)' },
-    { targetLv: 55, name: 'Grandmaster Soul Crystal', cost: 750000000, description: 'Membuka segel evolusi tahap 3 (Cap Lv.55)' },
-    { targetLv: 60, name: 'High Ascendant Crystal', cost: 1500000000, description: 'Membuka segel suci Ascendant (Cap Lv.60)' },
-    { targetLv: 65, name: 'Zenith Ascension Crystal', cost: 2500000000, description: 'Membuka segel kosmis final (Cap Lv.65)' }
+    { targetLv: 32, name: 'Novice Soul Crystal', cost: 50000000, description: 'Unlocks the beginner Animus seal (Cap Lv.32)' },
+    { targetLv: 42, name: 'Veteran Soul Crystal', cost: 150000000, description: 'Unlocks evolution seal stage 2 (Cap Lv.42)' },
+    { targetLv: 50, name: 'Master Soul Crystal', cost: 350000000, description: 'Unlocks the master spiritual seal (Cap Lv.50)' },
+    { targetLv: 55, name: 'Grandmaster Soul Crystal', cost: 750000000, description: 'Unlocks evolution seal stage 3 (Cap Lv.55)' },
+    { targetLv: 60, name: 'High Ascendant Crystal', cost: 1500000000, description: 'Unlocks the holy Ascendant seal (Cap Lv.60)' },
+    { targetLv: 65, name: 'Zenith Ascension Crystal', cost: 2500000000, description: 'Unlocks the final cosmic seal (Cap Lv.65)' }
   ]
 
   return (
@@ -61,7 +61,7 @@ export default function AscensionSpiritShopModal({ player, raceData }) {
           ⛩️ SHRINE OF SPIRITS
         </div>
         <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#aaa', marginTop: 8 }}>
-          Beli Spirit Reaver untuk memanggil roh, berikan persembahan untuk naik level, dan buka segel (Unseal) untuk menembus batas.
+          Buy a Spirit Reaver to summon a spirit, give offerings to level it up, and unseal it to break its limit.
         </div>
       </div>
 
@@ -172,7 +172,7 @@ export default function AscensionSpiritShopModal({ player, raceData }) {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {!isSummoned ? (
                     <div style={{ padding: 16, background: 'rgba(255,255,255,0.05)', borderRadius: 8, border: `1px solid ${colors.border}`, textAlign: 'center' }}>
-                      <div style={{ fontFamily: 'var(--font-title)', fontSize: 14, color: '#fff', marginBottom: 8 }}>BELI SPIRIT REAVER</div>
+                      <div style={{ fontFamily: 'var(--font-title)', fontSize: 14, color: '#fff', marginBottom: 8 }}>BUY SPIRIT REAVER</div>
                       <div style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: '#ffcc00', marginBottom: 12, fontWeight: 800 }}>
                         {aData.reaverCost.toLocaleString()} CRD
                       </div>
@@ -190,7 +190,7 @@ export default function AscensionSpiritShopModal({ player, raceData }) {
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 16, background: 'rgba(255,255,255,0.05)', borderRadius: 8, border: `1px solid ${colors.border}4d` }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ fontFamily: 'var(--font-title)', fontSize: 14, color: '#fff' }}>BERI PERSEMBAHAN (LEVEL UP)</div>
+                        <div style={{ fontFamily: 'var(--font-title)', fontSize: 14, color: '#fff' }}>GIVE OFFERING (LEVEL UP)</div>
                         {!isEquipped && (
                           <button
                             onClick={() => handleEquip(activeSlot)}
@@ -203,7 +203,7 @@ export default function AscensionSpiritShopModal({ player, raceData }) {
                       
                       {currentLv >= maxLevelCap ? (
                         <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#ff4444', textAlign: 'center', padding: 12, background: 'rgba(255,0,0,0.1)', borderRadius: 4 }}>
-                          Telah mencapai batas level maksimum (Max Cap Lv.{maxLevelCap}). Buka Segel (Unseal) untuk naik level lebih tinggi!
+                          Maximum level reached (Max Cap Lv.{maxLevelCap}). Unseal to raise the level further!
                         </div>
                       ) : currentLv >= aData.maxLevel ? (
                         <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#ffcc00', textAlign: 'center', padding: 12, background: 'rgba(255,200,0,0.1)', borderRadius: 4 }}>
@@ -219,7 +219,7 @@ export default function AscensionSpiritShopModal({ player, raceData }) {
                             marginTop: 8
                           }}
                         >
-                          UPGRADE KE LV.{currentLv + 1} ({(aData.upgradeCostBase * currentLv).toLocaleString()} CRD)
+                          UPGRADE TO LV.{currentLv + 1} ({(aData.upgradeCostBase * currentLv).toLocaleString()} CRD)
                         </button>
                       )}
                     </div>
@@ -228,7 +228,7 @@ export default function AscensionSpiritShopModal({ player, raceData }) {
                   {/* UNSEAL SECTION */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 16, background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: `1px solid ${colors.border}4d` }}>
                     <div style={{ fontFamily: 'var(--font-title)', fontSize: 14, color: '#ffcc00' }}>UNSEAL CRYSTAL SHOP</div>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#888', marginBottom: 8 }}>Beli Crystal untuk membuka batas maksimal level Spirit ini.</div>
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#888', marginBottom: 8 }}>Buy a Crystal to raise the level cap of this Spirit.</div>
                     
                     {unsealOptions.map(opt => {
                       const isBought = maxLevelCap >= opt.targetLv
@@ -238,7 +238,7 @@ export default function AscensionSpiritShopModal({ player, raceData }) {
                         <div key={opt.targetLv} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.4)', padding: 8, borderRadius: 4, border: `1px solid ${isBought ? '#44ff88' : colors.border}4d` }}>
                           <div>
                             <div style={{ fontFamily: 'var(--font-title)', fontSize: 12, color: isBought ? '#44ff88' : '#fff' }}>{opt.name}</div>
-                            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: '#aaa' }}>{opt.description || `Buka Cap Lv.${opt.targetLv}`}</div>
+                            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: '#aaa' }}>{opt.description || `Unlock Cap Lv.${opt.targetLv}`}</div>
                           </div>
                           {isBought ? (
                             <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#44ff88' }}>OWNED</div>
@@ -265,7 +265,7 @@ export default function AscensionSpiritShopModal({ player, raceData }) {
             )
           })() : (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#888', fontFamily: 'var(--font-mono)', fontSize: 12 }}>
-              Pilih salah satu Spirit di daftar sebelah kiri.
+              Select a Spirit from the list on the left.
             </div>
           )}
         </div>

@@ -21,12 +21,12 @@ export default function BionexSprite({ job, size = 60, width, height, upperBodyO
     else if (job === 'mechanist') img = "/assets/bionex/bionex_mechanist.png";
     else img = isFemale ? "/assets/bionex/bionex_engineer_female.png" : "/assets/bionex/bionex_engineer_male.png";
   } else if (psionJobs.includes(job)) {
-    img = isFemale ? "/assets/bionex/bionex_pilot_v3.png" : "/assets/bionex/bionex_pilot.png";
+    img = isFemale ? "/assets/bionex/bionex_psion_female.png" : "/assets/bionex/bionex_psion_male.png";
   }
 
   if (!img) {
     if (fill) img = "/assets/bionex/bionex_pilot_portrait.png";
-    else img = gender === 'female' ? "/assets/bionex/bionex_pilot_v3.png" : "/assets/bionex/bionex_pilot.png";
+    else img = gender === 'female' ? "/assets/bionex/bionex_psion_female.png" : "/assets/bionex/bionex_psion_male.png";
   }
 
   const glow = '#39ff14'

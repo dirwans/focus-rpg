@@ -4,7 +4,7 @@
   "webDir": "dist",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://103.189.234.206.nip.io",
+    "url": "https://focus.158.220.93.129.nip.io",
     "cleartext": true
   }
 }

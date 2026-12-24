@@ -1,0 +1,29 @@
+.arcade-arena { position: relative; width: 100%; aspect-ratio: 5 / 4; max-height: 62vh; overflow: hidden; border-radius: 10px; border: 1px solid rgba(255, 100, 40, 0.35); background: #070b14; container-type: inline-size; }
+.arcade-canvas { display: block; width: 100%; height: 100%; transition: opacity 0.3s; }
+.arcade-arena[data-state='loading'] .arcade-canvas { opacity: 0; }
+.arcade-layer { position: absolute; inset: 0; pointer-events: none; }
+.arcade-pop { position: absolute; transform: translate(-50%, -50%); font: 900 italic clamp(19px, 4.6cqw, 36px) / 1 var(--font-title); color: #fff; -webkit-text-stroke: 5px #10060a; paint-order: stroke fill; animation: arcade-pop 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+.arcade-pop.crit { color: #ffd23c; font-size: clamp(27px, 7cqw, 54px); }
+.arcade-pop.hurt { color: #ff5a5a; }
+.arcade-pop.block { color: #6fe4ff; }
+.arcade-pop.miss { color: #aeb9c8; font-size: clamp(16px, 3.6cqw, 28px); }
+.arcade-combo { position: absolute; left: 4%; top: 7%; font: 900 italic clamp(13px, 2.6cqw, 22px) / 1 var(--font-title); color: #ffb48f; -webkit-text-stroke: 4px #10060a; paint-order: stroke fill; opacity: 0; transition: opacity 0.2s; }
+.arcade-combo.on { opacity: 1; }
+.arcade-combo b { font-size: 2.1em; margin-right: 0.18em; color: #fff; }
+@keyframes arcade-pop { 0% { transform: translate(-50%, -20%) scale(1.7); opacity: 0; } 14% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 65% { opacity: 1; } 100% { transform: translate(-50%, -150%) scale(0.92); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .arcade-pop { animation-name: arcade-fade; } @keyframes arcade-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } } }
+
+/* Focus screen while the arcade arena is on. Overrides the inline styles in Main.jsx, hence !important. */
+.arcade-focus.wide { display: grid !important; height: 100%; padding: 10px !important; gap: 8px 10px !important; grid-template-columns: minmax(0, 1fr) clamp(230px, 27vw, 340px); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; grid-template-areas: 'arena topbar' 'arena timer' 'arena idle' 'arena health' 'arena logs' 'arena summary'; }
+.arcade-focus.wide > div { margin: 0 !important; width: 100% !important; min-width: 0; }
+.arcade-focus.wide .main-active-arena { height: 100%; min-height: 0; padding: 0 !important; }
+.arcade-focus.wide .arcade-arena { height: 100%; aspect-ratio: auto; max-height: none; }
+.arcade-focus.wide .main-active-logs { overflow: hidden; align-self: start; max-height: 100%; }
+.arcade-focus.wide .main-active-idle { text-align: center; }
+.arcade-focus.tall > div { margin-top: 6px !important; margin-bottom: 0 !important; }
+.arcade-focus.tall .main-active-topbar { margin-top: 0 !important; }
+.arcade-focus.tall .main-active-arena { height: auto !important; order: 1; flex-grow: 0 !important; padding: 0 8px !important; }
+.arcade-focus.tall .main-active-health { order: 2; }
+.arcade-focus.tall .main-active-logs { order: 3; }
+.arcade-focus.tall .main-active-summary { order: 4; margin-bottom: 8px !important; }
+@media (max-height: 480px) { .arcade-focus.wide .main-active-idle, .arcade-focus.wide .main-active-logs, .arcade-focus.wide .main-active-timer > div { display: none !important; } .arcade-focus.wide .main-active-topbar { padding: 5px 6px !important; gap: 4px; } .arcade-focus.wide .main-active-topbar > * { font-size: 11px !important; padding: 5px 7px !important; letter-spacing: 0 !important; white-space: nowrap; } .arcade-focus.wide .main-active-health > div { width: 100% !important; font-size: 11px !important; white-space: nowrap; } .arcade-focus.wide .main-active-summary { padding: 6px !important; } .arcade-focus.wide .main-active-summary span { font-size: 11px !important; } .arcade-focus.wide { padding: 6px !important; gap: 5px 8px !important; } .arcade-focus.wide > .main-active-health { padding: 6px 8px !important; gap: 2px !important; } .arcade-focus.wide .main-active-timer { flex-direction: row !important; gap: 8px; } }

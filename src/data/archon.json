@@ -3,7 +3,7 @@
     "mantle": {
       "id": "mantle_solaris",
       "name": "Solaris Regalia",
-      "desc": "Simbol persatuan teknologi dan sihir Bionex.",
+      "desc": "A symbol of the union of Bionex technology and magic.",
       "bonus": {
         "defPercent": 20,
         "gatherSpeedPercent": 15
@@ -11,7 +11,7 @@
     },
     "aura": {
       "name": "Harmony Field",
-      "desc": "Meningkatkan HP seluruh anggota bangsa Bionex.",
+      "desc": "Raises the HP of every Bionex faction member.",
       "bonus": {
         "hpPercent": 10
       }
@@ -21,7 +21,7 @@
     "mantle": {
       "id": "mantle_astral",
       "name": "Astral Veil",
-      "desc": "Melambangkan restu Dewi Bintang Celestra.",
+      "desc": "Represents the blessing of the Star Goddess of Celestra.",
       "bonus": {
         "atkPercent": 20,
         "defPercent": 15
@@ -29,7 +29,7 @@
     },
     "aura": {
       "name": "Moon Blessing",
-      "desc": "Meningkatkan akurasi dan critical rate seluruh pasukan Celestra.",
+      "desc": "Raises the accuracy and critical rate of all Celestra troops.",
       "bonus": {
         "critPercent": 10
       }
@@ -39,7 +39,7 @@
     "mantle": {
       "id": "mantle_iron",
       "name": "Iron Dominion Mantle",
-      "desc": "Dibuat dari serat nano dan baja tempur kuno Arctron.",
+      "desc": "Made of nano fibers and ancient Arctron battle steel.",
       "bonus": {
         "atkPercent": 25,
         "defPercent": 15
@@ -47,7 +47,7 @@
     },
     "aura": {
       "name": "War Protocol",
-      "desc": "Meningkatkan damage seluruh pasukan Arctron.",
+      "desc": "Raises the damage of all Arctron troops.",
       "bonus": {
         "atkPercent": 10
       }

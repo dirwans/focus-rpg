@@ -1263,7 +1263,7 @@ export const useGameStore = create(
 
       craftShard: (element, tier) => {
          const actualTier = tier || element;
-         const { player, addToInventory } = get()
+         const { player } = get()
          const costCrd = actualTier === 'common' ? 10000 : actualTier === 'rare' ? 25000 : 50000;
          if (player.resources.crd < costCrd) return { ok: false, msg: 'Not enough CRD' }
          
@@ -1272,6 +1272,8 @@ export const useGameStore = create(
          
          let totalOre = player.inventory.filter(i => i.id === reqOreId).reduce((s, i) => s + (i.count || i.qty || 1), 0)
          if (totalOre < 5) return { ok: false, msg: 'Need 5x Ore' }
+         const shardDef = itemsData.items.find(i => i.id === targetShardId) || itemsData.materials.find(i => i.id === targetShardId)
+         if (!shardDef) return { ok: false, msg: 'Output item not found' }
          
          // deduct
          let newInv = [...player.inventory]
@@ -1291,18 +1293,13 @@ export const useGameStore = create(
              return i
          }).filter(Boolean)
          
-         set({ player: { ...player, resources: { ...player.resources, crd: player.resources.crd - costCrd }, inventory: newInv, savedAt: Date.now() } })
-         // Use addToInventory to properly stack the new shard
-         const allItems = itemsData.items
-         const shardDef = allItems.find(i => i.id === targetShardId)
-         if(shardDef) {
-             get().addToInventory({ ...shardDef, count: 1 })
-         }
+         // Materials out and shard in are one single update, so a craft can never take the cost without the item
+         set({ player: { ...player, resources: { ...player.resources, crd: player.resources.crd - costCrd }, inventory: addToInventory(newInv, shardDef, 1), savedAt: Date.now() } })
          return { ok: true, msg: 'Success' }
       },
 
       craftArcanite: (arcaniteType) => {
-         const { player, addToInventory } = get()
+         const { player } = get()
          const costCrd = 100000;
          if (player.resources.crd < costCrd) return { ok: false, msg: 'Not enough CRD' }
          
@@ -1318,6 +1315,8 @@ export const useGameStore = create(
          }
          const reqs = recipes[arcaniteType]
          if (!reqs) return { ok: false, msg: 'Unknown arcanite type' }
+         const arcDef = itemsData.items.find(i => i.id === arcaniteType) || itemsData.materials.find(i => i.id === arcaniteType)
+         if (!arcDef) return { ok: false, msg: 'Output item not found' }
          
          // check reqs
          for (const r of reqs) {
@@ -1344,12 +1343,7 @@ export const useGameStore = create(
              }).filter(Boolean)
          }
          
-         set({ player: { ...player, resources: { ...player.resources, crd: player.resources.crd - costCrd }, inventory: newInv, savedAt: Date.now() } })
-         const allItems = itemsData.items
-         const arcDef = allItems.find(i => i.id === arcaniteType)
-         if(arcDef) {
-             get().addToInventory({ ...arcDef, count: 1 })
-         }
+         set({ player: { ...player, resources: { ...player.resources, crd: player.resources.crd - costCrd }, inventory: addToInventory(newInv, arcDef, 1), savedAt: Date.now() } })
          return { ok: true, msg: 'Success' }
       },
 
@@ -1360,7 +1354,7 @@ export const useGameStore = create(
         const itemDef = allItems.find(i => i.id === itemId)
         if (!itemDef) return { ok: false, msg: 'Item not found' }
         const price = itemDef.price || 0
-        if (player.resources.crd < price) return { ok: false, msg: 'CRD tidak cukup!' }
+        if (player.resources.crd < price) return { ok: false, msg: 'Not enough CRD!' }
         const uid = Date.now() + Math.floor(Math.random() * 10000)
         set({ player: {
           ...player,
@@ -1380,7 +1374,7 @@ export const useGameStore = create(
       buyPremiumItem: (itemId, nxcCost, meta) => {
         const { player } = get()
         const nxc = player.resources.nxc || 0
-        if (nxc < nxcCost) return { ok: false, msg: 'NXC tidak cukup!' }
+        if (nxc < nxcCost) return { ok: false, msg: 'Not enough NXC!' }
 
         const now = Date.now()
         let updates = { resources: { ...player.resources, nxc: nxc - nxcCost } }
@@ -1425,13 +1419,13 @@ export const useGameStore = create(
       changeCharacterName: (newName, useCard = false) => {
         const { player } = get()
         if (!newName || newName.trim().length < 3) {
-          return { ok: false, msg: 'Nama terlalu pendek (minimal 3 karakter)' }
+          return { ok: false, msg: 'Name is too short (minimum 3 characters)' }
         }
         const cleanedName = newName.trim()
 
         if (!useCard) {
           if (player.hasChangedName) {
-            return { ok: false, msg: 'Ganti nama gratis sudah terpakai! Gunakan Rename Card.' }
+            return { ok: false, msg: 'Your free name change is already used! Use a Rename Card.' }
           }
           set({
             player: {
@@ -1445,7 +1439,7 @@ export const useGameStore = create(
         } else {
           const cardIdx = player.inventory.findIndex(i => i.id === 'rename_card')
           if (cardIdx === -1) {
-            return { ok: false, msg: 'Kamu tidak memiliki Character Rename Card!' }
+            return { ok: false, msg: 'You do not have a Character Rename Card!' }
           }
           const newInv = [...player.inventory]
           const cardItem = newInv[cardIdx]
@@ -1473,17 +1467,17 @@ export const useGameStore = create(
 
       addFriend: (username) => {
         const { player } = get()
-        if (!username || username.trim().length === 0) return { ok: false, msg: 'Nama tidak boleh kosong!' }
+        if (!username || username.trim().length === 0) return { ok: false, msg: 'Name cannot be empty!' }
         const cleanName = username.trim().replace(/^@/, '')
         if (cleanName.toLowerCase() === player.name?.toLowerCase()) {
-          return { ok: false, msg: 'Tidak bisa menambahkan diri sendiri!' }
+          return { ok: false, msg: 'You cannot add yourself!' }
         }
         const friendsList = player.friends || []
         if (friendsList.length >= 100) {
-          return { ok: false, msg: 'Daftar teman sudah penuh (maksimal 100)!' }
+          return { ok: false, msg: 'Your friend list is full (maximum 100)!' }
         }
         if (friendsList.some(f => f.username.toLowerCase() === cleanName.toLowerCase())) {
-          return { ok: false, msg: `${cleanName} sudah ada di daftar teman!` }
+          return { ok: false, msg: `${cleanName} is already in your friend list!` }
         }
 
         const races = ['arctron', 'bionex', 'celestra']
@@ -1553,7 +1547,7 @@ export const useGameStore = create(
         }
 
         if (!canStack && wh.length >= maxWh) {
-          alert(`Warehouse penuh! Maksimal ${maxWh} slot.`)
+          alert(`Warehouse is full! Maximum ${maxWh} slot.`)
           return {}
         }
 
@@ -1630,7 +1624,7 @@ export const useGameStore = create(
         }
 
         if (!canStack && inv.length >= maxInv) {
-          alert(`Inventory penuh! Maksimal ${maxInv} slot.`)
+          alert(`Inventory is full! Maximum ${maxInv} slot.`)
           return {}
         }
 
@@ -1690,11 +1684,11 @@ export const useGameStore = create(
         const upgradeCost = 1000000
 
         if (currentSlots >= 300) {
-          alert("Inventory sudah mencapai batas maksimum (300 slot)!")
+          alert("Inventory has reached its maximum size (300 slots)!")
           return {}
         }
         if (crd < upgradeCost) {
-          alert(`CRD tidak cukup! Membutuhkan ${upgradeCost.toLocaleString()} CRD.`)
+          alert(`Not enough CRD! You need ${upgradeCost.toLocaleString()} CRD.`)
           return {}
         }
 
@@ -1718,11 +1712,11 @@ export const useGameStore = create(
         const upgradeCost = 2500000
 
         if (currentSlots >= 600) {
-          alert("Warehouse sudah mencapai batas maksimum (600 slot)!")
+          alert("Warehouse has reached its maximum size (600 slots)!")
           return {}
         }
         if (crd < upgradeCost) {
-          alert(`CRD tidak cukup! Membutuhkan ${upgradeCost.toLocaleString()} CRD.`)
+          alert(`Not enough CRD! You need ${upgradeCost.toLocaleString()} CRD.`)
           return {}
         }
 
@@ -1742,7 +1736,7 @@ export const useGameStore = create(
         const { player } = s
         const miningTimer = player.miningTimer || { state: 'idle', startedAt: 0, endsAt: 0, duration: 0 }
         if (miningTimer.state !== 'idle') {
-          alert("Penambangan sedang berjalan!")
+          alert("Mining is already in progress!")
           return {}
         }
         return {
@@ -1761,7 +1755,7 @@ export const useGameStore = create(
 
       cancelMining: () => set((s) => {
         const { player } = s
-        if (!window.confirm("Apakah Anda yakin ingin membatalkan penambangan? Semua progress akan hilang.")) return {}
+        if (!window.confirm("Are you sure you want to cancel mining? All progress will be lost.")) return {}
         return {
           player: {
             ...player,
@@ -1781,7 +1775,7 @@ export const useGameStore = create(
         const miningTimer = player.miningTimer || { state: 'idle', startedAt: 0, endsAt: 0, duration: 0 }
         if (miningTimer.state !== 'running') return {}
         if (Date.now() < miningTimer.endsAt) {
-          alert("Penambangan belum selesai!")
+          alert("Mining is not finished yet!")
           return {}
         }
 
@@ -1876,7 +1870,7 @@ export const useGameStore = create(
               type: 'Mining Overflow',
               sender: 'Mining Station',
               subject: `Mining Overflow: ${newItem.name}`,
-              body: `Bag Anda penuh (${invSlots}/${invSlots}) saat mengklaim hasil tambang. ORE ini telah dikirim ke Mailbox.`,
+              body: `Your bag was full (${invSlots}/${invSlots}) when you claimed your mined ore. This ORE was sent to your Mailbox.`,
               item: finalNewItem,
               receivedAt: Date.now()
             })
@@ -1885,7 +1879,7 @@ export const useGameStore = create(
         }
 
         const report = claimedOres.map(o => `${o.emoji} ${o.name}`).join(', ')
-        alert(`🎉 Berhasil mengklaim hasil tambang!\n\nDidapatkan: ${report}${mailCount > 0 ? `\n\n⚠️ ${mailCount} Ore dikirim ke Mailbox karena bag penuh!` : ''}`)
+        alert(`🎉 Mined ore claimed!\n\nYou got: ${report}${mailCount > 0 ? `\n\n⚠️ ${mailCount} Ore sent to your Mailbox because your bag is full!` : ''}`)
 
         return {
           player: {
@@ -1913,7 +1907,7 @@ export const useGameStore = create(
         const crd = player.resources.crd || 0
 
         if (crd < crdCost) {
-          alert(`CRD tidak cukup! Membutuhkan ${crdCost.toLocaleString()} CRD.`)
+          alert(`Not enough CRD! You need ${crdCost.toLocaleString()} CRD.`)
           return {}
         }
 
@@ -1921,13 +1915,13 @@ export const useGameStore = create(
           .filter(it => it.id === oreId)
           .reduce((sum, it) => sum + (it.count || it.qty || 1), 0)
         if (oreCount < 10) {
-          alert(`Bahan tidak cukup! Membutuhkan 10 Ore sejenis (Milik Anda: ${oreCount}/10).`)
+          alert(`Not enough materials! You need 10 Ores of the same type (You have: ${oreCount}/10).`)
           return {}
         }
 
         const template = itemsData.items.find(it => it.id === shardId)
         if (!template) {
-          alert("Resep tidak ditemukan.")
+          alert("Recipe not found.")
           return {}
         }
 
@@ -2067,7 +2061,7 @@ export const useGameStore = create(
           const currentCount = freshAttempts[dungeonKey] || 0
           const maxAllowed = DUNGEON_MAX_DAILY[dungeonKey] || 1
           if (currentCount >= maxAllowed) {
-            alert(`⏰ Batas masuk Dungeon ${dungeonKey} hari ini sudah habis (${maxAllowed}x/hari). Reset jam 00:00 Server Time.`)
+            alert(`⏰ Entry limit for Dungeon ${dungeonKey} reached for today (${maxAllowed}x/day). Resets at 00:00 Server Time.`)
             return
           }
           // Increment counter
@@ -2314,7 +2308,7 @@ export const useGameStore = create(
 
         if (isEnemyDodge) {
           if (newLog.length > 7) newLog = newLog.slice(-7)
-          newLog.push(`💨 MISS! Serangan ke ${mob.emoji} meleset (Dodge).`)
+          newLog.push(`💨 MISS! The attack on ${mob.emoji} missed (Dodge).`)
         } else {
           // Normal Attack Damage Formula
           isCrit = Math.random() < playerStats.crit
@@ -2342,7 +2336,7 @@ export const useGameStore = create(
                 .reduce((sum, it) => sum + (it.count || it.qty || 1), 0)
 
               if (newLog.length > 7) newLog = newLog.slice(-7)
-              newLog.push(`🧪 [Auto-Potion] FP Potion [S]! (+2,500 FP, Sisa: ${sisa})`)
+              newLog.push(`🧪 [Auto-Potion] FP Potion [S]! (+2,500 FP, Left: ${sisa})`)
 
               set({
                 player: {
@@ -2379,7 +2373,7 @@ export const useGameStore = create(
           if (isSkill) {
             rawDmg = Math.max(1, Math.floor(playerAtk * skillMultiplier) - mob.def)
             if (newLog.length > 7) newLog = newLog.slice(-7)
-            newLog.push(`✨ [Skill Cast] Pilot melancarkan Skill! (${skillMultiplier*100}% ATK)`)
+            newLog.push(`✨ [Skill Cast] Pilot casts a Skill! (${skillMultiplier*100}% ATK)`)
           }
 
           dmgToEnemy = isCrit ? Math.floor(rawDmg * 1.5) : rawDmg
@@ -2396,12 +2390,14 @@ export const useGameStore = create(
           const playerMaxHp = get().getStats().hp
           nextPlayerHp = Math.min(playerMaxHp, nextPlayerHp + lifesteal)
           if (newLog.length > 7) newLog = newLog.slice(-7)
-          newLog.push(`🩸 Vampire! Menyedot +${lifesteal} HP dari ${mob.emoji} ${mob.name}!`)
+          newLog.push(`🩸 Vampire! Drained +${lifesteal} HP from ${mob.emoji} ${mob.name}!`)
         }
 
         // 4. Enemy attacks player turn
         let newDeaths = battle.deaths || 0
         let nextRespawnTicks = 0
+        // What happened this tick, for the arcade arena to act out (cosmetic only)
+        const fx = { dmg: dmgToEnemy, crit: isCrit, skill: isSkill, miss: isEnemyDodge, kill: false, hurt: 0, block: false, dead: false }
 
         // Enemy action: 45% attack chance
         if (Math.random() < 0.45) {
@@ -2416,7 +2412,7 @@ export const useGameStore = create(
             
             if (isPlayerDodge) {
               if (newLog.length > 7) newLog = newLog.slice(-7)
-              newLog.push(`💨 MISS! ${isDouble ? '[Double Hit] ' : ''}Serangan ${mob.name} berhasil dihindari! (Dodge)`)
+              newLog.push(`💨 MISS! ${isDouble ? '[Double Hit] ' : ''}Attack by ${mob.name} was dodged! (Dodge)`)
             } else {
               // Enemy crit chance scales by mob grade (Sector/Boss/Culprit)
               const enemyCritChance = mob.critical !== undefined ? (mob.critical / 100) : (battle.isBoss ? 0.18 : battle.isCulprit ? 0.14 : 0.08)
@@ -2434,19 +2430,21 @@ export const useGameStore = create(
                 // Block reduces final damage by 60%
                 dmgToPlayer = Math.max(1, Math.floor(baseDmgPlayer * 0.40))
                 if (newLog.length > 7) newLog = newLog.slice(-7)
-                newLog.push(`🛡️ BLOCK! ${isDouble ? '[Double Hit] ' : ''}Tameng menahan serangan! Damage berkurang 60% (-${dmgToPlayer} Shield HP)`)
+                newLog.push(`🛡️ BLOCK! ${isDouble ? '[Double Hit] ' : ''}Shield blocks the attack! Damage reduced by 60% (-${dmgToPlayer} Shield HP)`)
               } else {
                 dmgToPlayer = baseDmgPlayer
                 if (newLog.length > 7) newLog = newLog.slice(-7)
                 if (isEnemyCrit) {
-                  newLog.push(`💥 CRIT! ${isDouble ? '[Double Hit] ' : ''}${mob.emoji} ${mob.name} melancarkan serangan kritis! -${dmgToPlayer} Shield HP`)
+                  newLog.push(`💥 CRIT! ${isDouble ? '[Double Hit] ' : ''}${mob.emoji} ${mob.name} lands a critical hit! -${dmgToPlayer} Shield HP`)
                 } else {
-                  newLog.push(`💥 ${isDouble ? '[Double Hit] ' : ''}${mob.emoji} ${mob.name} menyerang Pilot! -${dmgToPlayer} Shield HP`)
+                  newLog.push(`💥 ${isDouble ? '[Double Hit] ' : ''}${mob.emoji} ${mob.name} attacks the Pilot! -${dmgToPlayer} Shield HP`)
                 }
               }
             }
             
             nextPlayerHp = Math.max(0, nextPlayerHp - dmgToPlayer)
+            fx.hurt += dmgToPlayer
+            if (isPlayerBlock && !isPlayerDodge) fx.block = true
           }
 
           // First attack
@@ -2472,7 +2470,7 @@ export const useGameStore = create(
                  
                  const skillName = ['technician', 'architect', 'core_engineer', 'cybermancer', 'engineer', 'mechanist', 'techmaster', 'overseer'].includes(player.job) ? 'Repair Matrix' : 'Spiritual Heal'
                  if (newLog.length > 7) newLog = newLog.slice(-7)
-                 newLog.push(`✨ [Skill] Pilot menggunakan ${skillName}! (+${healAmount} HP, -50 FP)`)
+                 newLog.push(`✨ [Skill] Pilot uses ${skillName}! (+${healAmount} HP, -50 FP)`)
               } else if (player.settings?.autoHpPotion === 'ON') {
                 // Try fallback to potion if FP is empty
                 const hpPotIdx = player.inventory.findIndex(it => it.id === 'pot_hp')
@@ -2496,7 +2494,7 @@ export const useGameStore = create(
                     .reduce((sum, it) => sum + (it.count || it.qty || 1), 0)
 
                   if (newLog.length > 7) newLog = newLog.slice(-7)
-                  newLog.push(`🧪 [Auto-Potion] HP Potion [S]! (+1,000 HP, Sisa: ${sisa})`)
+                  newLog.push(`🧪 [Auto-Potion] HP Potion [S]! (+1,000 HP, Left: ${sisa})`)
 
                   set({
                     player: {
@@ -2511,7 +2509,7 @@ export const useGameStore = create(
                   const remainingPotions = Math.max(0, player.resources.potions - 1)
                   
                   if (newLog.length > 7) newLog = newLog.slice(-7)
-                  newLog.push(`🧪 [Auto-Potion] Menggunakan Potion! (+${healAmount} Shield HP, Sisa: ${remainingPotions})`)
+                  newLog.push(`🧪 [Auto-Potion] Potion used! (+${healAmount} Shield HP, Left: ${remainingPotions})`)
                   
                   set({
                     player: {
@@ -2548,7 +2546,7 @@ export const useGameStore = create(
                   .reduce((sum, it) => sum + (it.count || it.qty || 1), 0)
 
                 if (newLog.length > 7) newLog = newLog.slice(-7)
-                newLog.push(`🧪 [Auto-Potion] HP Potion [S]! (+1,000 HP, Sisa: ${sisa})`)
+                newLog.push(`🧪 [Auto-Potion] HP Potion [S]! (+1,000 HP, Left: ${sisa})`)
 
                 set({
                   player: {
@@ -2563,7 +2561,7 @@ export const useGameStore = create(
                 const remainingPotions = Math.max(0, player.resources.potions - 1)
                 
                 if (newLog.length > 7) newLog = newLog.slice(-7)
-                newLog.push(`🧪 [Auto-Potion] Menggunakan Potion! (+${healAmount} Shield HP, Sisa: ${remainingPotions})`)
+                newLog.push(`🧪 [Auto-Potion] Potion used! (+${healAmount} Shield HP, Left: ${remainingPotions})`)
                 
                 set({
                   player: {
@@ -2577,7 +2575,7 @@ export const useGameStore = create(
                 })
               } else {
                 if (newLog.length > 7) newLog = newLog.slice(-7)
-                newLog.push(`⚠️ HP Potion habis!`)
+                newLog.push(`⚠️ Out of HP Potions!`)
               }
             }
           }
@@ -2585,14 +2583,16 @@ export const useGameStore = create(
           if (nextPlayerHp <= 0) {
             newDeaths += 1
             nextRespawnTicks = 5
+            fx.dead = true
             if (newLog.length > 7) newLog = newLog.slice(-7)
-            newLog.push(`☠️ Pilot K.O. oleh ${mob.emoji} ${mob.name}! Rebooting... (5s)`)
+            newLog.push(`☠️ Pilot K.O. by ${mob.emoji} ${mob.name}! Rebooting... (5s)`)
           }
         }
 
         // 5. Enemy defeat or Critical Hit updates
         if (nextRespawnTicks === 0) {
           if (newEnemyHp <= 0) {
+            fx.kill = true
             if (newLog.length > 7) newLog = newLog.slice(-7)
             newLog.push(battle.isBoss ? `🏆 STAGE BOSS SLAIN! ${mob.emoji}` : `⚔️ Killed ${mob.emoji} ${mob.name}`)
 
@@ -2622,7 +2622,8 @@ export const useGameStore = create(
             playerHp: nextPlayerHp,
             playerFp: nextPlayerFp,
             deaths: newDeaths,
-            respawnTicks: nextRespawnTicks
+            respawnTicks: nextRespawnTicks,
+            fx
           } 
         })
       },
@@ -2703,11 +2704,11 @@ export const useGameStore = create(
               type: 'Inventory Overflow',
               sender: 'Trade Commissioner',
               subject: `Bag Overflow: ${item.name}`,
-              body: `Bag Anda penuh (${invSlots}/${invSlots}) saat menerima item dari grind session.\nItem ini telah dikirim ke Mailbox.`,
+              body: `Your bag was full (${invSlots}/${invSlots}) when you received an item from a grind session.\nThis item was sent to your Mailbox.`,
               item: finalItem,
               receivedAt: Date.now()
             })
-            dropLog += logString + ' (📬 Ke Mailbox)'
+            dropLog += logString + ' (📬 To Mailbox)'
           }
         }
 
@@ -2912,9 +2913,9 @@ export const useGameStore = create(
         if (levelUps > 0) finalLog.push(`🆙 LEVEL UP! LV.${newLevel} — Sector ${newSector}!`)
         ptLogs.forEach((l) => finalLog.push(`📈 ${l}`))
         if (activeFraction > 0) {
-          finalLog.push(`🎮 Active Mode: ${Math.round(activeFraction * 100)}% sesi ini | +${Math.round(activeFraction * 10)}% EXP, +${(activeFraction * 5).toFixed(1)}% Drop Rate`)
+          finalLog.push(`🎮 Active Mode: ${Math.round(activeFraction * 100)}% this session | +${Math.round(activeFraction * 10)}% EXP, +${(activeFraction * 5).toFixed(1)}% Drop Rate`)
         }
-        finalLog.push(`✅ Done! ${finalKills} kills | +${finalCrd.toLocaleString()} CRD | +${finalExp} Menit${deaths > 0 ? ` (Died ${deaths} times)` : ''}${dropLog}`)
+        finalLog.push(`✅ Done! ${finalKills} kills | +${finalCrd.toLocaleString()} CRD | +${finalExp} Min${deaths > 0 ? ` (Died ${deaths} times)` : ''}${dropLog}`)
 
         set((s) => ({
           timer: { ...s.timer, state: 'completed', secondsLeft: 0 },
@@ -3696,7 +3697,7 @@ export const useGameStore = create(
           const userJob = player.job ? player.job.toLowerCase() : ''
           const allowedForRace = allowedJobs[userRace] || []
           if (!allowedForRace.includes(userJob)) {
-            alert(`Hanya pilot dengan job kelas ARES/M.E.U./Oracle yang dapat menggunakan Ascension Arms!`)
+            alert(`Only pilots with an ARES/M.E.U./Oracle class job can use Ascension Arms!`)
             return
           }
         }
@@ -3789,7 +3790,7 @@ export const useGameStore = create(
 
         // Cape tidak bisa dijual ke NPC
         if (item.type === 'cape' || item.type === 'mantle') {
-          alert('🦸 Cape tidak dapat dijual ke NPC. Gunakan Auction House atau simpan.')
+          alert('🦸 Capes cannot be sold to NPCs. Use the Auction House or keep it.')
           return
         }
 
@@ -3803,7 +3804,7 @@ export const useGameStore = create(
         const rarityPrices = SELL_PRICES[item.rarity]
         const price = rarityPrices ? (rarityPrices[item.type] || 0) : 0
         if (price === 0) {
-          alert(`Item ini tidak dapat dijual ke NPC.`)
+          alert(`This item cannot be sold to NPCs.`)
           return
         }
 
@@ -3825,9 +3826,32 @@ export const useGameStore = create(
       buyFromNpc: (type) => {
         const { player } = get()
         const invSlots = player.inventorySlots || 100
-        if (player.inventory.length >= invSlots) {
-          alert(`Inventory penuh! Maksimal ${invSlots} slot. Kosongkan slot atau upgrade bag Anda.`)
+        // Mining Supplier goods: fixed price, same item every time (prices shown in NpcModal and the city ShopPanel)
+        const MINING_PRICE = {
+          tool_mining_pickaxe: 50000, tool_auto_mining: 150000,
+          pot_mining_battery_s: 25000, pot_mining_battery_m: 60000, pot_mining_battery_l: 150000
+        }
+        const supply = MINING_PRICE[type] ? itemsData.items.find(i => i.id === type) : null
+        const stacks = supply && isStackableItem(supply) && player.inventory.some(i => i.id === type && (i.count || i.qty || 1) < 99)
+        if (player.inventory.length >= invSlots && !stacks) {
+          alert(`Inventory is full! Maximum ${invSlots} slots. Free up a slot or upgrade your bag.`)
           return false
+        }
+        if (supply) {
+          const cost = MINING_PRICE[type]
+          if ((player.resources.crd || 0) < cost) {
+            alert(`Not enough CRD! Required: ${cost.toLocaleString()} CRD.`)
+            return false
+          }
+          set((s) => ({
+            player: {
+              ...s.player,
+              inventory: addToInventory(s.player.inventory, supply, 1),
+              resources: { ...s.player.resources, crd: (s.player.resources.crd || 0) - cost },
+              savedAt: Date.now()
+            }
+          }))
+          return true
         }
         // Base weapon price per Map (Sector)
         const NPC_BASE_WEAPON_PRICE = [125000, 225000, 450000, 900000, 1800000]
@@ -3840,11 +3864,11 @@ export const useGameStore = create(
         const sector = Math.min((player.sector || 1) - 1, 4)
         const baseWeapon = NPC_BASE_WEAPON_PRICE[sector]
         const mult = TYPE_MULT[type]
-        if (mult === undefined) { alert('Item ini tidak dijual di NPC.'); return false }
+        if (mult === undefined) { alert('This item is not sold by NPCs.'); return false }
         const price = Math.round(baseWeapon * mult)
 
         if ((player.resources.crd || 0) < price) {
-          alert(`CRD tidak cukup! Dibutuhkan ${price.toLocaleString()} CRD.`)
+          alert(`Not enough CRD! Required: ${price.toLocaleString()} CRD.`)
           return false
         }
 
@@ -3857,7 +3881,7 @@ export const useGameStore = create(
           if (allowedJobs && !allowedJobs.includes(player.job)) return false
           return true
         })
-        if (pool.length === 0) { alert('Stock habis untuk saat ini.'); return false }
+        if (pool.length === 0) { alert('Out of stock for now.'); return false }
         const item = pool[Math.floor(Math.random() * pool.length)]
         const newItem = { ...item, uid: Date.now() }
         set((s) => ({
@@ -3917,7 +3941,7 @@ export const useGameStore = create(
 
         // Healing consumables
         if (item.id === 'pot_hp' || (item.bonus && item.bonus.hp)) {
-            alert(`Berhasil memindahkan ${item.name} ke Quick Potion Slot! (+1 Quick Potion)`)
+            alert(`Moved ${item.name} to the Quick Potion Slot! (+1 Quick Potion)`)
             set({
                 player: {
                   ...player,
@@ -3932,7 +3956,7 @@ export const useGameStore = create(
             return
         }
         if (item.id === 'pot_fp') {
-            alert(`FP Potion [S] otomatis digunakan dari tas saat FP kritis selama pertarungan.`)
+            alert(`FP Potion [S] used automatically from your bag when FP was critical in combat.`)
             return
         }
 
@@ -4270,7 +4294,7 @@ export const useGameStore = create(
         const { player } = get()
         const item = player.equipment?.[slot]
         if (!item) {
-          alert('Tidak ada item terpasang di slot ini.')
+          alert('No item is equipped in this slot.')
           return { success: false, status: 'error' }
         }
 
@@ -4444,18 +4468,18 @@ export const useGameStore = create(
         if (userRace === 'arctron') {
           const owned = player.ownedSiegeKits || []
           if (!owned.includes(evoData.id)) {
-            alert(`Anda belum memiliki material/item Siege Kit untuk level ini! Beli terlebih dahulu di Parts Shop.`)
+            alert(`You do not have the Siege Kit material/item for this level yet! Buy it in the Parts Shop first.`)
             return false
           }
         } else {
           if (player.resources.crd < evoData.cost) {
-            alert('CRD tidak cukup!')
+            alert('Not enough CRD!')
             return false
           }
         }
 
         if (player.level < evoData.levelReq) {
-          alert(`Level ${evoData.levelReq} dibutuhkan!`)
+          alert(`Level ${evoData.levelReq} required!`)
           return false
         }
 
@@ -4466,7 +4490,7 @@ export const useGameStore = create(
         }
         const allowedForRace = allowedJobs[userRace] || []
         if (!allowedForRace.includes(userJob)) {
-          alert(`Hanya pilot dengan job kelas ${raceAresName === 'ARES' ? 'Technician' : raceAresName === 'M.E.U.' ? 'Engineer' : 'Oracle'} (dan lanjutannya) yang dapat merakit Ascension Arms!`)
+          alert(`Only pilots with a job in the ${raceAresName === 'ARES' ? 'Technician' : raceAresName === 'M.E.U.' ? 'Engineer' : 'Oracle'} line (and its promotions) can assemble Ascension Arms!`)
           return false
         }
 
@@ -4509,12 +4533,12 @@ export const useGameStore = create(
       buySiegeKit: (evoId, cost) => {
         const { player } = get()
         if (player.resources.crd < cost) {
-          alert('CRD tidak cukup!')
+          alert('Not enough CRD!')
           return false
         }
         const owned = player.ownedSiegeKits || []
         if (owned.includes(evoId)) {
-          alert('Anda sudah membeli Siege Kit ini!')
+          alert('You already bought this Siege Kit!')
           return false
         }
         set({

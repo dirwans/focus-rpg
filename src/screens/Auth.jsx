@@ -72,7 +72,7 @@ export default function Auth() {
       if (idToken) {
         await signInWithGoogle(idToken)
       } else {
-        alert("Gagal mengambil Google Token.")
+        alert("Could not get the Google Token.")
       }
     } catch (err) {
       console.error("Native Google login error:", err)
@@ -445,7 +445,7 @@ export default function Auth() {
             className="auth-lore-btn"
             onClick={() => setShowPrologue(true)}
           >
-            📖 BACA SEJARAH DUNIA (LORE PROLOGUE)
+            📖 READ THE WORLD HISTORY (LORE PROLOGUE)
           </button>
         </div>
 
@@ -471,7 +471,7 @@ export default function Auth() {
             ) : (
               <div ref={googleBtnRef} style={{ width: '100%', minHeight: 44 }} />
             )}
-            <div className="auth-divider"><span>atau</span></div>
+            <div className="auth-divider"><span>or</span></div>
           </div>
         )}
 
@@ -537,7 +537,7 @@ export default function Auth() {
         </form>
 
         <div className="auth-hint">
-          {mode === 'login' ? 'Belum punya akun? Pilih REGISTER' : 'Progress tersimpan di server — sync semua device'}
+          {mode === 'login' ? 'No account yet? Choose REGISTER' : 'Progress is saved on the server — synced across devices'}
         </div>
         </div>
       </div>

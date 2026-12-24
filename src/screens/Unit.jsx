@@ -168,7 +168,7 @@ export default function Unit() {
   const handlePromote = (jobId) => {
     const cost = PROMO_COSTS[tier + 1] || 0
     if (player.resources.crd < cost) {
-      alert(`CRD tidak cukup! Membutuhkan ${cost.toLocaleString()} CRD.`)
+      alert(`Not enough CRD! You need ${cost.toLocaleString()} CRD.`)
       return
     }
     reclassJob(jobId, cost)
@@ -177,7 +177,7 @@ export default function Unit() {
   const handleReclass = (jobId) => {
     if (jobId === player.job) return
     if (player.resources.crd < RECLASS_COST) {
-      alert(`CRD tidak cukup! Membutuhkan ${RECLASS_COST.toLocaleString()} CRD.`)
+      alert(`Not enough CRD! You need ${RECLASS_COST.toLocaleString()} CRD.`)
       return
     }
     reclassJob(jobId, RECLASS_COST)

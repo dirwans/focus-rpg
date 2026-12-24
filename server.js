@@ -91,7 +91,7 @@ function getSession(req) {
 }
 function requireSession(req, res) {
   const s = getSession(req)
-  if (!s) { res.status(401).json({ error: 'Sesi habis — login ulang' }); return null }
+  if (!s) { res.status(401).json({ error: 'Session expired — please log in again' }); return null }
   return s
 }
 loadSessions()
@@ -146,7 +146,7 @@ app.post('/api/market/sell', async (req, res) => {
   // Verify 10 listings limit
   const myListings = marketItems.filter(m => m.seller === s.username).length
   if (myListings >= 10) {
-    return res.status(400).json({ error: 'Maksimal listing Anda adalah 10 item!' })
+    return res.status(400).json({ error: 'You can have at most 10 listings!' })
   }
 
   // Verify user has the item
@@ -183,11 +183,11 @@ app.post('/api/market/cancel', async (req, res) => {
   const { marketId } = req.body ?? {}
 
   const mIdx = marketItems.findIndex(m => m.marketId === marketId)
-  if (mIdx === -1) return res.status(404).json({ error: 'Item tidak ditemukan di market' })
+  if (mIdx === -1) return res.status(404).json({ error: 'Item not found on the market' })
   const mItem = marketItems[mIdx]
 
   if (mItem.seller !== s.username) {
-    return res.status(403).json({ error: 'Bukan item milik Anda!' })
+    return res.status(403).json({ error: 'This item is not yours!' })
   }
 
   // Remove from market
@@ -212,7 +212,7 @@ app.post('/api/market/cancel', async (req, res) => {
     broadcast(s.username, sv, null)
     return res.json({ ok: true, game_state: sv })
   }
-  res.status(500).json({ error: 'Gagal membatalkan listing' })
+  res.status(500).json({ error: 'Could not cancel the listing' })
 })
 
 app.post('/api/market/buy', async (req, res) => {
@@ -238,7 +238,7 @@ app.post('/api/market/buy', async (req, res) => {
   buyerSv.resources.crd = buyerCrd
 
   if (buyerSv.resources.crd < mItem.price) {
-    return res.status(400).json({ error: 'CRD tidak cukup!' })
+    return res.status(400).json({ error: 'Not enough CRD!' })
   }
   
   // Subtract CRD, add item
@@ -270,7 +270,7 @@ app.post('/api/market/buy', async (req, res) => {
       type: 'Auction Sold',
       sender: 'Trade Commissioner',
       subject: `Item Sold: ${mItem.name}`,
-      body: `Item Anda "${mItem.name}" berhasil terjual seharga ${mItem.price.toLocaleString()} CRD.\nSetelah dipotong pajak transaksi 5% CRD, Anda menerima ${netCredits.toLocaleString()} CRD.`,
+      body: `Your item "${mItem.name}" was sold for ${mItem.price.toLocaleString()} CRD.\nAfter the 5% CRD transaction tax, you receive ${netCredits.toLocaleString()} CRD.`,
       crd: netCredits,
       receivedAt: Date.now()
     })
@@ -288,10 +288,10 @@ app.post('/api/mailbox/claim', async (req, res) => {
   const { mailId } = req.body ?? {}
 
   const sv = loadSave(s.username)
-  if (!sv || !sv.mailbox) return res.status(400).json({ error: 'Mailbox kosong' })
+  if (!sv || !sv.mailbox) return res.status(400).json({ error: 'Mailbox is empty' })
 
   const mIdx = sv.mailbox.findIndex(m => m.id === mailId)
-  if (mIdx === -1) return res.status(404).json({ error: 'Mail tidak ditemukan' })
+  if (mIdx === -1) return res.status(404).json({ error: 'Mail not found' })
   const mail = sv.mailbox[mIdx]
 
   // Claim logic
@@ -318,11 +318,11 @@ app.post('/api/mailbox/claim', async (req, res) => {
 // ── Auth endpoints ──────────────────────────────────────────────────────────
 app.post('/api/register', (req, res) => {
   const { username, password } = req.body ?? {}
-  if (!username || !password) return res.status(400).json({ error: 'Username & password wajib diisi' })
-  if (username.length < 3) return res.status(400).json({ error: 'Username minimal 3 karakter' })
-  if (password.length < 6) return res.status(400).json({ error: 'Password minimal 6 karakter' })
+  if (!username || !password) return res.status(400).json({ error: 'Username and password are required' })
+  if (username.length < 3) return res.status(400).json({ error: 'Username must be at least 3 characters' })
+  if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' })
   if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) {
-    return res.status(409).json({ error: 'Username sudah dipakai' })
+    return res.status(409).json({ error: 'Username is already taken' })
   }
   const salt = randomBytes(16).toString('hex')
   users.push({ username, passwordHash: hashPassword(password, salt), salt, createdAt: new Date().toISOString() })
@@ -367,7 +367,7 @@ app.post('/api/auth/google', async (req, res) => {
     res.json({ ok: true, token, username: user.username })
   } catch (e) {
     console.error('[google-auth] verify fail:', e.message)
-    res.status(401).json({ error: 'Google token tidak valid' })
+    res.status(401).json({ error: 'Invalid Google token' })
   }
 })
 
@@ -375,7 +375,7 @@ app.post('/api/login', (req, res) => {
   const { username, password } = req.body ?? {}
   const user = users.find(u => u.username.toLowerCase() === (username ?? '').toLowerCase())
   if (!user || !verifyPassword(password, user.salt, user.passwordHash)) {
-    return res.status(401).json({ error: 'Username atau password salah' })
+    return res.status(401).json({ error: 'Wrong username or password' })
   }
   const token = randomBytes(24).toString('hex')
   sessions.set(token, { username: user.username, expiresAt: Date.now() + SESSION_TTL_MS })
@@ -424,7 +424,7 @@ app.post('/api/save', async (req, res) => {
   const s = requireSession(req, res)
   if (!s) return
   const gameState = req.body?.game_state
-  if (!gameState) return res.status(400).json({ error: 'game_state wajib' })
+  if (!gameState) return res.status(400).json({ error: 'game_state is required' })
 
   // Guard: tolak save yang LEBIH LAMA dari yang tersimpan (cegah clobber lintas device)
   const current = loadSave(s.username)
@@ -931,7 +931,7 @@ function checkMarketExpirations() {
           type: 'Auction Return',
           sender: 'Trade Commissioner',
           subject: `Expired Listing: ${item.name}`,
-          body: `Listing Anda untuk "${item.name}" telah kedaluwarsa setelah 24 jam.\nItem telah dikembalikan ke Mailbox Anda.`,
+          body: `Your listing for "${item.name}" expired after 24 hours.\nThe item was returned to your Mailbox.`,
           item: returnedItem,
           receivedAt: Date.now()
         })
@@ -990,7 +990,7 @@ app.post('/api/chip-war/attack', (req, res) => {
     return res.status(400).json({ error: 'Race not set' })
   }
   if (towerId === sv.race) {
-    return res.status(403).json({ error: 'Tidak bisa menyerang Trinity Core milik bangsa sendiri' })
+    return res.status(403).json({ error: 'You cannot attack the Trinity Core of your own faction' })
   }
 
   // Calculate actual DPS based on saved stats
@@ -1408,7 +1408,7 @@ app.post('/api/audit/save_gear_coords', (req, res) => {
 app.post('/api/audit/submit', (req, res) => {
   const { pin, data, imageBase64, imageName } = req.body
   if (pin !== '12345') {
-    return res.status(401).json({ error: 'PIN Salah!' })
+    return res.status(401).json({ error: 'Wrong PIN!' })
   }
 
   let drafts = []
@@ -1439,18 +1439,18 @@ app.post('/api/audit/submit', (req, res) => {
   
   try {
     writeFileSync(AUDIT_DRAFTS_FILE, JSON.stringify(drafts, null, 2))
-    res.json({ ok: true, message: 'Berhasil disimpan ke ruang tunggu!' })
+    res.json({ ok: true, message: 'Saved to the waiting room!' })
   } catch (e) {
     console.error('[audit] data save fail', e)
-    res.status(500).json({ error: 'Gagal menyimpan data' })
+    res.status(500).json({ error: 'Could not save the data' })
   }
 })
 
 // ── Master Console Direct Endpoints (No-Code GM Tools) ──────────────────────
 app.post('/api/audit/upload_asset', (req, res) => {
   const { pin, imageBase64, imageName, subDir } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'PIN Salah!' })
-  if (!imageBase64 || !imageName) return res.status(400).json({ error: 'Gambar tidak valid!' })
+  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
+  if (!imageBase64 || !imageName) return res.status(400).json({ error: 'Invalid image!' })
 
   try {
     const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '')
@@ -1470,16 +1470,16 @@ app.post('/api/audit/upload_asset', (req, res) => {
     } catch {}
 
     const webPath = `/assets/${safeSubDir ? safeSubDir + '/' : ''}${filename}`
-    res.json({ ok: true, path: webPath, message: 'Aset berhasil diupload!' })
+    res.json({ ok: true, path: webPath, message: 'Asset uploaded!' })
   } catch (e) {
     console.error('[audit] upload_asset fail', e)
-    res.status(500).json({ error: 'Gagal upload gambar ke server' })
+    res.status(500).json({ error: 'Could not upload the image to the server' })
   }
 })
 
 app.post('/api/audit/save_monster', (req, res) => {
   const { pin, sectorIndex, isDungeon, isBoss, monsterData } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'PIN Salah!' })
+  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
 
   try {
     const enemiesPath = join(__dirname, 'src', 'data', 'enemies.json')
@@ -1487,7 +1487,7 @@ app.post('/api/audit/save_monster', (req, res) => {
     const listKey = isDungeon ? 'dungeons' : 'sectors'
     const targetSector = enemies[listKey] && enemies[listKey][sectorIndex]
 
-    if (!targetSector) return res.status(404).json({ error: 'Sector tidak ditemukan!' })
+    if (!targetSector) return res.status(404).json({ error: 'Sector not found!' })
 
     if (isBoss) {
       targetSector.boss = { ...targetSector.boss, ...monsterData }
@@ -1503,17 +1503,17 @@ app.post('/api/audit/save_monster', (req, res) => {
     }
 
     writeFileSync(enemiesPath, JSON.stringify(enemies, null, 2))
-    res.json({ ok: true, message: 'Candidate Monster berhasil disinkronkan ke enemies.json!' })
+    res.json({ ok: true, message: 'Candidate Monster synced to enemies.json!' })
   } catch (e) {
     console.error('[audit] save_monster fail', e)
-    res.status(500).json({ error: 'Gagal menyimpan monster' })
+    res.status(500).json({ error: 'Could not save the monster' })
   }
 })
 
 
 app.post('/api/audit/save_item_direct', (req, res) => {
   const { pin, category, subCategory, itemData } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'PIN Salah!' })
+  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
 
   try {
     const SRC_DATA_DIR = join(__dirname, 'src', 'data')
@@ -1545,7 +1545,7 @@ app.post('/api/audit/save_item_direct', (req, res) => {
     }
     else if (category === 'races') targetFile = join(SRC_DATA_DIR, 'races.json')
     else if (category === 'jobs') targetFile = join(SRC_DATA_DIR, 'jobs.json')
-    else return res.status(400).json({ error: 'Kategori tidak valid' })
+    else return res.status(400).json({ error: 'Invalid category' })
 
     const fileContent = JSON.parse(readFileSync(targetFile, 'utf8'))
 
@@ -1613,16 +1613,16 @@ app.post('/api/audit/save_item_direct', (req, res) => {
     }
 
     writeFileSync(targetFile, JSON.stringify(fileContent, null, 2))
-    res.json({ ok: true, message: 'Balancing stat berhasil disimpan langsung ke database!' })
+    res.json({ ok: true, message: 'Balancing stats saved directly to the database!' })
   } catch (e) {
     console.error('[audit] save_item_direct fail', e)
-    res.status(500).json({ error: 'Gagal update database langsung' })
+    res.status(500).json({ error: 'Could not update the database directly' })
   }
 })
 
 app.post('/api/audit/save_recipe', (req, res) => {
   const { pin, recipeData } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'PIN Salah!' })
+  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
 
   try {
     const recipesPath = join(__dirname, 'src', 'data', 'recipes.json')
@@ -1634,10 +1634,10 @@ app.post('/api/audit/save_recipe', (req, res) => {
     else recipes.push({ ...recipeData, id: recipeData.id || `recipe_${Date.now()}`, updatedAt: new Date().toISOString() })
 
     writeFileSync(recipesPath, JSON.stringify(recipes, null, 2))
-    res.json({ ok: true, message: 'Resep tersimpan & sinkron <=> ke Database & Guides!' })
+    res.json({ ok: true, message: 'Recipe saved & synced <=> with Database & Guides!' })
   } catch (e) {
     console.error('[audit] save_recipe fail', e)
-    res.status(500).json({ error: 'Gagal menyimpan resep' })
+    res.status(500).json({ error: 'Could not save the recipe' })
   }
 })
 
@@ -1650,21 +1650,21 @@ app.post('/api/audit/delete_recipe', (req, res) => {
     
     const newRecipes = recipes.filter(r => r.id !== id)
     writeFileSync(recipesPath, JSON.stringify(newRecipes, null, 2))
-    res.json({ ok: true, message: 'Resep berhasil dihapus!' })
+    res.json({ ok: true, message: 'Recipe deleted!' })
   } catch (e) {
     console.error('[audit] delete_recipe fail', e)
-    res.status(500).json({ error: 'Gagal menghapus resep' })
+    res.status(500).json({ error: 'Could not delete the recipe' })
   }
 })
 
 app.post('/api/audit/publish_draft', (req, res) => {
   const { pin, draftId } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'PIN Salah!' })
+  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
 
   try {
     let drafts = JSON.parse(readFileSync(AUDIT_DRAFTS_FILE, 'utf8'))
     const draftIdx = drafts.findIndex(d => d.id === draftId)
-    if (draftIdx < 0) return res.status(404).json({ error: 'Draft tidak ditemukan!' })
+    if (draftIdx < 0) return res.status(404).json({ error: 'Draft not found!' })
 
     const draft = drafts[draftIdx]
     const dData = draft.data
@@ -1754,16 +1754,16 @@ app.post('/api/audit/publish_draft', (req, res) => {
 
     drafts.splice(draftIdx, 1)
     writeFileSync(AUDIT_DRAFTS_FILE, JSON.stringify(drafts, null, 2))
-    res.json({ ok: true, message: 'Draft berhasil di-publish & di-apply ke Live Database!' })
+    res.json({ ok: true, message: 'Draft published & applied to the Live Database!' })
   } catch (e) {
     console.error('[audit] publish_draft fail', e)
-    res.status(500).json({ error: 'Gagal publish draft' })
+    res.status(500).json({ error: 'Could not publish the draft' })
   }
 })
 
 app.post('/api/audit/delete_draft', (req, res) => {
   const { pin, draftId } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'PIN Salah!' })
+  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
 
   try {
     let drafts = JSON.parse(readFileSync(AUDIT_DRAFTS_FILE, 'utf8'))
@@ -1771,13 +1771,13 @@ app.post('/api/audit/delete_draft', (req, res) => {
     writeFileSync(AUDIT_DRAFTS_FILE, JSON.stringify(drafts, null, 2))
     res.json({ ok: true })
   } catch (e) {
-    res.status(500).json({ error: 'Gagal menghapus draft' })
+    res.status(500).json({ error: 'Could not delete the draft' })
   }
 })
 
 // ── Excel Template Download ───────────────────────────────────────────────────
 app.get('/api/audit/excel_template', (req, res) => {
-  if (req.query.pin !== '12345') return res.status(401).json({ error: 'PIN Salah!' })
+  if (req.query.pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
   try {
     const SRC_DATA_DIR = join(__dirname, 'src', 'data')
     const readJson = (f) => { try { return JSON.parse(readFileSync(join(SRC_DATA_DIR, f), 'utf8')) } catch { return null } }
@@ -1893,15 +1893,15 @@ app.get('/api/audit/excel_template', (req, res) => {
     res.send(buf)
   } catch (e) {
     console.error('[audit] excel_template fail', e)
-    res.status(500).json({ error: 'Gagal generate template' })
+    res.status(500).json({ error: 'Could not generate the template' })
   }
 })
 
 // ── Excel Import ──────────────────────────────────────────────────────────────
 app.post('/api/audit/import_excel', (req, res) => {
   const { pin, fileBase64 } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'PIN Salah!' })
-  if (!fileBase64) return res.status(400).json({ error: 'File tidak valid!' })
+  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
+  if (!fileBase64) return res.status(400).json({ error: 'Invalid file!' })
 
   try {
     const SRC_DATA_DIR = join(__dirname, 'src', 'data')
@@ -2054,7 +2054,7 @@ app.post('/api/audit/import_excel', (req, res) => {
     res.json({ ok: true, report })
   } catch (e) {
     console.error('[audit] import_excel fail', e)
-    res.status(500).json({ error: `Import gagal: ${e.message}` })
+    res.status(500).json({ error: `Import failed: ${e.message}` })
   }
 })
 

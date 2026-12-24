@@ -105,7 +105,7 @@ export default function Battle() {
     try {
       const res = await apiChipWarAttack(towerId, attackPower)
       if (res.warEnded) {
-        setChipLog([`🏆 Trinity Core ${towerId.toUpperCase()} hancur! ${res.winnerRace.toUpperCase()} memenangkan Core War!`])
+        setChipLog([`🏆 Trinity Core ${towerId.toUpperCase()} destroyed! ${res.winnerRace.toUpperCase()} wins the Core War!`])
         useGameStore.getState().setWinnerRace(res.winnerRace)
         await loadChipWar()
       } else {
@@ -342,7 +342,7 @@ export default function Battle() {
                     <div style={{ display: 'flex', gap: 6, position: 'relative', zIndex: 1 }}>
                       {tower.race === player.race ? (
                         <div style={{ ...styles.chipAttackBtn, background: 'rgba(34,197,94,0.1)', borderColor: 'rgba(34,197,94,0.3)', color: '#22c55e', textAlign: 'center', cursor: 'default' }}>
-                          🛡️ TOWER TERLINDUNGI (Ras Sendiri)
+                          🛡️ TOWER PROTECTED (Own Faction)
                         </div>
                       ) : (
                         <>

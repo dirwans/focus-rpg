@@ -99,7 +99,7 @@ export default function AuditorRoom() {
         setXlsxStatus({ ok: true, report: data.report })
         fetchData()
       } else {
-        setXlsxStatus({ error: data.error || 'Import gagal' })
+        setXlsxStatus({ error: data.error || 'Import failed' })
       }
     } catch (err) {
       setXlsxStatus({ error: err.message })
@@ -189,7 +189,7 @@ export default function AuditorRoom() {
   }
 
   const handleSaveRecipe = async () => {
-    if (!targetItem) return alert("Pilih Target Item dulu di kotak kanan atas!");
+    if (!targetItem) return alert("Choose a Target Item in the top right box first!");
     
 
     const recPayload = {
@@ -225,7 +225,7 @@ export default function AuditorRoom() {
   const [activeDefStr, setActiveDefStr] = useState('{}')
 
   const handleLogout = () => {
-    if (!confirm('Keluar dari Ruang Auditor?')) return
+    if (!confirm('Leave the Auditor Room?')) return
     localStorage.removeItem('audit_pin')
     localStorage.removeItem('audit_logged_in')
     setLoggedIn(false)
@@ -240,7 +240,7 @@ export default function AuditorRoom() {
       setLoggedIn(true)
       fetchData()
     } else {
-      alert('PIN Salah, Tuan Muda!')
+      alert('Wrong PIN, Young Master!')
     }
   }
 
@@ -805,7 +805,7 @@ export default function AuditorRoom() {
       updateActiveArray(newArr)
       setShowDefModal(false)
     } catch (err) {
-      alert('JSON tidak valid!')
+      alert('Invalid JSON!')
     }
   }
 
@@ -843,15 +843,15 @@ export default function AuditorRoom() {
       })
 
       if (res.ok) {
-        alert('Sukses tersimpan di Ruang Tunggu!')
+        alert('Saved to the Waiting Room!')
         const newArr = [...arr]
         newArr[index]._isDirty = false
         updateActiveArray(newArr)
       } else {
-        alert('Gagal menyimpan!')
+        alert('Could not save!')
       }
     } catch (err) {
-      alert('Terjadi kesalahan jaringan!')
+      alert('A network error occurred!')
     }
     setLoading(false)
   }
@@ -859,13 +859,13 @@ export default function AuditorRoom() {
   const handleSaveLiveDirect = async (index) => {
     const arr = getActiveArray()
     const item = arr[index]
-    if (!confirm(`SINKRONISASI LIVE: Ubah ${item.name || item.id} langsung ke database utama?`)) return
+    if (!confirm(`LIVE SYNC: Change ${item.name || item.id} directly in the main database?`)) return
 
     setLoading(true)
     try {
       if (tab === 'enemies') {
         if (item._sectorIndex === undefined) {
-          alert('Hanya musuh pada Sector/Dungeon yang bisa diupdate langsung!')
+          alert('Only enemies in a Sector/Dungeon can be updated directly!')
           setLoading(false)
           return
         }
@@ -884,12 +884,12 @@ export default function AuditorRoom() {
           })
         })
         if (res.ok) {
-          alert('✅ Sukses disinkronkan langsung ke live enemies.json!')
+          alert('✅ Synced directly to live enemies.json!')
           const newArr = [...arr]
           newArr[index]._isDirty = false
           updateActiveArray(newArr)
         } else {
-          alert('Gagal update live monster!')
+          alert('Could not update the live monster!')
         }
       } else {
         const cleanData = { ...item }
@@ -906,22 +906,22 @@ export default function AuditorRoom() {
           })
         })
         if (res.ok) {
-          alert(`✅ Sukses disinkronkan langsung ke live ${tab === 'gears' ? subTab + '.json' : tab + '.json'}!`)
+          alert(`✅ Synced directly to live ${tab === 'gears' ? subTab + '.json' : tab + '.json'}!`)
           const newArr = [...arr]
           newArr[index]._isDirty = false
           updateActiveArray(newArr)
         } else {
-          alert('Gagal update live item!')
+          alert('Could not update the live item!')
         }
       }
     } catch {
-      alert('Terjadi kesalahan jaringan!')
+      alert('A network error occurred!')
     }
     setLoading(false)
   }
 
   const handleSaveNewCandidateMonster = async () => {
-    if (!newMonster.name) return alert('Nama monster wajib diisi!')
+    if (!newMonster.name) return alert('Monster name is required!')
     setLoading(true)
     try {
       const res = await fetch('/api/audit/save_monster', {
@@ -948,20 +948,20 @@ export default function AuditorRoom() {
         })
       })
       if (res.ok) {
-        alert('✅ Candidate Monster berhasil disinkronkan ke database!')
+        alert('✅ Candidate Monster synced to the database!')
         setShowAddMonsterModal(false)
         fetchData()
       } else {
-        alert('Gagal menyimpan candidate monster!')
+        alert('Could not save the candidate monster!')
       }
     } catch {
-      alert('Kesalahan jaringan!')
+      alert('Network error!')
     }
     setLoading(false)
   }
 
   const handleUploadAssetStudio = async () => {
-    if (!uploadAssetData.preview || !uploadAssetData.imageName) return alert('Pilih gambar dulu!')
+    if (!uploadAssetData.preview || !uploadAssetData.imageName) return alert('Choose an image first!')
     setLoading(true)
     try {
       const res = await fetch('/api/audit/upload_asset', {
@@ -976,21 +976,21 @@ export default function AuditorRoom() {
       })
       const r = await res.json()
       if (res.ok && r.ok) {
-        alert(`✅ Sprite berhasil diupload ke: ${r.path}`)
+        alert(`✅ Sprite uploaded to: ${r.path}`)
         if (showAddMonsterModal) setNewMonster(p => ({ ...p, image: r.path }))
         setShowUploadAssetModal(false)
         setUploadAssetData({ subDir: '', imageName: '', preview: null, base64: null })
       } else {
-        alert('Gagal upload sprite!')
+        alert('Could not upload the sprite!')
       }
     } catch {
-      alert('Kesalahan jaringan!')
+      alert('Network error!')
     }
     setLoading(false)
   }
 
   const handlePublishDraft = async (draftId) => {
-    if (!confirm('Publish draft ini ke live database?')) return
+    if (!confirm('Publish this draft to the live database?')) return
     setLoading(true)
     try {
       const res = await fetch('/api/audit/publish_draft', {
@@ -999,15 +999,15 @@ export default function AuditorRoom() {
         body: JSON.stringify({ pin, draftId })
       })
       if (res.ok) {
-        alert('✅ Draft berhasil dipublish!')
+        alert('✅ Draft published!')
         fetchData()
-      } else alert('Gagal publish draft')
-    } catch { alert('Kesalahan jaringan') }
+      } else alert('Could not publish the draft')
+    } catch { alert('Network error') }
     setLoading(false)
   }
 
   const handleDeleteDraft = async (draftId) => {
-    if (!confirm('Hapus draft ini?')) return
+    if (!confirm('Delete this draft?')) return
     setLoading(true)
     try {
       await fetch('/api/audit/delete_draft', {
@@ -1024,17 +1024,17 @@ export default function AuditorRoom() {
     return (
       <div style={styles.overlay}>
         <div className="glass-panel cyber-panel" style={{...styles.modal, justifyContent: 'center', alignItems: 'center'}}>
-          <h1 style={{ fontSize: '24px', marginBottom: '20px', color: '#00e5ff' }}>🔐 Ruang Auditor</h1>
+          <h1 style={{ fontSize: '24px', marginBottom: '20px', color: '#00e5ff' }}>🔐 Auditor Room</h1>
           <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', width: '80%', maxWidth: '300px' }}>
             <input 
               type="password" 
-              placeholder="Masukkan PIN..." 
+              placeholder="Enter PIN..." 
               value={pin}
               onChange={(e) => setPin(e.target.value)}
               style={{ padding: '15px', fontSize: '20px', borderRadius: '8px', border: '1px solid #00e5ff', backgroundColor: 'rgba(0,229,255,0.1)', color: '#fff', marginBottom: '15px', textAlign: 'center' }}
             />
             <button type="submit" style={{ padding: '15px 30px', fontSize: '18px', backgroundColor: '#00e5ff', color: '#040915', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>
-              Masuk
+              Enter
             </button>
           </form>
         </div>
@@ -1110,7 +1110,7 @@ export default function AuditorRoom() {
         <div style={{ padding: '10px 20px', display: 'flex', flexWrap: 'wrap', gap: '15px', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.2)' }}>
           <input 
             type="text" 
-            placeholder="Cari berdasarkan nama/ID..." 
+            placeholder="Search by name/ID..." 
             value={searchTerm}
             onChange={(e) => {setSearchTerm(e.target.value); setPage(0)}}
             style={{ padding: '10px', flex: '1 1 250px', minWidth: '200px', backgroundColor: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid #00e5ff', borderRadius: '4px' }}
@@ -1119,7 +1119,7 @@ export default function AuditorRoom() {
             <span style={{ color: '#00e5ff', fontSize: '14px', whiteSpace: 'nowrap' }}>Total: {filteredData.length} baris</span>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
               <button disabled={page === 0} onClick={() => setPage(page - 1)} style={{ padding: '8px 12px', background: page === 0 ? '#333' : '#00e5ff', color: '#040915', border: 'none', borderRadius: '4px', cursor: page === 0 ? 'not-allowed' : 'pointer', fontWeight: 'bold' }}>Prev</button>
-              <span style={{ color: '#fff', fontSize: '13px', whiteSpace: 'nowrap' }}>Halaman {page + 1} / {totalPages || 1}</span>
+              <span style={{ color: '#fff', fontSize: '13px', whiteSpace: 'nowrap' }}>Page {page + 1} / {totalPages || 1}</span>
               <button disabled={page >= totalPages - 1} onClick={() => setPage(page + 1)} style={{ padding: '8px 12px', background: page >= totalPages - 1 ? '#333' : '#00e5ff', color: '#040915', border: 'none', borderRadius: '4px', cursor: page >= totalPages - 1 ? 'not-allowed' : 'pointer', fontWeight: 'bold' }}>Next</button>
             </div>
           </div>
@@ -1167,17 +1167,17 @@ export default function AuditorRoom() {
                           </div>
 
                           <div style={{ marginTop: '16px', borderTop: '1px solid #2a3a5a', paddingTop: '14px' }}>
-                              <div className="simulator-title" style={{ fontSize: '10px', color: '#aaa', marginBottom: '8px', letterSpacing: '0.5px' }}>PILIH KATEGORI BARANG</div>
+                              <div className="simulator-title" style={{ fontSize: '10px', color: '#aaa', marginBottom: '8px', letterSpacing: '0.5px' }}>CHOOSE ITEM CATEGORY</div>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                   {[
                                       { val: 'materials', label: tab === 'enhance' ? '🔮 Enhance Materials' : '🔮 Crafting Materials' },
-                                      { val: 'weapons', label: '⚔️ Weapons (Senjata)' },
-                                      { val: 'shields', label: '🛡️ Shields (Tameng)' },
+                                      { val: 'weapons', label: '⚔️ Weapons' },
+                                      { val: 'shields', label: '🛡️ Shields' },
                                       { val: 'helmet', label: '🪖 Helmet (Helm)' },
-                                      { val: 'armor', label: '🦺 Armor (Baju Besi)' },
-                                      { val: 'pants', label: '👖 Pants (Celana)' },
+                                      { val: 'armor', label: '🦺 Armor' },
+                                      { val: 'pants', label: '👖 Pants' },
                                       { val: 'gloves', label: '🧤 Gloves (Sarung)' },
-                                      { val: 'boots', label: '👢 Boots (Sepatu)' },
+                                      { val: 'boots', label: '👢 Boots' },
                                       { val: 'accessories', label: '💍 Accessories' }
                                   ].map(cat => (
                                       <button key={cat.val} onClick={() => {
@@ -1215,7 +1215,7 @@ export default function AuditorRoom() {
                               <img src="/assets/celestra_specialist_portrait.png" style={{ width: '32px', height: '32px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #00e5ff' }} />
                               <div>
                                   <div className="simulator-title" style={{ color: '#fff', fontSize: '14px', fontWeight: 'bold' }}>{tab === 'enhance' ? 'Database Enhance Editor' : 'Database Craft Editor'}</div>
-                                  <div style={{ color: '#aaa', fontSize: '11px' }}>{tab === 'enhance' ? 'Pilih bahan & equipment yang akan di-enhance.' : 'Pilih bahan crafting & resep equipment.'}</div>
+                                  <div style={{ color: '#aaa', fontSize: '11px' }}>{tab === 'enhance' ? 'Choose the materials & equipment to enhance.' : 'Choose the crafting materials & equipment recipe.'}</div>
                               </div>
                           </div>
                           <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1 }}>
@@ -1256,11 +1256,11 @@ export default function AuditorRoom() {
 
                                                   if (activeSlotIndex !== null) {
                                                       if (tab === 'crafting' && isArcaniteOrSpecial) {
-                                                          alert('❌ Arcanites & Specials hanya boleh digunakan untuk Enhancement!');
+                                                          alert('❌ Arcanites & Specials can only be used for Enhancement!');
                                                           return;
                                                       }
                                                       if (tab === 'enhance' && isOreOrShardOrCore) {
-                                                            alert('❌ Ores, Shards, & Cores hanya boleh digunakan untuk Crafting!');
+                                                            alert('❌ Ores, Shards, & Cores can only be used for Crafting!');
                                                             return;
                                                         }
                                                          const currentIdLower = typeof idLower !== 'undefined' ? idLower : dragIdLower;
@@ -1270,7 +1270,7 @@ export default function AuditorRoom() {
                                                          const isTargetShardCheck = targetItem && (targetItem.id || '').toLowerCase().includes('shard');
                                                          
                                                          if (tab === 'crafting' && isStrictOreCheck && !isTargetShardCheck) {
-                                                             alert('❌ Ores HANYA boleh digunakan sebagai material untuk membuat Shard!');
+                                                             alert('❌ Ores can ONLY be used as material for making Shards!');
                                                              return;
                                                          }
 
@@ -1280,7 +1280,7 @@ export default function AuditorRoom() {
                                                           const targetIdLower = (targetItem.id || '').toLowerCase();
                                                           const targetGrade = targetIdLower.split('_').pop();
                                                           if (!idLower.includes('ore') || !idLower.includes(targetGrade)) {
-                                                              alert(`❌ Slot utama (Slot 1) wajib diisi Ore dengan grade ${targetGrade.toUpperCase()}!`);
+                                                              alert(`❌ The main slot (Slot 1) must hold an Ore of grade ${targetGrade.toUpperCase()}!`);
                                                               return;
                                                           }
                                                       }
@@ -1305,7 +1305,7 @@ export default function AuditorRoom() {
                                                            const isEquipment = ['weapon', 'shield', 'helmet', 'armor', 'pants', 'gloves', 'boots', 'accessories', 'ring', 'amulet'].some(t => typeLower.includes(t)) || 
                                                                                idLower.startsWith('wpn_') || idLower.startsWith('shd_') || idLower.startsWith('arm_') || idLower.startsWith('set_') || idLower.startsWith('rng_') || idLower.startsWith('amu_') || idLower.startsWith('gw_') || idLower.startsWith('meu_') || idLower.startsWith('ares_') || idLower.startsWith('spirit_');
                                                            if (!isEquipment) {
-                                                               alert('❌ Hanya equipment (Senjata, Tameng, Armor, Aksesoris) yang bisa di-enhance!');
+                                                               alert('❌ Only equipment (Weapons, Shields, Armor, Accessories) can be enhanced!');
                                                                return;
                                                            }
                                                       } else if (tab === 'crafting') {
@@ -1408,7 +1408,7 @@ export default function AuditorRoom() {
                                                    const isEquipment = ['weapon', 'shield', 'helmet', 'armor', 'pants', 'gloves', 'boots', 'accessories', 'ring', 'amulet'].some(t => typeLower.includes(t)) || 
                                                                        dragIdLower.startsWith('wpn_') || dragIdLower.startsWith('shd_') || dragIdLower.startsWith('arm_') || dragIdLower.startsWith('set_') || dragIdLower.startsWith('rng_') || dragIdLower.startsWith('amu_') || dragIdLower.startsWith('gw_') || dragIdLower.startsWith('meu_') || dragIdLower.startsWith('ares_') || dragIdLower.startsWith('spirit_');
                                                    if (!isEquipment) {
-                                                       alert('❌ Hanya equipment (Senjata, Tameng, Armor, Aksesoris) yang bisa di-enhance!');
+                                                       alert('❌ Only equipment (Weapons, Shields, Armor, Accessories) can be enhanced!');
                                                        return;
                                                    }
                                               } else if (tab === 'crafting') {
@@ -1425,7 +1425,7 @@ export default function AuditorRoom() {
                                       {targetItem ? (targetItem._imagePreview ? <img src={targetItem._imagePreview} style={{ width: '95%', height: '95%', objectFit: 'contain', filter: 'drop-shadow(0 0 6px rgba(255, 255, 255, 0.85)) brightness(1.35)' }} /> : 'X') : <span style={{color: '#444', fontSize: '20px'}}>?</span>}
                                   </div>
                                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                                      <div className="simulator-title" style={{ fontSize: '10px', color: '#00e5ff', textTransform: 'uppercase', fontWeight: 'bold' }}>{tab === 'enhance' ? 'Target Item (To Enhance)' : 'Target Item (Hasil)'}</div>
+                                      <div className="simulator-title" style={{ fontSize: '10px', color: '#00e5ff', textTransform: 'uppercase', fontWeight: 'bold' }}>{tab === 'enhance' ? 'Target Item (To Enhance)' : 'Target Item (Result)'}</div>
                                       {targetItem ? (
                                         <>
                                           <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
@@ -1449,7 +1449,7 @@ export default function AuditorRoom() {
                                           </div>
                                         </>
                                       ) : (
-                                        <div style={{ color: '#555', fontSize: '13px', marginTop: 2 }}>Pilih dari Database</div>
+                                        <div style={{ color: '#555', fontSize: '13px', marginTop: 2 }}>Choose from Database</div>
                                       )}
                                   </div>
                               </div>
@@ -1473,11 +1473,11 @@ export default function AuditorRoom() {
                                                        const isOreOrShardOrCore = dragIdLower.includes('ore') || dragIdLower.includes('shard') || dragIdLower.includes('core') || dragNameLower.includes('ore') || dragNameLower.includes('shard') || dragNameLower.includes('core');
 
                                                        if (tab === 'crafting' && isArcaniteOrSpecial) {
-                                                           alert('❌ Arcanites & Specials hanya boleh digunakan untuk Enhancement!');
+                                                           alert('❌ Arcanites & Specials can only be used for Enhancement!');
                                                            return;
                                                        }
                                                        if (tab === 'enhance' && isOreOrShardOrCore) {
-                                                            alert('❌ Ores, Shards, & Cores hanya boleh digunakan untuk Crafting!');
+                                                            alert('❌ Ores, Shards, & Cores can only be used for Crafting!');
                                                             return;
                                                         }
                                                          const currentIdLower = typeof idLower !== 'undefined' ? idLower : dragIdLower;
@@ -1487,7 +1487,7 @@ export default function AuditorRoom() {
                                                          const isTargetShardCheck = targetItem && (targetItem.id || '').toLowerCase().includes('shard');
                                                          
                                                          if (tab === 'crafting' && isStrictOreCheck && !isTargetShardCheck) {
-                                                             alert('❌ Ores HANYA boleh digunakan sebagai material untuk membuat Shard!');
+                                                             alert('❌ Ores can ONLY be used as material for making Shards!');
                                                              return;
                                                          }
 
@@ -1497,7 +1497,7 @@ export default function AuditorRoom() {
                                                            const targetIdLower = (targetItem.id || '').toLowerCase();
                                                            const targetGrade = targetIdLower.split('_').pop();
                                                            if (!dragIdLower.includes('ore') || !dragIdLower.includes(targetGrade)) {
-                                                               alert(`❌ Slot utama (Slot 1) wajib diisi Ore dengan grade ${targetGrade.toUpperCase()}!`);
+                                                               alert(`❌ The main slot (Slot 1) must hold an Ore of grade ${targetGrade.toUpperCase()}!`);
                                                                return;
                                                            }
                                                        }
@@ -1620,7 +1620,7 @@ export default function AuditorRoom() {
 
                               <div>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                                      <div className="simulator-title" style={{ fontSize: '10px', color: '#aaa', textTransform: 'uppercase' }}>Set Peluang (%)</div>
+                                      <div className="simulator-title" style={{ fontSize: '10px', color: '#aaa', textTransform: 'uppercase' }}>Set Chance (%)</div>
                                       <button onClick={() => setChances({ success: '65', destroy: '20', great: '10', bonus: '5' })} className="simulator-title" style={{ background: '#18283c', border: '1px solid #00e5ff', color: '#00e5ff', padding: '2px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '10px', fontWeight: 'bold', transition: 'all 0.2s' }}>Reset Defaults</button>
                                   </div>
                                   <div style={{ background: '#0c1018', border: '1px solid #2a3a5a', borderRadius: '6px', overflow: 'hidden' }}>
@@ -1694,7 +1694,7 @@ export default function AuditorRoom() {
                   <div className="simulator-col-4">
                       <div style={{ border: '1px solid #2a3a5a', background: '#121622', borderRadius: '6px', height: '100%', display: 'flex', flexDirection: 'column' }}>
                           <div className="simulator-title" style={{ padding: '12px', borderBottom: '1px solid #2a3a5a', background: '#181e2e', color: '#fff', fontSize: '13px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <span>📝 LOGS & RESEP DB</span>
+                              <span>📝 LOGS & RECIPE DB</span>
                           </div>
                           <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', flex: 1, gap: '14px', overflowHidden: true }}>
                               
@@ -1702,7 +1702,7 @@ export default function AuditorRoom() {
                                   <div className="simulator-title" style={{ fontSize: '12px', color: '#00ff88', marginBottom: '6px', letterSpacing: '0.5px' }}>⚡ DRAFT RECIPE CRAFTING</div>
                                   <div className="no-scrollbar" style={{ background: '#0a0e16', border: '1px solid #1a2c3a', borderRadius: '4px', padding: '10px', maxHeight: '180px', overflowY: 'auto' }}>
                                       {craftDrafts.length === 0 ? (
-                                          <div style={{ color: '#666', fontSize: '12px', fontStyle: 'italic' }}>Belum ada draft resep di sesi ini.</div>
+                                          <div style={{ color: '#666', fontSize: '12px', fontStyle: 'italic' }}>No recipe drafts in this session yet.</div>
                                       ) : (
                                           craftDrafts.map((draft, idx) => (
                                               <div key={idx} style={{ marginBottom: '8px', padding: '8px', background: '#121622', border: '1px solid #2a3a5a', borderRadius: '4px' }}>
@@ -1740,10 +1740,10 @@ export default function AuditorRoom() {
                                                                   fetchData();
                                                               } else {
                                                                   const dt = await res.json();
-                                                                  alert(dt.error || 'Gagal publish resep.');
+                                                                  alert(dt.error || 'Could not publish the recipe.');
                                                               }
                                                           } catch (e) {
-                                                              alert("Gagal publish resep.");
+                                                              alert("Could not publish the recipe.");
                                                           }
                                                       }} style={{ flex: 1, padding: '4px', background: '#00ff88', color: '#000', border: 'none', borderRadius: '3px', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' }}>Publish</button>
                                                   </div>
@@ -1755,12 +1755,12 @@ export default function AuditorRoom() {
 
                               <div style={{ borderTop: '1px solid #2a3a5a', paddingTop: '12px', display: 'flex', flexDirection: 'column', flex: 1 }}>
                                   <div className="simulator-title" style={{ fontSize: '10px', color: '#00e5ff', marginBottom: '8px', letterSpacing: '0.5px', display: 'flex', justifyContent: 'space-between' }}>
-                                      <span>📁 TERDAFTAR DI LIVE DB</span>
+                                      <span>📁 LISTED IN LIVE DB</span>
                                       <span>({allData.recipes?.filter(r => tab === 'enhance' ? (r.category === 'enhance' || r.isEnhancement) : (r.category !== 'enhance' && !r.isEnhancement)).length || 0})</span>
                                   </div>
                                   <div className="no-scrollbar" style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '340px' }}>
                                       {(!allData.recipes || allData.recipes.filter(r => tab === 'enhance' ? (r.category === 'enhance' || r.isEnhancement) : (r.category !== 'enhance' && !r.isEnhancement)).length === 0) ? (
-                                          <div style={{ background: '#0a0e16', border: '1px solid #1e2a3a', borderRadius: '4px', padding: '12px', textAlign: 'center', color: '#666', fontSize: '11px' }}>Belum ada resep tersimpan untuk kategori ini di Database.</div>
+                                          <div style={{ background: '#0a0e16', border: '1px solid #1e2a3a', borderRadius: '4px', padding: '12px', textAlign: 'center', color: '#666', fontSize: '11px' }}>No saved recipes for this category in the Database yet.</div>
                                       ) : (
                                           allData.recipes
                                             .filter(r => tab === 'enhance' ? (r.category === 'enhance' || r.isEnhancement) : (r.category !== 'enhance' && !r.isEnhancement))
@@ -1779,7 +1779,7 @@ export default function AuditorRoom() {
                                                     </div>
                                                     <button onClick={async (e) => {
                                                         e.stopPropagation();
-                                                        if (window.confirm(`Hapus resep "${rec.targetItem?.name || rec.targetItem?.id || rec.id}" dari Live Database?`)) {
+                                                        if (window.confirm(`Delete the recipe "${rec.targetItem?.name || rec.targetItem?.id || rec.id}" from the Live Database?`)) {
                                                             try {
                                                                 await fetch('/api/audit/delete_recipe', {
                                                                     method: 'POST',
@@ -1789,7 +1789,7 @@ export default function AuditorRoom() {
                                                                 fetchData();
                                                             } catch (err) { console.error(err); }
                                                         }
-                                                    }} style={{ background: '#2a1118', border: '1px solid #5a2230', color: '#ff5566', borderRadius: '4px', cursor: 'pointer', padding: '5px 8px', fontSize: '11px', transition: 'all 0.2s' }} title="Hapus Resep">🗑️</button>
+                                                    }} style={{ background: '#2a1118', border: '1px solid #5a2230', color: '#ff5566', borderRadius: '4px', cursor: 'pointer', padding: '5px 8px', fontSize: '11px', transition: 'all 0.2s' }} title="Delete Recipe">🗑️</button>
                                                 </div>
                                             ))
                                       )}
@@ -1802,12 +1802,12 @@ export default function AuditorRoom() {
               </div>
 ) : tab === 'drafts' ? (
                <div style={{ padding: 20 }}>
-                 <h3 style={{ color: '#00e5ff', marginTop: 0 }}>📋 Draft & Staging Review ({allData.drafts?.length || 0} usulan)</h3>
-                 <p style={{ color: '#888', fontSize: 13 }}>Perubahan atau usulan yang disimpan ke Ruang Tunggu dapat diperiksa di sini sebelum diterpakan ke Live Database.</p>
+                 <h3 style={{ color: '#00e5ff', marginTop: 0 }}>📋 Draft & Staging Review ({allData.drafts?.length || 0} suggestions)</h3>
+                 <p style={{ color: '#888', fontSize: 13 }}>Changes and suggestions saved to the Waiting Room can be reviewed here before they are applied to the Live Database.</p>
                  
                  {(!allData.drafts || allData.drafts.length === 0) ? (
                    <div style={{ padding: 40, textAlign: 'center', color: '#666', border: '1px dashed #333', borderRadius: 8, marginTop: 20 }}>
-                     Belum ada draft di Ruang Tunggu.
+                     No drafts in the Waiting Room yet.
                    </div>
                  ) : (
                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16, marginTop: 20 }}>
@@ -1826,7 +1826,7 @@ export default function AuditorRoom() {
                            {typeof d.data?.definition === 'string' ? d.data.definition : JSON.stringify(d.data?.definition, null, 2)}
                          </div>
                          <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
-                           <button onClick={() => handleDeleteDraft(d.id)} style={{ flex: 1, padding: '8px', background: '#311', color: '#f55', border: '1px solid #522', borderRadius: 4, cursor: 'pointer', fontWeight: 'bold', fontSize: 12 }}>🗑️ Hapus</button>
+                           <button onClick={() => handleDeleteDraft(d.id)} style={{ flex: 1, padding: '8px', background: '#311', color: '#f55', border: '1px solid #522', borderRadius: 4, cursor: 'pointer', fontWeight: 'bold', fontSize: 12 }}>🗑️ Delete</button>
                            <button onClick={() => handlePublishDraft(d.id)} style={{ flex: 2, padding: '8px', background: '#00ff88', color: '#040915', border: 'none', borderRadius: 4, cursor: 'pointer', fontWeight: 'bold', fontSize: 12 }}>✅ Approve & Publish Live</button>
                          </div>
                        </div>
@@ -1845,7 +1845,7 @@ export default function AuditorRoom() {
                 <th style={{ padding: '10px', width: '80px' }}>Type</th>
                 <th style={{ padding: '10px', width: '200px' }}>Provider</th>
                 <th style={{ padding: '10px', width: '80px' }}>Definition</th>
-                <th style={{ padding: '10px', width: '120px' }}>Kegunaan</th>
+                <th style={{ padding: '10px', width: '120px' }}>Usage</th>
                 <th style={{ padding: '10px' }}>How to Use</th>
                 <th style={{ padding: '10px', width: '80px' }}>Action</th>
               </tr>
@@ -1915,7 +1915,7 @@ export default function AuditorRoom() {
                   {/* KEGUNAAN */}
                   <td style={{ padding: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span title="Kegunaan">✏️</span>
+                      <span title="Usage">✏️</span>
                       <select value={item._kegunaan} onChange={e => handleRowChange(idx, '_kegunaan', e.target.value)} style={{...styles.input, width: '100%'}}>
                         <option value="Crafting">Crafting v</option>
                         <option value="Enchant">Enchant v</option>
@@ -1966,8 +1966,8 @@ export default function AuditorRoom() {
               style={{ width: '100%', height: '300px', backgroundColor: 'rgba(0,0,0,0.5)', color: '#00e5ff', border: '1px solid rgba(0,229,255,0.3)', padding: '10px', fontFamily: 'monospace', borderRadius: '5px' }} 
             />
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '15px' }}>
-              <button onClick={() => setShowDefModal(false)} style={{ padding: '8px 15px', backgroundColor: 'transparent', color: '#7ab0d0', border: '1px solid rgba(255,255,255,0.3)', borderRadius: '5px', cursor: 'pointer' }}>Batal</button>
-              <button onClick={saveDefModal} style={{ padding: '8px 15px', backgroundColor: '#00e5ff', color: '#040915', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold' }}>Simpan Sementara</button>
+              <button onClick={() => setShowDefModal(false)} style={{ padding: '8px 15px', backgroundColor: 'transparent', color: '#7ab0d0', border: '1px solid rgba(255,255,255,0.3)', borderRadius: '5px', cursor: 'pointer' }}>Cancel</button>
+              <button onClick={saveDefModal} style={{ padding: '8px 15px', backgroundColor: '#00e5ff', color: '#040915', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold' }}>Save for Later</button>
             </div>
           </div>
         </div>
@@ -1982,7 +1982,7 @@ export default function AuditorRoom() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 15 }}>
               <div style={{ display: 'flex', gap: 10 }}>
                 <div style={{ flex: 1 }}>
-                  <label style={{ fontSize: 11, color: '#aaa' }}>Lokasi / Map</label>
+                  <label style={{ fontSize: 11, color: '#aaa' }}>Location / Map</label>
                   <select value={newMonster.sectorIndex} onChange={e => setNewMonster(p => ({ ...p, sectorIndex: e.target.value }))} style={{ ...styles.input, width: '100%', padding: 8 }}>
                     {rawEnemies?.sectors?.map((s, i) => (
                       <option key={i} value={i}>Map {s.id}: {s.name} (Lv {s.minLevel}-{s.maxLevel})</option>
@@ -1990,7 +1990,7 @@ export default function AuditorRoom() {
                   </select>
                 </div>
                 <div style={{ flex: 1 }}>
-                  <label style={{ fontSize: 11, color: '#aaa' }}>Tipe Enemy</label>
+                  <label style={{ fontSize: 11, color: '#aaa' }}>Enemy Type</label>
                   <select value={newMonster.isBoss ? 'boss' : 'mob'} onChange={e => setNewMonster(p => ({ ...p, isBoss: e.target.value === 'boss' }))} style={{ ...styles.input, width: '100%', padding: 8 }}>
                     <option value="mob">👾 Normal Mob</option>
                     <option value="boss">👑 Sector Boss / Pit Boss</option>
@@ -1999,8 +1999,8 @@ export default function AuditorRoom() {
               </div>
 
               <div>
-                <label style={{ fontSize: 11, color: '#aaa' }}>Nama Monster</label>
-                <input type="text" value={newMonster.name} onChange={e => setNewMonster(p => ({ ...p, name: e.target.value }))} placeholder="Contoh: Armored Orc Boss" style={{ ...styles.input, width: '100%', padding: 8 }} />
+                <label style={{ fontSize: 11, color: '#aaa' }}>Monster Name</label>
+                <input type="text" value={newMonster.name} onChange={e => setNewMonster(p => ({ ...p, name: e.target.value }))} placeholder="Example: Armored Orc Boss" style={{ ...styles.input, width: '100%', padding: 8 }} />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
@@ -2045,7 +2045,7 @@ export default function AuditorRoom() {
               </div>
 
               <div>
-                <label style={{ fontSize: 11, color: '#aaa' }}>Sprite Image URL (atau pilih dari Upload Studio)</label>
+                <label style={{ fontSize: 11, color: '#aaa' }}>Sprite Image URL (or choose from Upload Studio)</label>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <input type="text" value={newMonster.image} onChange={e => setNewMonster(p => ({ ...p, image: e.target.value }))} placeholder="/assets/monsters/name.png" style={{ ...styles.input, flex: 1, padding: 8 }} />
                   <button type="button" onClick={() => setShowUploadAssetModal(true)} style={{ padding: '8px 12px', background: '#d18a42', color: '#fff', border: 'none', borderRadius: 4, fontWeight: 'bold', cursor: 'pointer', fontSize: 11 }}>📁 Upload</button>
@@ -2054,8 +2054,8 @@ export default function AuditorRoom() {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
-              <button onClick={() => setShowAddMonsterModal(false)} style={{ padding: '8px 15px', background: 'transparent', color: '#aaa', border: '1px solid #444', borderRadius: 5, cursor: 'pointer' }}>Batal</button>
-              <button onClick={handleSaveNewCandidateMonster} style={{ padding: '8px 15px', background: '#00ff88', color: '#040915', border: 'none', borderRadius: 5, cursor: 'pointer', fontWeight: 'bold' }}>⚡ Simpan & Sinkron Live</button>
+              <button onClick={() => setShowAddMonsterModal(false)} style={{ padding: '8px 15px', background: 'transparent', color: '#aaa', border: '1px solid #444', borderRadius: 5, cursor: 'pointer' }}>Cancel</button>
+              <button onClick={handleSaveNewCandidateMonster} style={{ padding: '8px 15px', background: '#00ff88', color: '#040915', border: 'none', borderRadius: 5, cursor: 'pointer', fontWeight: 'bold' }}>⚡ Save & Sync Live</button>
             </div>
           </div>
         </div>
@@ -2069,17 +2069,17 @@ export default function AuditorRoom() {
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 15 }}>
               <div>
-                <label style={{ fontSize: 11, color: '#aaa' }}>Folder Tujuan (Subfolder di /assets/)</label>
-                <input type="text" value={uploadAssetData.subDir} onChange={e => setUploadAssetData(p => ({ ...p, subDir: e.target.value }))} placeholder="monsters atau weapons atau armor" style={{ ...styles.input, width: '100%', padding: 8 }} />
+                <label style={{ fontSize: 11, color: '#aaa' }}>Target Folder (subfolder in /assets/)</label>
+                <input type="text" value={uploadAssetData.subDir} onChange={e => setUploadAssetData(p => ({ ...p, subDir: e.target.value }))} placeholder="monsters or weapons or armor" style={{ ...styles.input, width: '100%', padding: 8 }} />
               </div>
 
               <div>
-                <label style={{ fontSize: 11, color: '#aaa' }}>Nama File (dengan ekstensi, misal: orc_boss.png)</label>
+                <label style={{ fontSize: 11, color: '#aaa' }}>File Name (with extension, e.g. orc_boss.png)</label>
                 <input type="text" value={uploadAssetData.imageName} onChange={e => setUploadAssetData(p => ({ ...p, imageName: e.target.value }))} placeholder="orc_boss.png" style={{ ...styles.input, width: '100%', padding: 8 }} />
               </div>
 
               <div>
-                <label style={{ fontSize: 11, color: '#aaa', display: 'block', marginBottom: 6 }}>Pilih Gambar dari Device</label>
+                <label style={{ fontSize: 11, color: '#aaa', display: 'block', marginBottom: 6 }}>Choose an Image from Device</label>
                 <input type="file" accept="image/*" onChange={(e) => {
                   const file = e.target.files[0]
                   if (!file) return
@@ -2103,8 +2103,8 @@ export default function AuditorRoom() {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
-              <button onClick={() => setShowUploadAssetModal(false)} style={{ padding: '8px 15px', background: 'transparent', color: '#aaa', border: '1px solid #444', borderRadius: 5, cursor: 'pointer' }}>Batal</button>
-              <button onClick={handleUploadAssetStudio} style={{ padding: '8px 15px', background: '#d18a42', color: '#fff', border: 'none', borderRadius: 5, cursor: 'pointer', fontWeight: 'bold' }}>📤 Upload Sekarang</button>
+              <button onClick={() => setShowUploadAssetModal(false)} style={{ padding: '8px 15px', background: 'transparent', color: '#aaa', border: '1px solid #444', borderRadius: 5, cursor: 'pointer' }}>Cancel</button>
+              <button onClick={handleUploadAssetStudio} style={{ padding: '8px 15px', background: '#d18a42', color: '#fff', border: 'none', borderRadius: 5, cursor: 'pointer', fontWeight: 'bold' }}>📤 Upload Now</button>
             </div>
           </div>
         </div>

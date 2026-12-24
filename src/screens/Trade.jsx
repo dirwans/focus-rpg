@@ -34,20 +34,20 @@ export default function Trade() {
   const handleBuy = async (marketId, price) => {
     const invSlots = player.inventorySlots || 100
     if (player.inventory.length >= invSlots) {
-      alert("Inventory penuh! Kosongkan slot atau upgrade bag Anda.")
+      alert("Inventory is full! Free up a slot or upgrade your bag.")
       return
     }
     if ((player.resources.crd || 0) < price) {
-      alert("CRD tidak cukup!")
+      alert("Not enough CRD!")
       return
     }
-    if (!window.confirm(`Beli item ini seharga ${price.toLocaleString()} CRD?`)) return
+    if (!window.confirm(`Buy this item for ${price.toLocaleString()} CRD?`)) return
     
     try {
       const res = await apiBuyMarket(marketId)
       if (res.ok && res.game_state) {
         applySyncState(res.game_state)
-        alert("Pembelian berhasil!")
+        alert("Purchase complete!")
         fetchMarket()
       }
     } catch (e) {
@@ -56,12 +56,12 @@ export default function Trade() {
   }
 
   const handleCancel = async (marketId, name) => {
-    if (!window.confirm(`Batalkan listing untuk ${name} dan kembalikan ke Inventory?`)) return
+    if (!window.confirm(`Cancel the listing for ${name} and return it to your Inventory?`)) return
     try {
       const res = await apiCancelMarket(marketId)
       if (res.ok && res.game_state) {
         applySyncState(res.game_state)
-        alert("Listing berhasil dibatalkan!")
+        alert("Listing cancelled!")
         fetchMarket()
       }
     } catch (e) {
@@ -72,22 +72,22 @@ export default function Trade() {
   const handleSell = async () => {
     const myListings = marketItems.filter(m => m.seller === player.username).length
     if (myListings >= 10) {
-      alert("Maksimal listing Anda adalah 10 item!")
+      alert("You can have at most 10 listings!")
       return
     }
 
     if (!selectedItem || !sellPrice || isNaN(sellPrice) || sellPrice < 1) {
-      alert("Pilih item dan masukkan harga yang valid!")
+      alert("Choose an item and enter a valid price!")
       return
     }
     const p = parseInt(sellPrice, 10)
-    if (!window.confirm(`List ${selectedItem.name} seharga ${p.toLocaleString()} CRD? (Pajak 5% dipotong jika terjual)`)) return
+    if (!window.confirm(`List ${selectedItem.name} seharga ${p.toLocaleString()} CRD? (5% tax is taken when it sells)`)) return
     
     try {
       const res = await apiSellMarket(selectedItem, p)
       if (res.ok && res.game_state) {
         applySyncState(res.game_state)
-        alert("Item berhasil dilisting!")
+        alert("Item listed!")
         setSelectedItem(null)
         setSellPrice('')
         setTab('buy')
@@ -182,13 +182,13 @@ export default function Trade() {
               <input 
                 style={styles.priceInput} 
                 type="number" 
-                placeholder="Harga (CRD)" 
+                placeholder="Price (CRD)" 
                 value={sellPrice} 
                 onChange={(e) => setSellPrice(e.target.value)} 
               />
               <button style={styles.sellBtn} onClick={handleSell}>LIST ITEM</button>
             </div>
-            <div style={styles.taxNote}>* Pajak transaksi 5% CRD hanya dipotong jika item berhasil terjual.</div>
+            <div style={styles.taxNote}>* The 5% CRD transaction tax is only taken when the item sells.</div>
           </div>
           
           <div style={styles.invLabel}>YOUR INVENTORY</div>

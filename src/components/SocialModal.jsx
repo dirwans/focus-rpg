@@ -22,7 +22,7 @@ export default function SocialModal({ onClose }) {
   }
 
   const handleRemove = (id) => {
-    if (window.confirm(t('confirm_delete') || 'Apakah Anda yakin ingin menghapus teman ini?')) {
+    if (window.confirm(t('confirm_delete') || 'Are you sure you want to remove this friend?')) {
       removeFriend(id)
     }
   }
@@ -63,7 +63,7 @@ export default function SocialModal({ onClose }) {
         <div style={styles.listContainer} className="no-scrollbar">
           {friends.length === 0 ? (
             <div style={{ textAlign: 'center', color: '#666', marginTop: 32, fontSize: 13 }}>
-              Belum ada teman. Tambahkan teman menggunakan Player ID di atas.
+              No friends yet. Add one with their Player ID above.
             </div>
           ) : (
             friends.map(f => (

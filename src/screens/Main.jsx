@@ -6,7 +6,10 @@ import { useBackHandler } from '../hooks/useBackHandler'
 import races from '../data/races.json'
 import enemies from '../data/enemies.json'
 import jobs from '../data/jobs.json'
-import { PilotSprite, EnemySprite } from '../components/PilotSprites'
+import { PilotSprite, EnemySprite, getJobLane } from '../components/PilotSprites'
+import ArcadeArena from '../components/ArcadeArena'
+import CombatArena3D from '../components/CombatArena3D'
+import { toRigGear } from '../lib/arcadeGearMap'
 import TransparentSprite from '../components/TransparentSprite'
 import { t } from '../lib/translate'
 import SettingsModal from '../components/SettingsModal'
@@ -899,8 +902,110 @@ export default function Main() {
     const timerPercentActive = (timer.secondsLeft / (timer.selectedMinutes * 60)) * 100
     const strokeDashoffsetActive = circ - (timerPercentActive / 100) * circ
 
+    // Arctron warriors fight on the arcade rig; toRigGear is null for weapons the rig has no moves for (launchers)
+    const arcade = timer.mode === 'fight' && player.race === 'arctron' && getJobLane(player.job) === 'warrior' && !!toRigGear(player)
+
+    // Classic sprite arena: every race/job without an arcade rig yet, and the fallback when WebGL2 is missing
+    const spriteArena = (
+      <div style={{ ...styles.arenaVisualContainerActive, justifyContent: battle.isBoss ? 'center' : 'space-around', gap: battle.isBoss ? 8 : 0 }}>
+        <div style={styles.arenaGridOverlay} />
+
+        {/* Player sprite (Full body) */}
+        <div style={styles.playerSprite} className={playerAnim}>
+          <div style={{
+            animation: 'spritePulse 1.2s infinite ease-in-out',
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+            width: 160,
+            height: 160,
+            position: 'relative',
+            flexShrink: 0
+          }}>
+            {(() => {
+              const bionexSprite = player.race === 'bionex' ? getBionexJobSprite(player.job) : null
+              if (bionexSprite) {
+                return (
+                  <img
+                    src={bionexSprite}
+                    alt={player.job}
+                    style={{
+                      height: 160,
+                      width: 160,
+                      objectFit: 'contain',
+                      objectPosition: 'center bottom',
+                      display: 'block',
+                      filter: 'brightness(1.15) contrast(1.05)',
+                    }}
+                  />
+                )
+              }
+              return <PilotSprite race={player.race} job={player.job} gender={player.gender} size={160} isBattle={true} />
+            })()}
+          </div>
+          <div style={styles.spriteLabel}>{t('pilot_label')}</div>
+        </div>
+
+        <div style={{ fontSize: 24, color: 'var(--neon-glow)', fontFamily: 'var(--font-title)', fontWeight: 900, textShadow: '0 0 8px var(--neon-glow)', zIndex: 1, paddingBottom: 40 }}>VS</div>
+
+        {/* Enemy sprite (Enlarged and border-cropped) */}
+        {battle.currentMob ? (
+          <div className={`${isEnemyHit ? 'hit-flash' : ''} ${enemyAnim}`} style={styles.enemySprite}>
+            <div style={{
+              animation: 'spritePulse 1.5s infinite ease-in-out',
+              display: 'flex',
+              alignItems: 'flex-end',
+              justifyContent: 'center',
+              width: battle.isBoss ? 150 : 160,
+              height: battle.isBoss ? bossSpriteSize : 160,
+              flexShrink: 0
+            }}>
+              {battle.currentMob.image ? (
+                <TransparentSprite
+                  src={battle.currentMob.image}
+                  alt={battle.currentMob.name}
+                  size={battle.isBoss ? 150 : 160}
+                  height={battle.isBoss ? bossSpriteSize : 160}
+                  bleed={battle.isBoss}
+                  glowColor="var(--neon-glow)"
+                />
+              ) : (
+                <EnemySprite isBoss={battle.isBoss} size={battle.isBoss ? bossSpriteSize : 160} />
+              )}
+            </div>
+            <div style={styles.spriteLabel}>{battle.currentMob.name?.toUpperCase()}</div>
+          </div>
+        ) : (
+          <div style={styles.enemySprite}>
+            <div style={{ fontSize: 64, opacity: 0.3 }}>💤</div>
+            <div style={styles.spriteLabel}>{t('debris_label')}</div>
+          </div>
+        )}
+
+        {/* Floating damage popups */}
+        {particles.map((p) => (
+          <div
+            key={p.id}
+            className="damage-particle"
+            style={{
+              left: `${p.x}%`,
+              top: `${p.y - 12}%`,
+              color: p.isPlayerDmg ? '#ff4444' : '#fff',
+              textShadow: p.isPlayerDmg
+                ? '0 0 8px #ff0033, 0 0 15px #ff0000'
+                : p.isCrit
+                  ? '0 0 10px #ff3131, 0 0 20px #ff0000'
+                  : '0 0 8px var(--neon-glow)'
+            }}
+          >
+            {p.text}
+          </div>
+        ))}
+      </div>
+    )
+
     return (
-      <div className="no-scrollbar" style={styles.screen}>
+      <div className={`no-scrollbar ${arcade ? `arcade-focus ${isLandscape ? 'wide' : 'tall'}` : ''}`} style={styles.screen}>
         {/* Top corner discreet abandon button and Stage header */}
         <div className="main-active-topbar" style={styles.activeHeader}>
           <div style={styles.activeStageBadge}>
@@ -976,109 +1081,15 @@ export default function Main() {
 
         {/* 4. Battle Arena (Bottom portion - Unboxed sprites standing directly on grid floor!) */}
         <div className={`main-active-arena ${isCritHit ? 'screen-shake' : ''}`} style={styles.arenaActiveUnboxed}>
-          <div style={{ ...styles.arenaVisualContainerActive, justifyContent: battle.isBoss ? 'center' : 'space-around', gap: battle.isBoss ? 8 : 0 }}>
-            <div style={styles.arenaGridOverlay} />
-
-            {/* Player sprite (Full body) */}
-            <div style={styles.playerSprite} className={playerAnim}>
-              <div style={{
-                animation: 'spritePulse 1.2s infinite ease-in-out',
-                display: 'flex',
-                alignItems: 'flex-end',
-                justifyContent: 'center',
-                width: 160,
-                height: 160,
-                position: 'relative',
-                flexShrink: 0
-              }}>
-                {(() => {
-                  const bionexSprite = player.race === 'bionex' ? getBionexJobSprite(player.job) : null
-                  if (bionexSprite) {
-                    return (
-                      <img
-                        src={bionexSprite}
-                        alt={player.job}
-                        style={{
-                          height: 160,
-                          width: 160,
-                          objectFit: 'contain',
-                          objectPosition: 'center bottom',
-                          display: 'block',
-                          filter: 'brightness(1.15) contrast(1.05)',
-                        }}
-                      />
-                    )
-                  }
-                  return <PilotSprite race={player.race} job={player.job} gender={player.gender} size={160} isBattle={true} />
-                })()}
-              </div>
-              <div style={styles.spriteLabel}>{t('pilot_label')}</div>
-            </div>
-
-            <div style={{ fontSize: 24, color: 'var(--neon-glow)', fontFamily: 'var(--font-title)', fontWeight: 900, textShadow: '0 0 8px var(--neon-glow)', zIndex: 1, paddingBottom: 40 }}>VS</div>
-
-            {/* Enemy sprite (Enlarged and border-cropped) */}
-            {battle.currentMob ? (
-              <div className={`${isEnemyHit ? 'hit-flash' : ''} ${enemyAnim}`} style={styles.enemySprite}>
-                <div style={{
-                  animation: 'spritePulse 1.5s infinite ease-in-out',
-                  display: 'flex',
-                  alignItems: 'flex-end',
-                  justifyContent: 'center',
-                  width: battle.isBoss ? 150 : 160,
-                  height: battle.isBoss ? bossSpriteSize : 160,
-                  flexShrink: 0
-                }}>
-                  {battle.currentMob.image ? (
-                    <TransparentSprite
-                      src={battle.currentMob.image}
-                      alt={battle.currentMob.name}
-                      size={battle.isBoss ? 150 : 160}
-                      height={battle.isBoss ? bossSpriteSize : 160}
-                      bleed={battle.isBoss}
-                      glowColor="var(--neon-glow)"
-                    />
-                  ) : (
-                    <EnemySprite isBoss={battle.isBoss} size={battle.isBoss ? bossSpriteSize : 160} />
-                  )}
-                </div>
-                <div style={styles.spriteLabel}>{battle.currentMob.name?.toUpperCase()}</div>
-              </div>
-            ) : (
-              <div style={styles.enemySprite}>
-                <div style={{ fontSize: 64, opacity: 0.3 }}>💤</div>
-                <div style={styles.spriteLabel}>{t('debris_label')}</div>
-              </div>
-            )}
-
-            {/* Floating damage popups */}
-            {particles.map((p) => (
-              <div
-                key={p.id}
-                className="damage-particle"
-                style={{
-                  left: `${p.x}%`,
-                  top: `${p.y - 12}%`,
-                  color: p.isPlayerDmg ? '#ff4444' : '#fff',
-                  textShadow: p.isPlayerDmg
-                    ? '0 0 8px #ff0033, 0 0 15px #ff0000'
-                    : p.isCrit
-                      ? '0 0 10px #ff3131, 0 0 20px #ff0000'
-                      : '0 0 8px var(--neon-glow)'
-                }}
-              >
-                {p.text}
-              </div>
-            ))}
-          </div>
+          {arcade
+            ? <CombatArena3D player={player} fallback={<ArcadeArena player={player} fallback={spriteArena} />} />
+            : spriteArena}
         </div>
-
-
 
         {/* 5. Session summary (Bottom-most bar) */}
         <div className="main-active-summary" style={styles.sessionSummaryActive}>
           <span style={{ color: '#fff', fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 700, textShadow: '0 0 4px #000' }}>
-            ⚔️ {t('kills_label', { kills: battle.kills })} &nbsp;|&nbsp; <span style={{ color: '#f5a623' }}>+{battle.sessionCrd}⬡</span> &nbsp;|&nbsp; <span style={{ color: '#00e5ff' }}>+{battle.sessionExp} Menit</span>
+            ⚔️ {t('kills_label', { kills: battle.kills })} &nbsp;|&nbsp; <span style={{ color: '#f5a623' }}>+{battle.sessionCrd}⬡</span> &nbsp;|&nbsp; <span style={{ color: '#00e5ff' }}>+{battle.sessionExp} Min</span>
           </span>
         </div>
       </div>
@@ -1160,7 +1171,7 @@ export default function Main() {
           <span>{100 - expPct}% TO NEXT</span>
         </div>
         <div style={styles.expBg}><div style={{ ...styles.expFill, width: expPct + '%' }} /></div>
-        <div style={styles.expText}>{player.exp} / {expMax} Menit</div>
+        <div style={styles.expText}>{player.exp} / {expMax} Min</div>
       </div>
 
       {/* Guild Panel */}

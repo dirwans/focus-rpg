@@ -321,12 +321,12 @@ export default function Ranks() {
                   <h3 style={{ margin: 0, color: '#f5a623', fontSize: 16, fontFamily: 'var(--font-title)' }}>🏷️ TITLE DATABASE</h3>
                   {isOwnRace && (
                     <span style={{ fontSize: 13, color: currentRank ? '#00ff88' : '#7ec8e3', fontFamily: 'var(--font-mono)' }}>
-                      {currentRank ? `PvP Rank #${currentRank}` : 'Belum masuk Top 3'}
+                      {currentRank ? `PvP Rank #${currentRank}` : 'Not in the Top 3 yet'}
                     </span>
                   )}
                 </div>
                 <div style={{ color: '#7ec8e3', fontSize: 11, fontFamily: 'var(--font-mono)', marginBottom: 10 }}>
-                  Otomatis berdasarkan Peringkat PvP #1-3 per bangsa — bukan permanen, hilang seketika jika turun peringkat.
+                  Awarded automatically for PvP Ranks #1-3 in each faction — not permanent, lost at once if your rank drops.
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
                   {raceTitles.map((tt) => {
@@ -342,7 +342,7 @@ export default function Ranks() {
                             ⚔️ ATK +{tt.bonus.atk} · 🛡️ DEF +{tt.bonus.def} · ❤️ HP +{tt.bonus.hp.toLocaleString()}
                           </div>
                           <div style={{ color: '#7ec8e3', fontSize: 11, fontFamily: 'var(--font-mono)' }}>
-                            Syarat: Peringkat PvP #{tt.pvpRank} bangsa ini
+                            Requires: PvP Rank #{tt.pvpRank} in this faction
                           </div>
                         </div>
                       </div>

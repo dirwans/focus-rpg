@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arcade Rig Workshop — Arctron Warrior</title>
+<style>
+  :root { --bg:#0b0f18; --panel:#121826; --line:#263149; --text:#e8edf7; --mut:#8c9ab5; --acc:#ff8c1a; --cy:#4fd8ea; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--text); font:14px/1.45 'Segoe UI',system-ui,sans-serif; padding:14px; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:14px; max-width:1560px; margin:0 auto; }
+  h1 { font-size:16px; font-weight:700; margin:0 auto 10px; max-width:1560px; }
+  .stage { position:relative; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#05070c; }
+  canvas#cv { display:block; width:100%; aspect-ratio:16/9; }
+  .combo { position:absolute; left:24px; top:18px; font:italic 900 54px/0.9 Impact,'Arial Black',sans-serif; color:#fff; -webkit-text-stroke:2px #0b0f18; paint-order:stroke fill; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .combo small { font-size:24px; color:var(--acc); margin-left:6px; }
+  .combo.on { opacity:1; }
+  .mvname { position:absolute; right:22px; bottom:14px; font:italic 900 26px Impact,'Arial Black',sans-serif; color:#fff; text-shadow:0 2px 0 #000; pointer-events:none; }
+  .dmg { position:absolute; transform:translate(-50%,-50%); font:italic 900 34px Impact,'Arial Black',sans-serif; color:#ffe27a; -webkit-text-stroke:5px #1a0d05; paint-order:stroke fill; pointer-events:none; animation:pop .75s cubic-bezier(.1,.9,.3,1) forwards; }
+  .dmg.big { font-size:58px; color:#fff; } .dmg.block { color:#8ff0ff; } .dmg.hurt { color:#ff7486; }
+  @keyframes pop { 0%{opacity:0;transform:translate(-50%,-20%) scale(1.9)} 14%{opacity:1;transform:translate(-50%,-50%) scale(1)} 70%{opacity:1} 100%{opacity:0;transform:translate(-50%,-120%) scale(.95)} }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center; }
+  button { font:600 13px 'Segoe UI',system-ui,sans-serif; color:var(--text); background:#1a2234; border:1px solid var(--line); border-radius:6px; padding:9px 13px; cursor:pointer; }
+  button:hover { border-color:#4a5b80; } button:focus-visible, select:focus-visible { outline:2px solid var(--cy); outline-offset:1px; }
+  button.go { background:#e9750c; border-color:#e9750c; color:#160b02; } button[aria-pressed=true] { background:#123742; border-color:var(--cy); color:#c9f6fd; }
+  kbd { font:700 11px Consolas,monospace; background:rgba(0,0,0,.32); padding:1px 5px; border-radius:3px; margin-left:5px; }
+  .tabs { display:flex; gap:8px; margin-bottom:10px; } .tabs button { flex:1; font-size:16px; padding:13px; } .tabs button[aria-pressed=true] { background:#e9750c; border-color:#e9750c; color:#160b02; }
+  .frames { display:flex; height:22px; gap:1px; margin-top:10px; } .frames i { flex:1; background:#1b2333; } .frames i.s{background:#2c8f6a} .frames i.a{background:#d8413f} .frames i.r{background:#2f5fa8} .frames i.now{background:#fff}
+  .leg { color:var(--mut); font-size:12px; margin-top:5px; } .leg b { color:var(--text); font-weight:600; }
+  aside { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; align-self:start; }
+  .slot { display:grid; grid-template-columns:62px 1fr; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #1c2538; }
+  .slot > span { color:var(--mut); font-size:12px; } .opts { display:flex; flex-wrap:wrap; gap:4px; }
+  .g { width:44px; height:44px; padding:2px; background:#0d1320; display:grid; place-items:center; } .g img { max-width:38px; max-height:38px; } .g[aria-pressed=true] { background:#123742; }
+  #acts button:disabled { opacity:.35; cursor:not-allowed; }
+  .g:disabled { cursor:not-allowed; position:relative; border-style:dashed; } .g:disabled img { opacity:.25; filter:grayscale(1); } .g:disabled::after { content:'\1F512'; position:absolute; font-size:15px; }
+  select { background:#0d1320; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px; width:100%; }
+  .err { color:#ff9aa6; font-size:12px; min-height:16px; margin-top:6px; }
+  .sketch { display:none; margin-top:12px; } .sketch.on { display:block; } .sketch h2 { font-size:13px; margin:10px 0 6px; } .strip { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  figure { margin:0; } .strip canvas { width:100%; display:block; border-radius:4px; background:#05070c; } figcaption { font-size:11px; color:var(--mut); padding-top:2px; }
+  [hidden] { display:none !important; }
+  @media (max-width:1000px) { main { grid-template-columns:1fr; } .strip { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<h1>Arcade Rig Workshop — Arctron Warrior</h1>
+<div class="tabs" id="tabs" role="group" aria-label="Choose fighter" style="max-width:1560px;margin:0 auto 10px"></div>
+<div id="stage1" hidden></div>
+<main id="lab">
+  <section>
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div class="combo" id="combo"></div><div class="mvname" id="mvname"></div><div class="mvname" id="nap" style="inset:auto 0 12px;text-align:center" hidden>Paused — click to continue</div></div>
+    <div class="frames" id="frames"></div>
+    <div class="leg" id="leg"></div>
+    <div class="bar" id="acts"></div>
+    <div class="bar" id="tools"></div>
+    <div class="err" id="err" role="status"></div>
+    <div class="sketch" id="sketch"></div>
+  </section>
+  <aside><div class="bar" id="sets" style="margin:0 0 8px"></div><div id="slots"></div></aside>
+</main>
+<script>window.ARCADE_BASE = '/public'</script>
+<script src="/src/arcade-rig/plates.js"></script>
+<script src="/src/arcade-rig/gear.js"></script>
+<script src="/src/arcade-rig/moves.js"></script>
+<script src="/src/arcade-rig/enemies.js"></script>
+<script src="/src/arcade-rig/facing.js"></script>
+<script src="/src/arcade-rig/engine.js"></script>
+<script src="/src/arcade-rig/puffling.js"></script>
+<script src="/src/arcade-rig/hopper.js"></script>
+<script src="/src/arcade-rig/boar.js"></script>
+<script src="/src/arcade-rig/behemoth.js"></script>
+<script src="/src/arcade-rig/sfx.js"></script>
+<script src="/src/arcade-rig/stage.js"></script>
+<script src="/src/arcade-rig/stage-ui.js"></script>
+<script>
+const $ = (i) => document.getElementById(i), { CATALOG, CLASSES, kindOf, canEquip } = ArcadeGear, { MOVES } = ArcadeMoves;
+const NAMES = { helmet:'Helmet', armor:'Armor', pants:'Pants', gloves:'Gloves', boots:'Boots', mantle:'Mantle', shield:'Shield', weapon:'Weapon' };
+const GRADES = { common:['Common',null,[.8,.88,1],1], B:['B — Rare','#38a8ff',[.22,.66,1],1.4], A:['A — Epic','#b05cff',[.69,.36,1],2.1], S:['S — Legendary','#ffb820',[1,.72,.13],3.3], SSS:['SSS — Mythic','#ff2f7d',[1,.2,.48],5.5] };
+const ENEMIES = Object.entries(ArcadeEnemies.ENEMIES).map(([k, v]) => [k, v.name]);
+let grade = 'SSS', auto = false, speed = 1, paused = false;
+const fail = (e) => { $('err').textContent = e.message || e; console.error(e); };
+const rig = window.RIG = new ArcadeRig.Rig($('cv'), {
+  hit({ kind, base, big, at, evade }) { const d = document.createElement('div'); d.className = 'dmg ' + (kind === 'dmg' ? (big ? 'big' : '') : kind); d.textContent = evade ? 'DODGE!' : kind === 'block' ? 'BLOCK!' : kind === 'hurt' ? '-284' : Math.round(base * GRADES[grade][3] * (.92 + Math.random() * .16)).toLocaleString('en'); d.style.left = at[0] + (Math.random() - .5) * 70 + 'px'; d.style.top = Math.max(60, at[1]) + 'px'; $('stage').append(d); setTimeout(() => d.remove(), 760); },
+  combo(n) { $('combo').classList.toggle('on', n > 1); if (n > 1) $('combo').innerHTML = `${n}<small>HIT</small>`; },
+  move(name, mv) { $('mvname').textContent = mv && mv.name !== 'Step Back' ? mv.name : ''; frames(mv); },
+});
+function frames(mv) { if (!mv || mv.home) return; $('frames').innerHTML = Array.from({ length: mv.len }, (_, i) => { const f = i + 1, a = mv.active; return `<i class="${!a ? '' : f < a[0] ? 's' : f <= a[1] ? 'a' : 'r'}"></i>`; }).join(''); $('leg').innerHTML = mv.active ? `<b>${mv.name}</b> · startup ${mv.active[0] - 1}f · ${mv.fire ? 'shots' : 'active'} ${mv.active[1] - mv.active[0] + 1}f · recovery ${mv.len - mv.active[1]}f · hitstop ${mv.lastStop || mv.stop}f` : `<b>${mv.name}</b> · ${mv.len}f`; }
+const btn = (box, html, fn, cls = '') => { const b = document.createElement('button'); b.innerHTML = html; b.className = cls; b.onclick = () => fn(b); $(box).append(b); return b; };
+const combo = () => { rig.play('side'); queue = ['back', 'diag', 'heavy']; }; let queue = [];
+const isGun = () => rig.kind === 'gun', juggle = () => { rig.play('medium'); queue = isGun() ? ['side', 'back', 'diag'] : ['side', 'back', 'light', 'side', 'back', 'diag', 'heavy']; };
+btn('acts', '4-move combo<kbd>Space</kbd>', combo, 'go'); btn('acts', 'Juggle combo<kbd>T</kbd>', juggle, 'go'); const dodge = () => { if (!isGun()) return; queue = []; rig.play('guard'); rig.play('side'); }; const dodgeBtn = btn('acts', 'Dodge then shoot<kbd>G</kbd>', dodge, 'go');
+btn('acts', 'Hero falls<kbd>H</kbd>', () => { queue = []; rig.play('fall'); }, 'go');
+const acts = {}, label = () => { dodgeBtn.hidden = !isGun(); for (const n in acts) { const m = rig.set.moves[n]; acts[n].disabled = !m; if (m) acts[n].innerHTML = m.name + (m.key ? `<kbd>${m.key}</kbd>` : ''); } if (!rig.mv) frames(rig.set.moves.light); };
+for (const n of ['light', 'medium', 'side', 'back', 'diag', 'heavy', 'special', 'guard', 'hurt', 'flex']) acts[n] = btn('acts', MOVES[n].name, () => { queue = []; rig.play(n); });
+btn('acts', 'Enemy dies<kbd>X</kbd>', () => rig.enemyPlay('dead'));
+const tog = (label, get, set) => { const b = btn('tools', label, () => { set(!get()); b.setAttribute('aria-pressed', get()); }); b.setAttribute('aria-pressed', get()); };
+tog('Auto fight', () => auto, (v) => auto = v);
+tog('Arcade motion (20fps)', () => rig.opt.step, (v) => rig.opt.step = v);
+tog('Slow motion', () => speed < 1, (v) => speed = v ? .2 : 1);
+tog('Pause', () => paused, (v) => { paused = v; wake(); });
+btn('tools', 'Next frame', () => { rig.tick(); paint(); });
+tog('Bones', () => rig.opt.bones, (v) => rig.opt.bones = v);
+tog('Skin', () => rig.opt.skin, (v) => rig.opt.skin = v);
+/* Arah madhep: Side = rig battle; Front / Back = boneka facing.js. Set sing durung duwe gambar telung arah ora iso dipilih arahe. */
+const face = { view: '', go: '', f: 0, amp: 0, run: 0 }, faceBtn = {};
+const faceSync = () => { const ok = ArcadeFacing.ready(rig.equip); if (!ok && face.view) face.view = ''; for (const k in faceBtn) { faceBtn[k].setAttribute('aria-pressed', face.view === k); faceBtn[k].disabled = !!k && !ok; faceBtn[k].title = k && !ok ? 'No front / back art for this gear yet' : ''; } };
+for (const [k, n] of [['', '3/4 view'], ['front', 'Front view'], ['back', 'Back view']]) faceBtn[k] = btn('tools', n, () => { face.view = k; faceSync(); paint(); });
+const goBtn = {}; for (const [k, n] of [['', 'Stand'], ['walk', 'Walk'], ['run', 'Run']]) goBtn[k] = btn('tools', n, () => { face.go = k; for (const q in goBtn) goBtn[q].setAttribute('aria-pressed', q === k); paint(); });
+for (const q in goBtn) goBtn[q].setAttribute('aria-pressed', q === ''); // mlaku / mlayu ing kabeh arah: 3/4, ngarep, geger
+tog('3D depth', () => rig.opt.volume, (v) => rig.opt.volume = v);
+tog('3D armor', () => rig.opt.solid, (v) => rig.opt.solid = v);
+/* Tab Warrior / Gunner: ganti kelas, gaman lan jurus bareng; pilihan disimpen neng alamat (#warrior / #gunner). */
+const mode = (m) => { queue = []; rig.cls = m === 'gunner' ? 'ranger' : 'warrior'; lock(); history.replaceState(null, '', '#' + m); document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === m)); return eq('weapon', m === 'gunner' ? 'gun42' : 'sword1'); };
+for (const [m, n] of [['warrior', 'Warrior — sword & axe'], ['gunner', 'Gunner — gun']]) btn('tabs', n, () => { openStage(false); mode(m); }).dataset.m = m;
+/* Tab Stage 1: kabeh isine neng src/arcade-rig/stage.js + stage-ui.js; gear sing lagi dienggo neng bengkel katut mlebu. */
+let stage = null, inStage = false, raf = 0, booted = false, away = !document.hasFocus();
+async function openStage(on) { inStage = on; wake(); $('lab').hidden = on; $('stage1').hidden = !on; if (!on) return stage?.pause(true); queue = []; history.replaceState(null, '', '#stage1'); document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === 'stage1'));
+  try { stage ||= window.STAGE = ArcadeStage.mount($('stage1')); stage.pause(false); await stage.wear(rig.cls, rig.equip, grade); } catch (e) { fail(e); } }
+btn('tabs', 'Stage 1 — Lumora', () => openStage(true)).dataset.m = 'stage1';
+ArcadeSfx.attach(rig); tog('Sound', () => !ArcadeSfx.off, (v) => ArcadeSfx.mute(!v));
+tog('Screen flash', () => rig.opt.flash, (v) => rig.opt.flash = v);
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) rig.opt.flash = false;
+tog('Key pose sketch', () => $('sketch').classList.contains('on'), (v) => { $('sketch').classList.toggle('on', v); if (v) sketch(); });
+
+const eq = (slot, id) => { if (!canEquip(rig.cls, slot, id)) return Promise.resolve(); document.querySelectorAll(`[data-slot=${slot}]`).forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id)); return Promise.all([rig.setGear(slot, id), ArcadeFacing.ART[id] && ArcadeFacing.SLOT[slot] ? ArcadeFacing.load(id) : 0]).then(() => { label(); faceSync(); }).catch(fail); };
+for (const slot of ArcadeGear.SLOTS) { const r = document.createElement('div'); r.className = 'slot'; r.innerHTML = `<span>${NAMES[slot]}</span><div class="opts"></div>`; for (const [id, name, src] of CATALOG[slot]) { const b = document.createElement('button'); b.className = 'g'; b.title = name; b.setAttribute('aria-label', NAMES[slot] + ' ' + name); b.dataset.slot = slot; b.dataset.id = id; b.innerHTML = src ? `<img src="${src}" alt="">` : '∅'; b.onclick = () => eq(slot, id); r.lastChild.append(b); } $('slots').append(r); }
+function lock() { document.querySelectorAll('.g').forEach((b) => { const { slot, id } = b.dataset, ok = canEquip(rig.cls, slot, id), name = CATALOG[slot].find((c) => c[0] === id)[1]; b.disabled = !ok; b.title = ok ? name : `${name} — ${Object.values(CLASSES).filter((c) => c.weapons.includes(kindOf(id))).map((c) => c.name).join(' / ')} only`; b.setAttribute('aria-label', NAMES[slot] + ' ' + b.title); }); }
+lock();
+const sel = (label, opts, val, fn) => { const r = document.createElement('div'); r.className = 'slot'; r.innerHTML = `<span>${label}</span><select aria-label="${label}">${opts.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>`; const s = r.lastChild; s.value = val; s.onchange = () => fn(s.value); $('slots').append(r); };
+sel('Grade', Object.entries(GRADES).map(([k, v]) => [k, v[0]]), grade, (v) => { grade = v; rig.setGrade(GRADES[v][1], GRADES[v][2]); });
+sel('Enemy', ENEMIES, ENEMIES[0][0], (v) => rig.setEnemy(v).catch(fail));
+ArcadeFacing.load('bare').then(faceSync, fail);
+const setAll = (t) => Promise.all(['helmet', 'armor', 'pants', 'gloves', 'boots'].map((s) => eq(s, t)));
+for (const [t, n] of [['none', 'Bare'], ['lv1', 'Set 1'], ['lv32', 'Set 32'], ['lv42', 'Set 42'], ['lv55', 'Set 55']]) btn('sets', n, () => setAll(t));
+btn('sets', 'Random', () => ArcadeGear.SLOTS.forEach((s) => { const o = CATALOG[s].slice(1).filter(([id]) => canEquip(rig.cls, s, id)); eq(s, o[Math.random() * o.length | 0][0]); }));
+
+addEventListener('keydown', (e) => { if (inStage || e.repeat || e.target.tagName === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'Space') { e.preventDefault(); return combo(); } if (e.code === 'KeyT') return juggle(); if (e.code === 'KeyG') return dodge(); if (e.code === 'KeyX') return rig.enemyPlay('dead'); const n = Object.keys(MOVES).find((k) => MOVES[k].key && e.code === 'Key' + MOVES[k].key); if (n) { queue = []; rig.play(n); } });
+addEventListener('resize', () => rig.resize());
+
+/** Sketch: saben key pose digambar dadi balung + kulit. */
+function sketch() { const live = rig.opt.bones, box = $('sketch'), cvs = $('cv'); box.innerHTML = '';
+  for (const n of ['light', 'medium', 'side', 'back', 'diag', 'heavy', 'special']) { const mv = rig.set.moves[n]; if (!mv) continue; const h = document.createElement('h2'); h.textContent = mv.name; const s = document.createElement('div'); s.className = 'strip'; const ks = mv.keys.slice(0, -1).map((k) => k[0]).filter(Number.isInteger).slice(0, 5);
+    ks.forEach((f) => { rig.freeze(n, f); rig.flashT = {}; rig.fx = []; rig.imp = 0; rig.opt.bones = true; rig.shake = 0; rig.cam = { x: rig.x + 190, y: -440 + rig.pose.ry * 0.5, z: 1.08 }; rig.roll = 0; rig.render(); const c = document.createElement('canvas'); c.width = 480; c.height = 270; c.getContext('2d').drawImage(cvs, 0, 0, 480, 270); const g = document.createElement('figure'), t = document.createElement('figcaption'); t.textContent = `f${f}` + (mv.hit.includes(f) ? ' — HIT' : f < mv.active[0] ? ' — startup' : ' — follow-through'); g.append(c, t); s.append(g); }); box.append(h, s); }
+  rig.opt.bones = live; rig.reset(); $('mvname').textContent = ''; rig.hooks.combo(0); }
+
+let last = performance.now(), acc = 0, ai = 0;
+function paint() { const P = rig.pose; if (face.view && !rig.mv) rig.pose = { ...P, view: face.view, stride: face.f, amp: face.amp, run: face.run }; else if (!rig.mv && !rig.blend && face.amp > 0.02) rig.pose = rig.stepPose(face.f / 6.2832, face.amp, face.run); rig.render(); rig.pose = P; if (rig.mv && !rig.mv.home) { const l = $('frames').children; for (let i = 0; i < l.length; i++) l[i].classList.toggle('now', i === rig.f - 1); } }
+function loop(t) { acc = Math.min(acc + (t - last) * speed, 80); last = t; let did = false;
+  while (acc >= 1000 / 60) { acc -= 1000 / 60; did = true; face.amp += ((face.go ? 1 : 0) - face.amp) * 0.12; if (face.go) face.run += ((face.go === 'run' ? 1 : 0) - face.run) * 0.1; face.f += 0.1 + 0.065 * face.run; if (queue.length && rig.mv && !rig.next && rig.mv.gap != null && rig.f >= rig.mv.hit[0]) rig.play(queue.shift()); rig.tick();
+    if (auto && !rig.mv && !rig.e.air && !rig.e.down && rig.idle % 40 === 0) { const s = ai++ % 6; if (s === 5) juggle(); else if (s === 0) combo(); else rig.play(['guard', 'special', 'hurt', 'fall'][s - 1]); } }
+  if (did) paint(); raf = requestAnimationFrame(loop); }
+/* Loop mung mlaku yen perlu: pause, neng tab Stage, utawa kaca ditinggal = mandheg babar pisan. */
+function wake() { cancelAnimationFrame(raf); raf = 0; $('nap').hidden = !away || inStage || paused; if (booted && !paused && !inStage && !away) raf = requestAnimationFrame((t) => { last = t; loop(t); }); }
+addEventListener('blur', () => { away = true; wake(); }); for (const k of ['focus', 'pointerdown', 'keydown']) addEventListener(k, () => { if (away) { away = false; wake(); } });
+const wantStage = location.hash === '#stage1';
+(async () => { rig.setGrade(GRADES[grade][1], GRADES[grade][2]); await Promise.all([rig.setBg('/public/assets/arctron/arctron_panel_bg.png'), rig.setEnemy(ENEMIES[0][0]), setAll('none'), eq('mantle', 'none'), eq('shield', 's1'), mode(location.hash === '#warrior' ? 'warrior' : 'gunner')]); rig.flashT = {}; frames(MOVES.light); if (location.hash === '#stage1' || wantStage) openStage(true); window.READY = booted = true; rig.tick(); paint(); wake(); })().catch(fail);
+</script>
+</body>
+</html>

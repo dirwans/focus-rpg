@@ -179,7 +179,7 @@ const pin = (sh, { r, w, art: [x, y], cap }) => { const g = new THREE.CylinderGe
 const ball = (sh, { r, art: [x, y] }) => { const g = new THREE.IcosahedronGeometry(r, 1), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (x + P.getX(i) / r * 12) / sh.W, (y - P.getY(i) / r * 12) / sh.H); g.setIndex([...Array(P.count).keys()]); g.addGroup(0, P.count, 0); return g }
 export async function wear(rig, id, def) {
   const base = ART + 'facing/', [front, back, side] = await Promise.all((def.src || [base + id + '_front.webp', base + id + '_back.webp']).map((f) => sheet(f, def.glow, def.tone)))
-  const mats = [front.mat, back.mat]; if (side) { mats.push(side.mat); front.side = back.side = side } if (def.helmSide) mats.push((await sheet(ART + def.helmSide, def.glow)).mat)
+  const mats = [front.mat, back.mat], sheets = [front, back]; if (side) { mats.push(side.mat); front.side = back.side = side } if (def.helmSide) { sheets.push(await sheet(ART + def.helmSide, def.glow)); mats.push(sheets[2].mat) } const look = def.look && def.look(sheets, mats) // look = bahan beda saben bagean (saiki mung Set 42)
   if (def.tone) for (const m of mats) { m.envMapIntensity = 0.9; m.metalness = 0; m.roughness = 0.45; m.specularIntensity = 0.3 } // ireng tetep ireng, ora mantul putih
   if (def.shade) for (const m of mats) m.color.setScalar(def.shade) // peteng-padhange dipadhakake karo gambar asline
   const out = Object.fromEntries(SLOTS.map((s) => [s, []])), hinges = [], bends = [], c = def.axis, s = def.scale
@@ -202,9 +202,9 @@ export async function wear(rig, id, def) {
     const o = a.clone(); if (q.off) o.add(new THREE.Vector3(q.off[0] * -sg, q.off[1], q.off[2])) // off = meter, x+ = metu saka awak
     const F = new THREE.Matrix4().makeBasis(X, Y, Z).setPosition(o).multiply(new THREE.Matrix4().makeScale(s * (q.fat || 1) * (q.wide || 1), s * ky, s * (q.fat || 1)))
     geo.applyMatrix4(F); geo.computeVertexNormals(); const crease = q.hull || q.link || q.guard || q.gorget ? 0.35 : q.pin ? 0.6 : q.loft?.crease; if (crease) geo = toCreasedNormals(geo, crease)
-    const holder = new THREE.Group(), mesh = new THREE.Mesh(geo, q.gem ? LIT : mats); mesh.castShadow = mesh.receiveShadow = true
+    const holder = new THREE.Group(), mesh = new THREE.Mesh(geo, q.gem ? LIT : look ? look.pick(q) : mats); mesh.castShadow = mesh.receiveShadow = true
     const plain = geo.clone(); plain.deleteAttribute('uv'); plain.deleteAttribute('normal'); plain.deleteAttribute('color'); plain.clearGroups(); const line = new THREE.Mesh((() => { const g = mergeVertices(plain, 1e-4); g.computeVertexNormals(); return g })(), ink); mesh.add(line)
-    const inv = rig.bind[name].clone().invert(); holder.applyMatrix4(inv); holder.add(mesh); bone.add(holder); (out[q.slot] ||= []).push(holder)
+    const inv = rig.bind[name].clone().invert(); holder.applyMatrix4(inv); holder.add(mesh); holder.userData.spike = q.slot === 'gloves' && !!q.blade; bone.add(holder); (out[q.slot] ||= []).push(holder)
     if (q.bend !== undefined) { const v = rig.joint(name); mesh.geometry.translate(-v.x, -v.y, -v.z); line.geometry.translate(-v.x, -v.y, -v.z); mesh.position.copy(v); const rot = (n) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(rig.bind[n])).invert(), up = side + 'UpLeg'; bends.push({ mesh, k: q.bend, leg: bone, up: rig.bones[up], legB: rot(name), upB: rot(up) }) }
     if (q.swing) { const piv = q.swing.follow ? rig.joint(side + 'UpLeg') : q.hinge ? o.clone().add(new THREE.Vector3(...q.hinge)) : o.clone(); mesh.geometry.translate(-piv.x, -piv.y, -piv.z); line.geometry.translate(-piv.x, -piv.y, -piv.z); mesh.position.copy(piv); hinges.push({ mesh, side, ...q.swing }) }
   }
@@ -215,6 +215,6 @@ export async function wear(rig, id, def) {
     for (const h of hinges) {
       if (h.follow) { const d = rig.aim(h.side + 'UpLeg'), big = clamp(d.angleTo(rest[h.side]) / 1.1, 0, 1); Q.setFromUnitVectors(rest[h.side], d); h.mesh.quaternion.copy(I).slerp(Q, lerp(h.k, 1, big)); continue } // melu pupu wutuh, uga nyamping
       const a = h.side === 'Left' ? l : h.side === 'Right' ? r : h.push > 0 ? Math.max(l, r, 0) : Math.min(l, r, 0); const x = clamp(a * Math.abs(h.k), h.min ?? -1.2, h.max ?? 1.4); E.set(-x, 0, 0); Q.setFromEuler(E); h.mesh.quaternion.slerp(Q, h.soft || 1) } }
-  return { slots: out, update, mats }
+  return { slots: out, update, mats: look?.mats || mats }
 }
 export { mergeGeometries }

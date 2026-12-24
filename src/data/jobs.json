@@ -13,7 +13,7 @@
         "skills": [
           {
             "name": "Moon Slash",
-            "desc": "Active: 180% ATK. Cooldown: 8 detik."
+            "desc": "Active: 180% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Nature Guard",
@@ -33,7 +33,7 @@
         "skills": [
           {
             "name": "Nature Arrow",
-            "desc": "Active: 170% ATK. Cooldown: 8 detik."
+            "desc": "Active: 170% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Forest Sight",
@@ -53,7 +53,7 @@
         "skills": [
           {
             "name": "Spirit Bolt",
-            "desc": "Active: 170% ATK. Cooldown: 8 detik."
+            "desc": "Active: 170% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Spirit Bond",
@@ -73,7 +73,7 @@
         "skills": [
           {
             "name": "Arcane Bolt",
-            "desc": "Active: 170% ATK. Cooldown: 8 detik."
+            "desc": "Active: 170% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Mana Flow",
@@ -96,7 +96,7 @@
         "skills": [
           {
             "name": "Lunar Spin",
-            "desc": "Active: 200% ATK. Cooldown: 8 detik."
+            "desc": "Active: 200% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Forest Blessing",
@@ -117,7 +117,7 @@
         "skills": [
           {
             "name": "Twin Arrow",
-            "desc": "Active: 180% ATK. Cooldown: 8 detik."
+            "desc": "Active: 180% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Wind Step",
@@ -138,7 +138,7 @@
         "skills": [
           {
             "name": "Soul Wave",
-            "desc": "Active: 190% ATK. Cooldown: 8 detik."
+            "desc": "Active: 190% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Ancient Pact",
@@ -163,7 +163,7 @@
         "skills": [
           {
             "name": "Mystic Explosion",
-            "desc": "Active: 190% ATK. Cooldown: 8 detik."
+            "desc": "Active: 190% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Magic Amplify",
@@ -186,7 +186,7 @@
         "skills": [
           {
             "name": "Star Breaker",
-            "desc": "Active: 240% ATK. Cooldown: 8 detik."
+            "desc": "Active: 240% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Sword Mastery",
@@ -207,7 +207,7 @@
         "skills": [
           {
             "name": "Star Rain",
-            "desc": "Active: 220% ATK. Cooldown: 8 detik."
+            "desc": "Active: 220% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Critical Focus",
@@ -228,7 +228,7 @@
         "skills": [
           {
             "name": "Spirit Storm",
-            "desc": "Active: 230% ATK. Cooldown: 8 detik."
+            "desc": "Active: 230% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Spiritual Resonance",
@@ -249,7 +249,7 @@
         "skills": [
           {
             "name": "Meteor Fall",
-            "desc": "Active: 230% ATK. Cooldown: 8 detik."
+            "desc": "Active: 230% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Spell Mastery",
@@ -272,7 +272,7 @@
         "skills": [
           {
             "name": "Celestial Strike",
-            "desc": "Active: 320% ATK. Cooldown: 8 detik."
+            "desc": "Active: 320% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Divine Will",
@@ -293,7 +293,7 @@
         "skills": [
           {
             "name": "Heaven Arrow",
-            "desc": "Active: 300% ATK. Cooldown: 8 detik."
+            "desc": "Active: 300% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Bow Mastery",
@@ -314,7 +314,7 @@
         "skills": [
           {
             "name": "Spirit Ascension",
-            "desc": "Active: 300% ATK. Cooldown: 8 detik."
+            "desc": "Active: 300% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Eternal Bond",
@@ -335,7 +335,7 @@
         "skills": [
           {
             "name": "Celestial Wrath",
-            "desc": "Active: 300% ATK. Cooldown: 8 detik."
+            "desc": "Active: 300% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Ancient Wisdom",
@@ -359,7 +359,7 @@
         "skills": [
           {
             "name": "Power Slash",
-            "desc": "Active: Menyerang 1 target dengan 180% ATK. Cooldown: 8 detik."
+            "desc": "Active: Hits 1 target for 180% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Iron Will",
@@ -380,7 +380,7 @@
         "skills": [
           {
             "name": "Piercing Shot",
-            "desc": "Active: 170% ATK. Cooldown: 8 detik."
+            "desc": "Active: 170% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Eagle Eye",
@@ -401,7 +401,7 @@
         "skills": [
           {
             "name": "Pulse Shot",
-            "desc": "Active: 170% ATK. Cooldown: 8 detik."
+            "desc": "Active: 170% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Energy Control",
@@ -425,7 +425,7 @@
         "skills": [
           {
             "name": "Whirlwind",
-            "desc": "Active: Menyerang semua musuh di sekitar dengan 200% ATK. Cooldown: 8 detik."
+            "desc": "Active: Hits all nearby enemies for 200% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Battle Instinct",
@@ -446,7 +446,7 @@
         "skills": [
           {
             "name": "Multi Shot",
-            "desc": "Active: Menyerang 3 target dengan 180% ATK. Cooldown: 8 detik."
+            "desc": "Active: Hits 3 targets for 180% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Swift Reflex",
@@ -467,7 +467,7 @@
         "skills": [
           {
             "name": "EMP Burst",
-            "desc": "Active: Area damage 190% ATK. Cooldown: 8 detik."
+            "desc": "Active: Area damage 190% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Machine Sync",
@@ -475,7 +475,7 @@
           },
           {
             "name": "Apocalypse Protocol",
-            "desc": "ARES Skill: ARES menyerang area dengan 250% ATK. Cooldown: 15 detik."
+            "desc": "ARES Skill: ARES hits an area for 250% ATK. Cooldown: 15 seconds."
           }
         ]
       }
@@ -494,7 +494,7 @@
         "skills": [
           {
             "name": "Earth Breaker",
-            "desc": "Active: Serangan area dengan 240% ATK. Cooldown: 8 detik."
+            "desc": "Active: Area attack for 240% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Fortitude",
@@ -515,7 +515,7 @@
         "skills": [
           {
             "name": "Rain of Arrows",
-            "desc": "Active: Area damage 220% ATK. Cooldown: 8 detik."
+            "desc": "Active: Area damage 220% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Critical Focus",
@@ -536,7 +536,7 @@
         "skills": [
           {
             "name": "Drone Barrage",
-            "desc": "Active: 230% ATK. Cooldown: 8 detik."
+            "desc": "Active: 230% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Tactical Processor",
@@ -559,7 +559,7 @@
         "skills": [
           {
             "name": "Judgment Strike",
-            "desc": "Active: Menyerang 1 target dengan 320% ATK. Cooldown: 8 detik."
+            "desc": "Active: Hits 1 target for 320% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Weapon Mastery",
@@ -580,7 +580,7 @@
         "skills": [
           {
             "name": "Fatal Arrow",
-            "desc": "Active: 300% ATK ke 1 target. Cooldown: 8 detik."
+            "desc": "Active: 300% ATK to 1 target. Cooldown: 8 seconds."
           },
           {
             "name": "Deadly Precision",
@@ -601,7 +601,7 @@
         "skills": [
           {
             "name": "Overclock",
-            "desc": "Active: 300% ATK. Cooldown: 8 detik."
+            "desc": "Active: 300% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Core Optimization",
@@ -625,7 +625,7 @@
         "skills": [
           {
             "name": "Power Strike",
-            "desc": "Active: 180% ATK. Cooldown: 8 detik."
+            "desc": "Active: 180% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Iron Guard",
@@ -646,7 +646,7 @@
         "skills": [
           {
             "name": "Rapid Shot",
-            "desc": "Active: 170% ATK. Cooldown: 8 detik."
+            "desc": "Active: 170% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Sharpshooter",
@@ -667,7 +667,7 @@
         "skills": [
           {
             "name": "Energy Bolt",
-            "desc": "Active: 170% ATK. Cooldown: 8 detik."
+            "desc": "Active: 170% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Mechanical Insight",
@@ -688,7 +688,7 @@
         "skills": [
           {
             "name": "Mind Bolt",
-            "desc": "Active: 170% ATK. Cooldown: 8 detik."
+            "desc": "Active: 170% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Mental Focus",
@@ -711,7 +711,7 @@
         "skills": [
           {
             "name": "Shield Crash",
-            "desc": "Active: 200% ATK. Cooldown: 8 detik."
+            "desc": "Active: 200% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Battle Spirit",
@@ -732,7 +732,7 @@
         "skills": [
           {
             "name": "Burst Fire",
-            "desc": "Active: 180% ATK. Cooldown: 8 detik."
+            "desc": "Active: 180% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Combat Reflex",
@@ -753,7 +753,7 @@
         "skills": [
           {
             "name": "Pulse Mine",
-            "desc": "Active: 190% ATK. Cooldown: 8 detik."
+            "desc": "Active: 190% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Machine Link",
@@ -778,7 +778,7 @@
         "skills": [
           {
             "name": "Psychic Wave",
-            "desc": "Active: 190% ATK. Cooldown: 8 detik."
+            "desc": "Active: 190% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Mind Barrier",
@@ -801,7 +801,7 @@
         "skills": [
           {
             "name": "Earth Shatter",
-            "desc": "Active: 240% ATK. Cooldown: 8 detik."
+            "desc": "Active: 240% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Steel Body",
@@ -822,7 +822,7 @@
         "skills": [
           {
             "name": "Explosive Round",
-            "desc": "Active: 220% ATK. Cooldown: 8 detik."
+            "desc": "Active: 220% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Critical Focus",
@@ -843,7 +843,7 @@
         "skills": [
           {
             "name": "Missile Salvo",
-            "desc": "Active: 230% ATK. Cooldown: 8 detik."
+            "desc": "Active: 230% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Combat Processor",
@@ -864,7 +864,7 @@
         "skills": [
           {
             "name": "Gravity Field",
-            "desc": "Active: 230% ATK. Cooldown: 8 detik."
+            "desc": "Active: 230% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Psychic Mastery",
@@ -887,7 +887,7 @@
         "skills": [
           {
             "name": "Final Verdict",
-            "desc": "Active: 320% ATK. Cooldown: 8 detik."
+            "desc": "Active: 320% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Guardian Soul",
@@ -908,7 +908,7 @@
         "skills": [
           {
             "name": "Execution Shot",
-            "desc": "Active: 300% ATK. Cooldown: 8 detik."
+            "desc": "Active: 300% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Weapon Mastery",
@@ -929,7 +929,7 @@
         "skills": [
           {
             "name": "Combat Mode",
-            "desc": "Active: 300% ATK. Cooldown: 8 detik."
+            "desc": "Active: 300% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Reinforced Frame",
@@ -950,7 +950,7 @@
         "skills": [
           {
             "name": "Astral Collapse",
-            "desc": "Active: 300% ATK. Cooldown: 8 detik."
+            "desc": "Active: 300% ATK. Cooldown: 8 seconds."
           },
           {
             "name": "Arcane Power",

@@ -24,6 +24,7 @@ import PremiumShop from './screens/PremiumShop'
 import Ascension from './screens/Ascension'
 import Inventory from './screens/Inventory'
 import AuditorRoom from './screens/AuditorRoom'
+import CombatPreview from './components/CombatPreview'
 import HQScreen from './screens/HQScreen'
 import BionexPanel from './screens/BionexPanel'
 import Sanctuary from './screens/Sanctuary'
@@ -339,6 +340,11 @@ export default function App() {
     return <AuditorRoom />
   }
 
+  // Dev-only direct 3D Stage 1 preview (no login required)
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('combat3d') === '1') {
+    return <CombatPreview />
+  }
+
   if (loading || !hydrated || loadingSave) {
     return (
       <div className="game-root">
@@ -408,7 +414,7 @@ export default function App() {
             letterSpacing: 0.5,
             whiteSpace: 'nowrap'
           }}>
-            {t('press_back_again_to_exit', 'Tekan sekali lagi untuk keluar', player)}
+            {t('press_back_again_to_exit', 'Press again to exit', player)}
           </div>
         )}
       </div>

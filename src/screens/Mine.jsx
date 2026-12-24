@@ -36,7 +36,7 @@ const MINE_FLOORS = [
     floor: '1F',
     name: 'Sentry Dementor',
     duration: 10,
-    durationLabel: '10 MENIT',
+    durationLabel: '10 MINUTES',
     yieldLabel: '1–3 Ore',
     baseRates: { common: 100, rare: 0, epic: 0 },
     sprite: "/assets/1F-SentryDementor_rembg.png",
@@ -46,7 +46,7 @@ const MINE_FLOORS = [
     floor: '2F',
     name: 'Borg Dementor',
     duration: 30,
-    durationLabel: '30 MENIT',
+    durationLabel: '30 MINUTES',
     yieldLabel: '3–5 Ore',
     baseRates: { common: 80, rare: 20, epic: 0 },
     sprite: "/assets/2F-BorgDementor_rembg.png",
@@ -56,7 +56,7 @@ const MINE_FLOORS = [
     floor: '3F',
     name: 'Ork Dementor',
     duration: 60,
-    durationLabel: '1 JAM',
+    durationLabel: '1 HOUR',
     yieldLabel: '5–8 Ore',
     baseRates: { common: 60, rare: 35, epic: 5 },
     sprite: "/assets/3F-MutationDementor_rembg.png",
@@ -66,7 +66,7 @@ const MINE_FLOORS = [
     floor: '4F',
     name: 'Ghost Dementor',
     duration: 120,
-    durationLabel: '2 JAM',
+    durationLabel: '2 HOURS',
     yieldLabel: '8–12 Ore',
     baseRates: { common: 45, rare: 45, epic: 10 },
     sprite: "/assets/4F-OrcDementor_rembg.png",
@@ -76,7 +76,7 @@ const MINE_FLOORS = [
     floor: '5F',
     name: 'Mutation Dementor',
     duration: 240,
-    durationLabel: '4 JAM',
+    durationLabel: '4 HOURS',
     yieldLabel: '12–18 Ore',
     baseRates: { common: 30, rare: 50, epic: 20 },
     sprite: "/assets/5F-GhostDementor_rembg.png",
@@ -86,7 +86,7 @@ const MINE_FLOORS = [
     floor: '6F',
     name: 'KAELGORATH',
     duration: 480,
-    durationLabel: '8 JAM',
+    durationLabel: '8 HOURS',
     yieldLabel: '20–30 Ore',
     baseRates: { common: 15, rare: 35, epic: 50 },
     sprite: "/assets/6F-Kaelgorath_rembg.png",
@@ -225,7 +225,7 @@ export default function Mine() {
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.9)', zIndex: 9999, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
           <div className="glass-panel cyber-panel" style={{ width: '100%', maxWidth: 400, padding: 20, textAlign: 'center', border: `1px solid ${encounterState.result === 'win' ? '#00ff88' : encounterState.result === 'lose' ? '#ff3366' : '#ffaa00'}`, transition: 'border 0.3s' }}>
             <h2 style={{ color: '#ffaa00', textShadow: '0 0 10px #ffaa00', margin: '0 0 15px', fontFamily: "'Orbitron', sans-serif" }}>⚠️ GUARDIAN ENCOUNTER!</h2>
-            <p style={{ color: '#c7ccd6', fontSize: 14, marginBottom: 20 }}>{encounterState.guardian.name} muncul menghadang proses penambangan di lantai {encounterState.floorData.floor}!</p>
+            <p style={{ color: '#c7ccd6', fontSize: 14, marginBottom: 20 }}>{encounterState.guardian.name} appeared and blocked the mining operation on floor {encounterState.floorData.floor}!</p>
             
             {/* Guardian Bar */}
             <div style={{ marginBottom: 15, textAlign: 'left' }}>
@@ -253,13 +253,13 @@ export default function Mine() {
 
             {/* Result Message */}
             {encounterState.result === 'simulating' && (
-              <div style={{ color: '#ffaa00', fontSize: 14, animation: 'ledBlink 1s infinite' }}>Menghitung simulasi pertarungan...</div>
+              <div style={{ color: '#ffaa00', fontSize: 14, animation: 'ledBlink 1s infinite' }}>Calculating combat simulation...</div>
             )}
             {encounterState.result === 'win' && (
-              <div style={{ color: '#00ff88', fontSize: 15, fontWeight: 'bold', textShadow: '0 0 8px #00ff88' }}>🏆 VICTORY! Guardian dikalahkan!</div>
+              <div style={{ color: '#00ff88', fontSize: 15, fontWeight: 'bold', textShadow: '0 0 8px #00ff88' }}>🏆 VICTORY! Guardian defeated!</div>
             )}
             {encounterState.result === 'lose' && (
-              <div style={{ color: '#ff3366', fontSize: 15, fontWeight: 'bold', textShadow: '0 0 8px #ff3366' }}>☠️ DEFEAT! Anda gagal bertahan hidup!</div>
+              <div style={{ color: '#ff3366', fontSize: 15, fontWeight: 'bold', textShadow: '0 0 8px #ff3366' }}>☠️ DEFEAT! You did not survive!</div>
             )}
 
             {/* Action Buttons */}
@@ -272,7 +272,7 @@ export default function Mine() {
                     startMining(encounterState.floorData.duration)
                   }}
                 >
-                  MULAI PENAMBANGAN
+                  START MINING
                 </button>
               )}
               {encounterState.result === 'lose' && (
@@ -280,7 +280,7 @@ export default function Mine() {
                   style={{ ...s.mulaiBtn, width: '100%', backgroundColor: '#551111', color: '#ffaaaa', border: '1px solid #ff3366' }} 
                   onClick={() => setEncounterState(null)}
                 >
-                  KEMBALI
+                  BACK
                 </button>
               )}
             </div>
@@ -318,9 +318,9 @@ export default function Mine() {
             <div style={s.cardHeader}>🏆 BONUS CORE WAR</div>
             <div style={s.rankList}>
               {[
-                { label: '🥇 Peringkat 1', race: winnerRace,    rank: 1, bonus: '+5% Grade Drop Rate', bonusColor: '#00ff88' },
-                { label: '🥈 Peringkat 2', race: runnerUpRace,  rank: 2, bonus: '+3% Grade Drop Rate', bonusColor: '#00e5ff' },
-                { label: '🥉 Peringkat 3', race: lastPlaceRace, rank: 3, bonus: 'Tidak ada bonus',     bonusColor: '#666' },
+                { label: '🥇 Rank 1', race: winnerRace,    rank: 1, bonus: '+5% Grade Drop Rate', bonusColor: '#00ff88' },
+                { label: '🥈 Rank 2', race: runnerUpRace,  rank: 2, bonus: '+3% Grade Drop Rate', bonusColor: '#00e5ff' },
+                { label: '🥉 Rank 3', race: lastPlaceRace, rank: 3, bonus: 'No bonus',     bonusColor: '#666' },
               ].map(({ label, race, rank, bonus, bonusColor }) => (
                 <div key={rank} style={{ ...s.rankRow, ...(rankNumber === rank ? s.rankRowActive : {}) }}>
                   <span style={s.rankText}>{label}: {getRaceName(race)}</span>
@@ -329,15 +329,15 @@ export default function Mine() {
               ))}
             </div>
             <div style={s.badgeBanner}>
-              Bangsa Anda:&nbsp;<strong style={{ color: '#00e5ff' }}>{getRaceName(player?.race)}</strong>
-              &nbsp;(Peringkat {rankNumber} ➔&nbsp;
+              Your Faction:&nbsp;<strong style={{ color: '#00e5ff' }}>{getRaceName(player?.race)}</strong>
+              &nbsp;(Rank {rankNumber} ➔&nbsp;
               <span style={{ color: '#00ff88' }}>+{rankBonus}% Grade Bonus</span>)
             </div>
           </div>
 
           {/* Mining Panel */}
           <div className="glass-panel cyber-panel" style={s.card}>
-            <div style={s.cardHeader}>⛏ STATUS PENAMBANGAN</div>
+            <div style={s.cardHeader}>⛏ MINING STATUS</div>
 
             {/* IDLE — Tactical Map Floor Selector */}
             {miningTimer.state === 'idle' && (
@@ -489,7 +489,7 @@ export default function Mine() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 215, 0, 0.2)', paddingBottom: 8 }}>
                         <div>
                           <div style={{ fontSize: 10, color: '#a855f7', fontWeight: 'bold', letterSpacing: 1.5 }}>
-                            DETEKSI SEKTOR PENAMBANGAN
+                            MINING SECTOR SCAN
                           </div>
                           <div style={{ fontSize: 16, fontWeight: 'bold', color: isBoss ? '#ffaa00' : '#ffffff', fontFamily: "'Orbitron', sans-serif" }}>
                             {selectedFloor.floor} - {selectedFloor.name}
@@ -532,7 +532,7 @@ export default function Mine() {
                         {/* Floor Stats & Yield */}
                         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
                           <div style={{ fontSize: 13, color: '#c7ccd6' }}>
-                            Potensi Hasil: <span style={{ color: '#00ff88', fontWeight: 'bold' }}>{selectedFloor.yieldLabel}</span>
+                            Potential Yield: <span style={{ color: '#00ff88', fontWeight: 'bold' }}>{selectedFloor.yieldLabel}</span>
                           </div>
                           
                           {/* Rates Block */}
@@ -564,7 +564,7 @@ export default function Mine() {
                         lineHeight: 1.3,
                         textAlign: 'left'
                       }}>
-                        ⚠️ <strong>Protokol Pertahanan:</strong> {isBoss ? 'Wajib bertarung melawan BOSS Kaelgorath (100% Encounter).' : 'Peluang disergap Guardian Dementor sebesar 25% saat mulai.'} Jika kalah simulasi tempur, penambangan akan gagal dideploy.
+                        ⚠️ <strong>Defense Protocol:</strong> {isBoss ? 'You must fight the BOSS Kaelgorath (100% Encounter).' : '25% chance of a Guardian Dementor ambush at the start.'} If you lose the combat simulation, the miner will not be deployed.
                       </div>
 
                       {/* MULAI BUTTON OR WARNING */}
@@ -577,10 +577,10 @@ export default function Mine() {
                           return (
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: 10, background: 'rgba(255, 68, 68, 0.08)', border: '1px solid rgba(255, 68, 68, 0.3)', borderRadius: 6, marginTop: 4 }}>
                               <div style={{ color: '#ff4444', fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 'bold' }}>
-                                ⚠️ MEMBUTUHKAN MINING TOOL!
+                                ⚠️ MINING TOOL REQUIRED!
                               </div>
                               <div style={{ color: '#88aadd', fontSize: 10, textAlign: 'center', fontFamily: 'var(--font-mono)', lineHeight: 1.3 }}>
-                                Silakan beli Standard / Auto Mining Tool di Faction Mining Supplier NPC terlebih dahulu.
+                                Buy a Standard / Auto Mining Tool from the Faction Mining Supplier NPC first.
                               </div>
                             </div>
                           )
@@ -605,7 +605,7 @@ export default function Mine() {
                             }}
                             onClick={() => handleStartMining(selectedFloor)}
                           >
-                            MULAI DEPLOY MINER
+                            DEPLOY MINER
                           </button>
                         )
                       })()}
@@ -642,7 +642,7 @@ export default function Mine() {
                     <div style={s.activeFloorName}>{activeMiningFloor.name}</div>
                   </div>
                 )}
-                <div style={s.activeLbl}>SEDANG MENAMBANG...</div>
+                <div style={s.activeLbl}>MINING...</div>
                 <div style={s.timerDigits}>{formatTime(secondsLeft)}</div>
                 <div style={s.progressBarBg}>
                   <div style={{
@@ -650,7 +650,7 @@ export default function Mine() {
                     width: `${((miningTimer.duration * 60 - secondsLeft) / (miningTimer.duration * 60)) * 100}%`
                   }} />
                 </div>
-                <button style={s.cancelBtn} onClick={cancelMining}>BATALKAN PENAMBANGAN</button>
+                <button style={s.cancelBtn} onClick={cancelMining}>CANCEL MINING</button>
               </div>
             )}
 
@@ -658,9 +658,9 @@ export default function Mine() {
             {(miningTimer.state === 'completed' || (miningTimer.state === 'running' && secondsLeft <= 0)) && (
               <div style={s.activeArea}>
                 <span style={{ fontSize: 72 }}>💎</span>
-                <div style={s.completedLbl}>PENAMBANGAN SELESAI!</div>
+                <div style={s.completedLbl}>MINING COMPLETE!</div>
                 <button style={s.claimBtn} onClick={claimMiningRewards}>
-                  KLAIM HASIL TAMBANG (ORE)
+                  CLAIM MINED ORE
                 </button>
               </div>
             )}
@@ -685,7 +685,7 @@ export default function Mine() {
             <div style={s.processSummary}>
               <div style={s.processFormulaTitle}>🧪 FORMULA SHARD [{processGrade.toUpperCase()}]</div>
               <div style={s.processFormulaText}>
-                Bahan: <strong>10x Ore [{processGrade.toUpperCase()}]</strong> + <strong>
+                Material: <strong>10x Ore [{processGrade.toUpperCase()}]</strong> + <strong>
                   {processGrade === 'common' ? '20.000' : processGrade === 'rare' ? '50.000' : '100.000'} CRD
                 </strong> ➔ <strong>1x Shard [{processGrade.toUpperCase()}]</strong>
               </div>
@@ -712,7 +712,7 @@ export default function Mine() {
                     <img src={shardSprite} alt={`${gradeLabel} Shard`} style={{ width: 42, height: 42, objectFit: 'contain', filter: 'drop-shadow(0 0 5px rgba(255,255,255,0.15))' }} />
                     <div>
                       <div style={{ ...s.recipeItemName, color: color }}>{gradeLabel} Shard [{gradeCode}]</div>
-                      <div style={s.recipeOwned}>Dimiliki: <span style={{ color: '#fff', fontWeight: 700 }}>{ownedShard}</span></div>
+                      <div style={s.recipeOwned}>Owned: <span style={{ color: '#fff', fontWeight: 700 }}>{ownedShard}</span></div>
                     </div>
                   </div>
                   <div style={s.recipeIngredients}>

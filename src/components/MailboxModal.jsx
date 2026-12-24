@@ -17,7 +17,7 @@ export default function MailboxModal({ onClose }) {
       const res = await apiClaimMail(mailId)
       if (res.ok && res.game_state) {
         applySyncState(res.game_state)
-        alert("Lampiran Mail berhasil diklaim!")
+        alert("Mail attachment claimed!")
       }
     } catch (e) {
       alert(e.message)
@@ -39,7 +39,7 @@ export default function MailboxModal({ onClose }) {
       }
       if (latestState) {
         applySyncState(latestState)
-        alert("Semua lampiran Mail berhasil diklaim!")
+        alert("All Mail attachments claimed!")
       }
     } catch (e) {
       alert(e.message)
@@ -70,7 +70,7 @@ export default function MailboxModal({ onClose }) {
           )}
 
           {mailbox.length === 0 ? (
-            <div style={styles.emptyText}>Mailbox Anda kosong.</div>
+            <div style={styles.emptyText}>Your Mailbox is empty.</div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {mailbox.map((mail) => (
@@ -81,7 +81,7 @@ export default function MailboxModal({ onClose }) {
                       {new Date(mail.receivedAt).toLocaleDateString()} {new Date(mail.receivedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
-                  <div style={styles.mailSender}>Dari: {mail.sender}</div>
+                  <div style={styles.mailSender}>From: {mail.sender}</div>
                   <div style={styles.mailSubject}>{mail.subject}</div>
                   <div style={styles.mailBody}>{mail.body}</div>
 
@@ -91,7 +91,7 @@ export default function MailboxModal({ onClose }) {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}>
                         <span style={{ fontSize: 18 }}>🎁</span>
                         <div style={{ textAlign: 'left' }}>
-                          <span style={styles.attachmentLabel}>LAMPIRAN:</span>
+                          <span style={styles.attachmentLabel}>ATTACHMENTS:</span>
                           <div style={styles.attachmentName}>
                             {mail.item && `${mail.item.emoji || '📦'} ${mail.item.name}`}
                             {(mail.credits || mail.crd) && `◈ ${(mail.credits || mail.crd).toLocaleString()} CRD`}

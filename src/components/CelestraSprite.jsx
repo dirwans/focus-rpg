@@ -11,9 +11,9 @@ export default function CelestraSprite({ job, size = 60, width, height, upperBod
     } else if (lane === 'ranger') {
       srcImg = gender === 'female' ? (fill ? "/assets/celestra/celestra_ranger_portrait.png" : "/assets/celestra/celestra_ranger_female.png") : "/assets/celestra/celestra_ranger_male.png"
     } else if (lane === 'specialist') {
-      srcImg = gender === 'female' ? (fill ? "/assets/celestra/celestra_specialist_portrait.png" : "/assets/celestra/celestra_specialist_female.png") : "/assets/celestra/celestra_specialist_male.png"
+      srcImg = gender === 'female' ? (fill ? "/assets/celestra/celestra_summoner_portrait.png" : "/assets/celestra/celestra_summoner_female.png") : "/assets/celestra/celestra_summoner_male.png"
     } else if (lane === 'mystic') {
-      srcImg = gender === 'female' ? (fill ? "/assets/celestra/celestra_mystic_portrait.png" : "/assets/celestra/celestra_mystic_female.png") : "/assets/celestra/celestra_mystic_male.png"
+      srcImg = gender === 'female' ? (fill ? "/assets/celestra/celestra_mage_portrait.png" : "/assets/celestra/celestra_mage_female.png") : "/assets/celestra/celestra_mage_male.png"
     }
   }
   

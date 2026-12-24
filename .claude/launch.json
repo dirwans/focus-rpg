@@ -4,15 +4,47 @@
     {
       "name": "dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
-      "port": 5173,
-      "autoPort": true
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 5174
     },
     {
       "name": "api",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["start"],
+      "runtimeArgs": [
+        "start"
+      ],
       "port": 4001
+    },
+    {
+      "name": "kimodo-demo",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd /d D:\\kimodo.cpp && go run ./demo -addr 127.0.0.1:8094 -generator build/release/kmd-generate.exe"
+      ],
+      "port": 8094
+    },
+    {
+      "name": "rig-lab",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "hud-preview/serve.mjs",
+        "4177"
+      ],
+      "port": 4177
+    },
+    {
+      "name": "arctron-city",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js",
+        "--config",
+        "hud-preview/city/vite.config.mjs"
+      ],
+      "port": 4180
     }
   ]
 }

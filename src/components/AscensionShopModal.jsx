@@ -19,7 +19,7 @@ export default function AscensionShopModal({ onClose, colors, raceData, player, 
   const partsList = raceData.parts && raceData.parts[bionexTab] ? raceData.parts[bionexTab][activeSlot] || [] : []
 
   const handleBuy = (part) => {
-    if (confirm(`Beli dan pasang ${part.name} seharga ${part.price?.toLocaleString() || 0} CRD?`)) {
+    if (confirm(`Buy and equip ${part.name} seharga ${part.price?.toLocaleString() || 0} CRD?`)) {
       buyAscensionPart(activeSlot, part)
     }
   }
@@ -124,7 +124,7 @@ export default function AscensionShopModal({ onClose, colors, raceData, player, 
                           border: 'none', borderRadius: 4, fontFamily: 'var(--font-title)', fontWeight: 800, cursor: canAfford && levelMet ? 'pointer' : 'not-allowed' 
                         }}
                       >
-                        BELI & PASANG
+                        BUY & EQUIP
                       </button>
                     )}
                   </div>

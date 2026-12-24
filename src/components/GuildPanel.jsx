@@ -39,7 +39,7 @@ export default function GuildPanel() {
             <span style={{ color: player.level >= 30 ? '#00ff88' : '#ff4466' }}>30 (Current: {player.level})</span>
           </div>
           <div style={styles.reqRow}>
-            <span>Biaya Pembuatan</span>
+            <span>Creation Cost</span>
             <span style={{ color: player.resources.crd >= 10000000 ? '#00ff88' : '#ff4466' }}>
               10,000,000 CRD
             </span>
@@ -47,7 +47,7 @@ export default function GuildPanel() {
         </div>
 
         <div style={styles.rolesBox}>
-          <div style={styles.roleTitle}>Ringkasan Jabatan & Bonus</div>
+          <div style={styles.roleTitle}>Ranks & Bonuses Summary</div>
           <div style={styles.roleRow}>
             <span>👑 Guildmaster</span>
             <span style={styles.roleBuff}>HP +3%, ATK +3%, DEF +3%</span>
@@ -64,7 +64,7 @@ export default function GuildPanel() {
 
         <input 
           type="text" 
-          placeholder="Masukkan Nama Guild..." 
+          placeholder="Enter Guild Name..." 
           style={styles.input}
           value={guildNameInput}
           maxLength={16}
@@ -109,23 +109,23 @@ export default function GuildPanel() {
       {activeTab === 'info' && (
         <div style={styles.content}>
           <div style={styles.infoRow}>
-            <span>Jabatan Anda:</span>
+            <span>Your Rank:</span>
             <span style={{ color: '#f5a623', fontWeight: 'bold' }}>{guild.role === 'Guildmaster' ? '👑' : guild.role === 'Vice Guildmaster' ? '⭐' : '👥'} {guild.role}</span>
           </div>
           <div style={styles.infoRow}>
-            <span>Kapasitas Member:</span>
+            <span>Member Capacity:</span>
             <span>{guild.members} / {maxMembers}</span>
           </div>
 
           <div style={styles.buffBox}>
-            <div style={{ fontSize: 11, color: '#7ab0d0', marginBottom: 4 }}>BONUS AKTIF:</div>
-            {guild.role === 'Guildmaster' ? 'HP +3%, ATK +3%, DEF +3%' : guild.role === 'Vice Guildmaster' ? 'HP +2%, ATK +2%, DEF +2%' : 'Tidak Ada'}
+            <div style={{ fontSize: 11, color: '#7ab0d0', marginBottom: 4 }}>ACTIVE BONUS:</div>
+            {guild.role === 'Guildmaster' ? 'HP +3%, ATK +3%, DEF +3%' : guild.role === 'Vice Guildmaster' ? 'HP +2%, ATK +2%, DEF +2%' : 'None'}
           </div>
 
           {guild.role === 'Guildmaster' && guild.level < 10 && (
             <div style={styles.upgradeBox}>
-              <div style={{ fontSize: 13, color: '#7ab0d0' }}>Upgrade ke Level {guild.level + 1}</div>
-              <div style={{ fontSize: 15, color: '#00e5ff', fontWeight: 'bold', margin: '4px 0' }}>Biaya: {nextCost.toLocaleString()} CRD</div>
+              <div style={{ fontSize: 13, color: '#7ab0d0' }}>Upgrade to Level {guild.level + 1}</div>
+              <div style={{ fontSize: 15, color: '#00e5ff', fontWeight: 'bold', margin: '4px 0' }}>Cost: {nextCost.toLocaleString()} CRD</div>
               <button 
                 style={canUpgrade ? styles.upgradeBtn : styles.upgradeBtnDisabled}
                 disabled={!canUpgrade}
@@ -184,7 +184,7 @@ export default function GuildPanel() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {(!guild.applicants || guild.applicants.length === 0) ? (
               <div style={{ textAlign: 'center', fontSize: 12, color: '#7ab0d0', padding: 8, fontStyle: 'italic' }}>
-                Tidak ada pendaftar saat ini.
+                No applicants right now.
               </div>
             ) : (
               guild.applicants.map(a => (

@@ -34,8 +34,11 @@ public/celestra-dressing.html
 public/*-dressing.html
 public/animation-lab.html
 public/animation-rig-lab.html
+public/animation-3D-lab.html
 public/vfx-lab.html
 public/arctron-animator.html
+public/RF-3D-Labs.html
+public/glb-inspect.html
 public/assets/**/*_rig.json
 public/assets/**/*-calibration.json
 public/assets/**/*_calibration.json
@@ -62,3 +65,38 @@ chip_war_data.json
 *.sln
 *.sw?
 .token-savior-cache.json
+
+# Build artifacts & APK binaries — never commit, too heavy
+*.apk
+*.idsig
+android/app/build/
+
+# Godot & 3D Workshop Ignores
+3Dlabs_workshop/
+godot-rfc-workshop/
+godot_wuxia_trail/
+blender-workshop/
+godot-diaochan/
+bak_diaochan*/
+diaochan_proto*/
+SKkeeper/
+public/assets/3Dlabs/godot-rfc-workshop/.godot/
+public/assets/GLBSrc/
+
+# Heavy workshop files: sources and test output, the game never loads them
+/Environment-Terrains/
+/hud-preview/arcade-rig/preview/
+/ref/warrior-lv42/
+/ref/bak_dev_drafts/
+/ref/bak_webp/
+/scratch_*.png
+*.blend
+*.blend1
+__pycache__/
+graphify-out/
+
+# Browser profiles (history, cookies, logins): NEVER commit
+/hud-preview/.*/
+
+# Local machine setup
+/setup_laptop_ssh.ps1

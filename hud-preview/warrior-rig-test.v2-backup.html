@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Arctron Warrior V2 — Real 2D Bone Rig (Wayang Kulit)</title>
+<style>
+  :root {
+    --panel: rgba(12, 20, 36, 0.94);
+    --border: rgba(255, 136, 0, 0.35);
+    --accent: #ff8c1a;
+    --cyan: #00e5ff;
+    --text: #e6eefc;
+    --muted: #8aa0c2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(120% 80% at 50% -10%, #16233d 0%, #090f1d 55%, #04070e 100%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(6, 10, 20, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  header h1 { font-size: 15px; letter-spacing: 1.2px; color: var(--accent); text-transform: uppercase; }
+  .badge {
+    font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid rgba(0,229,255,0.45); color: var(--cyan); background: rgba(0,229,255,0.08);
+    white-space: nowrap;
+  }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    gap: 14px;
+    padding: 14px;
+    max-width: 1360px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+
+  .stage-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .arena {
+    position: relative;
+    height: 470px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background:
+      linear-gradient(180deg, rgba(6,10,20,0.42) 0%, rgba(10,16,30,0.52) 70%, rgba(2,4,10,0.92) 100%),
+      url('/public/assets/arctron/arctron_panel_bg.png') center/cover no-repeat;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55), inset 0 0 60px rgba(0,0,0,0.65);
+  }
+  .arena.shake { animation: arenaShake 0.22s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes arenaShake {
+    0%, 100% { transform: translate(0, 0); }
+    18% { transform: translate(-8px, 4px); }
+    36% { transform: translate(8px, -4px); }
+    54% { transform: translate(-5px, -3px); }
+    72% { transform: translate(4px, 3px); }
+  }
+  .floor-grid {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 104px;
+    background:
+      linear-gradient(180deg, rgba(255,140,26,0.06), rgba(0,0,0,0.8)),
+      repeating-linear-gradient(90deg, rgba(255,140,26,0.13) 0 1px, transparent 1px 58px);
+    border-top: 1px solid rgba(255,140,26,0.3);
+  }
+  .shadow-ground {
+    position: absolute; bottom: 38px;
+    width: 190px; height: 22px; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.75) 0%, transparent 72%);
+    pointer-events: none;
+    transition: transform 0.14s ease-out;
+  }
+
+  /* ==============================================================
+     HERO RIG CONTAINER — EXACT 394 / 702 RATIO FROM ArctronGearOverlay.jsx
+     Height = 340px, Width = 190.83px  --> LOCK-GEARS-CALIBRATION fits 1:1!
+     ============================================================== */
+  .hero-world {
+    position: absolute;
+    left: 20%;
+    bottom: 44px;
+    width: 190.83px;
+    height: 340px;
+    transform-origin: bottom center;
+    will-change: transform;
+  }
+
+  /* Real Hierarchical Bones (Parent -> Child transform chains) */
+  .bone {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+  #b-pelvis { transform-origin: 50% 56%; }
+  #b-cape   { transform-origin: 50% 18%; z-index: 0; }
+  #b-leg-l  { transform-origin: 64% 55%; z-index: 3; }
+  #b-leg-r  { transform-origin: 36% 55%; z-index: 3; }
+  #b-pants  { transform-origin: 50% 42%; z-index: 2; }
+  #b-torso  { transform-origin: 50% 48%; z-index: 4; }
+  #b-head   { transform-origin: 50% 14%; z-index: 6; }
+  #b-arm-l  { transform-origin: 76% 24%; z-index: 7; }
+  #b-arm-r  { transform-origin: 24% 24%; z-index: 5; }
+  #b-weapon { transform-origin: 34% 56%; z-index: 4; }
+
+  .gear-layer {
+    position: absolute;
+    width: auto;
+    max-width: none;
+    transform-origin: 0 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  .mantle-img {
+    position: absolute;
+    left: 50%;
+    top: 10%;
+    height: 78%;
+    width: auto;
+    transform: translateX(-50%);
+    pointer-events: none;
+    user-select: none;
+    opacity: 0.96;
+  }
+  .base-body-img {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    height: 100%;
+    width: auto;
+    transform: translateX(-50%);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Bone Debug Overlay (Brass-pin joints!) */
+  .joint-dot {
+    display: none;
+    position: absolute;
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #00e5ff;
+    border: 2px solid #fff;
+    box-shadow: 0 0 10px #00e5ff;
+    z-index: 99;
+    pointer-events: none;
+  }
+  .joint-dot::after {
+    content: attr(data-label);
+    position: absolute;
+    left: 13px; top: -4px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(0,0,0,0.75);
+    padding: 1px 4px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .show-bones .joint-dot { display: block; }
+  .show-bones .bone-outline {
+    outline: 1px dashed rgba(0, 229, 255, 0.32);
+  }
+
+  /* Weapon Rarity Glows */
+  .rarity-common { filter: none; }
+  .rarity-B { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.9)); }
+  .rarity-A { filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.95)); }
+  .rarity-S { filter: drop-shadow(0 0 15px rgba(251, 191, 36, 1)) brightness(1.08); }
+  .rarity-SSS { animation: sssPulse 1.15s ease-in-out infinite; }
+  @keyframes sssPulse {
+    0%, 100% { filter: drop-shadow(0 0 12px #ff3b3b) drop-shadow(0 0 24px #ffaa00) brightness(1.14); }
+    50% { filter: drop-shadow(0 0 22px #ff00aa) drop-shadow(0 0 36px #00e5ff) brightness(1.3); }
+  }
+
+  /* Enemy (Static 1 PNG!) */
+  .enemy-anchor {
+    position: absolute;
+    right: 13%;
+    bottom: 44px;
+    width: 260px;
+    height: 300px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transform-origin: bottom center;
+    will-change: transform;
+  }
+  .enemy-img {
+    max-width: 100%; max-height: 100%; object-fit: contain;
+    user-select: none; pointer-events: none;
+  }
+
+  /* VFX */
+  .slash-vfx {
+    position: absolute;
+    right: 14%;
+    bottom: 92px;
+    width: 230px; height: 230px;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 25;
+  }
+  .slash-vfx.pop1 { animation: slash1 0.28s ease-out forwards; }
+  .slash-vfx.pop2 { animation: slash2 0.28s ease-out forwards; }
+  .slash-vfx.pop3 { animation: slash3 0.36s ease-out forwards; }
+  @keyframes slash1 {
+    0% { opacity: 0; transform: scale(0.55) rotate(-45deg); }
+    25% { opacity: 1; transform: scale(1.15) rotate(-5deg); }
+    100% { opacity: 0; transform: scale(1.45) rotate(22deg); }
+  }
+  @keyframes slash2 {
+    0% { opacity: 0; transform: scale(0.55) scaleY(-1) rotate(-35deg); }
+    25% { opacity: 1; transform: scale(1.2) scaleY(-1) rotate(12deg); }
+    100% { opacity: 0; transform: scale(1.5) scaleY(-1) rotate(32deg); }
+  }
+  @keyframes slash3 {
+    0% { opacity: 0; transform: scale(0.6) rotate(-70deg); }
+    20% { opacity: 1; transform: scale(1.45) rotate(0deg); }
+    100% { opacity: 0; transform: scale(1.85) rotate(28deg); }
+  }
+
+  .dmg-pop {
+    position: absolute;
+    font-weight: 900; font-size: 38px;
+    color: #ffe066;
+    text-shadow: 0 3px 0 #8a2c00, 0 0 18px rgba(255,136,0,0.9);
+    pointer-events: none; z-index: 40;
+    animation: dmgFloat 0.85s cubic-bezier(.15,.9,.3,1) forwards;
+  }
+  .dmg-pop.sss {
+    font-size: 50px; color: #fff;
+    text-shadow: 0 4px 0 #99004d, 0 0 24px #ff00aa, 0 0 40px #00e5ff;
+  }
+  .dmg-pop.guard {
+    font-size: 28px; color: #67e8f9;
+    text-shadow: 0 3px 0 #083344, 0 0 14px rgba(0,229,255,0.9);
+  }
+  .dmg-pop.hurt {
+    font-size: 32px; color: #ff6b81;
+    text-shadow: 0 3px 0 #4d000f, 0 0 14px rgba(255,46,85,0.9);
+  }
+  @keyframes dmgFloat {
+    0% { opacity: 0; transform: translate(-50%, 10px) scale(0.5); }
+    18% { opacity: 1; transform: translate(-50%, -26px) scale(1.22); }
+    100% { opacity: 0; transform: translate(-50%, -88px) scale(0.92); }
+  }
+
+  .hud-note {
+    position: absolute; top: 12px; left: 14px;
+    display: flex; gap: 8px; flex-wrap: wrap; z-index: 30;
+  }
+  .pill {
+    font-size: 11px; padding: 4px 10px; border-radius: 6px;
+    background: rgba(5,10,20,0.82); border: 1px solid rgba(255,255,255,0.16); color: #cbd5e1;
+  }
+  .pill strong { color: var(--accent); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.btn {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: rgba(20, 30, 50, 0.92);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 12.5px;
+    transition: transform 0.08s, background 0.15s;
+  }
+  button.btn:hover { background: rgba(255, 140, 26, 0.18); }
+  button.btn:active { transform: scale(0.96); }
+  button.btn.primary { background: linear-gradient(135deg, #ff7b00, #ffb700); color: #111; border-color: #ffd166; }
+  button.btn.sss-btn { background: linear-gradient(135deg, #d90429, #ff00aa, #00c6ff); color: #fff; border-color: #fff; }
+  button.btn.active-toggle { background: rgba(0, 229, 255, 0.2); border-color: var(--cyan); color: var(--cyan); }
+
+  aside.panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px; display: flex; flex-direction: column; gap: 9px; height: fit-content;
+  }
+  aside.panel h2 {
+    font-size: 12px; letter-spacing: 1px; color: var(--cyan); text-transform: uppercase;
+    border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 6px;
+  }
+  .field { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 8px; font-size: 12px; }
+  .field label { color: var(--muted); font-weight: 600; }
+  .field select {
+    width: 100%; padding: 5px 8px; border-radius: 7px;
+    background: #0a1222; color: var(--text); border: 1px solid rgba(255,255,255,0.18); font-size: 12px;
+  }
+  .hint { font-size: 11px; color: #93a7c7; line-height: 1.42; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🦴 Arctron Warrior V2 — Real Hierarchical 2D Bone Rig (Wayang Kulit)</h1>
+  <span class="badge">394/702 RATIO FIX • ARTICULATED BONES • LOCAL</span>
+</header>
+
+<main>
+  <section class="stage-wrap">
+    <div class="arena" id="arena">
+      <div class="hud-note">
+        <span class="pill" id="hudState">State: <strong>IDLE</strong></span>
+        <span class="pill" id="hudCombo">Build: <strong>Mix Ready</strong></span>
+      </div>
+
+      <div class="shadow-ground" id="heroShadow" style="left: 19%;"></div>
+      <div class="shadow-ground" style="right: 16%;"></div>
+
+      <!-- HIERARCHICAL WAYANG KULIT BONE RIG -->
+      <div class="hero-world" id="heroWorld">
+        <div class="bone" id="b-pelvis">
+          <!-- CAPE (Behind everything, whips on lunge!) -->
+          <div class="bone" id="b-cape">
+            <img id="mantleImg" class="mantle-img" alt="" style="display:none;" />
+          </div>
+
+          <!-- LEGS (Independent Left / Right!) -->
+          <div class="bone" id="b-leg-l"></div>
+          <div class="bone" id="b-leg-r"></div>
+
+          <!-- PANTS (Follows pelvis!) -->
+          <div class="bone" id="b-pants"></div>
+
+          <!-- TORSO (Child of Pelvis -> coils & snaps!) -->
+          <div class="bone" id="b-torso">
+            <div id="torso-base"></div>
+            <div id="slot-armor"></div>
+
+            <!-- HEAD (Child of Torso -> counter-tilts!) -->
+            <div class="bone" id="b-head">
+              <div id="slot-helmet"></div>
+              <div class="joint-dot" data-label="HEAD" style="left:50%; top:14%; background:#f472b6;"></div>
+            </div>
+
+            <!-- LEFT ARM + SHIELD (Child of Torso -> raises guard!) -->
+            <div class="bone" id="b-arm-l">
+              <div id="slot-glove-l"></div>
+              <div id="slot-shield"></div>
+              <div class="joint-dot" data-label="L_SHOULDER" style="left:76%; top:24%; background:#fb923c;"></div>
+            </div>
+
+            <!-- RIGHT ARM + WEAPON (Child of Torso -> FULL WINDUP & SLASH ARC!) -->
+            <div class="bone" id="b-arm-r">
+              <div id="slot-glove-r"></div>
+              <div class="bone" id="b-weapon"></div>
+              <div class="joint-dot" data-label="R_SHOULDER" style="left:24%; top:24%; background:#f87171;"></div>
+              <div class="joint-dot" data-label="GRIP" style="left:34%; top:56%; background:#facc15;"></div>
+            </div>
+
+            <div class="joint-dot" data-label="TORSO" style="left:50%; top:48%; background:#60a5fa;"></div>
+          </div>
+
+          <div class="joint-dot" data-label="PELVIS" style="left:50%; top:56%; background:#00e5ff;"></div>
+        </div>
+      </div>
+
+      <!-- SLASH VFX -->
+      <svg class="slash-vfx" id="slashVfx" viewBox="0 0 200 200">
+        <path d="M22,175 Q98,118 138,20 Q168,85 174,132 Q105,130 22,175 Z" fill="url(#slashGrad)" />
+        <path d="M36,166 Q104,112 144,34" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" />
+        <defs>
+          <linearGradient id="slashGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ff5500" stop-opacity="0.1" />
+            <stop offset="55%" stop-color="#ffae00" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="1" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- ENEMY -->
+      <div class="enemy-anchor" id="enemy">
+        <img id="enemyImg" class="enemy-img" src="/public/assets/1F-SentryDementor_rembg.png" alt="Enemy" />
+      </div>
+
+      <div class="floor-grid"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="btnCombo">⚔️ SLASH COMBO (1→2→3!)</button>
+      <button class="btn sss-btn" id="btnHeavy">💥 FINISHER CLEAVE</button>
+      <button class="btn" id="btnGuard">🛡️ GUARD / BLOCK</button>
+      <button class="btn" id="btnHurt">💢 ENEMY HIT</button>
+      <button class="btn" id="btnAuto">🔁 AUTO FIGHT: OFF</button>
+      <button class="btn" id="btnBones">👁 SHOW BONES</button>
+      <button class="btn" id="btnBaseOnly">🧼 BASE + WEAPON/SHIELD</button>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <h2>Mix & Match Slots (1:1 Calibrated)</h2>
+    <div class="field"><label>Helmet</label><select id="selHelmet"></select></div>
+    <div class="field"><label>Armor</label><select id="selArmor"></select></div>
+    <div class="field"><label>Pants</label><select id="selPants"></select></div>
+    <div class="field"><label>Gloves</label><select id="selGloves"></select></div>
+    <div class="field"><label>Boots</label><select id="selBoots"></select></div>
+    <div class="field"><label>Mantle/Cape</label><select id="selMantle"></select></div>
+    <div class="field"><label>Shield</label><select id="selShield"></select></div>
+    <div class="field"><label>Weapon</label><select id="selWeapon"></select></div>
+    <div class="field"><label>Rarity Glow</label><select id="selGrade"></select></div>
+    <div class="field"><label>Enemy</label><select id="selEnemy"></select></div>
+    <div class="hint">
+      Saiki kabeh gear wis <strong>anak saka balung</strong> (`pelvis → torso → head / l_arm / r_arm → weapon`).<br/>
+      Klik <strong>👁 SHOW BONES</strong> ben ketok paku sendi wayang kulite obah live!<br/>
+      Rasio container wis dibenerke dadi <strong>394/702</strong> (padha persis karo <code>ArctronGearOverlay.jsx</code>).
+    </div>
+  </aside>
+</main>
+
+<script>
+// Exact read-only coordinates from src/data/LOCK-GEARS-CALIBRATION.json -> arctron.warrior
+const COORDS = {
+  armor:  [{ x: 0.002, y: 0.05,  ax: 0.5,  ay: 0.15, size: 0.457, rot: 0,  z: 1 }],
+  pants:  [{ x: 0.003, y: 0.341, ax: 0.5,  ay: 0.22, size: 0.414, rot: 0,  z: 2 }],
+  boots:  [
+    { x:  0.128, y: 0.652, ax: 0.5, ay: 0.15, size: 0.394, rot: 0, z: 3, scaleX: 1.07, scaleY: 1.125, suffix: '_l' },
+    { x: -0.132, y: 0.651, ax: 0.5, ay: 0.15, size: 0.424, rot: 0, z: 3, scaleX: 0.94, scaleY: 1.045, suffix: '_r' },
+  ],
+  gloves: [
+    { x:  0.209, y: 0.354, ax: 0.52, ay: 0.22, size: 0.248, rot: 0,  z: 6, scaleY: 1.065, suffix: '_l' },
+    { x: -0.181, y: 0.329, ax: 0.5,  ay: 0.23, size: 0.258, rot: -1, z: 5, scaleX: 1.035, scaleY: 1.2, suffix: '_r' },
+  ],
+  shield: [{ x:  0.193, y: 0.535, ax: 0.5,  ay: 0.5,  size: 0.457, rot: 0,   z: 7 }],
+  weapon: [{ x: -0.066, y: 0.615, ax: 0.49, ay: 0.51, size: 0.401, rot: -95, z: 4 }],
+  helmet: [{ x:  0.001, y: 0.066, ax: 0.5,  ay: 0.5,  size: 0.123, rot: 0,   z: 5, scaleX: 0.97, scaleY: 1.045 }],
+};
+
+const TIERS = [
+  ['none', 'None (Base)'],
+  ['lv1',  'Lv.1 (B)'],
+  ['lv32', 'Lv.32 (A)'],
+  ['lv42', 'Lv.42 (S)'],
+  ['lv55', 'Lv.55 (SSS)'],
+];
+const MANTLES = [
+  ['none', 'None'],
+  ['/public/assets/arctron/def_warrior_armor_set_lv1/mantle.png', 'Lv.1 Mantle'],
+  ['/public/assets/arctron/arctron_cape_upscaled.png', 'Arctron Cape'],
+];
+const SHIELDS = [
+  ['none', 'None'],
+  ['/public/assets/arctron/arctron_shield_1_rembg.png', 'Shield 1 (B)'],
+  ['/public/assets/arctron/arctron_shield_2_rembg.png', 'Shield 2 (A)'],
+  ['/public/assets/arctron/arctron_shield_3_rembg.png', 'Shield 3 (SSS)'],
+];
+const WEAPONS = [
+  ['none', 'None'],
+  ['/public/assets/weapons/defallfactionslv1sword1.png', 'Lv.1 Sword'],
+  ['/public/assets/weapons/defallfactionslv32sword.png', 'Lv.32 Sword'],
+  ['/public/assets/weapons/defallfactionslv42sword.png', 'Lv.42 Sword'],
+  ['/public/assets/weapons/defallfactionslv55sword.png', 'Lv.55 Sword'],
+  ['/public/assets/weapons/defallfactionslv32axe.png', 'Lv.32 Axe'],
+  ['/public/assets/weapons/defallfactionslv42axe.png', 'Lv.42 Axe'],
+  ['/public/assets/weapons/defallfactionslv55axe.png', 'Lv.55 Axe'],
+];
+const GRADES = [
+  ['common', 'Common'],
+  ['B', 'B — Rare (Blue)'],
+  ['A', 'A — Epic (Purple)'],
+  ['S', 'S — Legendary (Gold)'],
+  ['SSS', 'SSS — Mythic Aura'],
+];
+const ENEMIES = [
+  ['/public/assets/1F-SentryDementor_rembg.png', '1F Sentry Dementor'],
+  ['/public/assets/2F-BorgDementor_rembg.png', '2F Borg Dementor'],
+  ['/public/assets/3F-MutationDementor_rembg.png', '3F Mutation Dementor'],
+  ['/public/assets/4F-OrcDementor_rembg.png', '4F Orc Dementor'],
+  ['/public/assets/5F-GhostDementor_rembg.png', '5F Ghost Dementor'],
+];
+
+function fillSelect(id, opts, defaultVal) {
+  const el = document.getElementById(id);
+  el.innerHTML = opts.map(([v, label]) => `<option value="${v}">${label}</option>`).join('');
+  el.value = defaultVal;
+  el.addEventListener('change', render);
+  return el;
+}
+
+const selHelmet = fillSelect('selHelmet', TIERS, 'none');
+const selArmor  = fillSelect('selArmor',  TIERS, 'none');
+const selPants  = fillSelect('selPants',  TIERS, 'none');
+const selGloves = fillSelect('selGloves', TIERS, 'none');
+const selBoots  = fillSelect('selBoots',  TIERS, 'none');
+const selMantle = fillSelect('selMantle', MANTLES, 'none');
+const selShield = fillSelect('selShield', SHIELDS, '/public/assets/arctron/arctron_shield_2_rembg.png');
+const selWeapon = fillSelect('selWeapon', WEAPONS, '/public/assets/weapons/defallfactionslv55sword.png');
+const selGrade  = fillSelect('selGrade',  GRADES, 'SSS');
+const selEnemy  = fillSelect('selEnemy',  ENEMIES, '/public/assets/1F-SentryDementor_rembg.png');
+
+function makeGearImg(src, pt, extraClass = '') {
+  const img = document.createElement('img');
+  img.src = src;
+  img.className = 'gear-layer ' + extraClass;
+  const sx = pt.scaleX || 1;
+  const sy = pt.scaleY || 1;
+  img.style.left = `${50 + pt.x * 178.853}%`;
+  img.style.top = `${pt.y * 100}%`;
+  img.style.height = `${pt.size * 100}%`;
+  img.style.zIndex = pt.z;
+  img.style.transform = `rotate(${pt.rot}deg) scale(${sx}, ${sy}) translate(-${pt.ax * 100}%, -${pt.ay * 100}%)`;
+  img.onerror = () => { img.style.display = 'none'; };
+  return img;
+}
+
+function render() {
+  const clear = (id) => { document.getElementById(id).innerHTML = ''; };
+  ['torso-base','slot-armor','slot-helmet','b-pants','b-leg-l','b-leg-r','slot-glove-l','slot-shield','slot-glove-r','b-weapon'].forEach(clear);
+
+  // Always show clean base body when armor/helmet are hidden
+  if (selHelmet.value === 'none' || selArmor.value === 'none') {
+    const b = document.createElement('img');
+    b.src = '/public/assets/arctron/arctron_warrior.png';
+    b.className = 'base-body-img';
+    document.getElementById('torso-base').appendChild(b);
+  }
+  if (selArmor.value !== 'none') {
+    document.getElementById('slot-armor').appendChild(
+      makeGearImg(`/public/assets/arctron/def_warrior_armor_set_${selArmor.value}/armor.png`, COORDS.armor[0])
+    );
+  }
+  if (selHelmet.value !== 'none') {
+    document.getElementById('slot-helmet').appendChild(
+      makeGearImg(`/public/assets/arctron/def_warrior_armor_set_${selHelmet.value}/helmet.png`, COORDS.helmet[0])
+    );
+  }
+  if (selPants.value !== 'none') {
+    document.getElementById('b-pants').appendChild(
+      makeGearImg(`/public/assets/arctron/def_warrior_armor_set_${selPants.value}/pants.png`, COORDS.pants[0])
+    );
+  }
+  if (selBoots.value !== 'none') {
+    document.getElementById('b-leg-l').appendChild(
+      makeGearImg(`/public/assets/arctron/def_warrior_armor_set_${selBoots.value}/boots_l.png`, COORDS.boots[0])
+    );
+    document.getElementById('b-leg-r').appendChild(
+      makeGearImg(`/public/assets/arctron/def_warrior_armor_set_${selBoots.value}/boots_r.png`, COORDS.boots[1])
+    );
+  }
+  if (selGloves.value !== 'none') {
+    document.getElementById('slot-glove-l').appendChild(
+      makeGearImg(`/public/assets/arctron/def_warrior_armor_set_${selGloves.value}/gloves_l.png`, COORDS.gloves[0])
+    );
+    document.getElementById('slot-glove-r').appendChild(
+      makeGearImg(`/public/assets/arctron/def_warrior_armor_set_${selGloves.value}/gloves_r.png`, COORDS.gloves[1])
+    );
+  }
+  if (selShield.value !== 'none') {
+    document.getElementById('slot-shield').appendChild(makeGearImg(selShield.value, COORDS.shield[0]));
+  }
+  if (selWeapon.value !== 'none') {
+    document.getElementById('b-weapon').appendChild(makeGearImg(selWeapon.value, COORDS.weapon[0], `rarity-${selGrade.value}`));
+  }
+
+  const mantleImg = document.getElementById('mantleImg');
+  if (selMantle.value === 'none') { mantleImg.style.display = 'none'; }
+  else { mantleImg.src = selMantle.value; mantleImg.style.display = 'block'; }
+
+  document.getElementById('enemyImg').src = selEnemy.value;
+  document.getElementById('hudCombo').innerHTML =
+    `Hat: <strong>${selHelmet.value}</strong> · Chest: <strong>${selArmor.value}</strong> · Weapon: <strong>${selGrade.value}</strong>`;
+}
+
+// ==============================================================
+// REAL-TIME 2D SKELETAL ANIMATION ENGINE (60 FPS requestAnimationFrame)
+// ==============================================================
+const $ = (id) => document.getElementById(id);
+const B = {
+  world: $('heroWorld'),
+  shadow: $('heroShadow'),
+  pelvis: $('b-pelvis'),
+  cape: $('b-cape'),
+  legL: $('b-leg-l'),
+  legR: $('b-leg-r'),
+  torso: $('b-torso'),
+  head: $('b-head'),
+  armL: $('b-arm-l'),
+  armR: $('b-arm-r'),
+  weapon: $('b-weapon'),
+  enemy: $('enemy'),
+  arena: $('arena'),
+  slash: $('slashVfx'),
+  hudState: $('hudState'),
+};
+
+const POSE_ZERO = () => ({
+  wx: 0, wy: 0, wscale: 1,
+  pelvisY: 0, pelvisRot: 0,
+  torsoRot: 0, torsoY: 0,
+  headRot: 0,
+  armLRot: 0, armLY: 0,
+  armRRot: 0, armRY: 0,
+  weaponRot: 0,
+  legLRot: 0, legRRot: 0,
+  capeSkew: 0, capeRot: 0,
+  enemyX: 0, enemyY: 0, enemyRot: 0, enemyFlash: 0,
+  heroFlash: 0,
+});
+
+let cur = POSE_ZERO();
+let action = null; // { name, start, duration, hitFired, step }
+let comboIdx = 0;
+let autoTimer = null;
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+function sampleKeys(keys, u) {
+  if (u <= keys[0][0]) return keys[0][1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [t0, p0] = keys[i];
+    const [t1, p1] = keys[i + 1];
+    if (u <= t1) {
+      const k = (u - t0) / (t1 - t0 || 1);
+      const ease = k < 0.5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
+      const out = {};
+      for (const prop of Object.keys(POSE_ZERO())) {
+        out[prop] = lerp(p0[prop] || 0, p1[prop] || 0, ease);
+      }
+      return out;
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+
+// Articulated Keyframe Clips (EVERY bone moves independently!)
+const CLIPS = {
+  slash1: {
+    dur: 620, hitAt: 0.48, vfx: 'pop1', dmgBase: 980,
+    keys: [
+      [0.00, { wx: 0,   wy: 0,   pelvisY: 0,   torsoRot: 0,   armRRot: 0,    armLRot: 0,   legLRot: 0,   legRRot: 0,   capeSkew: 0 }],
+      // Anticipation / Wind-up: crouch, twist torso back, raise weapon HIGH!
+      [0.24, { wx: -18, wy: 6,   pelvisY: 16,  torsoRot: -20, headRot: 14,  armRRot: -110, weaponRot: -28, armLRot: 28, legLRot: 18, legRRot: -16, capeSkew: 14, capeRot: 8 }],
+      // Snap Strike: leap in, slam torso forward, arm whips across, cape trails!
+      [0.48, { wx: 235, wy: -10, pelvisY: 8,   torsoRot: 24,  headRot: -16, armRRot: 72,  weaponRot: 48,  armLRot: -34, legLRot: -26, legRRot: 24, capeSkew: -24, capeRot: -18, enemyX: 28, enemyRot: 9, enemyFlash: 1 }],
+      // Follow-through recoil
+      [0.72, { wx: 215, wy: 0,   pelvisY: 12,  torsoRot: 16,  headRot: -8,  armRRot: 46,  weaponRot: 25,  armLRot: -18, legLRot: -16, legRRot: 14, capeSkew: -10, capeRot: -8, enemyX: 12, enemyRot: 4, enemyFlash: 0 }],
+      [1.00, { wx: 0,   wy: 0,   pelvisY: 0,   torsoRot: 0,   armRRot: 0,    armLRot: 0,   legLRot: 0,   legRRot: 0,   capeSkew: 0 }],
+    ],
+  },
+  slash2: {
+    dur: 600, hitAt: 0.45, vfx: 'pop2', dmgBase: 1240,
+    keys: [
+      [0.00, { wx: 0,   pelvisY: 0,  torsoRot: 0,   armRRot: 0,   armLRot: 0,   legLRot: 0,   legRRot: 0 }],
+      // Low coil
+      [0.22, { wx: 40,  pelvisY: 22, torsoRot: 14,  headRot: -10, armRRot: 85,  weaponRot: 35, armLRot: -20, legLRot: -14, legRRot: 20, capeSkew: 10 }],
+      // Rising uppercut sweep!
+      [0.45, { wx: 245, wy: -28, pelvisY: -12, torsoRot: -16, headRot: 10, armRRot: -125, weaponRot: -35, armLRot: 32, legLRot: 22, legRRot: -20, capeSkew: -26, capeRot: -16, enemyX: 32, enemyY: -18, enemyRot: -11, enemyFlash: 1 }],
+      [0.72, { wx: 205, wy: -6, pelvisY: 6, torsoRot: -6, armRRot: -60, weaponRot: -10, armLRot: 15, legLRot: 10, legRRot: -8, capeSkew: -8, enemyX: 10, enemyY: 0, enemyRot: -3 }],
+      [1.00, { wx: 0,   wy: 0,  pelvisY: 0, torsoRot: 0, armRRot: 0, armLRot: 0, legLRot: 0, legRRot: 0, capeSkew: 0 }],
+    ],
+  },
+  heavy: {
+    dur: 820, hitAt: 0.52, vfx: 'pop3', dmgBase: 2400, isHeavy: true,
+    keys: [
+      [0.00, { wx: 0,   wy: 0,   pelvisY: 0,   torsoRot: 0,   armRRot: 0,    armLRot: 0,   legLRot: 0,   legRRot: 0 }],
+      // Deep dramatic windup
+      [0.26, { wx: -34, wy: -32, pelvisY: 10,  torsoRot: -28, headRot: 18,  armRRot: -142, weaponRot: -40, armLRot: 40, legLRot: 28, legRRot: -24, capeSkew: 20, capeRot: 16 }],
+      // Airborne dive!
+      [0.42, { wx: 160, wy: -58, pelvisY: -8,  torsoRot: -10, headRot: 6,   armRRot: -118, weaponRot: -20, armLRot: 20, legLRot: 32, legRRot: -26, capeSkew: -28, capeRot: -20 }],
+      // SLAM!
+      [0.52, { wx: 265, wy: 4,   pelvisY: 22,  torsoRot: 32,  headRot: -20, armRRot: 86,   weaponRot: 58,  armLRot: -42, legLRot: -32, legRRot: 28, capeSkew: -32, capeRot: -24, enemyX: 46, enemyRot: 16, enemyFlash: 1 }],
+      [0.76, { wx: 235, wy: 0,   pelvisY: 14,  torsoRot: 18,  headRot: -10, armRRot: 52,   weaponRot: 28,  armLRot: -22, legLRot: -18, legRRot: 14, capeSkew: -12, enemyX: 20, enemyRot: 6 }],
+      [1.00, { wx: 0,   wy: 0,   pelvisY: 0,   torsoRot: 0,   armRRot: 0,    armLRot: 0,   legLRot: 0,   legRRot: 0,   capeSkew: 0 }],
+    ],
+  },
+  guard: {
+    dur: 680, hitAt: 0.42, isGuard: true,
+    keys: [
+      [0.00, { wx: 0, pelvisY: 0, torsoRot: 0, armLRot: 0, armRRot: 0 }],
+      [0.24, { wx: -12, pelvisY: 18, torsoRot: -12, headRot: 8, armLRot: -38, armLY: -16, armRRot: -28, legLRot: 14, legRRot: -14, capeSkew: 10 }],
+      [0.42, { wx: -26, pelvisY: 20, torsoRot: -16, headRot: 12, armLRot: -48, armLY: -18, armRRot: -32, legLRot: 18, legRRot: -18, capeSkew: 18, enemyX: -175, enemyRot: -6 }],
+      [0.72, { wx: -12, pelvisY: 14, torsoRot: -8, armLRot: -28, armLY: -10, armRRot: -16, legLRot: 10, legRRot: -10, capeSkew: 8, enemyX: -60 }],
+      [1.00, { wx: 0, pelvisY: 0, torsoRot: 0, armLRot: 0, armRRot: 0, enemyX: 0 }],
+    ],
+  },
+  hurt: {
+    dur: 560, hitAt: 0.36, isHurt: true,
+    keys: [
+      [0.00, { wx: 0, torsoRot: 0, armLRot: 0, armRRot: 0, enemyX: 0 }],
+      [0.36, { wx: -38, pelvisY: 12, torsoRot: -26, headRot: -18, armLRot: 48, armRRot: -52, legLRot: -16, legRRot: 16, capeSkew: 24, enemyX: -185, enemyRot: -9, heroFlash: 1 }],
+      [0.65, { wx: -18, pelvisY: 6, torsoRot: -12, headRot: -6, armLRot: 20, armRRot: -20, capeSkew: 10, enemyX: -60, heroFlash: 0 }],
+      [1.00, { wx: 0, pelvisY: 0, torsoRot: 0, armLRot: 0, armRRot: 0, enemyX: 0 }],
+    ],
+  },
+};
+
+function spawnDmg(text, xPct, yPx, cls = '') {
+  const el = document.createElement('div');
+  el.className = 'dmg-pop ' + cls;
+  el.textContent = text;
+  el.style.left = xPct;
+  el.style.bottom = yPx + 'px';
+  B.arena.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+function triggerClip(name) {
+  if (action) return;
+  action = { name, start: performance.now(), hitFired: false };
+  B.hudState.innerHTML = `State: <strong>${name.toUpperCase()}</strong>`;
+}
+
+function tick(now) {
+  const t = now / 1000;
+  let p = POSE_ZERO();
+
+  // Alive IDLE breathing (multi-bone out-of-phase!)
+  const breathe = Math.sin(t * 2.8);
+  const sway    = Math.sin(t * 1.9);
+  p.pelvisY   = breathe * 4.5;
+  p.torsoRot  = breathe * 2.2;
+  p.headRot   = -breathe * 2.5 + sway * 1.2;
+  p.armLRot   = Math.sin(t * 2.2 + 0.8) * 5.5;
+  p.armRRot   = Math.sin(t * 2.2) * -6.0;
+  p.weaponRot = Math.sin(t * 2.8 - 0.5) * 3.5;
+  p.capeSkew  = sway * 5.5;
+  p.capeRot   = sway * 2.5;
+  p.enemyY    = Math.sin(t * 2.5 + 1) * 5;
+
+  if (action) {
+    const clip = CLIPS[action.name];
+    const u = Math.min(1, (now - action.start) / clip.dur);
+    const k = sampleKeys(clip.keys, u);
+    // Blend clip on top of idle
+    for (const prop of Object.keys(p)) p[prop] = (k[prop] || 0);
+    p.pelvisY += breathe * 1.2;
+
+    if (!action.hitFired && u >= clip.hitAt) {
+      action.hitFired = true;
+      if (clip.vfx) {
+        B.slash.classList.remove('pop1','pop2','pop3');
+        void B.slash.offsetWidth;
+        B.slash.classList.add(clip.vfx);
+        B.arena.classList.remove('shake');
+        void B.arena.offsetWidth;
+        B.arena.classList.add('shake');
+        const mult = { common: 1, B: 1.4, A: 2.1, S: 3.3, SSS: 5.5 }[selGrade.value] || 1;
+        const dmg = Math.round(clip.dmgBase * mult * (0.92 + Math.random() * 0.2));
+        spawnDmg(
+          (clip.isHeavy || selGrade.value === 'SSS') ? `CRIT ${dmg.toLocaleString()}!` : dmg.toLocaleString(),
+          '76%', 250,
+          (clip.isHeavy || selGrade.value === 'SSS') ? 'sss' : ''
+        );
+      } else if (clip.isGuard) {
+        spawnDmg('BLOCKED!', '28%', 250, 'guard');
+      } else if (clip.isHurt) {
+        B.arena.classList.remove('shake');
+        void B.arena.offsetWidth;
+        B.arena.classList.add('shake');
+        spawnDmg('-284', '28%', 240, 'hurt');
+      }
+    }
+    if (u >= 1) {
+      action = null;
+      B.hudState.innerHTML = 'State: <strong>IDLE</strong>';
+    }
+  }
+
+  // Apply transforms directly to bone DOM hierarchy!
+  B.world.style.transform  = `translate(${p.wx}px, ${p.wy}px)`;
+  B.shadow.style.transform = `translateX(${p.wx}px) scale(${1 - Math.abs(p.wy) * 0.004})`;
+  B.pelvis.style.transform = `translateY(${p.pelvisY}px) rotate(${p.pelvisRot}deg)`;
+  B.cape.style.transform   = `rotate(${p.capeRot}deg) skewX(${p.capeSkew}deg)`;
+  B.legL.style.transform   = `rotate(${p.legLRot}deg)`;
+  B.legR.style.transform   = `rotate(${p.legRRot}deg)`;
+  B.torso.style.transform  = `translateY(${p.torsoY}px) rotate(${p.torsoRot}deg)`;
+  B.head.style.transform   = `rotate(${p.headRot}deg)`;
+  B.armL.style.transform   = `translateY(${p.armLY}px) rotate(${p.armLRot}deg)`;
+  B.armR.style.transform   = `translateY(${p.armRY}px) rotate(${p.armRRot}deg)`;
+  B.weapon.style.transform = `rotate(${p.weaponRot}deg)`;
+
+  B.enemy.style.transform = `translate(${p.enemyX}px, ${p.enemyY}px) rotate(${p.enemyRot}deg)`;
+  B.enemy.style.filter = p.enemyFlash > 0.35 ? 'brightness(5) contrast(1.4) drop-shadow(0 0 24px #fff)' : 'none';
+  B.world.style.filter = p.heroFlash > 0.35 ? 'brightness(2.5) drop-shadow(0 0 18px #ff2e55)' : 'none';
+
+  requestAnimationFrame(tick);
+}
+
+$('btnCombo').onclick = () => {
+  const seq = ['slash1', 'slash2', 'heavy'];
+  triggerClip(seq[comboIdx % seq.length]);
+  comboIdx++;
+};
+$('btnHeavy').onclick = () => triggerClip('heavy');
+$('btnGuard').onclick = () => triggerClip('guard');
+$('btnHurt').onclick  = () => triggerClip('hurt');
+$('btnBones').onclick = (e) => {
+  B.world.classList.toggle('show-bones');
+  e.target.classList.toggle('active-toggle');
+};
+$('btnBaseOnly').onclick = () => {
+  selHelmet.value = 'none';
+  selArmor.value = 'none';
+  selPants.value = 'none';
+  selGloves.value = 'none';
+  selBoots.value = 'none';
+  selMantle.value = 'none';
+  render();
+};
+$('btnAuto').onclick = (e) => {
+  if (autoTimer) {
+    clearInterval(autoTimer); autoTimer = null;
+    e.target.textContent = '🔁 AUTO FIGHT: OFF';
+    e.target.classList.remove('active-toggle');
+  } else {
+    let i = 0;
+    const seq = ['slash1', 'slash2', 'guard', 'heavy', 'hurt'];
+    autoTimer = setInterval(() => { triggerClip(seq[i % seq.length]); i++; }, 980);
+    e.target.textContent = '🔁 AUTO FIGHT: ON';
+    e.target.classList.add('active-toggle');
+  }
+};
+
+render();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

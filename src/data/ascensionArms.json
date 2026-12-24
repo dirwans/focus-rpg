@@ -2,7 +2,7 @@
   "arctron": {
     "name": "ARES",
     "icon": "🤖",
-    "description": "Drone rapuh tetapi memberikan DPS paling tinggi.",
+    "description": "A fragile drone with the highest DPS.",
     "componentsTitle": "ARES Assembly Components",
     "totalLabel": "Total Perakitan",
     "components": [
@@ -37,7 +37,7 @@
         "hp": 5000,
         "crit": 5,
         "cost": 5000000,
-        "costLabel": "Gratis (setelah seluruh part selesai dirakit)"
+        "costLabel": "Free (once every part is assembled)"
       },
       {
         "id": "ares_nemesis",
@@ -105,7 +105,7 @@
   "bionex": {
     "name": "M.E.U.",
     "icon": "⚙️",
-    "description": "Mecha dengan HP luar biasa besar, menjadi tank sejati.",
+    "description": "A mecha with enormous HP, a true tank.",
     "componentsTitle": "M.E.U. Components",
     "totalLabel": "Total Perakitan",
     "components": [
@@ -2022,7 +2022,7 @@
         "hp": 1473,
         "crit": 20,
         "cost": 5000000,
-        "costLabel": "Gratis (setelah seluruh part selesai dirakit)"
+        "costLabel": "Free (once every part is assembled)"
       },
       {
         "id": "meu_def_32",
@@ -2032,7 +2032,7 @@
         "hp": 1473,
         "crit": 10,
         "cost": 5000000,
-        "costLabel": "Gratis (setelah seluruh part selesai dirakit)"
+        "costLabel": "Free (once every part is assembled)"
       },
       {
         "id": "meu_atk_42",
@@ -2123,12 +2123,12 @@
   "celestra": {
     "name": "Ancient Spirit",
     "icon": "🔮",
-    "description": "Dua jalur spiritual: Seraphys (Healer dengan HP tinggi) & Noctyrna (Aggressor dengan Critical tinggi). Beli Spirit Reaver dan tingkatkan levelnya di Shrine.",
+    "description": "Two spiritual paths: Seraphys (Healer with high HP) & Noctyrna (Aggressor with high Critical). Buy a Spirit Reaver and level it up at the Shrine.",
     "animus": {
       "seraphys": {
         "name": "Seraphys",
         "type": "inana",
-        "description": "Roh penyembuh suci (Inanna) dengan daya tahan tinggi yang memberikan berkah pemulihan HP & Holy Cure berkala.",
+        "description": "A holy healing spirit (Inanna) with high endurance that grants HP recovery blessings & periodic Holy Cure.",
         "reaverCost": 5000000,
         "baseHeal": 350,
         "growthHeal": 80,
@@ -2144,7 +2144,7 @@
       "noctyrna": {
         "name": "Noctyrna",
         "type": "hecate",
-        "description": "Roh perusak kegelapan (Hecate) yang menembakkan Force DPS mematikan serta meningkatkan Critical & Stun Curse musuh.",
+        "description": "A destructive spirit of darkness (Hecate) that fires deadly Force DPS and raises Critical & Stun Curse on enemies.",
         "reaverCost": 5000000,
         "baseForceAtkMin": 2060,
         "baseForceAtkMax": 3440,
@@ -2167,37 +2167,37 @@
         "targetLv": 32,
         "name": "Novice Soul Crystal",
         "cost": 50000000,
-        "description": "Membuka segel Animus pemula (Cap Lv.32)"
+        "description": "Unlocks the beginner Animus seal (Cap Lv.32)"
       },
       {
         "targetLv": 42,
         "name": "Veteran Soul Crystal",
         "cost": 150000000,
-        "description": "Membuka segel evolusi tahap 2 (Cap Lv.42)"
+        "description": "Unlocks evolution seal stage 2 (Cap Lv.42)"
       },
       {
         "targetLv": 50,
         "name": "Master Soul Crystal",
         "cost": 350000000,
-        "description": "Membuka segel spiritual master (Cap Lv.50)"
+        "description": "Unlocks the master spiritual seal (Cap Lv.50)"
       },
       {
         "targetLv": 55,
         "name": "Grandmaster Soul Crystal",
         "cost": 750000000,
-        "description": "Membuka segel evolusi tahap 3 (Cap Lv.55)"
+        "description": "Unlocks evolution seal stage 3 (Cap Lv.55)"
       },
       {
         "targetLv": 60,
         "name": "High Ascendant Crystal",
         "cost": 1500000000,
-        "description": "Membuka segel suci Ascendant (Cap Lv.60)"
+        "description": "Unlocks the holy Ascendant seal (Cap Lv.60)"
       },
       {
         "targetLv": 65,
         "name": "Zenith Ascension Crystal",
         "cost": 2500000000,
-        "description": "Membuka segel kosmis final (Cap Lv.65)"
+        "description": "Unlocks the final cosmic seal (Cap Lv.65)"
       }
     ]
   }

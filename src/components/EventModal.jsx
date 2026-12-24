@@ -158,7 +158,7 @@ export default function EventModal({ onClose }) {
               <span style={s.cardTitle}>PIT BOSS INVASION</span>
             </div>
             <div style={styles.cardDesc}>
-              Sebuah retakan dimensi Zero Flux terdeteksi! <strong style={{ color: '#ffd600' }}>Trinity Overlord</strong> dan gerombolan mecha anomali menyerang sektor leveling utama. Semua pilot diinstruksikan untuk segera meluncur ke pertempuran untuk meredam ancaman ini.
+              A Zero Flux dimensional rift has been detected! <strong style={{ color: '#ffd600' }}>Trinity Overlord</strong> and a horde of anomalous mechas are attacking the main leveling sectors. All pilots are ordered to deploy at once and contain this threat.
             </div>
           </div>
 
@@ -183,14 +183,14 @@ export default function EventModal({ onClose }) {
                 <img src="/assets/items/drop_item_k.png" style={styles.rewardImg} alt="Tear of Nexus" />
                 <div style={styles.rewardInfo}>
                   <div style={s.rewardName}>💧 Tear of Nexus (Mythic)</div>
-                  <div style={styles.rewardDesc}>Kristal Zero Flux murni dengan rate drop tinggi dari Event Boss.</div>
+                  <div style={styles.rewardDesc}>Pure Zero Flux crystal with a high drop rate from the Event Boss.</div>
                 </div>
               </div>
               <div style={styles.rewardItem}>
                 <img src="/assets/items/drop_item_l.png" style={styles.rewardImg} alt="Nova Star Core" />
                 <div style={styles.rewardInfo}>
                   <div style={s.rewardName}>🌟 Nova Star Core (Mythic)</div>
-                  <div style={styles.rewardDesc}>Bahan kerangka titanium bernilai tinggi.</div>
+                  <div style={styles.rewardDesc}>High-value titanium frame material.</div>
                 </div>
               </div>
             </div>

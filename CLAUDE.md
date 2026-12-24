@@ -15,7 +15,7 @@ npm start        # Start Express server (port 4001)
 
 - `deploy.ps1` (local) — commits/pushes any dirty working tree changes to `origin/main`, builds locally to validate, then SSHes into the VPS and runs `deploy.sh`.
 - `deploy.sh` (on VPS) — `git pull origin main` → `rm -rf dist` → `npm install` → `npm run build` → `pm2 restart focus-rpg --update-env`.
-- App URL: https://103.189.234.206.nip.io/
+- App URL: https://focus.158.220.93.129.nip.io/
 - PM2 process name: `focus-rpg`
 - No GitHub Actions CI — a `.github/workflows/deploy.yml` existed briefly (mid-2026) but was removed as redundant with the VPS-side `deploy.sh`. Deploys are always driven manually (or by Claude Code) via `deploy.ps1`/SSH, never by pushing to `main`.
 - **Deployment governance rule** (see `development_journal.md` top section, in force since 2026-07-07): any `deploy.ps1` run must bundle **at least 5 separate modifications**, and every milestone/change must be logged in `development_journal.md` as a dated entry tagged `[PENDING DEPLOYMENT]` (committed locally, not yet synced) or `[DEPLOYED]` (synced via `deploy.ps1`). Don't ship a single isolated fix in its own deploy — queue it in the journal and batch it with other pending work first, unless explicitly told to ship immediately.
@@ -90,6 +90,6 @@ Supports username/password (scrypt-hashed) and Google OAuth (via `google-auth-li
 
 ### VPS Access
 
-- Host: `103.189.234.206`, user: `irone710`, key: `vps_key`
+- Host: `158.220.93.129` (Contabo, moved from the old VPS; the old address now serves a stranger's site, never use it), SSH alias `contabo` in `~/.ssh/config`
 - PM2: `pm2 list` / `pm2 restart focus-rpg`
-- Data: `/home/irone710/focus-rpg/data/` (users.json, saves, sessions)
+- Data: `focus-rpg/data/` (users.json, saves, sessions); its full path on Contabo is not checked yet

@@ -64,7 +64,7 @@
       "race": "All",
       "level": 1,
       "bonus": {},
-      "description": "Common monster drop. Cell energi yang sudah rusak dan tidak terpakai.",
+      "description": "Common monster drop. A broken energy cell that no longer works.",
       "image": "/assets/items/drop_item_a.png"
     },
     {
@@ -76,7 +76,7 @@
       "race": "All",
       "level": 1,
       "bonus": {},
-      "description": "Common monster drop. Sensor spiritual yang retak namun masih menyimpan sedikit energi.",
+      "description": "Common monster drop. A cracked spiritual sensor that still holds a little energy.",
       "image": "/assets/items/drop_item_b.png"
     },
     {
@@ -88,7 +88,7 @@
       "race": "All",
       "level": 10,
       "bonus": {},
-      "description": "Uncommon monster drop. Penghubung sirkuit tembaga untuk komponen elektronik sederhana.",
+      "description": "Uncommon monster drop. A copper circuit link for simple electronic parts.",
       "image": "/assets/items/drop_item_c.png"
     },
     {
@@ -100,7 +100,7 @@
       "race": "All",
       "level": 10,
       "bonus": {},
-      "description": "Uncommon monster drop. Kapasitor perunggu kuno yang biasa digunakan mesin generasi awal.",
+      "description": "Uncommon monster drop. An ancient bronze capacitor used in first-generation machines.",
       "image": "/assets/items/drop_item_d.png"
     },
     {
@@ -112,7 +112,7 @@
       "race": "All",
       "level": 30,
       "bonus": {},
-      "description": "Rare monster drop. Pelat baja tebal pelindung sendi mecha.",
+      "description": "Rare monster drop. A thick steel plate that protects mecha joints.",
       "image": "/assets/items/drop_item_e.png"
     },
     {
@@ -124,7 +124,7 @@
       "race": "All",
       "level": 30,
       "bonus": {},
-      "description": "Rare monster drop. Inti pemicu plasma penghasil energi termal senjata & armor.",
+      "description": "Rare monster drop. A plasma igniter core that makes thermal energy for weapons & armor.",
       "image": "/assets/items/plasma_ignition_core.png"
     },
     {
@@ -136,7 +136,7 @@
       "race": "All",
       "level": 50,
       "bonus": {},
-      "description": "Epic monster drop. Chip enkripsi zero-flux untuk modul logika cincin & amulet.",
+      "description": "Epic monster drop. A zero-flux encryption chip for ring & amulet logic modules.",
       "image": "/assets/items/zero_flux_encryption_chip.png"
     },
     {
@@ -148,7 +148,7 @@
       "race": "All",
       "level": 50,
       "bonus": {},
-      "description": "Epic monster drop. Inti rotor kinetik penggerak mekanis booster & jubah.",
+      "description": "Epic monster drop. A kinetic rotor core that drives boosters & capes.",
       "image": "/assets/items/kinetic_rotor_core.png"
     },
     {
@@ -160,7 +160,7 @@
       "race": "All",
       "level": 60,
       "bonus": {},
-      "description": "Legendary monster drop. Landasan medan penetral gravitasi untuk stabilitas terbang booster.",
+      "description": "Legendary monster drop. A gravity-nullifying field base that keeps boosters stable in flight.",
       "image": "/assets/items/gravity_nullifier_base.png"
     },
     {
@@ -172,7 +172,7 @@
       "race": "All",
       "level": 60,
       "bonus": {},
-      "description": "Legendary monster drop. Matriks reaktor singularitas pertahanan tinggi untuk armor & perisai.",
+      "description": "Legendary monster drop. A high-defense singularity reactor matrix for armor & shields.",
       "image": "/assets/items/singularity_core_matrix.png"
     },
     {
@@ -184,7 +184,7 @@
       "race": "All",
       "level": 66,
       "bonus": {},
-      "description": "Mythic monster drop. Katalis tetesan kristal murni untuk aksesoris amulet & cincin legendaris.",
+      "description": "Mythic monster drop. A pure crystal droplet catalyst for legendary amulets & rings.",
       "image": "/assets/items/tear_of_nexus_catalyst.png"
     },
     {
@@ -196,7 +196,7 @@
       "race": "All",
       "level": 66,
       "bonus": {},
-      "description": "Mythic monster drop. Katalis reaktor bintang segi delapan untuk senjata & booster pemusnah massal.",
+      "description": "Mythic monster drop. An eight-pointed star reactor catalyst for weapons & boosters of mass destruction.",
       "image": "/assets/items/nova_star_catalyst.png"
     },
     {
@@ -430,7 +430,7 @@
       "race": "All",
       "level": 1,
       "bonus": {},
-      "description": "Alat standar untuk menambang di Trinity Core Mine.",
+      "description": "A standard tool for mining in Trinity Core Mine.",
       "image": "/assets/mining_tool_arctron_rembg.png"
     },
     {
@@ -442,7 +442,7 @@
       "race": "All",
       "level": 1,
       "bonus": {},
-      "description": "Alat otomatis untuk menambang di Trinity Core Mine secara terus menerus.",
+      "description": "An automatic tool for non-stop mining in Trinity Core Mine.",
       "image": "/assets/auto_mining_tool_arctron.png"
     },
     {
@@ -454,7 +454,7 @@
       "race": "All",
       "level": 1,
       "bonus": {},
-      "description": "Baterai kecil untuk menyuplai energi penambangan.",
+      "description": "A small battery that powers mining.",
       "image": "/assets/mining_battery_s.png"
     },
     {
@@ -466,7 +466,7 @@
       "race": "All",
       "level": 10,
       "bonus": {},
-      "description": "Baterai sedang untuk menyuplai energi penambangan.",
+      "description": "A medium battery that powers mining.",
       "image": "/assets/mining_battery_m.png"
     },
     {
@@ -478,7 +478,7 @@
       "race": "All",
       "level": 30,
       "bonus": {},
-      "description": "Baterai besar untuk menyuplai energi penambangan.",
+      "description": "A large battery that powers mining.",
       "image": "/assets/mining_battery_l.png"
     }
   ],

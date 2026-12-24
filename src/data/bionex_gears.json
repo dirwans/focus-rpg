@@ -1571,7 +1571,7 @@
     "bonus": {
       "atk": 67
     },
-    "description": "Efek: +3% Block (Damage: 55-80)",
+    "description": "Effect: +3% Block (Damage: 55-80)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1586,7 +1586,7 @@
     "bonus": {
       "atk": 80
     },
-    "description": "Efek: +3% Block (Damage: 55-80)",
+    "description": "Effect: +3% Block (Damage: 55-80)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1601,7 +1601,7 @@
     "bonus": {
       "atk": 100
     },
-    "description": "Efek: +3% Block (Damage: 55-80)",
+    "description": "Effect: +3% Block (Damage: 55-80)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1616,7 +1616,7 @@
     "bonus": {
       "atk": 134
     },
-    "description": "Efek: +3% Block (Damage: 55-80)",
+    "description": "Effect: +3% Block (Damage: 55-80)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1631,7 +1631,7 @@
     "bonus": {
       "atk": 201
     },
-    "description": "Efek: +3% Block (Damage: 55-80)",
+    "description": "Effect: +3% Block (Damage: 55-80)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1646,7 +1646,7 @@
     "bonus": {
       "atk": 301
     },
-    "description": "Efek: +3% Block (Damage: 55-80)",
+    "description": "Effect: +3% Block (Damage: 55-80)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1661,7 +1661,7 @@
     "bonus": {
       "atk": 469
     },
-    "description": "Efek: +3% Block (Damage: 55-80)",
+    "description": "Effect: +3% Block (Damage: 55-80)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1676,7 +1676,7 @@
     "bonus": {
       "atk": 670
     },
-    "description": "Efek: +3% Block (Damage: 55-80)",
+    "description": "Effect: +3% Block (Damage: 55-80)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1691,7 +1691,7 @@
     "bonus": {
       "atk": 1005
     },
-    "description": "Efek: +3% Block (Damage: 55-80)",
+    "description": "Effect: +3% Block (Damage: 55-80)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1706,7 +1706,7 @@
     "bonus": {
       "atk": 1675
     },
-    "description": "Efek: +3% Block (Damage: 55-80)",
+    "description": "Effect: +3% Block (Damage: 55-80)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -1721,7 +1721,7 @@
     "bonus": {
       "atk": 67
     },
-    "description": "Efek: +2% Crit (Damage: 50-85)",
+    "description": "Effect: +2% Crit (Damage: 50-85)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -1736,7 +1736,7 @@
     "bonus": {
       "atk": 80
     },
-    "description": "Efek: +2% Crit (Damage: 50-85)",
+    "description": "Effect: +2% Crit (Damage: 50-85)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -1751,7 +1751,7 @@
     "bonus": {
       "atk": 100
     },
-    "description": "Efek: +2% Crit (Damage: 50-85)",
+    "description": "Effect: +2% Crit (Damage: 50-85)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -1766,7 +1766,7 @@
     "bonus": {
       "atk": 134
     },
-    "description": "Efek: +2% Crit (Damage: 50-85)",
+    "description": "Effect: +2% Crit (Damage: 50-85)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -1781,7 +1781,7 @@
     "bonus": {
       "atk": 201
     },
-    "description": "Efek: +2% Crit (Damage: 50-85)",
+    "description": "Effect: +2% Crit (Damage: 50-85)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -1796,7 +1796,7 @@
     "bonus": {
       "atk": 301
     },
-    "description": "Efek: +2% Crit (Damage: 50-85)",
+    "description": "Effect: +2% Crit (Damage: 50-85)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -1811,7 +1811,7 @@
     "bonus": {
       "atk": 469
     },
-    "description": "Efek: +2% Crit (Damage: 50-85)",
+    "description": "Effect: +2% Crit (Damage: 50-85)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -1826,7 +1826,7 @@
     "bonus": {
       "atk": 670
     },
-    "description": "Efek: +2% Crit (Damage: 50-85)",
+    "description": "Effect: +2% Crit (Damage: 50-85)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -1841,7 +1841,7 @@
     "bonus": {
       "atk": 1005
     },
-    "description": "Efek: +2% Crit (Damage: 50-85)",
+    "description": "Effect: +2% Crit (Damage: 50-85)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -1856,7 +1856,7 @@
     "bonus": {
       "atk": 1675
     },
-    "description": "Efek: +2% Crit (Damage: 50-85)",
+    "description": "Effect: +2% Crit (Damage: 50-85)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -1876,7 +1876,7 @@
     "bonus": {
       "atk": 60
     },
-    "description": "Efek: +5 Mana (Damage: 45-75)",
+    "description": "Effect: +5 Mana (Damage: 45-75)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -1896,7 +1896,7 @@
     "bonus": {
       "atk": 72
     },
-    "description": "Efek: +5 Mana (Damage: 45-75)",
+    "description": "Effect: +5 Mana (Damage: 45-75)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -1916,7 +1916,7 @@
     "bonus": {
       "atk": 90
     },
-    "description": "Efek: +5 Mana (Damage: 45-75)",
+    "description": "Effect: +5 Mana (Damage: 45-75)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -1936,7 +1936,7 @@
     "bonus": {
       "atk": 120
     },
-    "description": "Efek: +5 Mana (Damage: 45-75)",
+    "description": "Effect: +5 Mana (Damage: 45-75)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -1956,7 +1956,7 @@
     "bonus": {
       "atk": 180
     },
-    "description": "Efek: +5 Mana (Damage: 45-75)",
+    "description": "Effect: +5 Mana (Damage: 45-75)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -1976,7 +1976,7 @@
     "bonus": {
       "atk": 270
     },
-    "description": "Efek: +5 Mana (Damage: 45-75)",
+    "description": "Effect: +5 Mana (Damage: 45-75)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -1996,7 +1996,7 @@
     "bonus": {
       "atk": 420
     },
-    "description": "Efek: +5 Mana (Damage: 45-75)",
+    "description": "Effect: +5 Mana (Damage: 45-75)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -2016,7 +2016,7 @@
     "bonus": {
       "atk": 600
     },
-    "description": "Efek: +5 Mana (Damage: 45-75)",
+    "description": "Effect: +5 Mana (Damage: 45-75)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -2036,7 +2036,7 @@
     "bonus": {
       "atk": 900
     },
-    "description": "Efek: +5 Mana (Damage: 45-75)",
+    "description": "Effect: +5 Mana (Damage: 45-75)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -2056,7 +2056,7 @@
     "bonus": {
       "atk": 1500
     },
-    "description": "Efek: +5 Mana (Damage: 45-75)",
+    "description": "Effect: +5 Mana (Damage: 45-75)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -2076,7 +2076,7 @@
     "bonus": {
       "atk": 55
     },
-    "description": "Efek: +3% Repair (Damage: 40-70)",
+    "description": "Effect: +3% Repair (Damage: 40-70)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -2096,7 +2096,7 @@
     "bonus": {
       "atk": 66
     },
-    "description": "Efek: +3% Repair (Damage: 40-70)",
+    "description": "Effect: +3% Repair (Damage: 40-70)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -2116,7 +2116,7 @@
     "bonus": {
       "atk": 82
     },
-    "description": "Efek: +3% Repair (Damage: 40-70)",
+    "description": "Effect: +3% Repair (Damage: 40-70)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -2136,7 +2136,7 @@
     "bonus": {
       "atk": 110
     },
-    "description": "Efek: +3% Repair (Damage: 40-70)",
+    "description": "Effect: +3% Repair (Damage: 40-70)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -2156,7 +2156,7 @@
     "bonus": {
       "atk": 165
     },
-    "description": "Efek: +3% Repair (Damage: 40-70)",
+    "description": "Effect: +3% Repair (Damage: 40-70)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -2176,7 +2176,7 @@
     "bonus": {
       "atk": 247
     },
-    "description": "Efek: +3% Repair (Damage: 40-70)",
+    "description": "Effect: +3% Repair (Damage: 40-70)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -2196,7 +2196,7 @@
     "bonus": {
       "atk": 385
     },
-    "description": "Efek: +3% Repair (Damage: 40-70)",
+    "description": "Effect: +3% Repair (Damage: 40-70)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -2216,7 +2216,7 @@
     "bonus": {
       "atk": 550
     },
-    "description": "Efek: +3% Repair (Damage: 40-70)",
+    "description": "Effect: +3% Repair (Damage: 40-70)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -2236,7 +2236,7 @@
     "bonus": {
       "atk": 825
     },
-    "description": "Efek: +3% Repair (Damage: 40-70)",
+    "description": "Effect: +3% Repair (Damage: 40-70)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -2256,7 +2256,7 @@
     "bonus": {
       "atk": 1375
     },
-    "description": "Efek: +3% Repair (Damage: 40-70)",
+    "description": "Effect: +3% Repair (Damage: 40-70)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -2271,7 +2271,7 @@
     "bonus": {
       "atk": 220
     },
-    "description": "Efek: +5% Attack (Damage: 180-260)",
+    "description": "Effect: +5% Attack (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2286,7 +2286,7 @@
     "bonus": {
       "atk": 264
     },
-    "description": "Efek: +5% Attack (Damage: 180-260)",
+    "description": "Effect: +5% Attack (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2301,7 +2301,7 @@
     "bonus": {
       "atk": 330
     },
-    "description": "Efek: +5% Attack (Damage: 180-260)",
+    "description": "Effect: +5% Attack (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2316,7 +2316,7 @@
     "bonus": {
       "atk": 440
     },
-    "description": "Efek: +5% Attack (Damage: 180-260)",
+    "description": "Effect: +5% Attack (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2331,7 +2331,7 @@
     "bonus": {
       "atk": 660
     },
-    "description": "Efek: +5% Attack (Damage: 180-260)",
+    "description": "Effect: +5% Attack (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2346,7 +2346,7 @@
     "bonus": {
       "atk": 990
     },
-    "description": "Efek: +5% Attack (Damage: 180-260)",
+    "description": "Effect: +5% Attack (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2361,7 +2361,7 @@
     "bonus": {
       "atk": 1540
     },
-    "description": "Efek: +5% Attack (Damage: 180-260)",
+    "description": "Effect: +5% Attack (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2376,7 +2376,7 @@
     "bonus": {
       "atk": 2200
     },
-    "description": "Efek: +5% Attack (Damage: 180-260)",
+    "description": "Effect: +5% Attack (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2391,7 +2391,7 @@
     "bonus": {
       "atk": 3300
     },
-    "description": "Efek: +5% Attack (Damage: 180-260)",
+    "description": "Effect: +5% Attack (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2406,7 +2406,7 @@
     "bonus": {
       "atk": 5500
     },
-    "description": "Efek: +5% Attack (Damage: 180-260)",
+    "description": "Effect: +5% Attack (Damage: 180-260)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -2421,7 +2421,7 @@
     "bonus": {
       "atk": 170
     },
-    "description": "Efek: +5% Block (Damage: 140-200)",
+    "description": "Effect: +5% Block (Damage: 140-200)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -2436,7 +2436,7 @@
     "bonus": {
       "atk": 204
     },
-    "description": "Efek: +5% Block (Damage: 140-200)",
+    "description": "Effect: +5% Block (Damage: 140-200)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -2451,7 +2451,7 @@
     "bonus": {
       "atk": 255
     },
-    "description": "Efek: +5% Block (Damage: 140-200)",
+    "description": "Effect: +5% Block (Damage: 140-200)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -2466,7 +2466,7 @@
     "bonus": {
       "atk": 340
     },
-    "description": "Efek: +5% Block (Damage: 140-200)",
+    "description": "Effect: +5% Block (Damage: 140-200)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -2481,7 +2481,7 @@
     "bonus": {
       "atk": 510
     },
-    "description": "Efek: +5% Block (Damage: 140-200)",
+    "description": "Effect: +5% Block (Damage: 140-200)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -2496,7 +2496,7 @@
     "bonus": {
       "atk": 765
     },
-    "description": "Efek: +5% Block (Damage: 140-200)",
+    "description": "Effect: +5% Block (Damage: 140-200)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -2511,7 +2511,7 @@
     "bonus": {
       "atk": 1190
     },
-    "description": "Efek: +5% Block (Damage: 140-200)",
+    "description": "Effect: +5% Block (Damage: 140-200)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -2526,7 +2526,7 @@
     "bonus": {
       "atk": 1700
     },
-    "description": "Efek: +5% Block (Damage: 140-200)",
+    "description": "Effect: +5% Block (Damage: 140-200)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -2541,7 +2541,7 @@
     "bonus": {
       "atk": 2550
     },
-    "description": "Efek: +5% Block (Damage: 140-200)",
+    "description": "Effect: +5% Block (Damage: 140-200)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -2556,7 +2556,7 @@
     "bonus": {
       "atk": 4250
     },
-    "description": "Efek: +5% Block (Damage: 140-200)",
+    "description": "Effect: +5% Block (Damage: 140-200)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -2571,7 +2571,7 @@
     "bonus": {
       "atk": 195
     },
-    "description": "Efek: Rapid Fire (Damage: 160-230)",
+    "description": "Effect: Rapid Fire (Damage: 160-230)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -2586,7 +2586,7 @@
     "bonus": {
       "atk": 234
     },
-    "description": "Efek: Rapid Fire (Damage: 160-230)",
+    "description": "Effect: Rapid Fire (Damage: 160-230)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -2601,7 +2601,7 @@
     "bonus": {
       "atk": 292
     },
-    "description": "Efek: Rapid Fire (Damage: 160-230)",
+    "description": "Effect: Rapid Fire (Damage: 160-230)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -2616,7 +2616,7 @@
     "bonus": {
       "atk": 390
     },
-    "description": "Efek: Rapid Fire (Damage: 160-230)",
+    "description": "Effect: Rapid Fire (Damage: 160-230)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -2631,7 +2631,7 @@
     "bonus": {
       "atk": 585
     },
-    "description": "Efek: Rapid Fire (Damage: 160-230)",
+    "description": "Effect: Rapid Fire (Damage: 160-230)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -2646,7 +2646,7 @@
     "bonus": {
       "atk": 877
     },
-    "description": "Efek: Rapid Fire (Damage: 160-230)",
+    "description": "Effect: Rapid Fire (Damage: 160-230)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -2661,7 +2661,7 @@
     "bonus": {
       "atk": 1365
     },
-    "description": "Efek: Rapid Fire (Damage: 160-230)",
+    "description": "Effect: Rapid Fire (Damage: 160-230)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -2676,7 +2676,7 @@
     "bonus": {
       "atk": 1950
     },
-    "description": "Efek: Rapid Fire (Damage: 160-230)",
+    "description": "Effect: Rapid Fire (Damage: 160-230)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -2691,7 +2691,7 @@
     "bonus": {
       "atk": 2925
     },
-    "description": "Efek: Rapid Fire (Damage: 160-230)",
+    "description": "Effect: Rapid Fire (Damage: 160-230)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -2706,7 +2706,7 @@
     "bonus": {
       "atk": 4875
     },
-    "description": "Efek: Rapid Fire (Damage: 160-230)",
+    "description": "Effect: Rapid Fire (Damage: 160-230)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/FireArm_BoltRifle.gif"
   },
   {
@@ -2721,7 +2721,7 @@
     "bonus": {
       "atk": 210
     },
-    "description": "Efek: +5% Crit (Damage: 170-250)",
+    "description": "Effect: +5% Crit (Damage: 170-250)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/12/iwfig55.png"
   },
   {
@@ -2736,7 +2736,7 @@
     "bonus": {
       "atk": 252
     },
-    "description": "Efek: +5% Crit (Damage: 170-250)",
+    "description": "Effect: +5% Crit (Damage: 170-250)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/12/iwfig55.png"
   },
   {
@@ -2751,7 +2751,7 @@
     "bonus": {
       "atk": 315
     },
-    "description": "Efek: +5% Crit (Damage: 170-250)",
+    "description": "Effect: +5% Crit (Damage: 170-250)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/12/iwfig55.png"
   },
   {
@@ -2766,7 +2766,7 @@
     "bonus": {
       "atk": 420
     },
-    "description": "Efek: +5% Crit (Damage: 170-250)",
+    "description": "Effect: +5% Crit (Damage: 170-250)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/12/iwfig55.png"
   },
   {
@@ -2781,7 +2781,7 @@
     "bonus": {
       "atk": 630
     },
-    "description": "Efek: +5% Crit (Damage: 170-250)",
+    "description": "Effect: +5% Crit (Damage: 170-250)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/12/iwfig55.png"
   },
   {
@@ -2796,7 +2796,7 @@
     "bonus": {
       "atk": 945
     },
-    "description": "Efek: +5% Crit (Damage: 170-250)",
+    "description": "Effect: +5% Crit (Damage: 170-250)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/12/iwfig55.png"
   },
   {
@@ -2811,7 +2811,7 @@
     "bonus": {
       "atk": 1470
     },
-    "description": "Efek: +5% Crit (Damage: 170-250)",
+    "description": "Effect: +5% Crit (Damage: 170-250)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/12/iwfig55.png"
   },
   {
@@ -2826,7 +2826,7 @@
     "bonus": {
       "atk": 2100
     },
-    "description": "Efek: +5% Crit (Damage: 170-250)",
+    "description": "Effect: +5% Crit (Damage: 170-250)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/12/iwfig55.png"
   },
   {
@@ -2841,7 +2841,7 @@
     "bonus": {
       "atk": 3150
     },
-    "description": "Efek: +5% Crit (Damage: 170-250)",
+    "description": "Effect: +5% Crit (Damage: 170-250)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/12/iwfig55.png"
   },
   {
@@ -2856,7 +2856,7 @@
     "bonus": {
       "atk": 5250
     },
-    "description": "Efek: +5% Crit (Damage: 170-250)",
+    "description": "Effect: +5% Crit (Damage: 170-250)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/12/iwfig55.png"
   },
   {
@@ -2871,7 +2871,7 @@
     "bonus": {
       "atk": 185
     },
-    "description": "Efek: +15 Force ATK (Damage: 150-220)",
+    "description": "Effect: +15 Force ATK (Damage: 150-220)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -2886,7 +2886,7 @@
     "bonus": {
       "atk": 222
     },
-    "description": "Efek: +15 Force ATK (Damage: 150-220)",
+    "description": "Effect: +15 Force ATK (Damage: 150-220)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -2901,7 +2901,7 @@
     "bonus": {
       "atk": 277
     },
-    "description": "Efek: +15 Force ATK (Damage: 150-220)",
+    "description": "Effect: +15 Force ATK (Damage: 150-220)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -2916,7 +2916,7 @@
     "bonus": {
       "atk": 370
     },
-    "description": "Efek: +15 Force ATK (Damage: 150-220)",
+    "description": "Effect: +15 Force ATK (Damage: 150-220)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -2931,7 +2931,7 @@
     "bonus": {
       "atk": 555
     },
-    "description": "Efek: +15 Force ATK (Damage: 150-220)",
+    "description": "Effect: +15 Force ATK (Damage: 150-220)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -2946,7 +2946,7 @@
     "bonus": {
       "atk": 832
     },
-    "description": "Efek: +15 Force ATK (Damage: 150-220)",
+    "description": "Effect: +15 Force ATK (Damage: 150-220)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -2961,7 +2961,7 @@
     "bonus": {
       "atk": 1295
     },
-    "description": "Efek: +15 Force ATK (Damage: 150-220)",
+    "description": "Effect: +15 Force ATK (Damage: 150-220)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -2976,7 +2976,7 @@
     "bonus": {
       "atk": 1850
     },
-    "description": "Efek: +15 Force ATK (Damage: 150-220)",
+    "description": "Effect: +15 Force ATK (Damage: 150-220)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -2991,7 +2991,7 @@
     "bonus": {
       "atk": 2775
     },
-    "description": "Efek: +15 Force ATK (Damage: 150-220)",
+    "description": "Effect: +15 Force ATK (Damage: 150-220)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -3006,7 +3006,7 @@
     "bonus": {
       "atk": 4625
     },
-    "description": "Efek: +15 Force ATK (Damage: 150-220)",
+    "description": "Effect: +15 Force ATK (Damage: 150-220)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -3021,7 +3021,7 @@
     "bonus": {
       "atk": 150
     },
-    "description": "Efek: +10% Heal (Damage: 120-180)",
+    "description": "Effect: +10% Heal (Damage: 120-180)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -3036,7 +3036,7 @@
     "bonus": {
       "atk": 180
     },
-    "description": "Efek: +10% Heal (Damage: 120-180)",
+    "description": "Effect: +10% Heal (Damage: 120-180)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -3051,7 +3051,7 @@
     "bonus": {
       "atk": 225
     },
-    "description": "Efek: +10% Heal (Damage: 120-180)",
+    "description": "Effect: +10% Heal (Damage: 120-180)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -3066,7 +3066,7 @@
     "bonus": {
       "atk": 300
     },
-    "description": "Efek: +10% Heal (Damage: 120-180)",
+    "description": "Effect: +10% Heal (Damage: 120-180)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -3081,7 +3081,7 @@
     "bonus": {
       "atk": 450
     },
-    "description": "Efek: +10% Heal (Damage: 120-180)",
+    "description": "Effect: +10% Heal (Damage: 120-180)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -3096,7 +3096,7 @@
     "bonus": {
       "atk": 675
     },
-    "description": "Efek: +10% Heal (Damage: 120-180)",
+    "description": "Effect: +10% Heal (Damage: 120-180)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -3111,7 +3111,7 @@
     "bonus": {
       "atk": 1050
     },
-    "description": "Efek: +10% Heal (Damage: 120-180)",
+    "description": "Effect: +10% Heal (Damage: 120-180)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -3126,7 +3126,7 @@
     "bonus": {
       "atk": 1500
     },
-    "description": "Efek: +10% Heal (Damage: 120-180)",
+    "description": "Effect: +10% Heal (Damage: 120-180)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -3141,7 +3141,7 @@
     "bonus": {
       "atk": 2250
     },
-    "description": "Efek: +10% Heal (Damage: 120-180)",
+    "description": "Effect: +10% Heal (Damage: 120-180)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -3156,7 +3156,7 @@
     "bonus": {
       "atk": 3750
     },
-    "description": "Efek: +10% Heal (Damage: 120-180)",
+    "description": "Effect: +10% Heal (Damage: 120-180)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -3171,7 +3171,7 @@
     "bonus": {
       "atk": 160
     },
-    "description": "Efek: Drone Assist (Damage: 130-190)",
+    "description": "Effect: Drone Assist (Damage: 130-190)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3186,7 +3186,7 @@
     "bonus": {
       "atk": 192
     },
-    "description": "Efek: Drone Assist (Damage: 130-190)",
+    "description": "Effect: Drone Assist (Damage: 130-190)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3201,7 +3201,7 @@
     "bonus": {
       "atk": 240
     },
-    "description": "Efek: Drone Assist (Damage: 130-190)",
+    "description": "Effect: Drone Assist (Damage: 130-190)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3216,7 +3216,7 @@
     "bonus": {
       "atk": 320
     },
-    "description": "Efek: Drone Assist (Damage: 130-190)",
+    "description": "Effect: Drone Assist (Damage: 130-190)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3231,7 +3231,7 @@
     "bonus": {
       "atk": 480
     },
-    "description": "Efek: Drone Assist (Damage: 130-190)",
+    "description": "Effect: Drone Assist (Damage: 130-190)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3246,7 +3246,7 @@
     "bonus": {
       "atk": 720
     },
-    "description": "Efek: Drone Assist (Damage: 130-190)",
+    "description": "Effect: Drone Assist (Damage: 130-190)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3261,7 +3261,7 @@
     "bonus": {
       "atk": 1120
     },
-    "description": "Efek: Drone Assist (Damage: 130-190)",
+    "description": "Effect: Drone Assist (Damage: 130-190)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3276,7 +3276,7 @@
     "bonus": {
       "atk": 1600
     },
-    "description": "Efek: Drone Assist (Damage: 130-190)",
+    "description": "Effect: Drone Assist (Damage: 130-190)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3291,7 +3291,7 @@
     "bonus": {
       "atk": 2400
     },
-    "description": "Efek: Drone Assist (Damage: 130-190)",
+    "description": "Effect: Drone Assist (Damage: 130-190)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3306,7 +3306,7 @@
     "bonus": {
       "atk": 4000
     },
-    "description": "Efek: Drone Assist (Damage: 130-190)",
+    "description": "Effect: Drone Assist (Damage: 130-190)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3321,7 +3321,7 @@
     "bonus": {
       "atk": 175
     },
-    "description": "Efek: +10% MAU Speed (Damage: 140-210)",
+    "description": "Effect: +10% MAU Speed (Damage: 140-210)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3336,7 +3336,7 @@
     "bonus": {
       "atk": 210
     },
-    "description": "Efek: +10% MAU Speed (Damage: 140-210)",
+    "description": "Effect: +10% MAU Speed (Damage: 140-210)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3351,7 +3351,7 @@
     "bonus": {
       "atk": 262
     },
-    "description": "Efek: +10% MAU Speed (Damage: 140-210)",
+    "description": "Effect: +10% MAU Speed (Damage: 140-210)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3366,7 +3366,7 @@
     "bonus": {
       "atk": 350
     },
-    "description": "Efek: +10% MAU Speed (Damage: 140-210)",
+    "description": "Effect: +10% MAU Speed (Damage: 140-210)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3381,7 +3381,7 @@
     "bonus": {
       "atk": 525
     },
-    "description": "Efek: +10% MAU Speed (Damage: 140-210)",
+    "description": "Effect: +10% MAU Speed (Damage: 140-210)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3396,7 +3396,7 @@
     "bonus": {
       "atk": 787
     },
-    "description": "Efek: +10% MAU Speed (Damage: 140-210)",
+    "description": "Effect: +10% MAU Speed (Damage: 140-210)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3411,7 +3411,7 @@
     "bonus": {
       "atk": 1225
     },
-    "description": "Efek: +10% MAU Speed (Damage: 140-210)",
+    "description": "Effect: +10% MAU Speed (Damage: 140-210)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3426,7 +3426,7 @@
     "bonus": {
       "atk": 1750
     },
-    "description": "Efek: +10% MAU Speed (Damage: 140-210)",
+    "description": "Effect: +10% MAU Speed (Damage: 140-210)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3441,7 +3441,7 @@
     "bonus": {
       "atk": 2625
     },
-    "description": "Efek: +10% MAU Speed (Damage: 140-210)",
+    "description": "Effect: +10% MAU Speed (Damage: 140-210)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3456,7 +3456,7 @@
     "bonus": {
       "atk": 4375
     },
-    "description": "Efek: +10% MAU Speed (Damage: 140-210)",
+    "description": "Effect: +10% MAU Speed (Damage: 140-210)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -3471,7 +3471,7 @@
     "bonus": {
       "atk": 465
     },
-    "description": "Efek: Crit Damage Boost (Damage: 380-550)",
+    "description": "Effect: Crit Damage Boost (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -3486,7 +3486,7 @@
     "bonus": {
       "atk": 558
     },
-    "description": "Efek: Crit Damage Boost (Damage: 380-550)",
+    "description": "Effect: Crit Damage Boost (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -3501,7 +3501,7 @@
     "bonus": {
       "atk": 697
     },
-    "description": "Efek: Crit Damage Boost (Damage: 380-550)",
+    "description": "Effect: Crit Damage Boost (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -3516,7 +3516,7 @@
     "bonus": {
       "atk": 930
     },
-    "description": "Efek: Crit Damage Boost (Damage: 380-550)",
+    "description": "Effect: Crit Damage Boost (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -3531,7 +3531,7 @@
     "bonus": {
       "atk": 1395
     },
-    "description": "Efek: Crit Damage Boost (Damage: 380-550)",
+    "description": "Effect: Crit Damage Boost (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -3546,7 +3546,7 @@
     "bonus": {
       "atk": 2092
     },
-    "description": "Efek: Crit Damage Boost (Damage: 380-550)",
+    "description": "Effect: Crit Damage Boost (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -3561,7 +3561,7 @@
     "bonus": {
       "atk": 3255
     },
-    "description": "Efek: Crit Damage Boost (Damage: 380-550)",
+    "description": "Effect: Crit Damage Boost (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -3576,7 +3576,7 @@
     "bonus": {
       "atk": 4650
     },
-    "description": "Efek: Crit Damage Boost (Damage: 380-550)",
+    "description": "Effect: Crit Damage Boost (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -3591,7 +3591,7 @@
     "bonus": {
       "atk": 6975
     },
-    "description": "Efek: Crit Damage Boost (Damage: 380-550)",
+    "description": "Effect: Crit Damage Boost (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -3606,7 +3606,7 @@
     "bonus": {
       "atk": 11625
     },
-    "description": "Efek: Crit Damage Boost (Damage: 380-550)",
+    "description": "Effect: Crit Damage Boost (Damage: 380-550)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Knife_SickleKnife.gif"
   },
   {
@@ -3621,7 +3621,7 @@
     "bonus": {
       "atk": 440
     },
-    "description": "Efek: +10% Accuracy (Damage: 360-520)",
+    "description": "Effect: +10% Accuracy (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Spear_Lv45_FieldLance.gif"
   },
   {
@@ -3636,7 +3636,7 @@
     "bonus": {
       "atk": 528
     },
-    "description": "Efek: +10% Accuracy (Damage: 360-520)",
+    "description": "Effect: +10% Accuracy (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Spear_Lv45_FieldLance.gif"
   },
   {
@@ -3651,7 +3651,7 @@
     "bonus": {
       "atk": 660
     },
-    "description": "Efek: +10% Accuracy (Damage: 360-520)",
+    "description": "Effect: +10% Accuracy (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Spear_Lv45_FieldLance.gif"
   },
   {
@@ -3666,7 +3666,7 @@
     "bonus": {
       "atk": 880
     },
-    "description": "Efek: +10% Accuracy (Damage: 360-520)",
+    "description": "Effect: +10% Accuracy (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Spear_Lv45_FieldLance.gif"
   },
   {
@@ -3681,7 +3681,7 @@
     "bonus": {
       "atk": 1320
     },
-    "description": "Efek: +10% Accuracy (Damage: 360-520)",
+    "description": "Effect: +10% Accuracy (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Spear_Lv45_FieldLance.gif"
   },
   {
@@ -3696,7 +3696,7 @@
     "bonus": {
       "atk": 1980
     },
-    "description": "Efek: +10% Accuracy (Damage: 360-520)",
+    "description": "Effect: +10% Accuracy (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Spear_Lv45_FieldLance.gif"
   },
   {
@@ -3711,7 +3711,7 @@
     "bonus": {
       "atk": 3080
     },
-    "description": "Efek: +10% Accuracy (Damage: 360-520)",
+    "description": "Effect: +10% Accuracy (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Spear_Lv45_FieldLance.gif"
   },
   {
@@ -3726,7 +3726,7 @@
     "bonus": {
       "atk": 4400
     },
-    "description": "Efek: +10% Accuracy (Damage: 360-520)",
+    "description": "Effect: +10% Accuracy (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Spear_Lv45_FieldLance.gif"
   },
   {
@@ -3741,7 +3741,7 @@
     "bonus": {
       "atk": 6600
     },
-    "description": "Efek: +10% Accuracy (Damage: 360-520)",
+    "description": "Effect: +10% Accuracy (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Spear_Lv45_FieldLance.gif"
   },
   {
@@ -3756,7 +3756,7 @@
     "bonus": {
       "atk": 11000
     },
-    "description": "Efek: +10% Accuracy (Damage: 360-520)",
+    "description": "Effect: +10% Accuracy (Damage: 360-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Spear_Lv45_FieldLance.gif"
   },
   {
@@ -3771,7 +3771,7 @@
     "bonus": {
       "atk": 370
     },
-    "description": "Efek: +15% Block (Damage: 300-440)",
+    "description": "Effect: +15% Block (Damage: 300-440)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -3786,7 +3786,7 @@
     "bonus": {
       "atk": 444
     },
-    "description": "Efek: +15% Block (Damage: 300-440)",
+    "description": "Effect: +15% Block (Damage: 300-440)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -3801,7 +3801,7 @@
     "bonus": {
       "atk": 555
     },
-    "description": "Efek: +15% Block (Damage: 300-440)",
+    "description": "Effect: +15% Block (Damage: 300-440)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -3816,7 +3816,7 @@
     "bonus": {
       "atk": 740
     },
-    "description": "Efek: +15% Block (Damage: 300-440)",
+    "description": "Effect: +15% Block (Damage: 300-440)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -3831,7 +3831,7 @@
     "bonus": {
       "atk": 1110
     },
-    "description": "Efek: +15% Block (Damage: 300-440)",
+    "description": "Effect: +15% Block (Damage: 300-440)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -3846,7 +3846,7 @@
     "bonus": {
       "atk": 1665
     },
-    "description": "Efek: +15% Block (Damage: 300-440)",
+    "description": "Effect: +15% Block (Damage: 300-440)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -3861,7 +3861,7 @@
     "bonus": {
       "atk": 2590
     },
-    "description": "Efek: +15% Block (Damage: 300-440)",
+    "description": "Effect: +15% Block (Damage: 300-440)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -3876,7 +3876,7 @@
     "bonus": {
       "atk": 3700
     },
-    "description": "Efek: +15% Block (Damage: 300-440)",
+    "description": "Effect: +15% Block (Damage: 300-440)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -3891,7 +3891,7 @@
     "bonus": {
       "atk": 5550
     },
-    "description": "Efek: +15% Block (Damage: 300-440)",
+    "description": "Effect: +15% Block (Damage: 300-440)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -3906,7 +3906,7 @@
     "bonus": {
       "atk": 9250
     },
-    "description": "Efek: +15% Block (Damage: 300-440)",
+    "description": "Effect: +15% Block (Damage: 300-440)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -3921,7 +3921,7 @@
     "bonus": {
       "atk": 425
     },
-    "description": "Efek: Invisibility Assist (Damage: 350-500)",
+    "description": "Effect: Invisibility Assist (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -3936,7 +3936,7 @@
     "bonus": {
       "atk": 510
     },
-    "description": "Efek: Invisibility Assist (Damage: 350-500)",
+    "description": "Effect: Invisibility Assist (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -3951,7 +3951,7 @@
     "bonus": {
       "atk": 637
     },
-    "description": "Efek: Invisibility Assist (Damage: 350-500)",
+    "description": "Effect: Invisibility Assist (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -3966,7 +3966,7 @@
     "bonus": {
       "atk": 850
     },
-    "description": "Efek: Invisibility Assist (Damage: 350-500)",
+    "description": "Effect: Invisibility Assist (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -3981,7 +3981,7 @@
     "bonus": {
       "atk": 1275
     },
-    "description": "Efek: Invisibility Assist (Damage: 350-500)",
+    "description": "Effect: Invisibility Assist (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -3996,7 +3996,7 @@
     "bonus": {
       "atk": 1912
     },
-    "description": "Efek: Invisibility Assist (Damage: 350-500)",
+    "description": "Effect: Invisibility Assist (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -4011,7 +4011,7 @@
     "bonus": {
       "atk": 2975
     },
-    "description": "Efek: Invisibility Assist (Damage: 350-500)",
+    "description": "Effect: Invisibility Assist (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -4026,7 +4026,7 @@
     "bonus": {
       "atk": 4250
     },
-    "description": "Efek: Invisibility Assist (Damage: 350-500)",
+    "description": "Effect: Invisibility Assist (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -4041,7 +4041,7 @@
     "bonus": {
       "atk": 6375
     },
-    "description": "Efek: Invisibility Assist (Damage: 350-500)",
+    "description": "Effect: Invisibility Assist (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -4056,7 +4056,7 @@
     "bonus": {
       "atk": 10625
     },
-    "description": "Efek: Invisibility Assist (Damage: 350-500)",
+    "description": "Effect: Invisibility Assist (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/07/Bow_BeamBow.gif"
   },
   {
@@ -4071,7 +4071,7 @@
     "bonus": {
       "atk": 470
     },
-    "description": "Efek: Splash Damage (Damage: 380-560)",
+    "description": "Effect: Splash Damage (Damage: 380-560)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -4086,7 +4086,7 @@
     "bonus": {
       "atk": 564
     },
-    "description": "Efek: Splash Damage (Damage: 380-560)",
+    "description": "Effect: Splash Damage (Damage: 380-560)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -4101,7 +4101,7 @@
     "bonus": {
       "atk": 705
     },
-    "description": "Efek: Splash Damage (Damage: 380-560)",
+    "description": "Effect: Splash Damage (Damage: 380-560)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -4116,7 +4116,7 @@
     "bonus": {
       "atk": 940
     },
-    "description": "Efek: Splash Damage (Damage: 380-560)",
+    "description": "Effect: Splash Damage (Damage: 380-560)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -4131,7 +4131,7 @@
     "bonus": {
       "atk": 1410
     },
-    "description": "Efek: Splash Damage (Damage: 380-560)",
+    "description": "Effect: Splash Damage (Damage: 380-560)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -4146,7 +4146,7 @@
     "bonus": {
       "atk": 2115
     },
-    "description": "Efek: Splash Damage (Damage: 380-560)",
+    "description": "Effect: Splash Damage (Damage: 380-560)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -4161,7 +4161,7 @@
     "bonus": {
       "atk": 3290
     },
-    "description": "Efek: Splash Damage (Damage: 380-560)",
+    "description": "Effect: Splash Damage (Damage: 380-560)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -4176,7 +4176,7 @@
     "bonus": {
       "atk": 4700
     },
-    "description": "Efek: Splash Damage (Damage: 380-560)",
+    "description": "Effect: Splash Damage (Damage: 380-560)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -4191,7 +4191,7 @@
     "bonus": {
       "atk": 7050
     },
-    "description": "Efek: Splash Damage (Damage: 380-560)",
+    "description": "Effect: Splash Damage (Damage: 380-560)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -4206,7 +4206,7 @@
     "bonus": {
       "atk": 11750
     },
-    "description": "Efek: Splash Damage (Damage: 380-560)",
+    "description": "Effect: Splash Damage (Damage: 380-560)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/10/iwgea30.png"
   },
   {
@@ -4221,7 +4221,7 @@
     "bonus": {
       "atk": 490
     },
-    "description": "Efek: Critical Burst (Damage: 400-580)",
+    "description": "Effect: Critical Burst (Damage: 400-580)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4236,7 +4236,7 @@
     "bonus": {
       "atk": 588
     },
-    "description": "Efek: Critical Burst (Damage: 400-580)",
+    "description": "Effect: Critical Burst (Damage: 400-580)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4251,7 +4251,7 @@
     "bonus": {
       "atk": 735
     },
-    "description": "Efek: Critical Burst (Damage: 400-580)",
+    "description": "Effect: Critical Burst (Damage: 400-580)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4266,7 +4266,7 @@
     "bonus": {
       "atk": 980
     },
-    "description": "Efek: Critical Burst (Damage: 400-580)",
+    "description": "Effect: Critical Burst (Damage: 400-580)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4281,7 +4281,7 @@
     "bonus": {
       "atk": 1470
     },
-    "description": "Efek: Critical Burst (Damage: 400-580)",
+    "description": "Effect: Critical Burst (Damage: 400-580)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4296,7 +4296,7 @@
     "bonus": {
       "atk": 2205
     },
-    "description": "Efek: Critical Burst (Damage: 400-580)",
+    "description": "Effect: Critical Burst (Damage: 400-580)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4311,7 +4311,7 @@
     "bonus": {
       "atk": 3430
     },
-    "description": "Efek: Critical Burst (Damage: 400-580)",
+    "description": "Effect: Critical Burst (Damage: 400-580)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4326,7 +4326,7 @@
     "bonus": {
       "atk": 4900
     },
-    "description": "Efek: Critical Burst (Damage: 400-580)",
+    "description": "Effect: Critical Burst (Damage: 400-580)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4341,7 +4341,7 @@
     "bonus": {
       "atk": 7350
     },
-    "description": "Efek: Critical Burst (Damage: 400-580)",
+    "description": "Effect: Critical Burst (Damage: 400-580)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4356,7 +4356,7 @@
     "bonus": {
       "atk": 12250
     },
-    "description": "Efek: Critical Burst (Damage: 400-580)",
+    "description": "Effect: Critical Burst (Damage: 400-580)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4371,7 +4371,7 @@
     "bonus": {
       "atk": 435
     },
-    "description": "Efek: Flame Strike (Damage: 350-520)",
+    "description": "Effect: Flame Strike (Damage: 350-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -4386,7 +4386,7 @@
     "bonus": {
       "atk": 522
     },
-    "description": "Efek: Flame Strike (Damage: 350-520)",
+    "description": "Effect: Flame Strike (Damage: 350-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -4401,7 +4401,7 @@
     "bonus": {
       "atk": 652
     },
-    "description": "Efek: Flame Strike (Damage: 350-520)",
+    "description": "Effect: Flame Strike (Damage: 350-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -4416,7 +4416,7 @@
     "bonus": {
       "atk": 870
     },
-    "description": "Efek: Flame Strike (Damage: 350-520)",
+    "description": "Effect: Flame Strike (Damage: 350-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -4431,7 +4431,7 @@
     "bonus": {
       "atk": 1305
     },
-    "description": "Efek: Flame Strike (Damage: 350-520)",
+    "description": "Effect: Flame Strike (Damage: 350-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -4446,7 +4446,7 @@
     "bonus": {
       "atk": 1957
     },
-    "description": "Efek: Flame Strike (Damage: 350-520)",
+    "description": "Effect: Flame Strike (Damage: 350-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -4461,7 +4461,7 @@
     "bonus": {
       "atk": 3045
     },
-    "description": "Efek: Flame Strike (Damage: 350-520)",
+    "description": "Effect: Flame Strike (Damage: 350-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -4476,7 +4476,7 @@
     "bonus": {
       "atk": 4350
     },
-    "description": "Efek: Flame Strike (Damage: 350-520)",
+    "description": "Effect: Flame Strike (Damage: 350-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -4491,7 +4491,7 @@
     "bonus": {
       "atk": 6525
     },
-    "description": "Efek: Flame Strike (Damage: 350-520)",
+    "description": "Effect: Flame Strike (Damage: 350-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -4506,7 +4506,7 @@
     "bonus": {
       "atk": 10875
     },
-    "description": "Efek: Flame Strike (Damage: 350-520)",
+    "description": "Effect: Flame Strike (Damage: 350-520)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Ancient_Staff_Lv45_SickleStaff.gif"
   },
   {
@@ -4521,7 +4521,7 @@
     "bonus": {
       "atk": 400
     },
-    "description": "Efek: Time Lock (Damage: 320-480)",
+    "description": "Effect: Time Lock (Damage: 320-480)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -4536,7 +4536,7 @@
     "bonus": {
       "atk": 480
     },
-    "description": "Efek: Time Lock (Damage: 320-480)",
+    "description": "Effect: Time Lock (Damage: 320-480)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -4551,7 +4551,7 @@
     "bonus": {
       "atk": 600
     },
-    "description": "Efek: Time Lock (Damage: 320-480)",
+    "description": "Effect: Time Lock (Damage: 320-480)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -4566,7 +4566,7 @@
     "bonus": {
       "atk": 800
     },
-    "description": "Efek: Time Lock (Damage: 320-480)",
+    "description": "Effect: Time Lock (Damage: 320-480)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -4581,7 +4581,7 @@
     "bonus": {
       "atk": 1200
     },
-    "description": "Efek: Time Lock (Damage: 320-480)",
+    "description": "Effect: Time Lock (Damage: 320-480)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -4596,7 +4596,7 @@
     "bonus": {
       "atk": 1800
     },
-    "description": "Efek: Time Lock (Damage: 320-480)",
+    "description": "Effect: Time Lock (Damage: 320-480)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -4611,7 +4611,7 @@
     "bonus": {
       "atk": 2800
     },
-    "description": "Efek: Time Lock (Damage: 320-480)",
+    "description": "Effect: Time Lock (Damage: 320-480)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -4626,7 +4626,7 @@
     "bonus": {
       "atk": 4000
     },
-    "description": "Efek: Time Lock (Damage: 320-480)",
+    "description": "Effect: Time Lock (Damage: 320-480)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -4641,7 +4641,7 @@
     "bonus": {
       "atk": 6000
     },
-    "description": "Efek: Time Lock (Damage: 320-480)",
+    "description": "Effect: Time Lock (Damage: 320-480)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -4656,7 +4656,7 @@
     "bonus": {
       "atk": 10000
     },
-    "description": "Efek: Time Lock (Damage: 320-480)",
+    "description": "Effect: Time Lock (Damage: 320-480)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_BlueWand.gif"
   },
   {
@@ -4671,7 +4671,7 @@
     "bonus": {
       "atk": 350
     },
-    "description": "Efek: +20% Heal (Damage: 280-420)",
+    "description": "Effect: +20% Heal (Damage: 280-420)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_WarWand.gif"
   },
   {
@@ -4686,7 +4686,7 @@
     "bonus": {
       "atk": 420
     },
-    "description": "Efek: +20% Heal (Damage: 280-420)",
+    "description": "Effect: +20% Heal (Damage: 280-420)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_WarWand.gif"
   },
   {
@@ -4701,7 +4701,7 @@
     "bonus": {
       "atk": 525
     },
-    "description": "Efek: +20% Heal (Damage: 280-420)",
+    "description": "Effect: +20% Heal (Damage: 280-420)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_WarWand.gif"
   },
   {
@@ -4716,7 +4716,7 @@
     "bonus": {
       "atk": 700
     },
-    "description": "Efek: +20% Heal (Damage: 280-420)",
+    "description": "Effect: +20% Heal (Damage: 280-420)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_WarWand.gif"
   },
   {
@@ -4731,7 +4731,7 @@
     "bonus": {
       "atk": 1050
     },
-    "description": "Efek: +20% Heal (Damage: 280-420)",
+    "description": "Effect: +20% Heal (Damage: 280-420)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_WarWand.gif"
   },
   {
@@ -4746,7 +4746,7 @@
     "bonus": {
       "atk": 1575
     },
-    "description": "Efek: +20% Heal (Damage: 280-420)",
+    "description": "Effect: +20% Heal (Damage: 280-420)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_WarWand.gif"
   },
   {
@@ -4761,7 +4761,7 @@
     "bonus": {
       "atk": 2450
     },
-    "description": "Efek: +20% Heal (Damage: 280-420)",
+    "description": "Effect: +20% Heal (Damage: 280-420)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_WarWand.gif"
   },
   {
@@ -4776,7 +4776,7 @@
     "bonus": {
       "atk": 3500
     },
-    "description": "Efek: +20% Heal (Damage: 280-420)",
+    "description": "Effect: +20% Heal (Damage: 280-420)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_WarWand.gif"
   },
   {
@@ -4791,7 +4791,7 @@
     "bonus": {
       "atk": 5250
     },
-    "description": "Efek: +20% Heal (Damage: 280-420)",
+    "description": "Effect: +20% Heal (Damage: 280-420)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_WarWand.gif"
   },
   {
@@ -4806,7 +4806,7 @@
     "bonus": {
       "atk": 8750
     },
-    "description": "Efek: +20% Heal (Damage: 280-420)",
+    "description": "Effect: +20% Heal (Damage: 280-420)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Staff_WarWand.gif"
   },
   {
@@ -4821,7 +4821,7 @@
     "bonus": {
       "atk": 375
     },
-    "description": "Efek: Armor Boost (Damage: 300-450)",
+    "description": "Effect: Armor Boost (Damage: 300-450)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4836,7 +4836,7 @@
     "bonus": {
       "atk": 450
     },
-    "description": "Efek: Armor Boost (Damage: 300-450)",
+    "description": "Effect: Armor Boost (Damage: 300-450)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4851,7 +4851,7 @@
     "bonus": {
       "atk": 562
     },
-    "description": "Efek: Armor Boost (Damage: 300-450)",
+    "description": "Effect: Armor Boost (Damage: 300-450)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4866,7 +4866,7 @@
     "bonus": {
       "atk": 750
     },
-    "description": "Efek: Armor Boost (Damage: 300-450)",
+    "description": "Effect: Armor Boost (Damage: 300-450)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4881,7 +4881,7 @@
     "bonus": {
       "atk": 1125
     },
-    "description": "Efek: Armor Boost (Damage: 300-450)",
+    "description": "Effect: Armor Boost (Damage: 300-450)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4896,7 +4896,7 @@
     "bonus": {
       "atk": 1687
     },
-    "description": "Efek: Armor Boost (Damage: 300-450)",
+    "description": "Effect: Armor Boost (Damage: 300-450)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4911,7 +4911,7 @@
     "bonus": {
       "atk": 2625
     },
-    "description": "Efek: Armor Boost (Damage: 300-450)",
+    "description": "Effect: Armor Boost (Damage: 300-450)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4926,7 +4926,7 @@
     "bonus": {
       "atk": 3750
     },
-    "description": "Efek: Armor Boost (Damage: 300-450)",
+    "description": "Effect: Armor Boost (Damage: 300-450)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4941,7 +4941,7 @@
     "bonus": {
       "atk": 5625
     },
-    "description": "Efek: Armor Boost (Damage: 300-450)",
+    "description": "Effect: Armor Boost (Damage: 300-450)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4956,7 +4956,7 @@
     "bonus": {
       "atk": 9375
     },
-    "description": "Efek: Armor Boost (Damage: 300-450)",
+    "description": "Effect: Armor Boost (Damage: 300-450)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2022/07/item-1-6_359.png"
   },
   {
@@ -4971,7 +4971,7 @@
     "bonus": {
       "atk": 425
     },
-    "description": "Efek: +20% MAU Stats (Damage: 350-500)",
+    "description": "Effect: +20% MAU Stats (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -4986,7 +4986,7 @@
     "bonus": {
       "atk": 510
     },
-    "description": "Efek: +20% MAU Stats (Damage: 350-500)",
+    "description": "Effect: +20% MAU Stats (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -5001,7 +5001,7 @@
     "bonus": {
       "atk": 637
     },
-    "description": "Efek: +20% MAU Stats (Damage: 350-500)",
+    "description": "Effect: +20% MAU Stats (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -5016,7 +5016,7 @@
     "bonus": {
       "atk": 850
     },
-    "description": "Efek: +20% MAU Stats (Damage: 350-500)",
+    "description": "Effect: +20% MAU Stats (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -5031,7 +5031,7 @@
     "bonus": {
       "atk": 1275
     },
-    "description": "Efek: +20% MAU Stats (Damage: 350-500)",
+    "description": "Effect: +20% MAU Stats (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -5046,7 +5046,7 @@
     "bonus": {
       "atk": 1912
     },
-    "description": "Efek: +20% MAU Stats (Damage: 350-500)",
+    "description": "Effect: +20% MAU Stats (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -5061,7 +5061,7 @@
     "bonus": {
       "atk": 2975
     },
-    "description": "Efek: +20% MAU Stats (Damage: 350-500)",
+    "description": "Effect: +20% MAU Stats (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -5076,7 +5076,7 @@
     "bonus": {
       "atk": 4250
     },
-    "description": "Efek: +20% MAU Stats (Damage: 350-500)",
+    "description": "Effect: +20% MAU Stats (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -5091,7 +5091,7 @@
     "bonus": {
       "atk": 6375
     },
-    "description": "Efek: +20% MAU Stats (Damage: 350-500)",
+    "description": "Effect: +20% MAU Stats (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -5106,7 +5106,7 @@
     "bonus": {
       "atk": 10625
     },
-    "description": "Efek: +20% MAU Stats (Damage: 350-500)",
+    "description": "Effect: +20% MAU Stats (Damage: 350-500)",
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2020/06/Mace_BeamGreatHammer.gif"
   },
   {
@@ -5119,7 +5119,7 @@
     "level": 55,
     "bonus": {
       "atkPercent": 25,
-      "description": "Efek ledakan energi surya."
+      "description": "Solar energy explosion effect."
     },
     "image": "https://rfdb.rfdatabase.net/wp-content/uploads/2021/03/Relic_Sword_Lv45_ManEater.gif"
   },
@@ -6699,7 +6699,7 @@
   },
   {
     "id": "archon_bionex_mantle",
-    "name": "Jubah Solaris Regalia",
+    "name": "Solaris Regalia Cape",
     "emoji": "🧥",
     "rarity": "UR",
     "type": "mantle",
@@ -6707,7 +6707,7 @@
     "level": 55,
     "bonus": {
       "hpPercent": 10,
-      "description": "Aura meningkatkan HP pasukan sekitar."
+      "description": "Aura that raises the HP of nearby troops."
     },
     "image": "/assets/bionex_cape_upscaled.png"
   },
@@ -6721,13 +6721,13 @@
     "level": 55,
     "bonus": {
       "defPercent": 20,
-      "description": "Resist status negatif."
+      "description": "Resists negative status effects."
     },
     "image": "https://img.rfdatabase.net/items/iubwd40.png"
   },
   {
     "id": "archon_bionex_gloves",
-    "name": "Sarung Tangan Aether Drive",
+    "name": "Aether Drive Gloves",
     "emoji": "🧤",
     "rarity": "UR",
     "type": "gloves",
@@ -6741,7 +6741,7 @@
   },
   {
     "id": "archon_bionex_boots",
-    "name": "Sepatu Quantum Strider",
+    "name": "Quantum Strider Boots",
     "emoji": "🥾",
     "rarity": "UR",
     "type": "boots",

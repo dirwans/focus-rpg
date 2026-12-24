@@ -3,12 +3,36 @@ import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      // /vite-proxy?url=<encoded> — fetch any external URL server-side (no CORS)
+      // Used by animation-3D-lab.html to load GLBs from Tripo CDN
+      name: 'vite-fetch-proxy',
+      configureServer(server) {
+        server.middlewares.use('/vite-proxy', async (req, res) => {
+          const target = new URL('http://x' + req.url).searchParams.get('url')
+          if (!target) { res.statusCode = 400; res.end('missing url'); return }
+          try {
+            const r = await fetch(target)
+            const buf = Buffer.from(await r.arrayBuffer())
+            res.setHeader('Content-Type', r.headers.get('content-type') || 'application/octet-stream')
+            res.setHeader('Access-Control-Allow-Origin', '*')
+            res.end(buf)
+          } catch (e) {
+            res.statusCode = 500; res.end(e.message)
+          }
+        })
+      }
+    }
+  ],
   server: {
     port: 5174,
     host: true,
     proxy: {
       '/api': { target: 'http://localhost:4001', changeOrigin: true },
+      '/tripo-v3': { target: 'https://openapi.tripo3d.ai', changeOrigin: true, rewrite: p => p.replace(/^\/tripo-v3/, '/v3') },
+      '/tripo-v2': { target: 'https://api.tripo3d.ai',    changeOrigin: true, rewrite: p => p.replace(/^\/tripo-v2/, '/v2/openapi') },
     },
   },
   build: {

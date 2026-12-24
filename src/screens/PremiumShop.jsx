@@ -7,7 +7,7 @@ const GOLD_COLOR = '#f5a623'
 // NXC Top Up packages
 const NXC_PACKAGES = [
   { id: 'nxc_100',  amount: 100,  price: 15000,    bonus: '' },
-  { id: 'nxc_450',  amount: 450,  price: 59000,    bonus: 'POPULER' },
+  { id: 'nxc_450',  amount: 450,  price: 59000,    bonus: 'POPULAR' },
   { id: 'nxc_2100', amount: 2100, price: 279000,   bonus: 'BEST VALUE' },
   { id: 'nxc_3500', amount: 3500, price: 468000,   bonus: '' },
   { id: 'nxc_8000', amount: 8000, price: 1100000,  bonus: 'MAX PACK' },
@@ -16,19 +16,19 @@ const NXC_PACKAGES = [
 // Premium Shop items
 const SHOP_ITEMS = [
   // EXP Boosters
-  { id: 'exp2_1d',  cat: 'booster', name: 'Double EXP Booster',  sub: '1 Hari',  emoji: '⚡', nxc: 300,  meta: { type:'exp_boost', mult:2, days:1 },  color: '#00ff88' },
-  { id: 'exp2_7d',  cat: 'booster', name: 'Double EXP Booster',  sub: '7 Hari',  emoji: '⚡', nxc: 1500, meta: { type:'exp_boost', mult:2, days:7 },  color: '#00ff88' },
-  { id: 'exp2_30d', cat: 'booster', name: 'Double EXP Booster',  sub: '30 Hari', emoji: '⚡', nxc: 5000, meta: { type:'exp_boost', mult:2, days:30 }, color: '#00ff88' },
-  { id: 'exp3_1d',  cat: 'booster', name: 'Triple EXP Booster',  sub: '1 Hari',  emoji: '🔥', nxc: 500,  meta: { type:'exp_boost', mult:3, days:1 },  color: '#ff8c00' },
-  { id: 'exp3_7d',  cat: 'booster', name: 'Triple EXP Booster',  sub: '7 Hari',  emoji: '🔥', nxc: 2500, meta: { type:'exp_boost', mult:3, days:7 },  color: '#ff8c00' },
-  { id: 'exp3_30d', cat: 'booster', name: 'Triple EXP Booster',  sub: '30 Hari', emoji: '🔥', nxc: 7500, meta: { type:'exp_boost', mult:3, days:30 }, color: '#ff8c00' },
+  { id: 'exp2_1d',  cat: 'booster', name: 'Double EXP Booster',  sub: '1 Day',  emoji: '⚡', nxc: 300,  meta: { type:'exp_boost', mult:2, days:1 },  color: '#00ff88' },
+  { id: 'exp2_7d',  cat: 'booster', name: 'Double EXP Booster',  sub: '7 Days',  emoji: '⚡', nxc: 1500, meta: { type:'exp_boost', mult:2, days:7 },  color: '#00ff88' },
+  { id: 'exp2_30d', cat: 'booster', name: 'Double EXP Booster',  sub: '30 Days', emoji: '⚡', nxc: 5000, meta: { type:'exp_boost', mult:2, days:30 }, color: '#00ff88' },
+  { id: 'exp3_1d',  cat: 'booster', name: 'Triple EXP Booster',  sub: '1 Day',  emoji: '🔥', nxc: 500,  meta: { type:'exp_boost', mult:3, days:1 },  color: '#ff8c00' },
+  { id: 'exp3_7d',  cat: 'booster', name: 'Triple EXP Booster',  sub: '7 Days',  emoji: '🔥', nxc: 2500, meta: { type:'exp_boost', mult:3, days:7 },  color: '#ff8c00' },
+  { id: 'exp3_30d', cat: 'booster', name: 'Triple EXP Booster',  sub: '30 Days', emoji: '🔥', nxc: 7500, meta: { type:'exp_boost', mult:3, days:30 }, color: '#ff8c00' },
   // Drop Boosters
-  { id: 'drop_1d',  cat: 'booster', name: 'Drop Rate Booster +5%', sub: '1 Hari',  emoji: '🎲', nxc: 500,  meta: { type:'drop_boost', pct:5, days:1 },  color: '#8b00ff' },
-  { id: 'drop_7d',  cat: 'booster', name: 'Drop Rate Booster +5%', sub: '7 Hari',  emoji: '🎲', nxc: 2500, meta: { type:'drop_boost', pct:5, days:7 },  color: '#8b00ff' },
-  { id: 'drop_30d', cat: 'booster', name: 'Drop Rate Booster +5%', sub: '30 Hari', emoji: '🎲', nxc: 7500, meta: { type:'drop_boost', pct:5, days:30 }, color: '#8b00ff' },
+  { id: 'drop_1d',  cat: 'booster', name: 'Drop Rate Booster +5%', sub: '1 Day',  emoji: '🎲', nxc: 500,  meta: { type:'drop_boost', pct:5, days:1 },  color: '#8b00ff' },
+  { id: 'drop_7d',  cat: 'booster', name: 'Drop Rate Booster +5%', sub: '7 Days',  emoji: '🎲', nxc: 2500, meta: { type:'drop_boost', pct:5, days:7 },  color: '#8b00ff' },
+  { id: 'drop_30d', cat: 'booster', name: 'Drop Rate Booster +5%', sub: '30 Days', emoji: '🎲', nxc: 7500, meta: { type:'drop_boost', pct:5, days:30 }, color: '#8b00ff' },
   // Potions
-  { id: 'atk_pot', cat: 'potion', name: 'ATK Potion +25%', sub: '3 Menit', emoji: '🗡️', nxc: 150, meta: { type:'atk_pot' }, color: '#ff4444' },
-  { id: 'def_pot', cat: 'potion', name: 'DEF Potion +25%', sub: '3 Menit', emoji: '🛡️', nxc: 150, meta: { type:'def_pot' }, color: '#4488ff' },
+  { id: 'atk_pot', cat: 'potion', name: 'ATK Potion +25%', sub: '3 Minutes', emoji: '🗡️', nxc: 150, meta: { type:'atk_pot' }, color: '#ff4444' },
+  { id: 'def_pot', cat: 'potion', name: 'DEF Potion +25%', sub: '3 Minutes', emoji: '🛡️', nxc: 150, meta: { type:'def_pot' }, color: '#4488ff' },
   // Mystery Boxes
   { id: 'mbox_weapon', cat: 'mystery', name: 'Mystery Box Weapon',    sub: 'Grade C–L', emoji: '📦', nxc: 1000, meta: { type:'mystery_box', name:'Mystery Box Weapon' },            color: '#f5a623' },
   { id: 'mbox_armor',  cat: 'mystery', name: 'Mystery Box Armor',     sub: 'Grade C–L', emoji: '📦', nxc: 1000, meta: { type:'mystery_box', name:'Mystery Box Armor' },             color: '#f5a623' },
@@ -37,22 +37,22 @@ const SHOP_ITEMS = [
   // Rename Card
   { id: 'rename_card', cat: 'misc', name: 'Character Rename Card', sub: 'Permanent', emoji: '📛', nxc: 3300, meta: { type:'rename_card' }, color: '#00e5ff' },
   // Rentals - Weapon
-  { id: 'rent_wep_1d',  cat: 'rental', name: 'Rental Weapon', sub: '1 Hari',  emoji: '⚔️', nxc: 300,  meta: { type:'rental', days:1,  slot:'weapon', emoji:'⚔️', name:'Rental Weapon (1d)',  bonus:{atk:120} }, color: '#66ccff' },
-  { id: 'rent_wep_7d',  cat: 'rental', name: 'Rental Weapon', sub: '7 Hari',  emoji: '⚔️', nxc: 1500, meta: { type:'rental', days:7,  slot:'weapon', emoji:'⚔️', name:'Rental Weapon (7d)',  bonus:{atk:120} }, color: '#66ccff' },
-  { id: 'rent_wep_30d', cat: 'rental', name: 'Rental Weapon', sub: '30 Hari', emoji: '⚔️', nxc: 5000, meta: { type:'rental', days:30, slot:'weapon', emoji:'⚔️', name:'Rental Weapon (30d)', bonus:{atk:120} }, color: '#66ccff' },
+  { id: 'rent_wep_1d',  cat: 'rental', name: 'Rental Weapon', sub: '1 Day',  emoji: '⚔️', nxc: 300,  meta: { type:'rental', days:1,  slot:'weapon', emoji:'⚔️', name:'Rental Weapon (1d)',  bonus:{atk:120} }, color: '#66ccff' },
+  { id: 'rent_wep_7d',  cat: 'rental', name: 'Rental Weapon', sub: '7 Days',  emoji: '⚔️', nxc: 1500, meta: { type:'rental', days:7,  slot:'weapon', emoji:'⚔️', name:'Rental Weapon (7d)',  bonus:{atk:120} }, color: '#66ccff' },
+  { id: 'rent_wep_30d', cat: 'rental', name: 'Rental Weapon', sub: '30 Days', emoji: '⚔️', nxc: 5000, meta: { type:'rental', days:30, slot:'weapon', emoji:'⚔️', name:'Rental Weapon (30d)', bonus:{atk:120} }, color: '#66ccff' },
   // Rentals - Ring/Amulet
-  { id: 'rent_ring_1d',  cat: 'rental', name: 'Rental Ring / Amulet', sub: '1 Hari',  emoji: '💍', nxc: 250,  meta: { type:'rental', days:1,  slot:'ring', emoji:'💍', name:'Rental Ring (1d)',  bonus:{atk:50,def:50,hp:800} }, color: '#dd88ff' },
-  { id: 'rent_ring_7d',  cat: 'rental', name: 'Rental Ring / Amulet', sub: '7 Hari',  emoji: '💍', nxc: 1200, meta: { type:'rental', days:7,  slot:'ring', emoji:'💍', name:'Rental Ring (7d)',  bonus:{atk:50,def:50,hp:800} }, color: '#dd88ff' },
-  { id: 'rent_ring_30d', cat: 'rental', name: 'Rental Ring / Amulet', sub: '30 Hari', emoji: '💍', nxc: 4000, meta: { type:'rental', days:30, slot:'ring', emoji:'💍', name:'Rental Ring (30d)', bonus:{atk:50,def:50,hp:800} }, color: '#dd88ff' },
+  { id: 'rent_ring_1d',  cat: 'rental', name: 'Rental Ring / Amulet', sub: '1 Day',  emoji: '💍', nxc: 250,  meta: { type:'rental', days:1,  slot:'ring', emoji:'💍', name:'Rental Ring (1d)',  bonus:{atk:50,def:50,hp:800} }, color: '#dd88ff' },
+  { id: 'rent_ring_7d',  cat: 'rental', name: 'Rental Ring / Amulet', sub: '7 Days',  emoji: '💍', nxc: 1200, meta: { type:'rental', days:7,  slot:'ring', emoji:'💍', name:'Rental Ring (7d)',  bonus:{atk:50,def:50,hp:800} }, color: '#dd88ff' },
+  { id: 'rent_ring_30d', cat: 'rental', name: 'Rental Ring / Amulet', sub: '30 Days', emoji: '💍', nxc: 4000, meta: { type:'rental', days:30, slot:'ring', emoji:'💍', name:'Rental Ring (30d)', bonus:{atk:50,def:50,hp:800} }, color: '#dd88ff' },
 ]
 
 const CATS = [
-  { id: 'all',     label: 'Semua' },
+  { id: 'all',     label: 'All' },
   { id: 'booster', label: '⚡ Booster' },
   { id: 'potion',  label: '⚗️ Potion' },
   { id: 'mystery', label: '📦 Mystery Box' },
   { id: 'rental',  label: '⏰ Rental' },
-  { id: 'misc',    label: '🎴 Lainnya' },
+  { id: 'misc',    label: '🎴 Other' },
 ]
 
 function fmtMs(ms) {
@@ -94,7 +94,7 @@ export default function PremiumShop() {
 
   const handleBuy = (item) => {
     const result = buyPremiumItem(item.id, item.nxc, item.meta)
-    if (result?.ok) alert(`✅ ${item.name} berhasil dibeli!`)
+    if (result?.ok) alert(`✅ ${item.name} purchased!`)
     else alert(`❌ ${result?.msg}`)
   }
 
@@ -111,7 +111,7 @@ export default function PremiumShop() {
           </div>
         </div>
         <button
-          onClick={() => { if (testMode) { addNxc(1000); alert('1.000 NXC ditambahkan (Test Mode)') } else { setTestMode(true); alert('Test Mode aktif — klik lagi untuk +1000 NXC') } }}
+          onClick={() => { if (testMode) { addNxc(1000); alert('1,000 NXC added (Test Mode)') } else { setTestMode(true); alert('Test Mode is on — click again for +1000 NXC') } }}
           style={sty.testBtn}
         >
           {testMode ? '+1K' : '🔧'}
@@ -152,8 +152,8 @@ export default function PremiumShop() {
         <div style={{ padding: '16px 16px 80px' }}>
           <div style={sty.sectionTitle}>💎 Nexus Crystal (NXC)</div>
           <div style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: '#7ab0d0', marginBottom: 16, lineHeight: 1.6 }}>
-            NXC adalah mata uang premium. Digunakan untuk membeli seluruh item di Premium Shop.<br/>
-            ⚠️ NXC tidak dapat diperdagangkan atau dijual melalui Auction House.
+            NXC is the premium currency. It is used to buy every item in the Premium Shop.<br/>
+            ⚠️ NXC cannot be traded or sold in the Auction House.
           </div>
           {NXC_PACKAGES.map(pkg => (
             <div key={pkg.id} style={{ ...sty.pkgCard, border: `1px solid ${pkg.bonus ? NXC_COLOR + '88' : 'rgba(0,229,255,0.15)'}`, boxShadow: pkg.bonus ? `0 0 12px ${NXC_COLOR}22` : 'none' }}>
@@ -167,16 +167,16 @@ export default function PremiumShop() {
                   </div>
                 </div>
                 <button
-                  onClick={() => alert(`Top Up ${pkg.amount} NXC seharga ${fmtRp(pkg.price)}.\nSilakan hubungi admin untuk pembayaran resmi.\n\n(Test: gunakan tombol 🔧 di pojok kanan atas)`)}
+                  onClick={() => alert(`Top Up ${pkg.amount} NXC for ${fmtRp(pkg.price)}.\nPlease contact the admin for official payment.\n\n(Test: use the 🔧 button in the top right corner)`)}
                   style={sty.buyBtn(NXC_COLOR)}
                 >
-                  BELI
+                  BUY
                 </button>
               </div>
             </div>
           ))}
           <div style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: '#4a6a8a', marginTop: 12, lineHeight: 1.5, textAlign: 'center' }}>
-            * Harga belum termasuk pajak, PPN, biaya administrasi, atau biaya layanan pembayaran.
+            * Prices do not include tax, VAT, administration fees or payment service fees.
           </div>
         </div>
       )}
@@ -216,7 +216,7 @@ export default function PremiumShop() {
                       disabled={!canAfford}
                       style={{ ...sty.buyBtn(item.color), opacity: canAfford ? 1 : 0.4, cursor: canAfford ? 'pointer' : 'not-allowed', flexShrink: 0 }}
                     >
-                      BELI
+                      BUY
                     </button>
                   )}
                 </div>

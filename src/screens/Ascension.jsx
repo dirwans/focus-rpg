@@ -83,7 +83,7 @@ export default function Ascension() {
         <div style={styles.empty}>
           <div style={{ fontSize: 40 }}>🔒</div>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: '#7ab0d0', marginTop: 8 }}>
-            Pilih bangsa (faction) terlebih dahulu untuk membuka Ascension Lab.
+            Choose a faction first to open the Ascension Lab.
           </div>
         </div>
       </div>
@@ -94,7 +94,7 @@ export default function Ascension() {
     return (
       <div style={styles.screen}>
         <div style={styles.empty}>
-          <div style={{ color: '#ff4444' }}>Data Ascension tidak ditemukan.</div>
+          <div style={{ color: '#ff4444' }}>Ascension data not found.</div>
         </div>
       </div>
     )
@@ -155,7 +155,7 @@ export default function Ascension() {
 
               {player.race === 'celestra' && (() => {
                 if (!player.activeAnimus) {
-                  return <div style={{ color: '#ff4444', fontFamily: 'var(--font-mono)', fontSize: 13, marginTop: 12, paddingLeft: 8, paddingRight: 8 }}>Tidak ada Ascension Spirit yang dipanggil.</div>
+                  return <div style={{ color: '#ff4444', fontFamily: 'var(--font-mono)', fontSize: 13, marginTop: 12, paddingLeft: 8, paddingRight: 8 }}>No Ascension Spirit summoned.</div>
                 }
                 const aData = data.animus[player.activeAnimus]
                 const currentLv = player.celestraAnimus?.[player.activeAnimus] || 1
@@ -550,7 +550,7 @@ export default function Ascension() {
                               cursor: 'not-allowed'
                             }}
                           >
-                            🔒 LOCKED (BELUM DILIRIS)
+                            🔒 LOCKED (NOT RELEASED YET)
                           </button>
                         ) : !isUnlocked ? (
                           <button
@@ -571,7 +571,7 @@ export default function Ascension() {
                             }}
                           >
                             {player.race === 'arctron'
-                              ? (!hasMaterial ? `BUTUH MATERIAL: ${evo.name}` : `UPGRADE & PASANG`)
+                              ? (!hasMaterial ? `REQUIRED MATERIAL: ${evo.name}` : `UPGRADE & EQUIP`)
                               : `UPGRADE: ${evo.costLabel}`}
                           </button>
                         ) : (
@@ -598,10 +598,10 @@ export default function Ascension() {
               </div>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: '#b5d4f1', textAlign: 'center', marginBottom: 20 }}>
                 {player.race === 'bionex'
-                  ? "Beli dan rakit suku cadang untuk memperkuat M.E.U. kamu. Stats dari spare parts yang kamu beli akan langsung diakumulasikan ke mecha kamu!"
+                  ? "Buy and assemble spare parts to strengthen your M.E.U. The stats of the parts you buy are added directly to your mecha!"
                   : player.race === 'arctron'
-                    ? "Siege Kit untuk Launcher — senjata pemusnah eksklusif ras Arctron. Beli dari NPC vendor di bawah ini."
-                    : "Shop sedang dalam persiapan. (Segera Hadir)"}
+                    ? "Siege Kits for the Launcher — a devastating weapon exclusive to the Arctron faction. Buy them from the NPC vendor below."
+                    : "The shop is being prepared. (Coming Soon)"}
               </div>
 
               {player.race === 'bionex' ? (
@@ -614,7 +614,7 @@ export default function Ascension() {
                     boxShadow: `0 0 10px ${colors.glow}`
                   }}
                 >
-                  🛒 BUKA KATALOG PARTS
+                  🛒 OPEN PARTS CATALOG
                 </button>
               ) : player.race === 'arctron' ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -649,7 +649,7 @@ export default function Ascension() {
                       lv: 32,
                       priceVal: 5000000,
                       price: '5,000,000 CRD',
-                      desc: 'Basic launcher/flame thrower kit untuk pemula.',
+                      desc: 'Basic launcher/flame thrower kit for beginners.',
                       options: {
                         launcher: {
                           name: 'Sonium Siege Kit',
@@ -675,7 +675,7 @@ export default function Ascension() {
                       lv: 42,
                       priceVal: 100000000,
                       price: '100,000,000 CRD',
-                      desc: 'Siege kit tingkat menengah dengan jarak tembak lebih jauh.',
+                      desc: 'Mid-tier siege kit with a longer firing range.',
                       options: {
                         launcher: {
                           name: 'Advanced Siege Kit',
@@ -701,7 +701,7 @@ export default function Ascension() {
                       lv: 55,
                       priceVal: 500000000,
                       price: '500,000,000 CRD',
-                      desc: 'Siege kit bercahaya — daya tembak sangat tinggi.',
+                      desc: 'Glowing siege kit — very high firepower.',
                       options: {
                         launcher: {
                           name: 'Shining Siege Kit',
@@ -727,7 +727,7 @@ export default function Ascension() {
                       lv: 65,
                       priceVal: 2000000000,
                       price: '2,000,000,000 CRD',
-                      desc: 'Siege kit elit. Senjata pamungkas Arctron.',
+                      desc: 'Elite siege kit. The ultimate Arctron weapon.',
                       locked: true,
                       options: {
                         launcher: {
@@ -760,7 +760,7 @@ export default function Ascension() {
                     const opt = kit.options[kitType] || kit.options.launcher
 
                     const handleBuyKit = () => {
-                      if (confirm(`Beli material ${opt.name} seharga ${kit.price}?`)) {
+                      if (confirm(`Buy the material ${opt.name} seharga ${kit.price}?`)) {
                         buySiegeKit(evoId, kit.priceVal)
                       }
                     }
@@ -821,7 +821,7 @@ export default function Ascension() {
 
                         {kit.locked ? (
                           <div style={{ padding: '6px 0', textAlign: 'center', color: '#ff4444', fontFamily: 'var(--font-title)', fontSize: 12, fontWeight: 900, background: 'rgba(255,68,68,0.1)', borderRadius: 4 }}>
-                            🔒 LOCKED (BELUM DILIRIS)
+                            🔒 LOCKED (NOT RELEASED YET)
                           </div>
                         ) : isEquipped ? (
                           <div style={{ padding: '6px 0', textAlign: 'center', color: '#44ff88', fontFamily: 'var(--font-title)', fontSize: 12, fontWeight: 900, background: 'rgba(68,255,136,0.1)', borderRadius: 4 }}>
@@ -829,7 +829,7 @@ export default function Ascension() {
                           </div>
                         ) : isMaterialOwned ? (
                           <div style={{ padding: '6px 0', textAlign: 'center', color: '#f5a623', fontFamily: 'var(--font-title)', fontSize: 12, fontWeight: 900, background: 'rgba(245,166,35,0.1)', borderRadius: 4 }}>
-                            ✓ MATERIAL OWNED (PASANG DI HANGAR)
+                            ✓ MATERIAL OWNED (EQUIP IN HANGAR)
                           </div>
                         ) : (
                           <button
@@ -842,7 +842,7 @@ export default function Ascension() {
                               border: 'none', borderRadius: 4, cursor: canAfford && levelMet ? 'pointer' : 'not-allowed'
                             }}
                           >
-                            {!levelMet ? `BUTUH LV.${kit.lv}` : `BELI MATERIAL SIEGE KIT`}
+                            {!levelMet ? `REQUIRES LV.${kit.lv}` : `BUY SIEGE KIT MATERIAL`}
                           </button>
                         )}
                       </div>

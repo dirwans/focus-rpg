@@ -160,8 +160,8 @@ export default function SettingsModal({ onClose }) {
             <div style={styles.itemCard}>
               <div style={styles.itemTitle}>🗑️ Delete Character</div>
               <ul style={styles.list}>
-                <li>Karakter dapat dihapus oleh pemain.</li>
-                <li>Setelah konfirmasi, karakter akan <strong>terhapus permanen</strong> beserta seluruh progresnya.</li>
+                <li>Players can delete their character.</li>
+                <li>Once confirmed, the character will be <strong>permanently deleted</strong> with all of its progress.</li>
               </ul>
               <button onClick={resetRace} style={{...styles.defectBtn, marginTop: 12}}>
                 🔄 {t('defect_race')}
@@ -171,9 +171,9 @@ export default function SettingsModal({ onClose }) {
             <div style={styles.itemCard}>
               <div style={styles.itemTitle}>📝 Rename Character</div>
               <ul style={styles.list}>
-                <li>Dapat mengganti nama karakter.</li>
-                <li>Membutuhkan item <strong>Rename Card</strong>.</li>
-                <li><strong>Rename Card</strong> hanya tersedia di <strong>Premium Shop (NXC)</strong>.</li>
+                <li>You can change your character name.</li>
+                <li>Requires the item <strong>Rename Card</strong>.</li>
+                <li><strong>Rename Card</strong> only available in the <strong>Premium Shop (NXC)</strong>.</li>
               </ul>
               {(() => {
                 const player = useGameStore.getState().player
@@ -181,11 +181,11 @@ export default function SettingsModal({ onClose }) {
                 return (
                   <button
                     onClick={() => {
-                      const newName = window.prompt("Masukkan nama karakter baru (Menggunakan Rename Card):", player.name)
+                      const newName = window.prompt("Enter a new character name (uses a Rename Card):", player.name)
                       if (newName) {
                         const res = useGameStore.getState().changeCharacterName(newName, true)
                         if (res.ok) {
-                          alert("Berhasil ganti nama!")
+                          alert("Name changed!")
                           onClose()
                         } else {
                           alert(res.msg)
@@ -203,7 +203,7 @@ export default function SettingsModal({ onClose }) {
                     }}
                     disabled={!hasCard}
                   >
-                    {hasCard ? '📝 GUNAKAN RENAME CARD' : '🔒 BUTUH RENAME CARD'}
+                    {hasCard ? '📝 USE RENAME CARD' : '🔒 RENAME CARD REQUIRED'}
                   </button>
                 )
               })()}
@@ -212,7 +212,7 @@ export default function SettingsModal({ onClose }) {
             <div style={styles.itemCard}>
               <div style={styles.itemTitle}>🧪 Developer Cheats</div>
               <ul style={styles.list}>
-                <li>Set level untuk testing dungeon, map, dan monsters.</li>
+                <li>Set your level for testing dungeons, maps and monsters.</li>
               </ul>
               <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
                 <button

@@ -1,12 +1,13 @@
 /* Set Lv.42 Warrior. Kabeh angka = piksel facing/lv42_front.webp (816 x 1472), sisih kiwa gambar. */
 import { kneeLinks } from './gear3d.js'
+import { look42 } from './set42-look.js'
 const C = 408
 const torso = [[266, 230], [262, 250], [268, 320], [250, 332], [247, 420], [288, 480], [306, 521], [306, 570], [510, 570], [510, 521], [528, 480], [569, 420], [566, 332], [548, 320], [554, 250], [550, 230]]
 const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 export default {
   shoulder: 1.68, // sendhi lengen digeser metu mung pas armor dienggo
   helmSide: 'def_warrior_armor_set_lv42/helmet.png',
-  axis: C, scale: 0.001366, tint: [0.36, 0.31, 0.5],
+  axis: C, scale: 0.001366, tint: [0.36, 0.31, 0.5], look: !globalThis.location?.search.includes('old42') && look42,
   glow: (r, g, b) => Math.min(1, Math.max(0, (r + b) / 2 - g - 62) / 60) * (r > 165 && b > 185 ? 1 : 0),
   parts: [
     // helm: batok, alis, moncong, jambul, sungu

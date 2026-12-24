@@ -47,8 +47,8 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🟢 Level 1 (Base Job)</div>
                 <ul style={styles.list}>
-                  <li>Menggunakan <strong>Base Status</strong> sesuai Bangsa & Job.</li>
-                  <li>Tidak ada bonus tambahan.</li>
+                  <li>Uses <strong>Base Status</strong> based on Faction & Job.</li>
+                  <li>No extra bonus.</li>
                 </ul>
               </div>
 
@@ -88,27 +88,27 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🏋️ Player Training (PT) System</div>
                 
-                <div style={styles.subTitle}>Daftar PT &amp; Fungsi</div>
+                <div style={styles.subTitle}>PT List &amp; Functions</div>
                 <ul style={styles.list}>
-                  <li><strong>Close Range PT:</strong> Meningkatkan kemampuan menggunakan senjata melee.</li>
-                  <li><strong>Long Range PT:</strong> Meningkatkan kemampuan menggunakan senjata jarak jauh.</li>
-                  <li><strong>Force PT:</strong> Meningkatkan kemampuan menggunakan Force/sihir.</li>
-                  <li><strong>Shield PT:</strong> Meningkatkan kemampuan bertahan menggunakan shield.</li>
-                  <li><strong>Defense PT:</strong> Meningkatkan pertahanan dan HP.</li>
-                  <li><strong>Race Special PT:</strong> PT khusus tiap bangsa: Launcher (Accretia), MAU (Bellato), Ascension Spirit (Celestra).</li>
-                  <li><strong>Production PT:</strong> Meningkatkan kemampuan crafting (khusus Specialist).</li>
+                  <li><strong>Close Range PT:</strong> Improves skill with melee weapons.</li>
+                  <li><strong>Long Range PT:</strong> Improves skill with ranged weapons.</li>
+                  <li><strong>Force PT:</strong> Improves skill with Force/magic.</li>
+                  <li><strong>Shield PT:</strong> Improves blocking with a shield.</li>
+                  <li><strong>Defense PT:</strong> Improves defense and HP.</li>
+                  <li><strong>Race Special PT:</strong> Special PT for each faction: Launcher (Accretia), MAU (Bellato), Ascension Spirit (Celestra).</li>
+                  <li><strong>Production PT:</strong> Improves crafting skill (Specialist only).</li>
                 </ul>
 
-                <div style={{...styles.subTitle, marginTop: 12}}>Watesan Level &amp; Syarat Monster Kill per PT</div>
+                <div style={{...styles.subTitle, marginTop: 12}}>Level Caps &amp; Monster Kills Required per PT</div>
                 <ul style={styles.list}>
-                  <li><strong>Lv. 1-10:</strong> Maks. PT = 10 | Butuh 100 kills / PT point</li>
-                  <li><strong>Lv. 11-20:</strong> Maks. PT = 20 | Butuh 200 kills / PT point</li>
-                  <li><strong>Lv. 21-30:</strong> Maks. PT = 30 | Butuh 350 kills / PT point</li>
-                  <li><strong>Lv. 31-40:</strong> Maks. PT = 45 | Butuh 500 kills / PT point</li>
-                  <li><strong>Lv. 41-50:</strong> Maks. PT = 60 | Butuh 700 kills / PT point</li>
-                  <li><strong>Lv. 51-55:</strong> Maks. PT = 75 | Butuh 1.000 kills / PT point</li>
-                  <li><strong>Lv. 56-60:</strong> Maks. PT = 90 | Butuh 1.500 kills / PT point</li>
-                  <li><strong>Lv. 61+:</strong> Maks. PT = 99 | Butuh 2.000 kills / PT point</li>
+                  <li><strong>Lv. 1-10:</strong> Max PT = 10 | Needs 100 kills / PT point</li>
+                  <li><strong>Lv. 11-20:</strong> Max PT = 20 | Needs 200 kills / PT point</li>
+                  <li><strong>Lv. 21-30:</strong> Max PT = 30 | Needs 350 kills / PT point</li>
+                  <li><strong>Lv. 31-40:</strong> Max PT = 45 | Needs 500 kills / PT point</li>
+                  <li><strong>Lv. 41-50:</strong> Max PT = 60 | Needs 700 kills / PT point</li>
+                  <li><strong>Lv. 51-55:</strong> Max PT = 75 | Needs 1,000 kills / PT point</li>
+                  <li><strong>Lv. 56-60:</strong> Max PT = 90 | Needs 1,500 kills / PT point</li>
+                  <li><strong>Lv. 61+:</strong> Max PT = 99 | Needs 2,000 kills / PT point</li>
                 </ul>
 
                 <div style={{...styles.subTitle, marginTop: 12}}>Grand Master (GM) PT Bonuses (PT Level 99)</div>
@@ -121,7 +121,7 @@ export default function LibraryModal({ onClose }) {
 
                 <div style={{...styles.subTitle, marginTop: 12}}>🚀 Bonus Ascension Arms</div>
                 <ul style={styles.list}>
-                  <li>Aktif otomatis nalika kabeh PT utama (sing nduweni cap kelas 99) wis tekan level 99 (GM).</li>
+                  <li>Activates automatically once every main PT (those with a class cap of 99) reaches level 99 (GM).</li>
                   <li><strong>Bonus Stats:</strong> ⚔️ ATK +50, 🛡️ DEF +50, ❤️ HP +500, 💥 Critical +1%</li>
                 </ul>
               </div>
@@ -135,23 +135,23 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>📜 Listing Rules</div>
                 <ul style={styles.list}>
-                  <li>⏳ <strong>Durasi Listing:</strong> 24 Jam</li>
-                  <li>📦 <strong>Maksimal Listing:</strong> 10 Item</li>
-                  <li>❌ Listing dapat dibatalkan kapan saja oleh penjual.</li>
-                  <li>📬 Item yang tidak terjual akan otomatis dikirim ke <strong>Mail</strong> setelah masa listing berakhir.</li>
+                  <li>⏳ <strong>Listing Duration:</strong> 24 Hours</li>
+                  <li>📦 <strong>Maximum Listings:</strong> 10 Item</li>
+                  <li>❌ The seller can cancel a listing at any time.</li>
+                  <li>📬 Unsold items are sent automatically to the <strong>Mail</strong> when the listing period ends.</li>
                 </ul>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>💸 Transaction Fee</div>
                 <ul style={styles.list}>
-                  <li><strong>Pajak Transaksi:</strong> 5% CRD</li>
+                  <li><strong>Transaction Tax:</strong> 5% CRD</li>
                 </ul>
-                <div style={{...styles.note, marginTop: 8}}>| Pajak hanya dipotong jika item berhasil terjual.</div>
+                <div style={{...styles.note, marginTop: 8}}>| Tax is only taken when the item sells.</div>
               </div>
 
               <div style={styles.itemCard}>
-                <div style={styles.itemTitle}>✅ Item yang Dapat Diperdagangkan</div>
+                <div style={styles.itemTitle}>✅ Tradable Items</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '10px' }}>
                   <div>⚔️ Weapon</div>
                   <div>🛡️ Armor</div>
@@ -174,15 +174,15 @@ export default function LibraryModal({ onClose }) {
               </div>
 
               <div style={styles.itemCard}>
-                <div style={styles.itemTitle}>💰 Sistem Mata Uang / Currencies</div>
+                <div style={styles.itemTitle}>💰 Currencies</div>
                 <ul style={styles.list}>
-                  <li><strong>CRD:</strong> Mata uang utama game yang diperoleh dari grinding, quest, dungeon, dan menjual equipment ke NPC. Digunakan untuk upgrade stat, crafting, enchant, dan berdagang di Auction House.</li>
-                  <li><strong>NXC (Nexus Crystal):</strong> Mata uang premium yang diperoleh melalui <strong>Top-Up</strong> di Premium Shop. Digunakan untuk membeli item eksklusif (seperti Premium Booster, ATK/DEF Potion, Rename Card, dan perluasan slot inventory/warehouse). ⚠️ NXC bersifat account-bound (tidak dapat ditransfer atau diperdagangkan).</li>
+                  <li><strong>CRD:</strong> The main in-game currency, earned from grinding, quests, dungeons and selling equipment to NPCs. Used for stat upgrades, crafting, enchanting and trading in the Auction House.</li>
+                  <li><strong>NXC (Nexus Crystal):</strong> Premium currency obtained through <strong>Top-Up</strong> in the Premium Shop. Used to buy exclusive items (such as Premium Boosters, ATK/DEF Potions, Rename Cards and inventory/warehouse slot expansions). ⚠️ NXC is account-bound (it cannot be transferred or traded).</li>
                 </ul>
               </div>
 
               <div style={styles.itemCard}>
-                <div style={styles.itemTitle}>❌ Item yang Tidak Dapat Diperdagangkan</div>
+                <div style={styles.itemTitle}>❌ Non-Tradable Items</div>
                 <ul style={styles.list}>
                   <li>💰 CRD</li>
                   <li>💎 NXC</li>
@@ -194,14 +194,14 @@ export default function LibraryModal({ onClose }) {
           {tab === 'war' && (
             <div style={styles.section}>
               <div style={styles.itemCard}>
-                <div style={styles.itemTitle}>📌 Ringkasan</div>
+                <div style={styles.itemTitle}>📌 Summary</div>
                 <ul style={styles.list}>
                   <li>🕛 12:00 - 14:00</li>
                   <li>🌇 18:00 - 20:00</li>
                   <li>🌙 21:00 - 23:00</li>
-                  <li>⏳ Durasi 2 Jam</li>
-                  <li>🌍 Tanpa batas minimum level</li>
-                  <li>🏆 Buff kemenangan berlaku hingga perang berikutnya.</li>
+                  <li>⏳ Lasts 2 Hours</li>
+                  <li>🌍 No minimum level</li>
+                  <li>🏆 The victory buff lasts until the next war.</li>
                 </ul>
               </div>
             </div>
@@ -217,7 +217,7 @@ export default function LibraryModal({ onClose }) {
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#00ff88', fontWeight: 700, marginBottom: 6 }}>GUARANTEED</div>
                 <ul style={styles.list}>
                   <li>⭐ EXP</li>
-                  <li>💰 CRD <span style={{ color: '#88aadd' }}>(sesuai Map)</span></li>
+                  <li>💰 CRD <span style={{ color: '#88aadd' }}>(depends on the Map)</span></li>
                 </ul>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#ffcc00', fontWeight: 700, margin: '8px 0 6px' }}>RANDOM DROP</div>
                 <ul style={styles.list}>
@@ -226,7 +226,7 @@ export default function LibraryModal({ onClose }) {
                   <li>⚪ Common Equipment <span style={{ color: '#88aadd', fontSize: 11 }}>(1 Random Part)</span> — <strong>10%</strong></li>
                 </ul>
                 <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: 11, color: '#ff6666' }}>
-                  ❌ Tidak drop Uncommon &bull; Rare &bull; Epic &bull; Divine Crest &bull; Arcanite &bull; Cape Component
+                  ❌ Does not drop Uncommon &bull; Rare &bull; Epic &bull; Divine Crest &bull; Arcanite &bull; Cape Component
                 </div>
               </div>
 
@@ -252,8 +252,8 @@ export default function LibraryModal({ onClose }) {
                 <div style={styles.itemTitle}>👑 World Boss Drop</div>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#00ff88', fontWeight: 700, marginBottom: 6 }}>GUARANTEED</div>
                 <ul style={styles.list}>
-                  <li>💰 CRD <span style={{ color: '#88aadd' }}>(sesuai Boss)</span></li>
-                  <li>🎁 1 Random Equipment <span style={{ color: '#88aadd', fontSize: 11 }}>(⚪ Common <strong>atau</strong> 🟢 Uncommon)</span></li>
+                  <li>💰 CRD <span style={{ color: '#88aadd' }}>(depends on the Boss)</span></li>
+                  <li>🎁 1 Random Equipment <span style={{ color: '#88aadd', fontSize: 11 }}>(⚪ Common <strong>or</strong> 🟢 Uncommon)</span></li>
                 </ul>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#ffcc00', fontWeight: 700, margin: '8px 0 6px' }}>RANDOM DROP</div>
                 <ul style={styles.list}>
@@ -305,9 +305,9 @@ export default function LibraryModal({ onClose }) {
                   <span>Dungeon</span><span>HP</span><span>ATK</span><span>DEF</span><span>CRIT</span>
                 </div>
                 {[
-                  { name: '🏗️ Echo Burrow', level: 'Lv.30', hp: '2 Juta', atk: '400', def: '250', crit: '8%' },
-                  { name: '🔥 Infernal Forge', level: 'Lv.50', hp: '10 Juta', atk: '800', def: '500', crit: '12%' },
-                  { name: '☢️ Trinity Core', level: 'Lv.65', hp: '50 Juta', atk: '1,500', def: '900', crit: '18%' },
+                  { name: '🏗️ Echo Burrow', level: 'Lv.30', hp: '2 Million', atk: '400', def: '250', crit: '8%' },
+                  { name: '🔥 Infernal Forge', level: 'Lv.50', hp: '10 Million', atk: '800', def: '500', crit: '12%' },
+                  { name: '☢️ Trinity Core', level: 'Lv.65', hp: '50 Million', atk: '1,500', def: '900', crit: '18%' },
                 ].map((b, i) => (
                   <div key={i} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 0.8fr 0.8fr 0.8fr', gap: '4px', padding: '5px 0', borderBottom: i < 2 ? '1px solid rgba(255,255,255,0.07)' : 'none', fontFamily: 'var(--font-mono)', fontSize: 11 }}>
                     <span style={{ color: '#e0f4ff', fontWeight: 700 }}>{b.name}<br/><span style={{ color: '#88aadd', fontSize: 10 }}>{b.level}</span></span>
@@ -324,8 +324,8 @@ export default function LibraryModal({ onClose }) {
                 <div style={styles.itemTitle}>🏛️ Dungeon Boss Drop</div>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#00ff88', fontWeight: 700, marginBottom: 6 }}>GUARANTEED</div>
                 <ul style={styles.list}>
-                  <li>💰 CRD <span style={{ color: '#88aadd' }}>(sesuai Dungeon)</span></li>
-                  <li>🎁 1 Random Equipment <span style={{ color: '#88aadd', fontSize: 11 }}>(⚪ Common <strong>atau</strong> 🟢 Uncommon)</span></li>
+                  <li>💰 CRD <span style={{ color: '#88aadd' }}>(depends on the Dungeon)</span></li>
+                  <li>🎁 1 Random Equipment <span style={{ color: '#88aadd', fontSize: 11 }}>(⚪ Common <strong>or</strong> 🟢 Uncommon)</span></li>
                 </ul>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#ffcc00', fontWeight: 700, margin: '8px 0 6px' }}>RANDOM DROP</div>
                 <ul style={styles.list}>
@@ -356,7 +356,7 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>💰 Equipment Sell Price (NPC)</div>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#88aadd', marginBottom: 10 }}>
-                  Harga jual ke NPC ≈ 20–25% dari harga beli NPC. Cape tidak dapat dijual ke NPC.
+                  NPC sell price ≈ 20–25% of the NPC buy price. Capes cannot be sold to NPCs.
                 </div>
                 {[
                   { rarity: '⚪ Common', color: '#cccccc', weapon: '50,000', armor: '40,000', ring: '100,000', amulet: '100,000' },
@@ -375,7 +375,7 @@ export default function LibraryModal({ onClose }) {
                   </div>
                 ))}
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#ff6666', marginTop: 4 }}>
-                  🦸 Cape — <strong>Tidak dapat dijual ke NPC</strong> (Auction House atau simpan)
+                  🦸 Cape — <strong>Cannot be sold to NPCs</strong> (use the Auction House or keep it)
                 </div>
               </div>
 
@@ -383,9 +383,9 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>⏱️ Respawn Database</div>
                 {[
-                  { label: '👾 Normal Monster', val: '5 detik', color: '#e0f4ff' },
-                  { label: '👑 World Boss', val: '6 Jam', color: '#ffcc00' },
-                  { label: '🏛️ Dungeon Boss', val: 'Tidak ada (Dungeon Reset)', color: '#ff8888' },
+                  { label: '👾 Normal Monster', val: '5 seconds', color: '#e0f4ff' },
+                  { label: '👑 World Boss', val: '6 Hours', color: '#ffcc00' },
+                  { label: '🏛️ Dungeon Boss', val: 'None (Dungeon Reset)', color: '#ff8888' },
                 ].map((r, i) => (
                   <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 0', borderBottom: i < 2 ? '1px solid rgba(255,255,255,0.07)' : 'none', fontFamily: 'var(--font-mono)', fontSize: 12 }}>
                     <span style={{ color: r.color }}>{r.label}</span>
@@ -396,11 +396,11 @@ export default function LibraryModal({ onClose }) {
 
               {/* ─── Dungeon Entry ─── */}
               <div style={styles.itemCard}>
-                <div style={styles.itemTitle}>🎫 Dungeon Entry (Maks/Hari)</div>
+                <div style={styles.itemTitle}>🎫 Dungeon Entry (Max/Day)</div>
                 {[
-                  { dungeon: '🏛️ Echo Burrow', max: '3 kali/hari' },
-                  { dungeon: '🏛️ Infernal Forge', max: '2 kali/hari' },
-                  { dungeon: '🏛️ Trinity Core Chamber', max: '1 kali/hari' },
+                  { dungeon: '🏛️ Echo Burrow', max: '3 times/day' },
+                  { dungeon: '🏛️ Infernal Forge', max: '2 times/day' },
+                  { dungeon: '🏛️ Trinity Core Chamber', max: '1 time/day' },
                 ].map((d, i) => (
                   <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', borderBottom: i < 2 ? '1px solid rgba(255,255,255,0.07)' : 'none', fontFamily: 'var(--font-mono)', fontSize: 12 }}>
                     <span style={{ color: '#e0f4ff' }}>{d.dungeon}</span>
@@ -408,7 +408,7 @@ export default function LibraryModal({ onClose }) {
                   </div>
                 ))}
                 <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: 11, color: '#88aadd' }}>
-                  🔄 Reset setiap <strong style={{ color: '#00e5ff' }}>00:00 Server Time</strong>
+                  🔄 Resets every day at <strong style={{ color: '#00e5ff' }}>00:00 Server Time</strong>
                 </div>
               </div>
 
@@ -419,16 +419,16 @@ export default function LibraryModal({ onClose }) {
                   <div style={{ background: 'rgba(0,229,255,0.06)', borderRadius: 8, padding: 10 }}>
                     <div style={{ fontFamily: 'var(--font-title)', fontSize: 12, color: '#00e5ff', fontWeight: 800, marginBottom: 6 }}>🎒 INVENTORY</div>
                     <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, lineHeight: 1.8, color: '#e0f4ff' }}>
-                      <div>Slot Awal: <strong>100</strong></div>
-                      <div>Maksimum: <strong>300</strong></div>
+                      <div>Starting Slots: <strong>100</strong></div>
+                      <div>Maximum: <strong>300</strong></div>
                       <div style={{ marginTop: 4, color: '#ffcc00' }}>+20 Slot → <strong>1,000,000 CRD</strong></div>
                     </div>
                   </div>
                   <div style={{ background: 'rgba(255,165,0,0.06)', borderRadius: 8, padding: 10 }}>
                     <div style={{ fontFamily: 'var(--font-title)', fontSize: 12, color: '#ffaa00', fontWeight: 800, marginBottom: 6 }}>📦 WAREHOUSE</div>
                     <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, lineHeight: 1.8, color: '#e0f4ff' }}>
-                      <div>Slot Awal: <strong>200</strong></div>
-                      <div>Maksimum: <strong>600</strong></div>
+                      <div>Starting Slots: <strong>200</strong></div>
+                      <div>Maximum: <strong>600</strong></div>
                       <div style={{ marginTop: 4, color: '#ffcc00' }}>+50 Slot → <strong>2,500,000 CRD</strong></div>
                     </div>
                   </div>
@@ -441,14 +441,14 @@ export default function LibraryModal({ onClose }) {
             <div style={styles.section}>
               <h3 style={styles.sectionTitle}>🏛️ NPC Database</h3>
               <p style={{ color: '#88aadd', fontFamily: 'var(--font-mono)', fontSize: 12, marginBottom: 12 }}>
-                Semua NPC berada di <strong style={{ color: '#00e5ff' }}>NPC Base</strong> — pusat layanan utama Headquarters.
+                All NPCs are in <strong style={{ color: '#00e5ff' }}>NPC Base</strong> — the main service hub of Headquarters.
               </p>
 
               {/* 1. Weapon Master */}
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>⚔️ Weapon Master — <span style={{ color: '#88aadd', fontSize: 13, fontWeight: 400 }}>Weapon NPC</span></div>
                 <ul style={styles.list}>
-                  <li>Menjual seluruh Weapon grade Common.</li>
+                  <li>Sells all Common grade Weapons.</li>
                 </ul>
               </div>
 
@@ -456,7 +456,7 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🛡️ Armor Master — <span style={{ color: '#88aadd', fontSize: 13, fontWeight: 400 }}>Armor NPC</span></div>
                 <ul style={styles.list}>
-                  <li>Menjual seluruh Armor grade Common (Helmet, Armor, Gloves, Pants, Boots, dan Shield).</li>
+                  <li>Sells all Common grade Armor (Helmet, Armor, Gloves, Pants, Boots and Shield).</li>
                 </ul>
               </div>
 
@@ -464,7 +464,7 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🧪 Potion Merchant — <span style={{ color: '#88aadd', fontSize: 13, fontWeight: 400 }}>Consumable NPC</span></div>
                 <ul style={styles.list}>
-                  <li>Menjual HP Potion dan FP Potion.</li>
+                  <li>Sells HP Potions and FP Potions.</li>
                 </ul>
               </div>
 
@@ -472,7 +472,7 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>⛏️ Mining Supplier — <span style={{ color: '#88aadd', fontSize: 13, fontWeight: 400 }}>Mining Supplier NPC</span></div>
                 <ul style={styles.list}>
-                  <li>Menjual seluruh peralatan Mining, Mining Battery, dan perlengkapan yang dibutuhkan untuk Trinity Core Mine.</li>
+                  <li>Sells all Mining tools, Mining Batteries and the supplies needed for Trinity Core Mine.</li>
                 </ul>
               </div>
 
@@ -480,7 +480,7 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🎖️ Eminence Quartermaster — <span style={{ color: '#88aadd', fontSize: 13, fontWeight: 400 }}>Government Equipment NPC</span></div>
                 <ul style={styles.list}>
-                  <li>Menjual Government Equipment (Eminence, Vice Eminence, Attack Council, Defense Council, dan Support Council Set).</li>
+                  <li>Sells Government Equipment (Eminence, Vice Eminence, Attack Council, Defense Council and Support Council Sets).</li>
                 </ul>
               </div>
 
@@ -488,7 +488,7 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>✨ Enchantment Master — <span style={{ color: '#88aadd', fontSize: 13, fontWeight: 400 }}>Enhancement NPC</span></div>
                 <ul style={styles.list}>
-                  <li>Melakukan Enhancement/Enchant seluruh Equipment.</li>
+                  <li>Handles Enhancement/Enchanting for all Equipment.</li>
                 </ul>
               </div>
 
@@ -496,7 +496,7 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🔨 Craft Master — <span style={{ color: '#88aadd', fontSize: 13, fontWeight: 400 }}>Crafting NPC</span></div>
                 <ul style={styles.list}>
-                  <li>Crafting Shard, Arcanite, Legendary Equipment, dan seluruh sistem crafting lainnya.</li>
+                  <li>Crafts Shards, Arcanites, Legendary Equipment and everything else in the crafting system.</li>
                 </ul>
               </div>
 
@@ -504,7 +504,7 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>📦 Warehouse Keeper — <span style={{ color: '#88aadd', fontSize: 13, fontWeight: 400 }}>Warehouse NPC</span></div>
                 <ul style={styles.list}>
-                  <li>Menyimpan seluruh item pemain.</li>
+                  <li>Stores all player items.</li>
                 </ul>
               </div>
 
@@ -512,8 +512,8 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>📜 Quest Manager — <span style={{ color: '#88aadd', fontSize: 13, fontWeight: 400 }}>Quest &amp; Job Promotion NPC</span></div>
                 <ul style={styles.list}>
-                  <li>Memberikan, menerima, dan menyelesaikan Quest.</li>
-                  <li>Mengelola kenaikan pangkat (Job Class Promotion) &amp; Reclass.</li>
+                  <li>Gives, receives and completes Quests.</li>
+                  <li>Handles Job Class Promotion &amp; Reclass.</li>
                 </ul>
               </div>
 
@@ -521,7 +521,7 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>💰 Auction Manager — <span style={{ color: '#88aadd', fontSize: 13, fontWeight: 400 }}>Auction NPC</span></div>
                 <ul style={styles.list}>
-                  <li>Mengelola Auction House, pembelian, penjualan, dan pembatalan listing.</li>
+                  <li>Manages the Auction House: buying, selling and cancelling listings.</li>
                 </ul>
               </div>
 
@@ -529,7 +529,7 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🏰 Guild Manager — <span style={{ color: '#88aadd', fontSize: 13, fontWeight: 400 }}>Guild NPC</span></div>
                 <ul style={styles.list}>
-                  <li>Membuat Guild dan mengelola seluruh fitur Guild.</li>
+                  <li>Creates Guilds and manages all Guild features.</li>
                 </ul>
               </div>
 
@@ -537,7 +537,7 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>💎 Premium Shop Manager — <span style={{ color: '#88aadd', fontSize: 13, fontWeight: 400 }}>Premium NPC</span></div>
                 <ul style={styles.list}>
-                  <li>Menjual seluruh item Premium Shop menggunakan mata uang NXC.</li>
+                  <li>Sells all Premium Shop items for NXC.</li>
                 </ul>
               </div>
             </div>
@@ -550,23 +550,23 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🎮 Character Slot</div>
                 <ul style={styles.list}>
-                  <li><strong>1 ID = 1 Karakter</strong></li>
-                  <li>Tidak ada slot karakter tambahan.</li>
+                  <li><strong>1 ID = 1 Character</strong></li>
+                  <li>There are no extra character slots.</li>
                 </ul>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>✍️ Character Name</div>
                 <ul style={styles.list}>
-                  <li><strong>Panjang Nama:</strong> 3-16 karakter</li>
-                  <li><strong>Hanya dapat menggunakan:</strong>
+                  <li><strong>Name Length:</strong> 3-16 characters</li>
+                  <li><strong>Allowed characters:</strong>
                     <ul style={{ paddingLeft: 16, marginTop: 4 }}>
-                      <li>Huruf (A-Z, a-z)</li>
-                      <li>Angka (0-9)</li>
-                      <li>Simbol khusus: Dash (-), At-sign (@), Hash (#)</li>
+                      <li>Letters (A-Z, a-z)</li>
+                      <li>Numbers (0-9)</li>
+                      <li>Special symbols: Dash (-), At-sign (@), Hash (#)</li>
                     </ul>
                   </li>
-                  <li>Tidak boleh menggunakan spasi atau simbol lain.</li>
+                  <li>Spaces and other symbols are not allowed.</li>
                 </ul>
               </div>
 
@@ -574,7 +574,7 @@ export default function LibraryModal({ onClose }) {
               
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>⭐ Mail Database</div>
-                <div style={styles.subTitle}>Misalnya:</div>
+                <div style={styles.subTitle}>Examples:</div>
                 <ul style={styles.list}>
                   <li>• Auction Return.</li>
                   <li>• Auction Sold.</li>
@@ -650,42 +650,42 @@ export default function LibraryModal({ onClose }) {
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>👥 Friend / Social System</div>
                 <ul style={styles.list}>
-                  <li><strong>Kapasitas Teman:</strong> Maksimal 100 teman.</li>
-                  <li><strong>Tambah Teman:</strong> Cari Player ID di tab Social lalu klik <strong>+ Add</strong>.</li>
-                  <li><strong>Whisper &amp; Party:</strong> Kirim pesan langsung (Whisper) atau undang masuk ke dalam tim (Party).</li>
+                  <li><strong>Friend Capacity:</strong> Up to 100 friends.</li>
+                  <li><strong>Add Friend:</strong> Search for a Player ID in the Social tab, then click <strong>+ Add</strong>.</li>
+                  <li><strong>Whisper &amp; Party:</strong> Send a direct message (Whisper) or invite a friend to your Party.</li>
                 </ul>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🏰 Guild System &amp; Management</div>
                 <ul style={styles.list}>
-                  <li><strong>Syarat Pembuatan:</strong> Minimal Level 30 dan biaya 10.000.000 CRD.</li>
-                  <li><strong>Jabatan &amp; Buff:</strong>
+                  <li><strong>Creation Requirements:</strong> Minimum Level 30 and a fee of 10,000,000 CRD.</li>
+                  <li><strong>Ranks &amp; Buffs:</strong>
                     <ul style={{ paddingLeft: 16, marginTop: 4 }}>
                       <li>👑 Guildmaster: HP +3%, ATK +3%, DEF +3%</li>
                       <li>⭐ Vice Guildmaster: HP +2%, ATK +2%, DEF +2%</li>
                       <li>👥 Member: Standard status</li>
                     </ul>
                   </li>
-                  <li><strong>Guild Management:</strong> Guildmaster memiliki akses penuh untuk menyetujui (Accept) atau menolak (Reject) pendaftar di tab Applicants, mempromosikan/menurunkan jabatan (Promote/Demote), serta mengeluarkan anggota (Kick).</li>
+                  <li><strong>Guild Management:</strong> The Guildmaster can Accept or Reject applicants in the Applicants tab, Promote or Demote members, and Kick them.</li>
                 </ul>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>👹 World Boss &amp; Pit Boss Encounters</div>
                 <ul style={styles.list}>
-                  <li><strong>Peluang Spawn:</strong> Setiap grinding dan dungeon boss memiliki peluang 15% untuk memicu kemunculan <strong>Pit Boss (World Boss)</strong>.</li>
-                  <li><strong>Mekanisme Pertempuran:</strong> Pit Boss memiliki darah (HP) dan serangan (ATK) yang sangat tinggi dibandingkan bos biasa.</li>
-                  <li><strong>Statistik Profil:</strong> Mengalahkan Pit Boss akan dicatat langsung dalam statistik profil karakter di bagian <strong>World Boss Kill</strong>.</li>
+                  <li><strong>Spawn Chance:</strong> Every grinding session and dungeon boss has a 15% chance to trigger a <strong>Pit Boss (World Boss)</strong>.</li>
+                  <li><strong>Combat Mechanics:</strong> A Pit Boss has far higher HP and ATK than a normal boss.</li>
+                  <li><strong>Profile Stats:</strong> Pit Boss kills are recorded in your character profile stats under <strong>World Boss Kill</strong>.</li>
                 </ul>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>⚡ Premium Boosters &amp; Potions</div>
                 <ul style={styles.list}>
-                  <li><strong>EXP Booster:</strong> Mengalikan perolehan EXP grinding sebesar 2x (Double) atau 3x (Triple) jika booster aktif.</li>
-                  <li><strong>Drop Rate Booster:</strong> Menambahkan peluang bonus drop rate (+5% per booster) untuk meningkatkan rate item langka, potion, dan Arcanite.</li>
-                  <li><strong>ATK &amp; DEF Potions:</strong> Memberikan bonus stat masif sebesar +25% ATK dan +25% DEF secara instan selama durasi potion aktif (3 menit).</li>
+                  <li><strong>EXP Booster:</strong> Multiplies grinding EXP by 2x (Double) or 3x (Triple) while the booster is active.</li>
+                  <li><strong>Drop Rate Booster:</strong> Adds a drop rate bonus (+5% per booster) for rare items, potions and Arcanites.</li>
+                  <li><strong>ATK &amp; DEF Potions:</strong> Instantly grants a massive +25% ATK and +25% DEF while the potion is active (3 minutes).</li>
                 </ul>
               </div>
 
@@ -736,8 +736,8 @@ export default function LibraryModal({ onClose }) {
                     {arctronGears.armorSets.map((set, i) => (
                       <div key={i} style={{ marginBottom: 8, paddingBottom: 8, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
                         <div style={{ color: '#00e5ff', fontWeight: 'bold' }}>{set.grade} - {set.name}</div>
-                        <div style={{ fontSize: 12, color: '#aaa' }}>Bagian: {set.parts.join(', ')}</div>
-                        <div style={{ fontSize: 12, color: '#f5a623' }}>[Status masih dikembangkan]</div>
+                        <div style={{ fontSize: 12, color: '#aaa' }}>Pieces: {set.parts.join(', ')}</div>
+                        <div style={{ fontSize: 12, color: '#f5a623' }}>[Stats still in development]</div>
                       </div>
                     ))}
                   </div>
@@ -801,7 +801,7 @@ export default function LibraryModal({ onClose }) {
                         </div>
                       </div>
                     ))}
-                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: belum ditentukan]</div>
+                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: not decided yet]</div>
                   </div>
 
                   <div style={styles.itemCard}>
@@ -821,7 +821,7 @@ export default function LibraryModal({ onClose }) {
                         </div>
                       </div>
                     ))}
-                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: belum ditentukan]</div>
+                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: not decided yet]</div>
                   </div>
                 </>
               )}
@@ -847,8 +847,8 @@ export default function LibraryModal({ onClose }) {
                     {bionexGears.armorSets.map((set, i) => (
                       <div key={i} style={{ marginBottom: 8, paddingBottom: 8, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
                         <div style={{ color: '#00e5ff', fontWeight: 'bold' }}>{set.grade} - {set.name}</div>
-                        <div style={{ fontSize: 12, color: '#aaa' }}>Bagian: {set.parts.join(', ')}</div>
-                        <div style={{ fontSize: 12, color: '#f5a623' }}>[Status masih dikembangkan]</div>
+                        <div style={{ fontSize: 12, color: '#aaa' }}>Pieces: {set.parts.join(', ')}</div>
+                        <div style={{ fontSize: 12, color: '#f5a623' }}>[Stats still in development]</div>
                       </div>
                     ))}
                   </div>
@@ -922,7 +922,7 @@ export default function LibraryModal({ onClose }) {
                         </div>
                       </div>
                     ))}
-                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: belum ditentukan]</div>
+                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: not decided yet]</div>
                   </div>
 
                   <div style={styles.itemCard}>
@@ -942,7 +942,7 @@ export default function LibraryModal({ onClose }) {
                         </div>
                       </div>
                     ))}
-                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: belum ditentukan]</div>
+                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: not decided yet]</div>
                   </div>
                 </>
               )}
@@ -968,8 +968,8 @@ export default function LibraryModal({ onClose }) {
                     {celestraGears.armorSets.map((set, i) => (
                       <div key={i} style={{ marginBottom: 8, paddingBottom: 8, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
                         <div style={{ color: '#00e5ff', fontWeight: 'bold' }}>{set.grade} - {set.name}</div>
-                        <div style={{ fontSize: 12, color: '#aaa' }}>Bagian: {set.parts.join(', ')}</div>
-                        <div style={{ fontSize: 12, color: '#f5a623' }}>[Status masih dikembangkan]</div>
+                        <div style={{ fontSize: 12, color: '#aaa' }}>Pieces: {set.parts.join(', ')}</div>
+                        <div style={{ fontSize: 12, color: '#f5a623' }}>[Stats still in development]</div>
                       </div>
                     ))}
                   </div>
@@ -1043,7 +1043,7 @@ export default function LibraryModal({ onClose }) {
                         </div>
                       </div>
                     ))}
-                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: belum ditentukan]</div>
+                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: not decided yet]</div>
                   </div>
 
                   <div style={styles.itemCard}>
@@ -1063,7 +1063,7 @@ export default function LibraryModal({ onClose }) {
                         </div>
                       </div>
                     ))}
-                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: belum ditentukan]</div>
+                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: not decided yet]</div>
                   </div>
                 </>
               )}
@@ -1097,7 +1097,7 @@ export default function LibraryModal({ onClose }) {
                         </div>
                       </div>
                     ))}
-                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: belum ditentukan]</div>
+                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: not decided yet]</div>
                   </div>
 
                   <div style={styles.itemCard}>
@@ -1117,7 +1117,7 @@ export default function LibraryModal({ onClose }) {
                         </div>
                       </div>
                     ))}
-                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: belum ditentukan]</div>
+                    <div style={{ fontSize: 11, color: '#f5a623', marginTop: 6 }}>[Drop source: not decided yet]</div>
                   </div>
 
                   <div style={styles.itemCard}>
@@ -1172,7 +1172,7 @@ export default function LibraryModal({ onClose }) {
               <h3 style={styles.sectionTitle}>🌍 Planet Novus Map & Monster Database</h3>
               
               <div style={{ fontSize: 13, color: '#aaa', fontStyle: 'italic', marginBottom: 8, borderLeft: '2px solid #00e5ff', paddingLeft: 8 }}>
-                Informasi level leveling map dan dungeon beserta monster, bos, dan item drop tahap awal.
+                Level ranges for maps and dungeons, with their monsters, bosses and early item drops.
               </div>
 
               <h4 style={{ color: '#00e5ff', margin: '8px 0 4px 0', fontFamily: 'var(--font-title)', fontSize: '14px' }}>🟢 Leveling Maps (Lv. 1 - 66)</h4>
@@ -1181,35 +1181,35 @@ export default function LibraryModal({ onClose }) {
                 <div style={styles.itemTitle}>🟢 Map 1 - Lumora Fields (Lv. 1 - 12)</div>
                 <div style={{ margin: '4px 0' }}><strong>Monsters:</strong> Puffling, Moss Hopper, Leaf Boar, Twig Imp</div>
                 <div style={{ margin: '4px 0' }}><strong>World Boss:</strong> Lumora Behemoth</div>
-                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Tahap Awal Drop:</strong> Weapon/Armor (Common, Advanced), Arcanite, Potion [S]</div>
+                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Early Drops:</strong> Weapon/Armor (Common, Advanced), Arcanite, Potion [S]</div>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🟡 Map 2 - Sylvaris Wilds (Lv. 13 - 25)</div>
                 <div style={{ margin: '4px 0' }}><strong>Monsters:</strong> Fangclaw, Thornmaw, Sylvan Wolf, Vine Stalker</div>
                 <div style={{ margin: '4px 0' }}><strong>World Boss:</strong> Sylvan Fanglord</div>
-                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Tahap Awal Drop:</strong> Weapon/Armor (Advanced, Rare), Arcanite, Potion [M]</div>
+                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Early Drops:</strong> Weapon/Armor (Advanced, Rare), Arcanite, Potion [M]</div>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🧡 Map 3 - Ferrum Expanse (Lv. 26 - 38)</div>
                 <div style={{ margin: '4px 0' }}><strong>Monsters:</strong> Steel Hound, Scrap Golem, Iron Wasp, Machawarden</div>
                 <div style={{ margin: '4px 0' }}><strong>World Boss:</strong> Iron Juggernaut</div>
-                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Tahap Awal Drop:</strong> Weapon/Armor (Rare, Epic), Arcanite, Favor Talic, Potion [M/L]</div>
+                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Early Drops:</strong> Weapon/Armor (Rare, Epic), Arcanite, Favor Talic, Potion [M/L]</div>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>❤️ Map 4 - Pyraxis Crater (Lv. 39 - 52)</div>
                 <div style={{ margin: '4px 0' }}><strong>Monsters:</strong> Infernox, Flame Fiend, Lava Beetle, Magma Hound</div>
                 <div style={{ margin: '4px 0' }}><strong>World Boss:</strong> Pyraxis Overlord</div>
-                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Tahap Awal Drop:</strong> Weapon/Armor (Epic, Legendary), Arcanite, Ignorance Talic, Potion [L]</div>
+                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Early Drops:</strong> Weapon/Armor (Epic, Legendary), Arcanite, Ignorance Talic, Potion [L]</div>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>💜 Map 5 - Trinity Nexus (Lv. 53 - 66)</div>
                 <div style={{ margin: '4px 0' }}><strong>Monsters:</strong> Trinity Sentinel, Core Phantom, Nexus Harbinger, Flux Avatar</div>
                 <div style={{ margin: '4px 0' }}><strong>World Boss:</strong> Trinity Overlord</div>
-                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Tahap Awal Drop:</strong> Weapon/Armor (Legendary, SSR), Arcanite, Divine Crest, Lucky Relic</div>
+                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Early Drops:</strong> Weapon/Armor (Legendary, SSR), Arcanite, Divine Crest, Lucky Relic</div>
               </div>
 
               <h4 style={{ color: '#ff4444', margin: '16px 0 4px 0', fontFamily: 'var(--font-title)', fontSize: '14px' }}>💀 Battle Dungeons (Lv. 30+)</h4>
@@ -1218,36 +1218,36 @@ export default function LibraryModal({ onClose }) {
                 <div style={styles.itemTitle}>💀 Dungeon 1 - Echo Burrow (Lv. 30+)</div>
                 <div style={{ margin: '4px 0' }}><strong>Monsters:</strong> Burrow Scorpion, Echo Larva, Cave Imp</div>
                 <div style={{ margin: '4px 0' }}><strong>Dungeon Boss:</strong> Burrow King</div>
-                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Tahap Awal Drop:</strong> Weapon/Armor (Rare, Epic), Arcanite, Divine Crests, Lucky Relics, Cape Components</div>
+                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Early Drops:</strong> Weapon/Armor (Rare, Epic), Arcanite, Divine Crests, Lucky Relics, Cape Components</div>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🏜️ Dungeon 2 - Infernal Forge (Lv. 50+)</div>
                 <div style={{ margin: '4px 0' }}><strong>Monsters:</strong> Forge Imp, Fire Slag, Ash Sentinel</div>
                 <div style={{ margin: '4px 0' }}><strong>Dungeon Boss:</strong> Inferno Colossus</div>
-                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Tahap Awal Drop:</strong> Weapon/Armor (Epic, Legendary), Arcanite, Divine Crests, Lucky Relics, Cape Components</div>
+                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Early Drops:</strong> Weapon/Armor (Epic, Legendary), Arcanite, Divine Crests, Lucky Relics, Cape Components</div>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🧬 Dungeon 3 - Trinity Core Chamber (Lv. 65+)</div>
                 <div style={{ margin: '4px 0' }}><strong>Monsters:</strong> Core Sentinel, Trinity Sentry, Flux Phantom</div>
                 <div style={{ margin: '4px 0' }}><strong>Dungeon Boss:</strong> Trinity Guardian</div>
-                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Tahap Awal Drop:</strong> Weapon/Armor (Legendary, SSR), Arcanite, Divine Crests, Lucky Relics, Cape Components</div>
+                <div style={{ margin: '4px 0', color: '#00ff88' }}><strong>Early Drops:</strong> Weapon/Armor (Legendary, SSR), Arcanite, Divine Crests, Lucky Relics, Cape Components</div>
               </div>
 
               <h4 style={{ color: '#ffcc00', margin: '16px 0 4px 0', fontFamily: 'var(--font-title)', fontSize: '14px' }}>⛏️ Mining Zone (Trinity Core Mine)</h4>
               <div style={{ fontSize: 12, color: '#aaa', fontStyle: 'italic', marginBottom: 8, borderLeft: '2px solid #ffcc00', paddingLeft: 8 }}>
-                Zona terpisah dari World Map & Dungeon di atas — diakses lewat tab MINE, bukan lewat pilihan Target Zone di layar BASE.
+                This zone is separate from the World Map & Dungeons above — open it from the MINE tab, not from the Target Zone picker on the BASE screen.
               </div>
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>⛏️ Trinity Core Mine</div>
-                <div style={{ margin: '4px 0' }}><strong>Aktivitas:</strong> Penambangan Ore (Ignis, Virel, Kryos, Zephra, Umbrix) — bukan combat grinding.</div>
+                <div style={{ margin: '4px 0' }}><strong>Activity:</strong> Ore mining (Ignis, Virel, Kryos, Zephra, Umbrix) — not combat grinding.</div>
                 <div style={{ margin: '4px 0' }}><strong>Mining Boss:</strong> Kaelgorath 🔮</div>
                 <div style={{ margin: '4px 0', color: '#88aadd', fontSize: 12 }}>HP: 1,000,000,000 | ATK: 3,500 | DEF: 2,000 | CRIT: 25%</div>
                 <ul style={{ ...styles.list, marginTop: 6 }}>
-                  <li>👥 Harus dilawan secara <strong>multiplayer</strong> atau guild.</li>
+                  <li>👥 Must be fought in <strong>multiplayer</strong> or with a guild.</li>
                   <li>🏆 Drop <strong>Legendary Equipment</strong> eksklusif.</li>
-                  <li>⏰ Respawn setiap <strong>24 jam</strong> server time.</li>
+                  <li>⏰ Respawns every <strong>24 hours</strong> server time.</li>
                 </ul>
               </div>
             </div>
@@ -1261,10 +1261,10 @@ export default function LibraryModal({ onClose }) {
                 <div style={styles.itemTitle}>⚔️ Combat Engine</div>
                 <ul style={styles.list}>
                   <li><strong>Hit Chance:</strong> Accuracy / (Accuracy + Target Dodge)</li>
-                  <li><strong>Block Chance:</strong> Block / (Block + Attacker Ignore Block). Jika sukses, damage x50%.</li>
+                  <li><strong>Block Chance:</strong> Block / (Block + Attacker Ignore Block). On success, damage x50%.</li>
                   <li><strong>Damage (PATK/MATK):</strong> (Attack x Skill Multiplier) - Target DEF. Minimum 1.</li>
-                  <li><strong>Critical:</strong> Jika random &lt;= Crit Rate, maka damage x150%.</li>
-                  <li><strong>Random Variation:</strong> Final Damage berfluktuasi antara 95% ~ 105%.</li>
+                  <li><strong>Critical:</strong> If random &lt;= Crit Rate, damage x150%.</li>
+                  <li><strong>Random Variation:</strong> Final Damage varies between 95% ~ 105%.</li>
                 </ul>
               </div>
 
@@ -1274,9 +1274,9 @@ export default function LibraryModal({ onClose }) {
                   <li><strong>EXP Formula:</strong> Base EXP × Level Modifier × Server Rate × Event × Premium.</li>
                   <li><strong>Level Modifier Penalty:</strong>
                     <ul style={{ paddingLeft: 16, marginTop: 4 }}>
-                      <li>Beda &gt;= 10 level (Musuh lebih kuat): 150% EXP</li>
-                      <li>Beda -4 s/d +4 level (Setara): 100% EXP</li>
-                      <li>Beda &lt;= -10 level (Musuh lebih lemah): 50% EXP</li>
+                      <li>Difference &gt;= 10 levels (stronger enemy): 150% EXP</li>
+                      <li>Difference -4 to +4 levels (even match): 100% EXP</li>
+                      <li>Difference &lt;= -10 levels (weaker enemy): 50% EXP</li>
                     </ul>
                   </li>
                 </ul>
@@ -1286,34 +1286,34 @@ export default function LibraryModal({ onClose }) {
                 <div style={styles.itemTitle}>📦 Drop System & CRD</div>
                 <ul style={styles.list}>
                   <li><strong>CRD Drop Formula:</strong> Base CRD × Level Modifier × Random(90%~110%) × Server Rate. Boss x5 ~ x20.</li>
-                  <li><strong>Independent Loot Roll:</strong> Setiap item di drop table diundi terpisah (misal Equip 5% dan Potion 30% bisa drop bersamaan).</li>
+                  <li><strong>Independent Loot Roll:</strong> Each item in the drop table is rolled separately (for example, Equip 5% and Potion 30% can drop together).</li>
                 </ul>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🛡️ CP (Contribution Point) PvP</div>
                 <ul style={styles.list}>
-                  <li><strong>Syarat:</strong> Membunuh faksi musuh dengan Final Blow.</li>
-                  <li><strong>Level Modifier:</strong> Membunuh level besar (+10 Lv) dapat 150% CP. Membunuh level kecil (-10 Lv) dapat 50% CP.</li>
-                  <li><strong>Anti-Farming:</strong> Membunuh player yang sama = 100% -&gt; 50% -&gt; 25% -&gt; 0% (Reset per 30 menit).</li>
+                  <li><strong>Requirement:</strong> Kill an enemy faction player with the Final Blow.</li>
+                  <li><strong>Level Modifier:</strong> Killing a much higher level (+10 Lv) gives 150% CP. Killing a much lower level (-10 Lv) gives 50% CP.</li>
+                  <li><strong>Anti-Farming:</strong> Killing the same player = 100% -&gt; 50% -&gt; 25% -&gt; 0% (resets every 30 minutes).</li>
                 </ul>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>🐾 Spirit Ascension System</div>
                 <ul style={styles.list}>
-                  <li>Spirit Ascension adalah <strong>Unit Independen</strong> dengan HP, PATK/MATK, DEF, dan Level sendiri.</li>
-                  <li>Jika Spirit mati, Player tetap hidup.</li>
-                  <li>Mendapatkan EXP mandiri dan memiliki siklus AI untuk menyerang target.</li>
+                  <li>An Ascension Spirit is <strong>an independent unit</strong> with its own HP, PATK/MATK, DEF and Level.</li>
+                  <li>If the Spirit dies, the Player stays alive.</li>
+                  <li>It earns its own EXP and has its own AI loop for attacking targets.</li>
                 </ul>
               </div>
 
               <div style={styles.itemCard}>
                 <div style={styles.itemTitle}>⛏️ Mining System</div>
                 <ul style={styles.list}>
-                  <li><strong>Interval:</strong> 5 detik (Default).</li>
-                  <li><strong>Biaya:</strong> Menghabiskan Battery per siklus penambangan.</li>
-                  <li><strong>Reward:</strong> Diundi berdasarkan Drop Table Node (Misal: Ore, Arcanite, Crystal). Berhenti otomatis jika tas penuh atau baterai habis.</li>
+                  <li><strong>Interval:</strong> 5 seconds (Default).</li>
+                  <li><strong>Cost:</strong> Uses Battery on every mining cycle.</li>
+                  <li><strong>Reward:</strong> Rolled from the Node Drop Table (for example: Ore, Arcanite, Crystal). Stops automatically when the bag is full or the battery runs out.</li>
                 </ul>
               </div>
             </div>
@@ -1328,12 +1328,12 @@ export default function LibraryModal({ onClose }) {
                 </span>
               </div>
               <p style={{ color: '#aaa', fontSize: 13, margin: '4px 0 12px 0' }}>
-                Berikut adalah daftar resep perakitan item dan peluang enhancement yang dikonfigurasi langsung oleh Game Master / Admin:
+                These are the crafting recipes and enhancement chances set directly by the Game Master / Admin:
               </p>
 
               {(!liveData?.recipes || liveData.recipes.length === 0) ? (
                 <div style={{ padding: 40, textAlign: 'center', color: '#666', border: '1px dashed #333', borderRadius: 8 }}>
-                  Belum ada resep khusus yang dipublish dari Ruang Auditor (`/rahasia-auditor`).
+                  No special recipes have been published from the Auditor Room yet (`/rahasia-auditor`).
                 </div>
               ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
@@ -1346,7 +1346,7 @@ export default function LibraryModal({ onClose }) {
 
                       {rec.materials && rec.materials.length > 0 && (
                         <div>
-                          <div style={{ fontSize: 12, color: '#7ab0d0', fontWeight: 'bold', marginBottom: 6 }}>📦 Bahan / Syarat Material:</div>
+                          <div style={{ fontSize: 12, color: '#7ab0d0', fontWeight: 'bold', marginBottom: 6 }}>📦 Required Materials:</div>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                             {rec.materials.map((mat, mIdx) => (
                               <span key={mIdx} style={{ fontSize: 11, background: 'rgba(255,255,255,0.08)', padding: '4px 8px', borderRadius: 4, border: '1px solid rgba(255,255,255,0.15)', color: '#fff' }}>
@@ -1359,10 +1359,10 @@ export default function LibraryModal({ onClose }) {
 
                       {rec.chances && (
                         <div>
-                          <div style={{ fontSize: 12, color: '#7ab0d0', fontWeight: 'bold', marginBottom: 6 }}>🎲 Peluang (Success / Destroy / Great / Bonus):</div>
+                          <div style={{ fontSize: 12, color: '#7ab0d0', fontWeight: 'bold', marginBottom: 6 }}>🎲 Chances (Success / Destroy / Great / Bonus):</div>
                           <div style={{ display: 'flex', gap: 8, fontSize: 11 }}>
-                            <span style={{ color: '#00ff88' }}>Sukses: {rec.chances.success}%</span> |
-                            <span style={{ color: '#ff4444' }}>Hancur: {rec.chances.destroy}%</span> |
+                            <span style={{ color: '#00ff88' }}>Success: {rec.chances.success}%</span> |
+                            <span style={{ color: '#ff4444' }}>Destroy: {rec.chances.destroy}%</span> |
                             <span style={{ color: '#ffff00' }}>Great: {rec.chances.great}%</span> |
                             <span style={{ color: '#00e5ff' }}>Bonus: {rec.chances.bonus}%</span>
                           </div>
@@ -1371,7 +1371,7 @@ export default function LibraryModal({ onClose }) {
 
                       {rec.stats && rec.stats.length > 0 && (
                         <div style={{ marginTop: 4 }}>
-                          <div style={{ fontSize: 12, color: '#00ff88', fontWeight: 'bold' }}>✨ Hasil Status Tambahan:</div>
+                          <div style={{ fontSize: 12, color: '#00ff88', fontWeight: 'bold' }}>✨ Bonus Stat Result:</div>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
                             {rec.stats.map((s, sIdx) => (
                               <span key={sIdx} style={{ fontSize: 11, background: 'rgba(0,255,136,0.1)', color: '#00ff88', padding: '2px 6px', borderRadius: 4 }}>

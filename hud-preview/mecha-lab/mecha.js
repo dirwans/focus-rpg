@@ -11,6 +11,8 @@ import { SETS } from './sets.js'
 import { WEAPONS } from './weapons/library.js'
 
 export { BODY, SETS, WORN }
+let dust // titik ukuran, teka bareng tameng pisanan
+const ROOM_SHIELD = { 1: 0.085, 32: 0.095, 42: 0.06, 55: 0.115 } // meter: tameng mundur saka lengen manut kandele bracer
 export const SLOTS = [...WORN, 'weapon']
 /** only = klip sing dienggo (kosong = kabeh), bodies = awak sing langsung digawe, first = Set 42 digawe saiki, changed = dipanggil saben ana sing ganti. */
 export async function mecha({ only = null, bodies = Object.keys(BODY), first = true, changed = () => {} } = {}) {
@@ -54,7 +56,14 @@ export async function mecha({ only = null, bodies = Object.keys(BODY), first = t
     const q = (n) => new THREE.Quaternion().fromArray(c.q[n]); for (const n in bones) bones[n].quaternion.copy(open[n]); hero.updateMatrixWorld(true); const chest = bones.Spine2.getWorldQuaternion(new THREE.Quaternion()), rest = Object.fromEntries(['LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand'].map((n) => [n, q(n)]))
     hold2 = async () => (await import('./weapons/hold.js')).holder({ bones, hero, hands, rest, chest }) }
   /** Nyekel senjata saka library (weapons/library.js); false = tangan kosong. Tameng mlebu on.shield, tower mlebu on.tower, dadi ora nggusur senjata tangan tengen. */
-  let hold1; async function wield(id) { const c = cls; if (id && !WEAPONS[id].classes.includes(c)) return; if (id && WEAPONS[id].make && !guns[id]?.gun) { hold1 ||= await hold2(); const o = await (guns[id] ||= WEAPONS[id].make()); if (!o.parent) { guns[id] = o; if (o.gun.tower) { o.position.set(1.25, 0, -0.25); hero.parent.add(o) } else (o.gun.shield ? hands.Left.root : grip).add(o) } } if (cls !== c) return; const slot = { shield: 'shield', tower: 'tower' }[WEAPONS[id]?.kind] || 'weapon'; on[slot] = id; if (!id) on.shield = on.tower = false; dress() }
+  /** Titik pundhak, lengen lan bracer kiwa sing cedhak tameng, ing kerangka donya. */
+  const specks = new WeakMap(); let near = new Float32Array(9e4); function shoulder(shield) {
+    let n = 0; hero.updateMatrixWorld(true); const c = shield.getWorldPosition(new THREE.Vector3())
+    for (const h of [...gears[cls + on.armor]?.slots?.armor || [], ...gears[cls + on.gloves]?.slots?.gloves || []]) if (!/^Right/.test(strip(h.parent.name)) && h.children[0].visible) { const m = h.children[0]; let p = specks.get(m); if (!p) specks.set(m, p = dust(m)); const e = m.matrixWorld.elements
+      for (let i = 0; i < p.length && n < 9e4 - 3; i += 3) { const x = p[i], y = p[i + 1], z = p[i + 2], X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Z = e[2] * x + e[6] * y + e[10] * z + e[14]; if ((X - c.x) ** 2 + (Y - c.y) ** 2 + (Z - c.z) ** 2 < 0.8) { near[n++] = X; near[n++] = Y; near[n++] = Z } } }
+    return near.subarray(0, n)
+  }
+  let hold1; async function wield(id) { const c = cls; if (id && !WEAPONS[id].classes.includes(c)) return; if (id && WEAPONS[id].make && !guns[id]?.gun) { hold1 ||= await hold2(); if (WEAPONS[id].kind === 'shield') dust ||= (await import('./weapons/shields.js')).dust; const o = await (guns[id] ||= WEAPONS[id].make()); if (!o.parent) { guns[id] = o; if (o.gun.tower) { o.position.set(1.25, 0, -0.25); hero.parent.add(o) } else (o.gun.shield ? hands.Left.root : grip).add(o) } } if (cls !== c) return; const slot = { shield: 'shield', tower: 'tower' }[WEAPONS[id]?.kind] || 'weapon'; on[slot] = id; if (!id) on.shield = on.tower = false; dress() }
   let act, now, hold = false, hand = 'Auto', palm = 1
   // jupuk pose driji nggegem saka klip mlayu, dienggo ing klip sing tangane mbukak
   const fist = {}; for (const t of clips.Running.tracks) { const n = strip(t.name.split('.')[0]); if (/Hand(Index|Middle|Ring|Pinky|Thumb)/.test(n) && t.name.endsWith('quaternion')) fist[n] = new THREE.Quaternion().fromArray(t.values) }
@@ -99,7 +108,8 @@ export async function mecha({ only = null, bodies = Object.keys(BODY), first = t
     const item = guns[on.weapon]?.gun && guns[on.weapon], gun = item && !item.gun.melee && item, shield = guns[on.shield]?.gun && guns[on.shield]; for (const d in hands) { const two = gun && POSED.test(now), held = on.weapon && d === 'Right' || two || shield && d === 'Left'; let c = held ? (two && d === 'Left' ? 0.8 : 1) : auto, each; if (c < 0) { each = ['Index', 'Middle', 'Ring', 'Pinky'].map((f) => fingerOf(d, f)); c = (each[1].curl + each[2].curl) / 2; if (c > 0.93) c = 1 } hands[d].set(c, !held, each); if (d === 'Left' && shield) shield.scale.setScalar(1 / (palm * (on.gloves ? 0.86 : BODY[cls].palm))); if (item && d === 'Right') item.scale.setScalar(1 / (palm * (on.gloves ? (cls === 'warrior' ? 0.86 : 0.76) : BODY[cls].palm))); const k = palm * (on.gloves ? (cls === 'warrior' ? 0.86 : 0.76) : BODY[cls].palm); hands[d].root.scale.setScalar(hands[d].unit * k); if (d === 'Right') { sword.scale.setScalar(1 / k); sword.haft.scale.set(k, 1, k) } }
     // armor kandel: lengen rada dibukak ben sarung tangan ora nyenggol tameng pupu
     if (on.gloves && on.pants && ROOM.test(now)) for (const [n, k] of [['LeftArm', 1], ['RightArm', -1]]) { hero.updateMatrixWorld(true); const w = bones[n].parent.getWorldQuaternion(new THREE.Quaternion()); bones[n].quaternion.premultiply(w.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1).applyQuaternion(hero.quaternion), k * 0.12)).multiply(w)) }
-    if (gun) hold1(gun, now); else if (on.weapon) carry(); if (shield) shield.gun.aim(bones.LeftHand, bones.LeftForeArm)
+    if (gun) hold1(gun, now); else if (on.weapon) carry(); const up = shield && shield.parent === hands.Left.root; for (const h of gears[cls + on.gloves]?.slots?.gloves || []) if (h.userData.spike && /^Left/.test(strip(h.parent.name))) for (const m of h.children) m.visible = !up // duri bracer kiwa dicopot nalika nggawa tameng
+    if (shield) { shield.gun.gap = 0.125 + (ROOM_SHIELD[on.gloves] || 0); if (up && (on.armor || on.gloves)) shield.gun.dodge(bones.LeftHand, bones.LeftForeArm, shoulder(shield), hold); else shield.gun.aim(bones.LeftHand, bones.LeftForeArm) }
     ground += (lift[now] - ground) * (hold ? 1 : 0.15); hero.position.y = (1 + ground) * hero.scale.y; hero.updateMatrixWorld(true); for (const id of new Set(WORN.map((s) => on[s]))) if (id) gears[cls + id]?.update?.(); bare[cls]?.update?.(); hero.updateMatrixWorld(true)
   }
   const setBody = (c) => { cls = c; SLOTS.forEach((s) => on[s] = false); on.shield = on.tower = false; dress() }

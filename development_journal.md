@@ -1,6 +1,499 @@
 # Focus-RPG Development Journal & Log
 
+## 2026-12-24 - [PENDING DEPLOYMENT] NPC shop rooms in the local city
+- 12 rooms made in Google Flow (project "Arctron", 0 credits), one per NPC, in `public/assets/arctron/mecha/rooms/` (24 webp, 2.7 MB; originals in `ref/Arctron/NPC Arctron Char/rooms/`), shown as the shop background.
+- New shop panels for all 12 NPCs (`hud-preview/city/ShopPanel.jsx`, `shop.css`): Oxanium/Saira fonts, real item art, no emoji, replies spoken by the NPC instead of browser alerts. Prices and rules still come from `gameStore`. `NpcModal` and the live game are unchanged.
+- The NPC inside the shop is the live 3D model from the NPC workshop (`NpcLive.jsx`, `City.host/drawHost` in `city-mecha.js`): shifts weight, looks around, gestures when it talks. The flat cutout is only a fallback.
+- The 12 NPCs outside the shops now use their own bodies (`mecha/people/npc-*_stand.webp`, 1.9 MB, made with `arctron-city.html?bake`).
+- Player walk: body drawn on twos (12 poses/s) while position and camera stay at 60 fps. Hero cost per frame fell from 6-8 ms to about 1 ms. Walk speed 1.45 to about 1.95 m/s, faster turning and response, pushing the joystick to the edge runs.
+- Fixed in `gameStore` (used by the live game too): `craftShard`/`craftArcanite` took the materials and CRD, then crashed before giving the item; now cost and item are one update. `buyFromNpc` refused all Mining Supplier goods; it now sells the 5 items at the prices already shown.
+
+## 2026-12-24 - [PENDING DEPLOYMENT] NPC Char tab: Armor Master, Potion Merchant and Mining Supplier, 12 of 12 done (local test)
+- The last three NPCs were redesigned in Google Flow (project Arctron, 0 credits), approved, and built in 3D: Armor Master (anvil head with one amber slit, three stacked steel plates per shoulder), Potion Merchant (real glass flask with glowing fluid, steel cage, curved back shield, bottle stopper head) and Mining Supplier (open ore hopper full of rocks, no head, one caged headlamp). Sheets are in `ref/Arctron/NPC Arctron Char/`.
+- New `npc-solids.js` holds the shapes a flat sheet cannot give: turned parts, glass, fluid, folded plates, dome shield, rocks. `make-npc-art.py` handles the Flow 2K sheets, a wider canvas for the hopper, and the Potion Merchant's legs, which the side view had drawn facing backwards.
+- Checked in Stand, Guard, Walk and Run from several angles; no console errors; the other nine NPCs still load.
+- Known limits: areas the arm hid in the side sheet are plain paint, and the fluid does not slosh.
+
+## 2026-12-24 - [PENDING DEPLOYMENT] Android APK 1.0.2 rebuilt for Contabo
+- `rising-fantasy-1.0.2.apk` (5.8 MB, versionCode 3, gitignored) opens https://focus.158.220.93.129.nip.io. The app is a thin wrapper, so server updates reach it without a new APK. Signed with this laptop's debug key (SHA-1 `1F:27:D7:CD:64:93:A7:7E:F1:67:21:EE:4B:D6:A1:28:E2:8B:30:C6`), which differs from the old APK: uninstall the old app first, and add this SHA-1 in Google Cloud for Google login. Not tested on a phone yet.
+
+## 2026-12-24 - [PENDING DEPLOYMENT] Server address moved to Contabo
+- App address is now https://focus.158.220.93.129.nip.io in `.env`, `capacitor.config.json` (and its Android copy), `deploy.ps1`, `CLAUDE.md` and `AGENTS.md`. The old address serves an unrelated site: APKs built before this must not be shared. Local files only, no server was touched.
+
+## 2026-12-24 - [PENDING DEPLOYMENT] NPC Char tab: five more NPCs in 3D, 9 of 12 done (local test)
+- Weapon Master (ammo turret on top, red slit eye), Enchantment Master (glowing coils over the shoulders, chest reactor), Warehouse Keeper (cargo container torso, sensor bar), Auction Manager (data tube head, bronze collar, chest screen) and Eminence QM (ivory and olive officer, square shoulders, long skirt plates). Sheets were made in Qwen and saved in `ref/Arctron/NPC Arctron Char/`.
+- `make-npc-art.py` now handles the Qwen sheets (shared scale, clean foot mirrored over the watermark). `npcs.js` has a glowing ribbed hose. Checked in Stand, Guard, Walk and Run; no console errors; the first four NPCs are unchanged.
+- Known limits: areas the arm hid in the side sheet are plain paint, and in Guard the Weapon Master's turret covers his eye. Armor Master, Potion Merchant and Mining Supplier have no sheet yet: Qwen's copyright filter rejected them.
+
+## 2026-12-24 - [PENDING DEPLOYMENT] Repo cleanup rules (.gitignore)
+- Heavy workshop files (Blender scenes, test renders, reference clips and backups, about 2.5 GB) and headless browser profiles are now ignored, so `git add .` in `deploy.ps1` no longer picks them up. New files to commit dropped from 2.6 GB to about 63 MB. Nothing was deleted from disk.
+
+## 2026-12-24 - [PENDING DEPLOYMENT] NPC Char tab: Guild Manager, Premium Shop and Quest Manager in 3D (local test)
+- Three more NPCs built from their approved sheets, so 4 of 12 now work in `hud-preview/mecha-lab/npc.html`: Guild Manager (tallest, horned shoulders, single red slit eye, long rigid skirt plates), Premium Shop (slim, white and magenta, chest crystal, four pairs of fins), Quest Manager (thin android, fin head, two amber lenses, data tube and antennas).
+- New shared helpers: `npc-parts.js` (body pieces) and a flat plate piece in `npcs.js` for skirts, fins and shoulder covers. Checked in Stand, Guard, Walk and Run; no console errors, Mecha tab still fine.
+- Fixed: the arm spread added up every frame, which slowly turned the arms behind the body while standing.
+- Known limits: skirt plates are partly plain paint because the arm hid them in the sheet; feet of the Quest Manager are simpler than the clawed feet in the art. The other 8 NPCs wait for sheets; Flow still reports its usage limit.
+
+## 2026-12-24 - [PENDING DEPLOYMENT] NPC Char tab in the Mecha Workshop: Craft Master in 3D (local test)
+- New tab `hud-preview/mecha-lab/npc.html` (port 4177), same layout as the Mecha tab, listing all 12 city NPCs. Craft Master is the first one built in 3D (Stand, Guard, Walk, Run); the other 11 buttons stay disabled until their model exists. Not used in the city or the live app yet.
+- Every NPC gets its own body and face, unlike the three classes, in the taste of the RF Online Accretia NPCs (working machines shaped by their job). The user approved the 12 designs made in Google Flow (0 credits).
+- Approved front / side / back sheets are kept in `ref/Arctron/NPC Arctron Char/`: craft-master, guild-manager, premium-shop, quest-manager. The other 8 still need a sheet; Flow stopped at its usage limit.
+- Same format for all: `make-npc-art.py` cuts a sheet into three textures (`public/assets/arctron/mecha/npc/`), `npc-<id>.js` holds one body, `npcs.js` is the list plus hoses, hand paint and arm clearance. `mecha.js` and `gear3d.js` are unchanged; `index.html` only got the tab link.
+- Known limits: the torso side hidden behind the arm in the sheet is filled with plain paint, not original art; not tested on a phone.
+
+## 2026-12-24 - [PENDING DEPLOYMENT] 3D characters in the Arctron city (local test)
+- Every character in `hud-preview/city/` is now the 3D mecha from the workshop: the hero, 12 NPCs and 9 citizens. The old 2D puppets are no longer drawn or loaded there. Combat still uses the 2D rig and is unchanged; the 2D files stay on disk.
+- `hud-preview/city/city-mecha.js`: the hero is rendered live (turns to any angle, Stand / Walk / Run, Shift runs), with all five gear slots and sets 1, 32, 42 and 55. New switch in the city for Warrior / Ranger / Technician.
+- NPCs and citizens use pre-rendered sheets (`public/assets/arctron/mecha/people/`, 14 files, about 2.6 MB) so the city stays light. After changing a set in the workshop, open `arctron-city.html?bake` to render them again; saving the files is a manual step.
+- `hud-preview/mecha-lab/mecha.js`: character engine split out of `lab.js` so workshop and city share the same one. New relaxed `Stand` clip.
+- Walk and run speed matched to the feet: planted feet drift 0.2 cm per frame walking, 0.9-1.7 cm running.
+- City characters no longer look dull: same lights as the workshop, no dark lamp tint, thinner outline when small; NPC and citizen sheets rendered again.
+- Character light then dimmed about 10-15% after user feedback (main lamp and exposure lowered, colors kept): blown-out white areas on the measured sets fell from up to 9% to 2% or less. NPC and citizen sheets rendered again.
+- Room for many players: 100 extra pre-rendered characters on screen cost about 2.5 ms per frame on the PC (7.3 ms in total); one live 3D character costs about 3 ms, so other players should use pre-rendered sheets.
+- Live lighting: the hero is lit from the real side and color of nearby city lamps, stalls and spotlights. NPCs and citizens (pre-rendered) only take on color and brightness.
+- `src/arcade-rig/city-life.js` (new): 4 floodlight towers with moving beams (2 at the HQ, 2 on the plaza, solid for path finding), 2 searchlights on the HQ roof, 2 patrol drones, welding sparks, steam bursts, amber and red warning lights. All from code, no new images.
+- Known limits: no weapons in the city, Ranger and Technician sets are still the simple version, not tested on a phone.
+
+## 2026-12-24 - [PENDING DEPLOYMENT] Mecha Workshop: 3D mannequin with Set 42 (local test)
+- New local page `hud-preview/mecha-lab/` (port 4177, `/hud-preview/mecha-lab/charArctron-lab.html`): one rigged mecha with 35 motions, turnable, every gear slot on/off, current 2D look beside it. City, combat and the live app do not load it.
+- Base: `public/assets/arctron/mecha/mecha_base.glb` (3.6 MB), a lighter copy of the user's own `Mecha_Warrior_FixHand.glb` made by `shrink-glb.py`; bones and motions unchanged, hips and shoulders set wider in code.
+- Set 42 (`set42.js`, built by `gear3d.js`) is solid 3D pieces wrapped in the existing front and back art, each fixed to one bone, so nothing stretches. Skirt plates hinge at the belt. No new art, no Blender, no credits.
+- Helmet rebuilt after user feedback: separate brow, snout, horns and spikes, with the original side-view helmet art on the cheeks. A real neck column and nape guard now join head and chest. Lower shoulder spikes follow the arm bone, hip plates sit further out, arms open slightly while walking and running.
+- Broad armored silhouette: with armor on, the arm joints move outward, the chest is about 24% wider and the pauldrons 20% larger; without armor the bare width returns. New ring collar around the neck, low in front and high at the back.
+- Hands: buttons Auto / Open / Relaxed / Fist drive the finger bones; walking now uses the relaxed hand.
+- Legs rebuilt (the first ones looked like clown boots): hard-edged pieces instead of rounded ones (`hull()` in `gear3d.js`), with thigh plate, pointed kneecap, tapered shin guard, ankle cuff, calf fin and a slim plated boot.
+- Arms: hands back to normal size (they were 45% oversized), and upper arms, elbows, gauntlets, cuffs and hand plates rebuilt in the same hard-edged style as the legs.
+- Bracers: seven sharp spikes per arm, large at the elbow and smaller toward the hand. Hands enlarged x1.5 at the user's request with matching cuffs, seated deeper in the cuff; the workshop has a Hand size slider.
+- Sword Lv.42 (`sword42.js`): solid 3D blade modelled on `defallfactionslv42sword.png`, held in the closed right fist, with a Weapon button. The blade direction is set for Stand, Walk and Run; attack clips keep their own wrist motion.
+- Hip plates now follow the thigh in every direction; overlap with the thigh drops from up to 61% (high kick) to a constant 13%.
+- Hands replaced (`hand3d.js`): the mannequin's own fingers were too small to hold a handle. New robot hand with a palm and five fingers of three segments; the finger bend is computed so every finger segment touches the sword handle. Used with and without gloves (gloves add the plates). Hands were later scaled to the original art (wrist to fingertips about 19 cm).
+- Bare bodies (`bare.js`, `make-bare-art.py`): Warrior and Ranger with a Body switch. Bone lengths, shoulder and hip width follow each original picture; the front outline comes from the front art, depth from the Warrior side art. Any Set 42 slot turned off shows the bare Warrior part.
+- Boots (bare and Set 42) shorter, slimmer and turned from 18 to 6 degrees outward.
+- Back of the knee (`kneeLinks()` in `gear3d.js`; Warrior, Ranger and Set 42): the plain black box is now a hinge with seven rigid overlapping ribs that share the knee bend, like a lobster tail. Bare bodies also get dark brackets above and below. Checked numerically in all 35 clips, by eye in walk, run and high kick.
+- Fingers (Hands: Auto) now follow the clip finger by finger, measured from the clip's own finger bones; before, all four copied one average, so the pointing index in Taunt was a closed fist. Full fists and the sword grip are unchanged. Walk and hit reactions keep the relaxed hand.
+- Bare Technician added to the Body switch (`bare.js`, `make-technician-art.py`), built from its own concept art front and back: antennas, shoulder spikes, belt pouches, canisters, screen device, orange lights. The left-arm gun is a separate item with its own Arm gun button, off by default, not part of the body or gloves. The Meshy GLB is used only for bones and motions (user: too hyperrealistic). Limits: side textures borrowed from the shared Warrior side art, no Technician gear yet.
+- Warrior sets 1, 32 and 55 (`sets.js`), built as solid pieces from the existing front and back art, no new images. New Set row (1 / 32 / 42 / 55); each gear button puts on or removes the piece of the chosen set, so slots can be mixed. A set is built the first time it is chosen. Arm width follows the worn armor. Ranger and Technician sets 1, 32, 42 and 55 (`sets-light.js`, art assembled by `make-set-art.py` into `mecha/sets/`): their art only has loose pieces and no full body or back view, so the bare body recolored per set is the base, with the original chest, shoulder, skirt, glove, boot and helmet art fitted on top. Their backs are therefore not original art. Every slot works separately on all three bodies. Warrior Set 55 was then reworked into a black and blood-red tyrant look: folded chest plates, raised crystal lamps and eyes as their own meshes, three-layer pauldrons, a standing collar, plated thighs and curved horns and claws. Its colors are changed when the art loads (`tone`), the art files are untouched, so it no longer matches the white and red picture used in the live app. Weapon library started (`weapons.js`): each weapon lists its classes and level, and the workshop has a Weapon row. First batch is four rifles (Lv.1/32/42/55, `guns.js`, about 1,700 to 2,300 triangles each) for Ranger and Technician, built from the existing 2D gun art straightened by `make-gun-art.py`. Both hands hold the rifle while standing, walking, running, guarding and shooting (`hold.js`); the Shoot motion is Mixamo Firing Rifle moved onto the mecha skeleton by `make-rifle-clip.mjs`. Three Arctron launchers (Lv.32/42/55, `launchers.js`, about 2,300 to 3,200 triangles each) follow for Ranger; Lv.42 is fired from the hip and its grip is our own addition because the art has none. Six more swords (Lv.1 A to D, 32, 55) and three axes (Lv.32/42/55) follow for Warrior: `make-blade-mesh.py` cuts the outline from the clean `forged/weapon` art and shapes the thickness, `blades.js` loads it (about 1,600 to 3,000 triangles each). Five shields (Lv.1/10/32/42/55, `make-shield-mesh.py` and `shields.js`, about 1,800 to 8,600 triangles) for Warrior, strapped to the left forearm and worn together with a sword or axe, and one deployable Arctron Tower for Technician (`tower.js`, 7,534 triangles, built from code after `arctron_tower.png`). Weapon code now lives in `hud-preview/mecha-lab/weapons/` (scripts in `tools/`) and its art in `public/assets/arctron/mecha/weapons/{sword,axe,rifle,launcher,shield,clips}/`; the workshop shows one row per category. Lava Blade (Diaochan's Meshy sword) retopologised from 347,525 to 4,999 triangles with its colours and carving baked to new textures (`tools/lava-read.mjs`, `tools/make-lava-blade.py`, `lava.js`), in two colours for Warrior: Sword Blood 55 (black and blood red, matches Set 55) and Sword Lava 55 (original orange); the original model is unchanged. Workshop only, the city and the live app do not use them yet. Warrior Set 42, approved by the user (old look: `?old42` in the address): the black and white blotches on the skirt and legs are softened when the art loads (`set42-look.js`), same brightness, slightly richer purple; helmet, chest, shoulders, arms and the art files are unchanged. A first, darker version of the whole set was rejected as too dull. Shields no longer cut through the bracers: the left bracer spikes (Sets 42 and 55) come off while a shield is held, the shield sits 6 to 11.5 cm further out depending on the bracer, and its grip pad stops behind the plate; 0 hits in 2,160 poses (4 sets, 5 shields, 36 motions). In the Mecha Workshop the shield also slides toward the hand when the shoulder armour would cross it: about 1,260 of 2,220 poses touched before, 86 after, mostly in boxing and combo moves with Sets 42 and 55. The Motion Workshop places the shield itself and does not use this slide. The workshop's right panel now shows the white-background Flow sheets as reference (`ref/arctron-facing/`, front / side / back, following the class and set worn; bare bodies too) in place of the old 2D screenshots `now-*.jpg`, which were deleted. Ranger and Technician sets show their gear pieces, since no full sheet exists.
+- New dependency: `three` 0.188.0. Known limits: Ranger borrows the Warrior back and side art, Ranger and Technician have no weapon, not tested on a phone.
+
+## 2026-12-23 - [PENDING DEPLOYMENT] Walkable Arctron city (local workshop)
+- New local page `hud-preview/city/arctron-city.html` (launch entry `arctron-city`, http://localhost:4180/, which redirects to it): walk around the Arctron city by click/tap, joystick or WASD, with a following camera and hard map edges. The live app does not load it.
+- 23 places open the real app screens in a framed window: 7 halls (T-MINE, GEARS, CHAR, BASE, ASCENSION, BATTLE, DEPLOY), 12 NPC stalls, 4 boards (MAILBOX, RANKS, EVENT, LIBRARY). Equipping gear in GEARS changes the walking hero at once.
+- Engine: `src/arcade-rig/city.js` (extends Stage), `city-build.js` (3D buildings from code), `city-map.js` (layout), `world-nav.js` (collision and path finding). NPCs and citizens are baked sprite sheets of the rig, the light version planned for other players.
+- Two cameras: a higher Ragnarok-like view (default) and the first, lower one; switch with the Kamera button or key C.
+- The new-style Weapon Master, its live shop scene and its art were removed at the user's request (style did not match the other NPCs). The weapon seller now uses the same rig as the other city NPCs and opens the normal shop window; buying still works.
+- Warrior in the city now matches the Weapon Master's realistic metal look: all 4 Warrior gear sets, body and 10 weapons repainted by `hud-preview/city/tools/` (same outlines, so the rig and moves are unchanged) into `public/assets/arctron/forged/`, switched on by `src/arcade-rig/gear-forged.js`, imported only by the city. `gear.js` got a small optional hook for it; `city.js` has softer body light and city lamp tint. Combat keeps the old art. Ranger and Technician not done yet.
+- Repaint switched off the same day after the user rejected the look (characters went dark and muddy): the import is commented out in `hud-preview/city/rig.js` and the city light changes in `city.js` only run when it is on. The city shows the original Warrior art again; the repainted files are kept.
+- No weapons in the city: `City.dress` takes weapon and shield off everyone (hero, NPCs, crowd); stats and equipment are untouched. The hero stands relaxed and swings the arms while walking.
+- Pants rig (`engine.js`, shared with combat): the long front plate had no joint and hung still. It now has a hinge under the belt (`m.loin`): the forward thigh pushes it, the rear one pulls it a little. Lv.1, 32, 42 and 55 checked; 48 combat moves checked (no bad values, no GL errors).
+- Pants plate follow-up: it leaned about 34 degrees in the wide fighting stance; the swing now uses both thighs, so it hangs straight in guard and still swings while walking. Thin leftover strips beside the plate removed for Lv.32, 42 and 55 (`lone()` in `gear.js`).
+- City: the hero now faces the way he walks. W shows his back, S his front, A/D the side; diagonals keep the current view so it does not flicker (`heading()` in `city.js`, same for the joystick and tap-to-walk). All five gear slots still swap live in every view; art for a new piece is loaded before it is worn. No front/back art yet: mantle (not drawn there) and the Ranger/Technician Lv.32 sets (side view stays).
+- Front and back views: `src/arcade-rig/facing.js` is a second 2D puppet with one skeleton for all sets; every slot swaps on its own. When armor and pants come from different sets, the bare waist is drawn underneath so no gap shows. Walking and running were rebuilt: legs are solved in 3D from hip to ankle, limbs are mapped on tubes so they bend and shade as volumes instead of flat cards, shoulders and hips counter-rotate, and the workshop has Stand / Walk / Run for the 3/4, front and back views. Unarmed hands are now closed fists in every view (the sword-grip hand without a sword looked like a crab claw). The Lv.1, 32 and 55 backs were redrawn in Flow (armored back plates with a light bar, belt, long rear loin plate) because the first ones looked like the bare robot. Art ready for Bare, Lv.1, 32, 42 and 55 (Flow turnaround, cut with `tools/facing-matte.py`, saved in `public/assets/arctron/facing/`). Workshop buttons: Side view, Front view, Back view, Walk.
+- City camera zoom 100-300%: mouse wheel, pinch, + / - keys and on-screen buttons; the level is remembered. Characters are drawn sharper, and long NPC weapons are no longer cut off.
+- City opens faster: the preview only re-reads changed files, and the player gets in before the NPCs are ready.
+- The `?walker=warrior-42` trial now uses real video frames (9 Qwen clips, 270 credits): walk and run seen from the side, front and back, a full body turn, breathing idle, and a jab-cross-uppercut on J. Shift, a fully pushed joystick or a far tap runs. Frames follow the distance walked, so the feet do not slide. Code `src/arcade-rig/city-sprite.js`, art `public/assets/arctron/hero/` (5 MB), scripts `hud-preview/city/tools/clip-*.py`. Limit: the armor is part of the clip, so parts cannot be swapped; the default city hero keeps swappable gear.
+- Next, in the workshop first and not in the city: a bare Arctron body mesh with PBR and normal map as the base, then armor pieces fitted on it. Front, side and back source pictures are in `ref/arctron-base/`; no mesh exists yet.
+- City lamps and shop shelves (for example the Potion Merchant's green boxes) are shaded with gradients and edges instead of one flat color (`src/arcade-rig/city.js`).
+- Runs on demo data with stubbed API answers and never contacts the real server. The Lumora Fields walking map is parked in `lumora-map.js`.
+- City walk (2026-12-24): the hero now walks at a normal pace, copied from 5 bare-warrior reference clips onto the rig, so all five gear slots still swap. 12 drawings per cycle (on twos), left mirrors right, planted feet do not slide. Hold Shift to run; touch and tap-to-move only walk for now. Diagonal up shows the back, diagonal down the 3/4 front.
+- Walking hands and body (`engine.js`, `gear.js`, only while walking or in the city): closed fists sized to the cuff, back of the hand with the thumb on the blade side when holding a sword, wrist stays attached; chest, hips and shoulder plates no longer sway. Lv.55 side view: pants plates narrowed to match the front, tail plate added behind.
+- City hero height: the front and back views were 7-10% shorter than the side view (and than every other citizen, who is always drawn from the side). Both views are now scaled 1.1 from the feet, city only.
+- City side view: the centre line of the chest and pants plates (groin plate included) now turns with the body instead of facing the camera; walking and city only.
+- City set switcher: a "My gear / Bare / Set 1 / 32 / 42 / 55" row under the zoom. Preview only: it changes the look, not the equipped items.
+- Gear plates are rigid in the city and while walking (`engine.js`, `facing.js`): each boot, arm, thigh, hip and chest plate only moves, turns and foreshortens; nothing bends except the ankle joint. Hip plates swing 40% less than the thighs. The bare body keeps its soft joints.
+- City turning: the 60% squash is gone. Left and right swap through a short front-facing drawing, front and back through the side view.
+- City run (Shift) is now a real run, not a faster walk (`engine.js`, `facing.js`, `city.js`): copied from the existing Lv.42 run clips (no new credits). Body leans forward, elbows bend about 90 degrees, heels kick up behind, both feet leave the ground; about 2.5 times the walking speed. Works with every set, side, front and back.
+- Front and back shoulder plates are pinned to the body and no longer stretch or shrink with the arm swing (walk and run); boots, thighs and forearms are pinned at their joints, so pants and boots no longer separate.
+- While running, chest, neck, head and shoulder plates move as one solid block in every set and view (the twisting chest stretched the art); only arms, legs and the up-down bounce move.
+- Back view hands: the fists showed the back of the hand (front-view art) while the body faced away. Each set now has its own back-view fist (little-finger side and palm, fingers curled in), built from the original back art by `hud-preview/city/tools/back-fist.py` into `facing/<set>_back_hand.webp`; no credits used. The forward arm no longer flattens when walking away.
+- Front and back view arms: the forearm and upper arm art was squashed and slanted to fake depth, so it looked like folded paper. Each arm bone now only rotates at its joint and keeps its shape, in every set, walking and running; walking arms bend slightly inward when they swing forward.
+- Back view arm swing: both hands ended up on top of the hips. The hands now stay beside the hips, and the arm that swings forward is drawn behind the body, walking and running, in every set.
+- Side view belt: the pants plate was a flat strip on one side of the hips, tilted and riding up over the belly. In the city and while walking, every set now wraps its front and back belt art around the waist at the same height as the front view. Thigh plates now follow the thigh bone (85% walking, 90% running, was 60%). Combat keeps its original pants.
+- Combat unchanged by the walk work: 11 loadouts (sword, shield, axe, gun) in every move, 8 moments each, drawn at the same positions as before.
+- Test: `node hud-preview/arcade-rig/city-map.test.mjs`. Not yet checked on a physical phone.
+
+## 2026-12-23 - [PENDING DEPLOYMENT] App text in English
+- All hardcoded Indonesian/Javanese text in the app is now English: screens, windows, alerts, battle log, item/job/Ascension descriptions, Auditor Room and server replies (`src/screens`, `src/components`, `src/store/gameStore.js`, `src/data`, `server.js`). Text only, no logic changed.
+- The Indonesian choice in Settings still works for the texts in `src/lib/translationData.js`; everything else is English in both choices.
+- Items already stored in player saves may keep their old Indonesian description.
+
+## 2026-12-24 - [PENDING DEPLOYMENT] Motion Workshop: 3D Warrior performs the combat moves
+- New separate page `hud-preview/motion-lab/motion-arctron.html` (workshop only). `charArctron-lab.html` and Stage 1 are unchanged; the 3D model, gear and weapons from `mecha-lab` are only imported.
+- `combat-pose.js` turns each pose of the 2D fight rig into a pose of the 3D bones, so hit frames, damage and sounds keep their timing. It adds what only 3D needs: feet on the ground, both hands on the axe shaft, wrist limits, no half-turn flips of a joint, weapon tip and body above the floor.
+- Warrior with Axe 42 and Sword 42: 10 moves each, play / slow / frame by frame, five views, the current 2D rig beside it, sets 1 / 32 / 42 / 55.
+- Collisions: shaft, blade, hands, forearms and elbows stay outside chest, belly, hips, head, shoulder plates and thighs. The axe stance now carries the shaft in front of the chest. Measured on every second frame of nine moves with axe and sword (set 42) and axe (sets 1, 32, 55); what is left is contact of 3 cm or less for a few frames. Known: the left hand misses the shaft by up to 17 cm for one or two frames in some fast swings; the knockdown is not covered by the collision check.
+- Class switch (Warrior / Ranger / Technician) with every weapon of the 3D library: 9 swords, 3 axes, 4 rifles, 3 launchers (Ranger only), 5 shields, and all sets. Only `hud-preview/motion-lab/` changed; `mecha-lab` is used as it is.
+- Guns: the barrel leads the right hand, the stock rests on the right shoulder while aiming, the left hand carries the barrel from below, the biggest launcher is fired from the hip. Shield: on the left forearm, facing the enemy, kept out of shoulder, body, thigh and the own sword; with an axe it hangs on the back.
+- Measured with swords and shields 1 / 32 / 42 / 55, axes 32 / 42 / 55, all rifles and launchers. Guns stay out of chest, head, hips and thighs. Known: in Dodge Roll and Bullet Flip the wrist over-bends and the left hand can leave big guns; sword and shield touch by up to 6 cm in the Rocket Thrust wind-up; shield 1 enters the shoulder plate for a moment in Sky Cleaver. Launchers have no 2D art, so the small 2D panel shows a rifle.
+- 3D effects (`hud-preview/motion-lab/combat-fx.js`, all shader code, no image files), driven by the same move data as the 2D fight and placed on the real 3D blade and muzzle: slash trails of torn glowing air, ray-marched fire and blast volumes that cool to smoke, bullets and beams, sparks, shell casings, charge glow, floor cracks with flying rock, dust waves, guard film, a light that shines on the hero and the floor, darkening and camera shake. Colour follows the weapon. "Effects" button turns them on or off. Checked live with axe, rifle and launcher: every move, no errors, speed the same with effects on and off (headless PC, not tested on a phone). Not done yet: use in Stage 1, a sword for the 3D Technician, the Technician tower.
+
+## 2026-12-23 - [PENDING DEPLOYMENT] Stage 1 Lumora Fields demo in the rig workshop
+- New third tab in `hud-preview/warrior-rig-test.html` (`#stage1`): `src/arcade-rig/stage.js` (engine) + `stage-ui.js` (HUD). Workshop only, the game itself does not load it.
+- Real perspective floor (shader), 3D rocks/crystals/thorns, painted trees and plants in depth (`public/assets/stage1/`, 4 Qwen images). Fighters stay 2.5D and scale with depth.
+- Sub-stages 1-1 to 1-4 (Puffling, Moss Hopper, Twig Imp, Leaf Boar), each closed by its own Culprit with a signature attack, then 1-5 Lumora Behemoth.
+- Moss Hopper reworked (`src/arcade-rig/hopper.js`, `public/assets/stage1/hopper.*`): six jointed legs with feet planted on the ground, tripod grasshopper walk, foreleg claw strikes, wing threat display, hind-leg kick leap, rage below 50% HP, loose falls and death.
+- Removed the unused Diaochan HUD preview page; `rig-lab` root now opens Stage 1.
+- AUTO by default, keyboard/joystick switches to manual. Culprit rule: fight / only if strong / avoid, or take over by hand.
+- Heights: Warrior 220 cm, Ranger 205, Engineer 200; boss 4.5x the Arctron average.
+- Puffling rework (`src/arcade-rig/puffling.js`): own bones for ears, crest, tail, rump, legs and jaw; opening mouth with fangs, eyelids, roar, pounce, charge, rolling slam x3 below half HP; soft tumble instead of the rigid flip when knocked down or killed.
+- `engine.js`: optional mirror uniform, shadow hook in `layer`, resolution factor `q`, `LIE` export. Defaults leave the old behaviour unchanged.
+- Moss Hopper polish (`hopper.js`): no more held poses. Threat display sways and fans the claws one after the other, normal attack coils and recoils, get-up flip turns at an even speed, and a standing hopper sways, cleans its claw or scrapes its hind legs.
+- Moss Hopper leaps: ordinary hops cover up to 880 units, and its special is three long leaps over three marks in a row (a fourth, tracking leap when enraged).
+- Leaf Boar rebuilt (`boar.js`, art `public/assets/stage1/boar.webp`): own bones for body, head, jaw, tail and four legs. Attacks: horn gore, charge lane (returns when enraged), rear-up ground slam (two extra marks when enraged). Tumbling fall, get-up and collapse.
+- Sudden blur fixed (`stage-ui.js`): resolution drops only after sustained slow frames and climbs back once the frame rate is smooth.
+- Lumora Behemoth rebuilt from the Qwen 3/4 master (`src/arcade-rig/behemoth.js`, `public/assets/stage1/behemoth.webp`): 11 cut parts, four IK legs that step one at a time, two free arms with foreshortening, body with depth. It walks forward and backward, and turns through a front view when the hero gets behind it.
+- Behemoth attacks: two-handed ground shake (AOE, second wave from phase 2), low one-arm sweep (plus an overhead slam from phase 2), rage magic at 70% and 35% HP (roar, giant roots, crystal rain) and an ultimate below 35% (two chest-beam lanes, then a long exhausted opening). Own entrance and collapse. Boss arena widened to the right so the hero can get behind it.
+- Behemoth beam impact: rounded flaring tip with light splashes, ground cracks that follow the beam (glow green, then cool to dark), flying soil chunks, sparks and dust.
+- First sound pass for the arcade rig (`src/arcade-rig/sfx.js`, 45 WAV files in `public/assets/arcade-sfx/`, 2.7 MB): swings, hits, guns, steps, monster voices, Behemoth roar, quake, roots, crystals, beam. The player only listens to the rig state, so motion and damage are untouched. On/off button in Stage 1 and in the workshop tools.
+- All sounds are mixed from audio already in `godot-diaochan` by `hud-preview/arcade-rig/sfx/build.py`; replace a sound by swapping the WAV with the same name. Stand-ins to replace later: real gun shots, animal and boss roars, footsteps on soil, crystal. Still missing: forest ambience, music, button sounds. Check the licence of the source MP3 files before release.
+- Sound bass pass: gun shots rebuilt with a longer body, and a generated bass layer added to shots, hits, quakes, steps, roars and the beam; low shelf and limiter in the player.
+- Stage 1 weapon switch: Pedang / Kapak / Bedhil buttons (keys 1, 2, 3) under the HP bar, usable mid-fight without restarting the stage. Sword and axe play as Warrior, the gun as Gunner.
+- Sound pass 2: most stand-ins replaced with recordings from the user's `Animation-Soundtracks` project folder and the OneDrive `3Dlabs_workshop/SFX` folder (explosions, rock break, sword impacts, monster roar, dragon hurt, screech, beam). Gun shots are now built on real explosion recordings. Peaks are softened so nothing clips.
+- Behemoth slams hit hard: a real screen quake (about 55 px at first, was about 9), a short freeze, cracked ground, flying boulders and dust under the hands and at the target; also for the hook, rage, sweep, entrance and death. Smaller quake for Culprit slams. Reduced-motion setting tones it down.
+- Sound pass 3: gun shots sharpened (crack peaks at 3-4 ms instead of about 40 ms, shorter body, less masking bass); Behemoth slam, steps, roar, beam and death given longer and louder bass.
+- Sound fix: the stage starts by itself but browsers keep audio off until the first click, so it now preloads the sounds and shows a yellow 'click for sound' button. Rapid shots are no longer dropped: when a sound is at its voice limit the oldest one is cut instead.
+- Party of three in the stage, all AUTO: Warrior (axe), Ranger (gun), Technician (sword), each with own target, HP, hitstop and hit effects. They walk in formation, split targets and surround a shared one. Click a name (or keys 1/2/3) to lead that hero; Warrior can still switch axe/sword.
+- Ranger and Technician wear their own Lv.32 armor sets (new rig tiers `rg32`, `tc32` in gear.js); Technician may now hold a sword in the rig. Workshop armor carries over to the hero of the same class.
+- Player-style name tags with the app's Arctron logo (red glow) and HP bar above each hero; tags show the job name only (Warrior / Ranger / Technician); no character names while this is a prototype.
+- Harder stage: 5 enemies per group plus one or two reinforcement groups, Culprits bring helpers, more simultaneous attackers, more HP and damage (HARD in stage.js). A fallen hero gets up after 10 s; if all three fall the sub-stage restarts.
+- Rendering about twice as fast (mesh points computed once, shared buffers in engine.js) so three heroes stay smooth.
+- Sudden blur fixed: automatic resolution could fall to 50%; it now never goes below the screen's own pixels (only dense phone screens may drop, to 76% at most).
+- Heroes no longer look thin or paper-like, in the stage and in the workshop: any worn armor now thickens that part (chest x1.16, arms x1.24, legs x1.34; `fat` in engine.js) and Lv.32-55 pants plates keep 84-90% of their width instead of 64-74%. Bare robot unchanged. In the stage the torso turn is softly limited to 58 degrees (plates were seen edge-on).
+- Ranger and Technician Lv.32 armor rebuilt as real 3D plates (`rg32`, `tc32` in plates.js: 19 and 24 plate shapes cut from their own art), like the Warrior sets; they were flat pictures before. Their Lv.1/42/55 sets are not in the rig yet, and the Technician still uses the Warrior sword moves.
+- Real pause: a `Pause` / `Lanjut` button (key P) in the stage stops simulation, drawing and sound together. The stage also pauses itself when the page loses focus and when Stage 1 is finished, and the workshop no longer loops behind the stage tab, while paused or when left. Fixed: switching tabs quickly could start a second loop. The sound button now reads `Swara ON` / `Swara OFF`.
+- Fixed: after a Behemoth ground slam, restarting or jumping to another stage could blank the whole scene. The old quake kept its time stamp while the stage clock went back to 0, so the shake grew without limit; it is now cleared on every start.
+- (Balance line below is from the single-hero version.)
+- Behemoth balance: AUTO sword, axe and gun all clear Stage 1 without a knock-out (lowest HP in the boss fight about 500 to 700 of 1000). Not yet checked on a phone.
+- Battle bar after RF Online Next (`stage-ui.js`): round weapon button with AUTO, switch hero, switch weapon and dodge/guard around it; potion and five skill slots with their own icons at the bottom. The bar follows the led hero and weapon. Phone upright: controls sit below the picture.
+- Skill slots cool down after a player press (4 / 4 / 6 / 10 / 15 s; AUTO keeps its own rhythm). Skills, dodge and potion work without leaving AUTO; attack or moving takes over. Holding attack keeps the combo going; a pressed skill survives a flinch. Keys: E/J attack, 1-5 skills, Space dodge/guard, Q AUTO, R weapon, C hero, H potion, P pause.
+- All visible text of Stage 1, the enemies, the moves and the workshop page is English.
+
+## 2026-12-23 - [PENDING DEPLOYMENT] Gunner moves for the Arctron arcade rig (workshop only)
+
+- Eight gun moves in `src/arcade-rig/moves.js` (`GUN_MOVES`) after the Qwen 8-panel reference: quick shots, run and shoot, retreat and shoot, slide launcher, jump shot, charged cannon, backflip shots, dodge roll (replaces blocking).
+- Shots follow the barrel: bullets and beams leave the muzzle along the drawn barrel angle, and the gunner tilts the gun towards the enemy before firing, also while the enemy is airborne (`aimTick`, `barrel`, `muzzle` in `engine.js`).
+- Distance: the gunner stands at x -480 (sword and axe stay at -430), keeps at least about 745 units from the enemy while shooting, and hops back into place instead of snapping. Checked at view widths 1880 and 1600.
+- Gunner camera zooms out with the distance to the enemy (down to about 0.7x) and back in on return; retreat, roll and backflip now dash further. The background scales at half the zoom rate and always covers the view (no gaps at four aspect ratios, 0.8 to 2.2).
+- Back dash rebuilt from a new 8-panel Qwen sniper dodge sheet (`preview/gunner-dash-ref.png`): coil, push off, airborne lean back with the legs forward and two shots, tuck, long-leg landing, low skid with sparks, third shot from the skid. The hop back to place keeps a wide stance.
+- Workshop page: Warrior / Gunner tabs above the stage (opens on Gunner), dodge-then-shoot button (G), 10-hit gun juggle, "NGINDAR!" text on a dodge.
+- Live game unchanged: warriors still cannot use guns; Ranger and Technician bodies are not made yet. Sword, axe and shield regression unchanged (12 hits per loadout, no bad values, no GL errors).
+
+## 2026-12-22 - [PENDING DEPLOYMENT] Arctron Warrior arcade rig installed in the real focus battle (local only)
+
+- Rig code moved to one source for workshop and game: `src/arcade-rig/*.js` (lazy-loaded chunk), art in `public/assets/arctron/rig/`. The workshop page sets `window.ARCADE_BASE = '/public'`.
+- New `src/components/ArcadeArena.jsx` + `.css`: shows the store's battle ticks as arcade moves (light chain, crit, skill, finisher on kill, hurt/guard/K.O.). Damage, HP and rewards still come only from the store.
+- `gameStore.js` `_combatTick`: adds a cosmetic `battle.fx` record per tick (dmg, crit, skill, miss, kill, hurt, block, dead).
+- `src/lib/arcadeGearMap.js`: equipped items -> rig gear per slot. Arctron launchers have no rig moves yet, so they keep the old sprite arena; also the fallback without WebGL2.
+- `Main.jsx`: arcade layout for Arctron warriors only (landscape: arena left, timer/HP right; portrait stacked). Other races/jobs unchanged.
+- Engine: free view/aspect, camera ground anchor, `dispose()`. Enemies: automatic soft-mesh rig for every single-image monster and boss, three more Lv.1 sword variants.
+- Known: `resolveItemImage` gives Arctron the launcher picture for all Lv.32+ Greatswords and Oblivion Axe (inventory icon); the arena uses the item name instead. Not tested on a physical phone.
+
+## 2026-12-22 - [PENDING DEPLOYMENT] Arctron Warrior arcade rig workshop (2.5D, local prototype)
+
+- Rebuilt `hud-preview/warrior-rig-test.html` around a new engine in `hud-preview/arcade-rig/` (`gear.js`, `moves.js`, `engine.js`): body cut at joints in the browser, 2-bone leg IK, pseudo-3D torso/head yaw, cape chain. No Tripo/Blender.
+- Gear for 8 slots is placed with the LOCK-GEARS-CALIBRATION warrior values and bound to bones per slot, so items swap independently, also mid-attack.
+- Attacks: Sabet Kilat, Sabet Munggah, Bacokan Langit, Tusukan Roket, plus guard/hurt, with frame data, hitstop, smear, combo buffer and key-pose sketch view.
+- Previous prototype kept as `hud-preview/warrior-rig-test.v2-backup.html`. `serve.mjs` takes an optional port; `rig-lab` added to `.claude/launch.json`. Live game and battle components unchanged.
+- Gear proportions pass: per-tier `fit` overrides for armor/pants/side helmets (Lv.32/42/55 smaller), boots aligned to the shin bone by image landmarks, shields smaller and mounted on the forearm, weapon grips moved to the handle.
+- Enemy rigs added (`hud-preview/arcade-rig/enemies.js`): Twig Imp (sector 1) cut into head/torso/pelvis/arms/legs with foot IK; five Dementors as soft single-mesh ghosts (head, arms, tail chain). Clips: idle, attack, hit, launch, death, spawn. Guard/hurt impact moved to frame 24 so the enemy wind-up is readable.
+- Arctron faces the enemy: side-view heads for bare/Lv.1 (from `arctron_warrior_battle_gen.png`) and Lv.32 (recoloured technician Lv.1 `helmet-battle.png`, stand-in until dedicated art exists); guard stance yaw 32 to 46.
+- Weapon rules per class in the workshop (`ArcadeGear.CLASSES`: Warrior sword/axe, Ranger and Technician gun, all may use shields; guns shown locked for Warrior). Weapon kind selects stance and moveset (`ArcadeMoves.SETS`): new heavy axe set (Ayunan Kapak, Cungkitan Gunung, Jugrug Langit, Prahara Kapak, Palang Kapak), two-handed grip by IK when no shield is equipped. Live game equip rules unchanged.
+- Rig volume pass ("Kandel 3D" toggle): elbows/knees bend as a smooth curve instead of a hinge fold, per-part normal maps derived from alpha for screen-space lighting, contact shadows between parts, extruded edges on weapon and shield. Costs about 1 to 2.5 ms more per frame in headless desktop Chrome; not measured on phones.
+- Bare body shoulders and belly: pauldrons split from the upper arm (follow it only partly, overlap the chest, painted joint underneath), torso and pelvis wrap around a per-height girth so the waist reads as round, chest casts a shadow on the belly. Armor sets hide the bare pauldrons.
+- Bare body art replaced by a generated turnaround sheet (Google Flow, project "Arctron"; `hud-preview/arcade-rig/art/`): near arm, shins, feet and head from the side view, chest, belly, thighs and far arm from the 3/4 view, cut per bone in `BODY` (gear.js). Back and 3/4 back views are stored but not used yet. Armor sets still use front-view art.
+- Sideways attacks: arms and weapon now swing in a tiltable plane (`pl` tilt, `rl` roll) with foreshortening and perspective, so slashes can cross in front of the camera. New moves for sword and axe: horizontal (I), backhand (O), diagonal (P); Space combo is now horizontal, backhand, diagonal, heavy. The bare body turns far enough to show the 3/4 back art; armor sets stay limited to 76 degrees until they have back art. Fixed the head sliding out of the collar in the joint test.
+- Bare head and collar redrawn in 3/4 front view (Google Flow character made from the original `arctron_warrior.webp` face), replacing the round side-view head. Head and collar are separate parts with the same proportions as the webp; the visor glow is brightened locally.
+- Tekken-style juggle: the upward slash (K) launches the enemy, each further hit keeps it floating with rising gravity and lower damage, and the 10th air hit or an air Bacokan Langit/Jugrug Langit spikes it down. Every fall ends in a ground slam (dust, rings, shake, small bounce), then the enemy lies down and gets up. New "Juggle Tekken" combo button (T).
+- Knees on the bare body and every set no longer look detached: the hinge and kneecap are their own part that turns half of the bend, the lower thigh widens into the joint, and the kneecap sits closer to the leg.
+- Natural falls and get-ups: enemies now crash on their back, bounce, flop flat on the floor, then roll up through sitting and crouching (dementors collapse like cloth and rise again). Limbs and tails lag behind the body with springs, and parts that would sink into the floor are flattened against it. The death animation uses the same fall.
+- New hero knockdown "Kena Banting" (H) for sword and axe: knocked airborne, slam, bounce, lie, prop up on the weapon hand, kneel, stand.
+- Armored shoulders no longer look like folded paper: chest and shoulder plates are cut along the real plate seams of each set (Lv.1/32/42/55) instead of a straight line, a round shoulder joint sits under the armor, and body parts showing between plates use dark metal instead of a flat tint.
+- Rigid 3D armor pilot, Lv.1 only (`hud-preview/arcade-rig/plates.js`, toggle "Armor 3D (Lv.1)"): chest and shoulder plates are solid pieces with thickness, bevels, sides and back, textured from the original armor art, attached to bones without deformation and lit as the body turns. Side camera and gameplay unchanged; other sets still use flat art. Local desktop checks: all 11 moves, 12 hits, no GL errors, about 11.5 ms/frame vs 12.0 flat.
+- Lv.1 3D chest rebuilt after review: plates bend around the rig's own chest curve instead of floating flat, the plain barrel shell is gone so body detail shows, side chest plates added, darker undersuit, and plates stop turning where the body art stops (about -18 degrees). 11 moves pass; 13.0-13.9 ms/frame on the dev PC.
+- Head no longer slides back out of the 3D collar when the chest turns away: with 3D armor it is anchored to the collar centre.
+- Lv.1 legs rebalanced: the oversized kneecap in the boot art is slimmed (76% width, 80% height above the joint, blending into the shin), pants 7% smaller, thigh plates follow the thigh more closely, darker leg underlayer. Other sets unchanged.
+- Set 32 armor converted to rigid 3D plates (shoulder blades with a support strut, side feathers, V chest with the blue light, ribs, collar ring). Toggle renamed "Armor 3D (Set 1, 32)". 11 moves pass, 13.7-14.4 ms/frame vs 14.0 flat. Sets 42 and 55 still flat.
+- Lv.1 boots no longer face the camera: the front-drawn shin and kneecap art is remapped so its centre line sits on the enemy side, and both legs use the more side-on right boot art.
+- Lv.1 ankle rebuilt as a joint: the ankle cuff now belongs to the foot and partly follows the shin, and the shin ends rounded inside it, instead of a tilted cuff cutting over the foot.
+- Twig Imp no longer looks sunk when lying down, "Lakon ceblok" test button added, and moves that need a standing enemy wait for its get-up.
+- New combat stances on the bare body, from the Qwen reference sheets picked with the user: one shared wide leg base (`LEGS` in `moves.js`) with four upper bodies: sword only, sword + shield, two-handed axe, two-handed gun. With an axe or gun the shield is carried on the back. Attack steps widened to match, new shield block, far hand now grips the axe handle and gun barrel. "Tes pose bedhil" button shows the gun pose; guns stay locked for Warrior and have no attacks yet. Armor sets still need fitting to the new legs.
+- Bare-body grip fixed to match the Qwen references: the sword hand is its own part with a wrist joint, fingers curl over the handle and line up with it; the far hand also grips the axe handle and gun barrel. Sword-only stance holds the arm straight back with the blade in line; sword + shield bends it. Glove sets still use their old hand art.
+- Sword forearm and hand replaced with parts cut straight from the original Qwen stance sheets (panel 1 hand, T1 forearm; `art/arctron_body_armT|handA.png`), so the elbow faces the same way as the reference and the handle comes out of the fist in line with the arm. Bare body with swords only; axe and gun hands are still to be redone the same way. The user picked the panel 1 grip for every sword, with or without a shield; the new forearm stays rigid at the elbow.
+- Left arm for axe and gun fixed: the elbow no longer sticks out forward; the arm hangs from the shoulder and the forearm foreshortens towards the camera, with the left hand cut from the original K1 and B1 sheets (`art/arctron_body_gripK|gripB.png`). Gun raised to waist height as in B1. 
+- Sets 1, 32, 42 and 55 now use the same grips as the bare body: gauntlet plates are cut at the cuff and the Qwen hands are tinted per set. Swords 42 and 55 got a drawn wrapped handle because their art has none.
+- Axe stance changed to K2 (user choice): axe raised at the shoulder, rear fist near the head, front hand at the handle end (`art/arctron_body_nearK|farK.png`); axe wind-ups and returns adjusted. The thin front arm was replaced for axes by the thick K2 arm (`art/arctron_body_armKU|armKF.png`). The same thick shoulder and upper arm now serve sword, shield, axe and gun; sword, shield and gun use the forearm and open hand from the sword sheet (`armPF|handPF.png`), so body proportions match in every stance. Leg gear of sets 32, 42 and 55 now follows the bare legs: boots reach over the knee (no gap) and the thigh plates hug the thigh axis (`hug` in `gear.js`, `TassetHug` in `engine.js`) instead of flaring out. Sets 42 and 55 chest and shoulders now use solid 3D plates (`plates.js`), like sets 1 and 32. Ankle cuts of sets 32/42/55 are rounded at the back and the heel hole in the Set 55 boot art is filled.
+
+## 2026-10-23 - [PENDING DEPLOYMENT] Darker mecha warning voice audition v2
+
+- User requested a scarier delivery. Added separate v2 audition: stronger opening emphasis, slower warning, lower main pitch (-9.5 semitones), low body layer, parallel grit and short chassis reflections. Preserved v1 and existing cinematic playback.
+- Local Windows TTS/DSP, not OpenVoice inference. Reproducible script and provenance accompany the WAV. Valid nonempty 48 kHz mono PCM16 without clipping; subjective intimidation/intelligibility requires listening review.
+
+
+## 2026-10-23 - [PENDING DEPLOYMENT] Mecha warning voice candidate and OpenVoice inputs
+
+- Created original low, rough metallic robot-soldier warning candidate: "Hey you! This is a restricted area!" at assets/audio/intro_mecha/voice_candidates/mecha_warning_robot_preview.wav. Local Windows TTS + DSP; explicitly not OpenVoice-generated. Also retained dry source speech, dry deep reference, reproducible DSP script, settings/hashes, and a prepared OpenVoice V2 conversion script.
+- OpenVoice generation blocked: newly cloned repository has no checkpoints; Python has no PyTorch and model-host DNS fails. No paid generation or actor voice reference used. Existing intro playback and dialogue timing unchanged pending listening review.
+- PCM checks passed: three nonempty WAVs, robot preview 3.064 s at 48 kHz mono PCM16, peak 0.86, no clipped samples. Python sources parse. No subjective listening verification and OpenVoice conversion script has not been executed.
+
+
+## 2026-10-23 - [PENDING DEPLOYMENT] Restore source mecha arrival machinery and rumble
+
+- Intro-specific SFX now use fixed05 original stereo arrival transient at source 3.0-3.7 s, with a filtered low mechanical decay derived from that same transient. Lowered the previous voice-stripped noise bed to 22 percent; did not restore the later mixed dialogue section. Kept the separate Diaochan voice and accepted scene blocking/visuals.
+- Removed the two simultaneous generic 3D landing booms from this intro. The replacement stereo stem starts with ARRIVE (intro 5 s), spanning the two actual contacts at approximately 5.22 s. Shared impact assets and combat audio are unchanged; skip stops the entire SFX stem.
+- Original script and audio backed up in scratch/intro-mecha-sfx-20261023. Reproducible processing script and source-window provenance retained. Output peak 0.748 full scale; subjective listening remains for review. Full intro headless verification passed (completes and source city/combat unchanged); native NVIDIA render produced 192 frames / 8 seconds. Captured runtime PCM peak 0.741, zero clipped samples. Existing exit resource/ObjectDB leak warnings remain.
+
+
+## 2026-10-23 - [PENDING DEPLOYMENT] Adapt MuseVer2 mecha arrival and warning shots
+
+- Reference scope: Stage01-intro-MuseVer2.mp4 5-11 seconds. Preserved the accepted 0-4 s opening; the continuation has a one-second face hold, a cut to three standing guards and two flank landings, then the over-shoulder warning and a serious face reaction before the existing later grin.
+- Five existing mecha instances remain cinematic actors with combat physics/attacks and health bars disabled. The leader steps 0.9 m and points with a rig-specific arm/finger modifier. Landing crouches preserve feet. Two flankers circle behind Diaochan during the warning so they appear behind her in the reverse shot. The cut reverses character/stage blocking into the existing ruined street; source architecture and shared combat controller/assets are unchanged.
+- Frozen the neutral first pose of Idle_03 rather than playing its broad arm-stretching motion. Added instance-only dark steel material overrides and a mecha-only fill light; original texture/emission maps remain shared and intact. Diaochan's accepted skin/materials are unchanged.
+- Replaced landing spheres with deterministic radial translucent dust puffs. Updated lenses/shot cuts and plain outlined subtitles to match the reference warning, including "Enek opo iki?" and "Hey you! This sector is restricted!". Camera stays steady.
+- Extracted the original Muse mixed soundtrack from 6-11 s (landing, warning, ambience) with a 25 ms tail fade and source hash. It begins on the arrival cut at intro time 5 s; the accepted fixed05 opening soundtrack remains separate.
+- Native NVIDIA OpenGL review passed formation, landing/shot timing, leader advance/pointing, subtitle, no-HUD/no-combat/no-camera-shake and skip-audio checks. Full intro/background regression passed through control with original geometry/collision and combat isolation. Godot Movie Maker exported the complete ten-second sequence; the separate six-second H.264/AAC continuation preview (intro 4-10 s) passed full video decode and non-silent arrival/dialogue audio checks.
+- Local Godot files/journal only, under existing ignore rules; no deployment.
+
+## 2026-10-23 - [PENDING DEPLOYMENT] Refine the opening hip pose, camera and facial acting
+
+- Compared source frames at 1.2/1.8/2.4 seconds with actual Godot captures. Replaced the borrowed dressing arm clip with opening-specific IK: wrist targets the front/outer right hip, elbow opens laterally, wrist/finger orientation turns inward over the belt. A subtle hip shift/roll and counter-rotation of the chest replace the symmetrical upright hold.
+- Reused the existing local dressing limb solver; added foot preservation for both legs while the pelvis shifts. Overrides fade in/out over the current animation, without editing rest poses, source meshes or animation clips. Render-time checks confirm wrist and foot contact errors below their 3.5 cm / 1.5 cm limits.
+- Adjusted camera height, framing center and distance using the same 1.8-second reference. Retained the frontal lens, actual walk, stop timing, audio excerpt and accepted character materials.
+- Added authored eyelid closure, brow tension, head tilt and rounded/widened lip beats for the sigh and spoken phrase. Jaw animation combines explicit speaking shapes with the existing original-audio envelope. These are hand-authored approximations using the existing facial rig, not automated motion capture or a claim of identical facial geometry.
+- Native NVIDIA OpenGL review passes the opening framing/stance/contact/HUD/skip checks. Full intro/background regression still reaches control and preserves source geometry/collision and combat isolation. A new four-second Godot preview is rendered separately from the previous accepted preview. No deployment.
+
+## 2026-10-23 - [PENDING DEPLOYMENT] Intro opening matched to fixed05-omniflash
+
+- Scoped this pass to the first four seconds through "Ugh. What a city." A frontal thigh-up tracking shot replaces the rear view and face zoom. Diaochan walks for 1.2 seconds at 0.9 m/s, settles, looks aside and eases her right hand onto her hip using only the right-arm channels of the existing dressing pose. Legs retain the actual walk/idle animation.
+- Moved the intro player blocking to the existing street center (z=-4, facing +Z), so the frontal shot includes the ruined city rather than the boundary barricades. Existing architecture, materials, collision and combat scenes are unchanged.
+- Extracted original soundtrack 0.00-2.85 s from Stage01-intro-fixed05-omniflash.mp4 via Windows MediaTranscoder using streams, preserving the voice and ambience; the excerpt ends before the mecha arrival effects with a 25 ms tail fade. No synthetic voice or voice isolation. Added source hash/provenance and restrained amplitude-based jaw cues, not phoneme recognition. Opening keeps the same facial head throughout, with no cartoon bubble, letterbox or dressing HUD; HUD returns at player control.
+- Runtime checks pass: original audio duration, frontal lens and face orientation, real walking displacement, stopped position during dialogue, hand-on-hip blend, uninterrupted expression head, hidden gameplay HUD, and skip stops soundtrack/input. Full intro still reaches control; city surfaces/collision/source assets and combat isolation checks pass. NVIDIA OpenGL captures reviewed. Godot Movie Maker exported 96 frames at 24 fps with non-silent mixed audio; Windows transcoded a four-second H.264/AAC MP4 preview (120 frames at 30 fps), verified by full decode. Remaining mecha/dialogue/grin beats retain their previous sequence and are outside this adaptation pass.
+- Edited intro1_postwarcity.tscn and levels/intro1_postwarcity.gd; added levels/intro_opening_pose.gd, assets/audio/intro_opening/* and tools/review_intro_opening.gd. Local only under existing Godot ignore rules; no deployment.
+
+## 2026-10-23 - [PENDING DEPLOYMENT] Restore intro skin from the active dressing room
+
+- User rejected the previous complexion tint as too dark. Removed runtime references to the experimental face/body tint shaders; no additional skin color conversion or exposure multiplier remains.
+- Entered the Dressing stage of `diaochan_2.5D_proto.scn` at runtime and extracted its actually visible facial material, body dressing shader/textures and five active lights. The facial material is used unchanged for both intro heads, including its original makeup map; separate lashes/brows and expression blendshapes remain intact. Body retains its live glove mask.
+- Copied the dressing room key, two rims and attenuated directional lights into a character-only lighting rig. It follows the intro player with the dressing stage initial yaw accounted for. City lights exclude that character layer; ambient color/energy match the active dressing room. Existing city architecture and material treatment are retained.
+- Retained nine local armor material overrides that soften normal/specular artifacts. This does not claim to remesh cracked geometry. The reference scene and shared source assets are unchanged.
+- Validation: exact stored face material properties, two expression heads, five isolated lights, mascara/brows, body textures/hand mask and combat isolation pass. NVIDIA OpenGL capture completed; full intro/background regression also run. Local Godot files remain uncommitted under existing ignore rules; no deployment.
+
+## 2026-10-23 - [PENDING DEPLOYMENT] Intro-only overcast background material pass
+
+- Updated only `intro1_postwarcity.tscn` with a desaturated cloud panorama shader, balanced warm key/cool fill, explicit ambient illumination and light distance haze, using the two Stage01 MP4 references for visual direction.
+- Added `levels/intro_city_look.gd` and `shaders/intro_city_weathering.gdshader`: instance-level weathered concrete/plaster, subdued brick/steel, charcoal asphalt with fine broken fissures and dusty edges. Eliminated facade-atlas repetition on architectural concrete/plaster. Original GLB, source images, transforms, city/cutscene scripts, animation and collision remain unchanged.
+- Kept the existing intro architecture; the user-supplied `postwar_city_-_exterior_scene.glb` was inspected as a material reference only and was not imported or substituted. No source assets were edited.
+- Verified three matching before/after NVIDIA OpenGL captures plus a face lighting check. Runtime regression (`tools/verify_intro_background.gd`) passed: 162 instance overrides, 47 meshes, 620 original rubble placements, street collision y=0.055, untouched imported materials, full intro reaches player control, and combat retains its previous environment.
+- This is the background/illumination pass. Character face/skin materials, dialogue/audio adaptation and cinematic timing are still pending; the current geometry does not reproduce all architectural detail of the generated reference video. Godot sources remain local and uncommitted under the existing ignore rules; no deployment.
+
+## 2026-10-23 - [PENDING DEPLOYMENT] Use the user-designated cracked battle GLB as the main arena
+
+- Replaced the main deck mesh with `Meshy_AI_scifi_cracked_battle__1023043502_texture.glb`, retaining original UVs and embedded material. Preserved terrain proportions with uniform scale; maximum footprint is 32m, relief approximately 3m. Removed the WebP material override from the main arena by switching to the original GLB mesh/material.
+- Hid the former solid support deck and miniature arena scatter copies; lowered the foundation to avoid obscuring cracks. Saved a recovery copy before changing the main floor and updated the assembly manifest.
+- Removed selection and orbit-center changes from the replacement script after the user reported navigation disruption. Checked that Orbit Around Selection remains enabled. Asset edits must preserve viewport/navigation state.
+- Saved locally, uncommitted and not deployed. Source/material assignment verified through Blender data; the replacement has not yet received a fresh visual review.
+
+## 2026-10-23 - [PENDING DEPLOYMENT] Reference surface extracts and Blender editing controls
+
+- Extracted visible floor color and the arena emblem from the Industrial-Rig concept WebP with recorded perspective transforms and provenance. Applied a clean mirrored floor inset and emblem to the main deck, reference color to service decks, and restrained procedural roughness/weathering to supplemental steel. The 1080x608 concept limits texture detail; no PBR maps or unseen surfaces were recovered.
+- Saved a pre-texture recovery blend in the workshop backups. Imported prop materials and source GLBs were preserved. Material previews were inspected and obvious bright seam repetition was removed.
+- Enabled orbit around selection, recentered the editing view on the central deck, and saved Blender preferences. Restored viewport overlays and selection outlines after the preview setup had hidden them.
+- Local Blender work, uncommitted and not deployed.
+
+## 2026-10-23 - [PENDING DEPLOYMENT] Industrial Rig Blender arena workshop
+
+- Created the editable arena in `Environment-Terrains/Industrial-rigs-workshop/industrial-rig-arena.blend` from the 19 local Industrial-Rig GLBs. Kept source files unchanged and recorded source SHA-256 hashes and instance placement in `assembly-manifest.json`.
+- Arranged a 32m square combat deck, perimeter smelters/cranes/towers, access ramps, mech wrecks, cargo, elevated service catwalks, foundations, slag channels, lighting and smoke. Objects remain organized into separate collections; textures and the concept reference are packed into the blend.
+- Retained the initial asset inventory checkpoint in `screenshot-scratch/asset-inventory.blend`. Assembly scripts live in `scripts/`; presentation renders live in `renders/`.
+- Inspected the initial assembly overview. Saved framing, smoke, spillway and compositor refinements before a subsequent render disconnected Blender; those final presentation refinements still need visual verification. Source hashes were rechecked unchanged.
+- Local Blender work only, uncommitted and not deployed. Godot import, collision, navigation and animated environment effects are outside this assembly milestone.
+
+## 2026-10-22 - [PENDING DEPLOYMENT] Reserve camera shake for Lightning Nova
+
+- Removed postwar camera-shake triggers from regular attacks, finishers, kills, damage/knockdown, Shadow Slash, Lightning activation and Musou. Only the final Lightning Nova explosion triggers shake; hitstop and damage logic remain unchanged.
+- Removed unused per-hit shake constants and named the retained intensity SHAKE_NOVA. Local Godot change, uncommitted and not deployed.
+
+## 2026-10-22 - [PENDING DEPLOYMENT] Stable combat camera and middle-mouse controls
+
+- Configured only the postwar combat camera for an initial 18-degree downward view, 5.4m spring arm, 1.1m target height and 58-degree vertical FOV. Standard framing is established at scene startup without manual zoom.
+- Ordinary mouse motion and left/right attack clicks no longer capture or rotate this combat camera. Hold MMB to orbit, Ctrl+MMB drag to dolly, or scroll to zoom; release/focus loss/Escape ends orbit. Other scenes retain their existing camera controls.
+- Combat movement/stance changes no longer override this view's FOV/target height. Existing dash cinematic restores the new standard FOV; permanent three-pin spark preview remains enabled.
+- Runtime input/framing checks in tools/verify_combat_camera.gd passed under NVIDIA OpenGL; inspected the rendered standard combat framing. Lightning cinematic regression also passes with the new camera. Local Godot work, uncommitted and not deployed.
+
+## 2026-10-22 - [PENDING DEPLOYMENT] Keep three pins and sparks on for local VFX inspection
+
+- Enabled the scene-only `lightning_preview` Inspector toggle in `new-postwar-city-combat.tscn`: starts and holds Spirit at three pins, automatically arms Lightning and keeps existing sparks active, including after nova. No repeated melee charging required; Shift can test the cinematic repeatedly.
+- Toggle defaults off in the controller; regular-gameplay regression explicitly disables the scene preview. Spark artwork and appearance are unchanged in this step.
+- Local, uncommitted Godot changes; no deployment.
+
+## 2026-10-22 - [PENDING DEPLOYMENT] Postwar Lightning icon and cinematic dash
+
+- Added a cyan charge/halo shader to the existing Lightning medallion: dim below three Spirit pins, illuminated at three, faster electric pulse while armed; original artwork and HUD layout preserved.
+- Shift now validates dash availability before reserving Lightning, holds a 0.42-second windup with camera zoom/letterbox and existing sparks, plays the existing sword dash at 0.28 world speed, and detonates the existing nova at the destination after dash completion.
+- Retained normal dash behavior and three-Spirit activation cost. Restores movement, animation tree, camera and world speed after the sequence; scene exit also restores world speed.
+- Added a scene-level runtime regression covering the three-pin threshold, activation cost, cooldown rejection without consuming charge, stationary zoom windup, slow-motion travel, destination nova, recovery and exit cleanup. Headless and NVIDIA OpenGL rendered runtime checks passed; inspected ready, charge, mid-dash and nova captures. Logs: tools/lightning_test.log and tools/lightning_render.log.
+- Local Godot change only; no VPS deployment. Godot sources are currently excluded by the repository ignore rules, so these edits remain local and uncommitted.
+
+## 2026-10-12 — [PENDING DEPLOYMENT] Implement approved GPT Studio HUD in Godot postwar scene
+
+- Replaced only the HUD instance resource in `new-postwar-city.tscn` with a new native scene containing 79 independent, transparent PNG components. Preserved source studio, previous shared HUD/combat scenes, city geometry and 1.7m/2.2m character calibration.
+- Kept player gold frames, separate masked HP/Spirit energy, Spirit pips, gradient combat ribbons, separated medallion frames/icons, lower-center three-weapon slots and top-center gunmetal/crimson boss with portrait. Uniform 16:9 fitting and alpha-aware per-component hover.
+- Added animated masked energy, icon pulse/state variants, weapon selection, Spirit-gated/consuming Musou requests and existing-signal adapter. Preview arena remains a preview; no invented combat controllers or telemetry.
+- Verified 79 components, boss width >2x player, empty/full Spirit and Musou, three weapons and live bitmap combo/rank updates. Captured actual Godot scene at 1080p, 720p and 16:10.
+
+## 2026-10-12 — [PENDING DEPLOYMENT] Top-center demon boss HUD concept
+
+- GPT HUD Studio only: top-center boss assembly with a forged gunmetal/crimson frame, 1040px wide versus the player's 485px HP frame. Separate editable face, portrait frame, name, LIFE label, energy and bar frame.
+- Reused Takeda portrait with a presentation-only crop excluding its stray bottom text; original image and original studio remain unchanged. No Godot integration.
+- One-time boss-only saved-layout migration preserves unrelated HUD calibration and subsequent boss edits. Verified three refreshes, visible portrait, 2.144x frame width and no browser script errors; captured preview.
+
+## 2026-10-12 — [PENDING DEPLOYMENT] Contain HP/Spirit energy within original frame openings
+
+- Measured original PNG aperture alpha and fitted percentage-based HP/Spirit track bounds with inner contour masks. Gold artwork, full frame extents and HUD transforms remain unchanged.
+- Contained energy/laser/glow inside the aperture and hid zero-value fill/end-cap artifacts. No Godot scene or PNG editing.
+- Added native browser/raster checks for empty, half and full bars against opaque frame pixels, plus actual inspector fill controls.
+
+## 2026-10-12 — [PENDING DEPLOYMENT] Symmetric Combat medallions with approved ribbon anchors
+
+- Equalized top/bottom medallion center distance around the shared left/right centerline; moved each associated ribbon/name/status/button by the same delta so approved local connections remain unchanged.
+- Added one-time saved-layout normalization and More → Symmetrize medallions. Imported/restored combat layouts are normalized and saved; subsequent manual edits remain unconstrained.
+- Preserved fractional saved coordinates to prevent rounding-induced imbalance after refresh. Added stale-layout, label-anchor and three-refresh symmetry tests plus native JSON standard export.
+
+## 2026-10-12 — [PENDING DEPLOYMENT] Repair legacy saved Combat layout on refresh
+
+- Added a one-time migration for known old GPT badge/label coordinates overriding the corrected defaults. Restores only medallion/ribbon/name/status/badge positions and badge orientation, preserving other HUD calibration.
+- Added More → Restore Combat layout as a scoped recovery action without resetting all objects.
+- Added regression coverage seeded with stale localStorage, preservation of unrelated HUD and subsequent edits, scoped recovery and three consecutive import-refresh cycles.
+
+## 2026-10-12 — [PENDING DEPLOYMENT] Upright gamepad letters and stable combat calibration import
+
+- Fixed default badge rotation capture so X/Y/B/A retain 45-degree diamond frames; inner glyph counter-rotation follows actual frame rotation. Repaired legacy zero-degree badges once without resetting position/scale.
+- Aligned default combat medallion/ribbon/label/button coordinates to the user's 2026-10-12 calibration and removed forced label widths causing overlap. Y sits at left ribbon end; X/B/A at right.
+- Import now persists coordinates before claiming success and refresh restores the imported layout. Original HTML, source JSON and Godot scenes remain unchanged.
+
+## 2026-10-12 — [PENDING DEPLOYMENT] Curated GPT HUD Studio copy
+
+- Simplified studio chrome into compact actions, collapsible Layers and Layout/Content/Effects inspector tabs with a proportional 16:9 canvas and clean preview mode.
+- Curated combat HUD placement: compact three-weapon dock bottom-center, skill diamond bottom-right, unobstructed central play area. Oversized detail panel, duplicate weapon objects and stray-text enemy portrait are hidden, not deleted.
+- Preserved rotation, scaling, XY, mouse multi-select/group drag, visibility/lock, save, import/export and undo/redo; fixed inherited relative frame positioning, active-label selection collision and reversed redo coordinates.
+- Isolated GPT layout storage from original calibration. Original studio and Godot scenes are untouched; headless browser interaction tests and native image loading verified.
+
+## 2026-10-11 — [PENDING DEPLOYMENT] Relocate weapon slot mockup into UI mockup folder
+
+- Moved the HTML, preview test, documentation and three preview PNGs to godot-diaochan/ui/mockup/weapon hud slot01; corrected the relative weapon artwork path.
+- Added .gdignore to keep this browser-only mockup out of Godot imports. No scene integration; temporary browser/package caches stay outside the Godot project.
+
+## 2026-10-11 — [PENDING DEPLOYMENT] Standalone angular weapon HUD HTML mockup
+
+- Added a local-only HTML/CSS/SVG frame-and-glow study with angular cyan rails and separate Blue Sword, Hammer and Lava Blade slots. Click/1–2–3 selection, individual hover/focus and responsive layout included.
+- Read existing weapon artwork without editing Godot scenes/assets; contour clips exclude neighboring atlas weapons. No deployment or integration.
+- Verified selection, keyboard shortcuts, JS error-free rendering and mobile overflow; captured desktop, hover and mobile previews with headless Edge.
+
 This journal tracks all major development milestones, technical optimizations, bug fixes, security enhancements, and gameplay feature refactorings implemented for **Focus-RPG**.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Close HP/Spirit spacing and soften profile caption edges
+
+- Moved the Spirit assembly upward 9 logical pixels toward HP; its label/grades travel together and empty item slots follow at their existing gap.
+- Replaced profile-only caption backdrops with black gradients fading on all four edges, removing hard rectangular starts behind DIAOCHAN and other profile labels. Fonts, gold artwork, component ownership and city environment remain unchanged.
+- Added a tight positive HP/Spirit clearance assertion.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Contour-based profile component separation
+
+- Replaced the straight portrait crop and incomplete Spirit corner mask with complementary source-coordinate contour masks for portrait, HP and Spirit.
+- Enlarged only the portrait's transparent sampling region to include its right rim, retaining source pixel scale and layout. Gold RGB, text and composition transforms are unchanged.
+- Kept hover hit-testing consistent with the contour and added a bright-background isolated render with source-pixel ownership checks for the avatar edge and Spirit ghost.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Tighten Combat Abilities diamond cluster
+
+- Moved each of the four medallions 18 logical pixels inward; their corresponding captions/ribbons follow without resizing artwork. Weapon layout, panel anchors, hover and Spirit rules are unchanged.
+- Added compact-position and label/frame non-overlap checks alongside existing independent hover tests.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Remove accidental portrait fragment from Spirit frame
+
+- Identified the apparent Spirit tail as a portrait-rim fragment inside the overlapping atlas crop. Masked only that fragment without changing gold RGB, bar shape, component transforms or labels.
+- Updated alpha-aware hover to ignore the same masked pixels. No original PNG overwrite or unrelated HUD changes.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Fully split HUD visuals and independent hover
+
+- Extracted 84 visual/group components into packed scenes under ui/components, including every profile label/ribbon/slot, Combat Abilities icon/frame/glow/name/status and weapon artwork/label, and combo digits/HITS/rank/crown.
+- Preserved all composition node paths and runtime APIs, original transforms, gold artwork and unfilled profile openings.
+- Added per-component hover metadata and alpha-aware topmost-part highlighting without intercepting button input or enabling locked skills. Hollow frame centers pass hover to their icons.
+- Verified 75 independently hoverable visual controls, title/status and PNG scene ownership, HP/Spirit alignment, empty openings, icon-through-hollow-frame selection, independent label movement, skill lock/unlock and dynamic combo/rank behavior in native Godot at 720p.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Independent profile components and HP/P alignment
+
+- Extracted portrait, HP bar and Spirit bar into three reusable packed scenes with independent transforms; each bar carries its own frame, caption and label, and Spirit also carries its hollow grades.
+- Aligned the left edge of HP to the P in SPIRIT, retaining gold artwork, lettering size and empty bar/item openings. Added glyph-advance alignment and independent-movement checks.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Restore original gold profile artwork and HP clearance
+
+- Removed profile frame recoloring; portrait, HP and Spirit now use unmodified atlas regions from the original gold/silver PNG.
+- Shifted HP text right beyond the avatar rim and separated the Spirit frame vertically to retain full-sized lettering without frame collisions. Spirit label/grades and empty item slots follow the lower frame.
+- Added assertions for original untinted artwork and horizontal/vertical HP clearance; other HUD clusters and gameplay remain untouched.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Brighter profile styling and fullscreen HUD balance
+
+- Restored warm engraved frame highlights, strengthened the cyan Spirit accent, and corrected text shading to retain black outlines rather than tinting their edges.
+- Added soft black-to-transparent ribbons behind profile labels, bold high-contrast names/headings and larger HP/Spirit lettering. All portrait, large bar and item-slot openings remain unfilled.
+- Fitted uniform HUD composition to full-screen proportions: profile approximately 35.5% wide, combo 20%, Combat Abilities 31%, with aspect-preserving size limits and existing corner anchors. No character/camera or gameplay edits.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Reference profile labels and empty item slots
+
+- Added editor-visible HP/Spirit gradient labels directly beneath their separate bar frames, five hollow slanted cyan Spirit grades beside the Spirit label, and two empty item slots immediately below it.
+- Kept portrait and both large bar openings empty; removed visible numerical Spirit readout and reset city preview Spirit to zero. Existing Spirit signal/API remains available without a visible placeholder fill.
+- Applied steel HP/cyan Spirit accents to the existing frame artwork; preserved combat actors and all other HUD clusters.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Combo hit bitmap glyphs and italic style ranks
+
+- Added two reference-driven true-alpha 1536 × 1024 atlases: fire-metal digits 0–9 with separate HITS word; gold/blue C, A, B, S with a separate crown. Imported losslessly with mipmaps.
+- Added reusable editor-visible `HudGlyphSet` resources and `BitmapGlyphLine` rendering, including consistent rightward rank shear and width-fitting for longer hit counts. C/B/A/S/SS/SSS are supported independently from gameplay grading rules.
+- Instanced `combo_style_hud.tscn` in the composed player HUD above Combat Abilities. The standalone city art preview displays 198 HITS / SSS; setters and safe source rebinding accept existing `combo_changed(hits, result)` and optional `style_rank_changed(rank)` signals.
+- Verified full digit availability, longer counters, reset/hide behavior, all six ranks, crown visibility and disconnected old combo sources in Godot; saved actual scene captures. Local asset/UI work only, no combat-scene migration or deployment.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Open skill labels and reference HUD proportions
+
+- Revised Combat Abilities against the user's full-screen mockup: reduced the cluster from 840 × 642 to 660 × 470, kept independent high-resolution metal frames/enamel/glows, and placed every skill title/status completely outside its frame bounds.
+- Replaced opaque caption rectangles with soft directional fades and single thin separators; removed the enclosing title background and upper caption borders, and subdued weapon-plate fills/outlines. Names remain 24 logical pixels / 16 screen pixels at 720p.
+- Added render verification for skill-label/frame non-overlap alongside existing hollow-frame, independent-glow and Spirit readiness checks. Local Godot HUD change only; no deployment or combat migration.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Combat Abilities HUD fidelity and fullscreen legibility
+
+- Replaced undersized noisy glyphs and flat procedural rims with a reference-derived, true-alpha metallic medallion atlas. Four frame centers are hollow; enamel faces, frame artwork and animated glow are independent Godot nodes/materials.
+- Authored the composition directly in `ui/combat_arts_panel.tscn` for editor visibility, with a larger 840 × 642 layout, 28-pixel condensed ability names, 25-pixel statuses, contrast ribbons and unoccluded Phoenix text. Followed the user's red arrows: profile upper-left, abilities lower-right.
+- Enabled lossless texture imports, generated mipmaps and explicit linear mipmap filtering. Replaced tiny checkerboard weapon thumbnails with high-resolution sword / hammer / lava blade artwork; native atlas clipping excludes neighboring-row pixels.
+- Preserved per-character independent glow color/shape/style/pulse overrides, added separate icon/frame artwork overrides, and retained Spirit-gated Musou readiness. The city preview uses 5/5 and illustrative ability states; no combat migration or deployment performed.
+- Validated all four frame holes, distinct glow materials, Spirit 4/5 lock versus 5/5 readiness and corner anchors in Godot GL Compatibility; saved actual scene renders for 720p/1080p review. Actor scale reports remain Diaochan 1.70 m / Mecha 2.20 m.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Player profile physical HUD frame
+
+- Generated a true-alpha ornate gunmetal/bronze PNG frame from the user's references: circular portrait opening and two empty bar tracks, no avatar, text or health/spirit fills.
+- Added reusable `ui/player_profile_frame.tscn`, anchored top-right with aspect-preserving scaling and input pass-through. Instanced only in `new-postwar-city.tscn`; combat migration, original combat scene and actor scales untouched.
+- Saved generation mode/design/prompt beside the PNG and added an alpha/input validation and optional city capture script. Local asset work only; no deploy.
+- Verified in Godot GL Compatibility at 1280×720: all three openings have alpha zero, frame anchors top-right and ignores mouse input. Saved `tools/new_postwar_city_hud_frame.png`; actor heights remain 1.70 m / 2.20 m.
+- Revised per the user's markup: portrait ring is detached from the HP/rage tracks; the two independently bordered tracks have a visible gap, and the portrait's diamond mount is hollow. Retained the same Godot top-right placement and asset bounds.
+- Added the Combat Arts panel beneath the right profile frame as a reusable Godot scene. Created four separately sourced alpha ability emblems, local radial gradient glow shader, button/status states, weapon strip, and a five-step cyan Spirit meter in the profile frame. `PlayerCombatHUD.bind_spirit_source()` accepts the existing combat `rage_changed(current, maximum)` signal; Musou Art stays dim/locked below full Spirit and pulses/glows when full. The standalone art-preview scene shows 5/5 to demonstrate readiness; gameplay scene remains unmodified.
+- Ran the standalone city scene at 1280×720 GL Compatibility on the GTX 1050 and visually checked the composed HUD. It loaded without script/runtime errors; the Spirit meter displays 5/5 and Musou enters its ready pulse in the preview.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Blender postwar city revision (local asset work)
+
+- Created `Environment-Terrains/post-war-city-realistic.blend` from a copy of the existing original volumetric city; original scenes preserved, including a timestamped backup of the live unsaved Blender scene.
+- Reused original city atlas surface extracts, source wreck meshes/UVs, and cloud photography; added metric surface UVs and authored luminance-derived normal/roughness plus microbump. These authored maps are not original measured PBR maps.
+- Replaced tiled road slabs with a continuous asphalt volume; authored deep door openings (3.5 m), thick jambs, thresholds and door leaves; chipped masonry and refined linked rubble meshes.
+- Included separate Blender-only Diaochan (1.75 m) and Mecha (2.8 m) scale references. No gameplay scripts, combat logic, character scale, or Godot integration changed.
+- Reviewed street/overview renders and corrected atlas crops, sky orientation, duplicate character variants and visible rig markers. Working art-review revision, not a final AAA or engine-ready asset: source wreck panels are not watertight; collision, LOD and export validation remain out of scope. No deploy or commit performed.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Blender viewport recovery after optimization crashes
+
+- Saved `Environment-Terrains/post-war-city-optimization-source-20261008-081943.blend` before attempted static mesh consolidation. Attempts did not produce a completed optimized mesh file.
+- Windows event 2004 at 08:21 WIB confirmed virtual-memory exhaustion: Blender processes consumed approximately 13.4 GB and 5.9 GB, alongside ChatGPT at 1.2 GB on a 16 GB RAM system. A subsequent live consolidation also lost Blender connectivity and was reported as another crash; its precise cause remains unconfirmed.
+- Recovered into `Environment-Terrains/post-war-city-viewport-light.blend`, using Solid studio viewport with shadows/cavity disabled and 947 environment bevels disabled for viewport evaluation only. Render bevel settings, scene placement, source geometry, materials and character references remain intact. Preview samples limited to 8 and viewport subdivision simplified.
+- Current scene still has 2,165 objects. Mesh consolidation is not completed and improved interactive FPS has not been measured. No second Blender worker or render launched after recovery. Original realistic file and source snapshot retained.
+
+## 2026-10-08 — [PENDING DEPLOYMENT] Standalone optimized Godot postwar city
+
+- Created `godot-diaochan/new-postwar-city.tscn` as requested, separate from the combat scene and project main scene. Reference actors use the user's revised heights: Diaochan 1.7 m and Mecha 2.2 m; environment/door geometry keeps the approved Blender scale.
+- Added a bounded-memory static exporter that reads evaluated arrays directly instead of invoking mesh join/undo operators. The export succeeded with approximately 773 MB private memory and a 2300 MB guard. Exported 39 static chunks and 8 rubble prototypes; 620 placements are grouped into spatial MultiMesh batches in Godot.
+- Added portable albedo/normal textures (maximum 2K), source sky, simple street/boundary/large-prop collision, camera orbit/zoom and street/overview presets. Blender procedural wear is approximated with tiling images and vertex colors. Environment data contains 113,512 resident triangles and 223,672 triangles including rubble placements.
+- Imported and ran the new scene on Godot 4.7.2 GL Compatibility / GTX 1050 at 1120×720. Actor bounds verified 1.70 m / 2.20 m and floor ray hit y=0.055 m. Standalone preview median 16.668 ms, p95 16.763 ms, 338 draw calls and about 305 MB video memory; no runtime/script errors in the new scene. Combat/VFX performance is not included in this measurement.
+- Saved street/overview screenshots and runtime report under `godot-diaochan/tools/`. No deployment or commit performed.
 
 ---
 
@@ -15,6 +508,29 @@ Starting July 7, 2026, the following rules are enforced for all development and 
 ---
 
 ## 📅 Session Chronological Logs
+
+### ⚔️ Milestone 204: Diaochan M2M Hit Reaction, Sprint-Sword Default & Rage Fire Slash [PENDING DEPLOYMENT] (2026-10-06)
+- **Mesh2Motion hit reaction (`godot-diaochan/scripts/m2m_motion_retarget.gd`, `diaochan_vs_mecha.gd`)**: Runtime retargeting onto Diaochan's `Mixamo_Rig/GeneralSkeleton` now uses `Hit_Knockback_RM`, preserving the same complete root/pelvis pose bake as `diaochan_main`'s motion browser. Horizontal root travel is extracted into collision-aware CharacterBody movement, rather than erased or applied twice.
+- **Combat movement preset (`godot-diaochan/GameModules/Player/Player.gd`)**: The Diaochan-vs-Mecha scene now forces `weapon_1` sword and maps ordinary WASD movement to sword sprint by default while preserving the shared Player controller's other-scene behavior.
+- **Rage burst (`godot-diaochan/diaochan_vs_mecha.gd`, `diaochan_vs_mecha.tscn`)**: Added a five-bar rage gauge that briefly holds at 5/5, then automatically plays the independently animated Fire Slash preset [7] composition from the VFX test room, synchronized to its calibrated sword animation and guarded combat action state during the payoff.
+- **Directional impact palette (`godot-diaochan/enemies/mecha_enemy.gd`)**: Diaochan → Mecha impacts use amber/orange; Mecha → Diaochan impacts use cyan/blue; rage fire slash uses hot red-orange for a third readable tier.
+- **GDScript parse hotfix (`godot-diaochan/diaochan_vs_mecha.gd`)**: Closed the delayed rage-burst callback correctly and normalized its indentation so the scene script loads past the five-bar auto-trigger implementation.
+- **Initial grounded hit-motion hotfix, superseded for fifth-hit RM**: Removing Hips translation and ground-locking Diaochan stopped the earlier airborne error but also removed the authored fall/contact. The correction below restores pelvis translation and moves only horizontal RM through physics. Mecha floor snap and the short first-four-hit flinches remain.
+- **Dash and five-hit combat timing (2026-10-06) [PENDING DEPLOYMENT]**: Added Shift + WASD grounded dash (0.18 s, 0.70 s cooldown, 0.14 s protection/input buffer) and HUD controls. Accepted enemy hits 1–4 produce 0.20 s stationary flinches; every fifth accepted hit uses a mecha High Kick, the complete 0.625 s RM fall/ground contact, 0.18 s ground hold and 1.50 s authored get-up, then resumes control. The fifth-hit counter resets on accepted contact. Hit protection outlasts recovery, enemy attacks use one token with a recovery gap, and stage opening has a 1.50 s attack grace period. Interrupted sword attacks cancel their timers/combo/VFX, held movement resumes after stun, and the Diaochan-specific controller now honors the default sword sprint setting.
+- **Initial runtime verification**: Found Godot 4.7.2 under `D:/Game-Engine/Godot_v4.7.2`. The initial headless combat checks passed before the RM correction. The updated regression now checks the RM root curve, retained pelvis translation and full recovery instead of position-free tracks; five-hit counting, punch/kick selection, protected/missed hits, attack-token opening/recovery, dash movement/protection/cooldown, attack cancellation and buffered Shift recovery still pass (`COMBAT_TIMING: PASS`, exit 0). Headless shutdown reports two ObjectDB instances and one resource still in use; headless fire tests also report dummy-renderer null-material errors despite passing behavior checks.
+- **Rage fire composition correction (2026-10-06) [PENDING DEPLOYMENT]**: Replaced the extra generic HeavySlash plus target-travelling fire/duplicate clash with one independently animated FireSlashVFX set matching test-room [7]'s calibrated static composition (crescent, spark, flare, star). Loads `fireslash.json`, plays its `sword_slice_5`, grows the arc to peak and applies local-range damage at its 0.34 s strike time, slows to 0.30x around impact, restores the previous time scale after impact and on scene exit, then finishes the animation with a hold. The four peak local transforms are checked against the test-room preview API.
+- **Rage rendered verification**: `tools/verify_rage_fire.gd` completed with `RAGE_FIRE: PASS (0 failures)`, exit 0, on Godot's OpenGL compatibility renderer using NVIDIA GTX 1050. Captured and inspected `tools/rage_fire_peak.png` in the real city combat scene; verified the single fire crescent, star, spark and flare composition. Checks include full-rage gating, calibrated animation/strike, 0.30x slow-motion and restoration, one-shot damage, peak transform equality, effect cleanup and time-scale restoration on scene exit. Combat dash/five-hit regression also passed after the rage correction.
+- **RM + hit-ground correction (2026-10-06) [PENDING DEPLOYMENT]**: Uses `diaochan_main`'s existing retargeting math as the baseline, with no changes to that working scene/browser. Fifth kicks play `Hit_Knockback_RM`, retain authored pelvis fall/bounce/ground pose, consume source horizontal root deltas via `move_and_slide`, emit one cyan floor-impact event only on floor contact, then play Mesh2Motion `LayToIdle` before restoring input/AnimationTree. Removed synthetic shove and added KNOCKBACK/HIT_GROUND/GET_UP action phases; knockdown/get-up cannot be interrupted by enemy hits, dash or rage. Lethal fifth kicks finish the fall and stay down rather than freezing manual animation playback.
+- **RM rendered verification**: `tools/verify_knockdown_rm.gd` compares recombined root/pelvis samples and mapped rotations to the actual `diaochan_main` browser importer, checks right/left travel, floor-level pelvis, one impact per fall, blocked wall travel, get-up/input restoration and lethal-kick landing. Godot OpenGL compatibility GPU run returned `KNOCKDOWN_RM: PASS (0 failures)`, exit 0. Captured/inspected `tools/knockdown_recoil.png`, `knockdown_ground.png`, `knockdown_get_up.png`, `knockdown_recovered.png`; observed airborne recoil followed by a body lying on the city floor and standing recovery. Dash/combat and rage behavior regressions also returned PASS after the RM change.
+- **Deployment state**: Local changes only; no `deploy.ps1` or VPS sync run.
+
+### ⚔️ Milestone 205: Explicit Game-Over Recovery & Test-Room-Sized Rage Presentation [PENDING DEPLOYMENT] (2026-10-06)
+- **Reported freeze diagnosis**: The user's screenshot shows `GAME OVER` and an empty HP bar. The combat script intentionally disabled player/enemy physics on death, but ordinary lethal hits 1–4 left Diaochan in an upright flinch and enemies in attack poses. Only lethal fifth kicks had been covered by the previous regression; this was not evidence of an engine hang.
+- **Death/retry correction (`godot-diaochan/diaochan_vs_mecha.gd`)**: Every lethal hit now completes the RM fall and ground pose. Surviving mechas release their attack token and play idle rather than remain visually locked mid-attack. Added explicit HP numbers, a visible defeated/retry panel and terminal-state controls; button and actual Enter-key retries reload the stage with HP 100 and active player input. Engine/UI remain unpaused, and time-scale/camera ownership is restored on terminal/exit paths.
+- **Animated fire-size correction (`godot-diaochan/vfx/slash_pack/fire_slash_vfx.gd`)**: The earlier combat helper matched only the static test-room pose, omitting its animated scale expansion. Combat now calls the original `set_timeline_progress` curve for size, star bloom, light and dissolve, with calibration's 0.20 expansion. Optional facing preserves test-room default behavior while aligning the combat effect to left/right; zero travel keeps the set independent beside Diaochan. Avoids the scrubber's static-pose frame-zero flash during live playback.
+- **Rage framing (`godot-diaochan/diaochan_vs_mecha.gd`)**: The normal wide combat camera made the fire set read much smaller on screen. Rage now smoothly uses the test-room's 55-degree lens and a 4.6 m hero framing, then restores normal gameplay distance. Arcade-mode controls are temporarily hidden during the finisher so they do not cover the crescent/star; the combat HP/rage HUD remains visible. No arbitrary replacement mesh or inflated per-object scale was used.
+- **Verification**: `tools/verify_game_over_retry.gd` exercised lethal hits 1–4, completed death pose, idle enemies, visible end UI, unpaused/time-scale checks, button reload and real Enter-key reload (`GAME_OVER_RETRY: PASS`, GPU exit 0). `tools/verify_fire_room_scale.gd` loads the actual `vfx_test_room.tscn` and compares all four mesh sizes at five timeline samples against combat (`FIRE_ROOM_SCALE: PASS`). Updated rage regression checks animated peak transforms/expansion, 55-degree lens, closer framing, camera restoration and previous slow-motion/damage/cleanup checks (`RAGE_FIRE: PASS`, GPU exit 0). Captured and visually inspected `tools/rage_fire_peak.png` and `tools/game_over_retry.png`. Native GPU verification is used because the optional game-dev capture CLI is unavailable. Headless runs retain the previously observed dummy-renderer material and shutdown-resource warnings; they are not claimed warning-free.
+- **Deployment state**: Local changes only; no deploy, commit or VPS sync requested/performed.
 
 ### 📱 Milestone 203: Bionex Background Cache-Buster & APK Live Sync [DEPLOYED] (2026-07-21)
 - **Bionex Background Cache-Buster (`src/screens/BionexPanel.jsx`)**: Appended `?v=10` cache-busting query parameter to `bionex_panel_bg.png` URL to force Android APK Web View and browser sessions to instantly fetch the new Sci-Fi Command Center background artwork.
@@ -2566,3 +3082,249 @@ esolveArmorSetImage\) and \PilotSprites.jsx\ to intelligently detect \playerGend
 - **Backend API**: Added POST /api/audit/save_gear_coords in server.js with SSE broadcast to push live updates.
 - **Game Client Live Updates**: Modified App.jsx, gameStore.js, and saveSync.js to fetch new coords instantly upon receiving coord_update SSE event, decoupling the game from Vite build requirements for calibration data.
 - **Dressing Room Trigger**: Updated all rctron-*.html files so that clicking 'Save to Kitab Sakti' posts data directly to the server, instantly syncing it across all active Game clients without a PM2 restart.
+
+---
+
+### 🎭 Milestone 214: Diaochan ARKit 52 Face Rigging — Eyebrow Mirror, Cheek & Nose Suites, and CheekPuff Calibration [COMPLETED]
+- **Architecture & Sacred Constraints**:
+  - **Bone-Driven ARKit Pipeline**: "Diaochanrigged blendshape shapekeys wajib kanggo bones" — zero raw vertex shapekeys on Diaochan; all 52 ARKit facial expressions are driven by mathematical scripted drivers reading from MetaHuman (`head_lod0_ORIGINAL.data.shape_keys["Key"]`) and deforming Diaochan via Face Armature `DEF-*` pose bones.
+  - **Asset Integrity Protected**: Diaochan base head mesh and textures kept 100% intact.
+- **Part 1: Eyebrow Suite & Right Eyebrow 3D Mirroring**:
+  - **3D Mesh Mirroring**: `DiaochanRigged_EyeBraw` originally only had the left eyebrow (24 vertices, 28 faces). Mirrored across nasal symmetry plane $X = 0.250000$, resulting in 48 vertices and 56 faces with reversed polygon winding for outward face normals and preserved UV texture flow.
+  - **Vertex Groups Retargeting**: Retargeted mirrored vertices to `.R` bone vertex groups (`DEF-brow.B.R`, `DEF-brow.B.R.001`, `DEF-brow.B.R.002`, `DEF-brow.B.R.003`, `DEF-brow.B.R.004`).
+  - **Eyebrow Drivers (20 Drivers)**: Mapped `browInnerUp`, `browOuterUpLeft/Right`, `browDownLeft/Right` across 12 `DEF-brow` bones with natural arc curvature.
+- **Part 2: Cheek, Rear Jaw, Chin & Lip Seal Calibration (`cheekPuff` Suite)**:
+  - **Root Cause of Uneven Puff & Jaw Shelf**:
+    - Previously, `DEF-jaw.L.001/R.001` (429 vertices each along mandibular angle / rear jawline) and `DEF-chin.*` were 100% static, leaving the jawline behind the cheek anchored stiff like a wall while the front cheek bulged, creating a noticeable cliff/dent.
+    - Furthermore, `DEF-lip.T.L.001` (238 vertices extending into anterior cheek) only moved 4.7mm, creating a 7mm deep valley/crease between mouth corner and cheek.
+  - **Unified Rubber Balloon Solution (89 Drivers Total)**:
+    - **Buccal Center**: `DEF-cheek.B.L/R` ($X=\pm 0.042, Y=-0.022$).
+    - **Masseter & Rear Cheek**: `DEF-cheek.B.L/R.001` ($X=\pm 0.055$).
+    - **Mid/Upper Spherical Fill**: `DEF-cheek.T.L/R.001` ($Z=-0.065, X=\mp 0.015, Y=-0.015$).
+    - **Rear Jawline (Jaw Belakang Cheek)**: `DEF-jaw.L/R.001` ($X=\pm 0.035, Z=-0.030$), inflating the mandibular angle by $+6.4\text{mm}$ lateral and $-5.1\text{mm}$ forward to eliminate the rear shelf.
+    - **Upper Mandible Near Ear**: `DEF-jaw.L/R` ($X=\pm 0.015, Z=-0.008$) for smooth transition to ears.
+    - **Chin Forward & Lateral**: `DEF-chin.L/R` ($X=\pm 0.015, Z=+0.012$) and `DEF-chin` ($Z=+0.015$) preserving delicate anime chin taper while matching MetaHuman's oral cavity forward expansion.
+    - **Anterior Cheek & Lips Smooth Blend**: `DEF-lip.T.L/R.001` ($X=\pm 0.035, Y=-0.020$) and `DEF-lip.B.L/R.001` ($X=\pm 0.030, Y=-0.016$), completely eliminating the 7mm trench.
+    - **Mid Lips Pucker & Seal**: `DEF-lip.T.L/R` and `DEF-lip.B.L/R` ($X=\pm 0.018$) with vertical closure assist.
+  - **Results**: Complete continuous rubber balloon curvature from rear jawline through cheeks to chin, matching MetaHuman's 1:1 inflation shape. Zero residual deviation ($0.0001\text{mm}$) at Rest Pose.
+- **Part 3: MetaHuman `cheekSquint` vs `eyeSquint` Dissection**:
+  - Verified on MetaHuman that `cheekSquintLeft/Right` moves 9,557 vertices by $+5.31\text{mm}$ Z exclusively on the upper cheek cushion (infraorbital fat pad). It **does not narrow the eye aperture** (eyelid gap moves $< 0.2\text{mm}$).
+  - The actual eyelid narrowing in ARKit belongs to **`eyeSquintLeft/Right`** (+3.92mm lower eyelid elevation), explaining why `cheekSquint` on MetaHuman looked like it was not squinting.
+- **Artifacts**:
+  - `blender-workshop/mirror_diaochan_eyebrow.py`
+  - `blender-workshop/wire_diaochan_eyebrow_drivers.py`
+  - `blender-workshop/wire_diaochan_cheek_nose_drivers.py` (updated with full balloon suite; 89 total drivers on rig).
+
+---
+
+### 🎭 Milestone 215: Boneless Anatomy Pure Blendshape (`cheekPuff`) & Orthographic Camera Alignment [COMPLETED]
+- **Architectural Shift (Option A Approval)**:
+  - User rule clarification: Soft-tissue anatomy without underlying skeletal bone joints (such as the elastic cheek tissue, buccal fat pads, and oral pressure vestibule) is decoupled from multi-bone Linear Blend Skinning (LBS) and handled via **Pure Vertex Shape Keys (Blendshapes)** directly on `DiaochanRigged_Head`.
+  - Skeletal/rigid bone structures (mandible jaw opening, brow ridge, eyeball pivots) remain on bone drivers.
+- **Bone Driver Neutralization (Zero Bone Interference)**:
+  - Purged all 32 conflicting `puff` bone drivers from `DiaochanRigged_Rig` (`DEF-cheek.*`, `DEF-jaw.*`, `DEF-chin.*`, `DEF-lip.*`).
+  - Total drivers on `DiaochanRigged_Rig` cleanly reduced from 89 back to 57 non-conflicting skeletal drivers (handling `mouthClose`, `squint`, `smile`, `shrug`, `funnel`, `sneer`).
+- **Unified Rubber Balloon Shape Key (`DiaochanRigged_Head.data.shape_keys["cheekPuff"]`)**:
+  - **3D Air Pressure Field**: Models the true physical expansion of trapped air inside the oral vestibule across 2,080 active vertices with peak world displacement of **$17.06\text{mm}$**:
+    - **Buccal Cheeks**: Lateral outward expansion ($16.0 - 17.0\text{mm}$) + forward dome protrusion.
+    - **Rear Jawline (Mandibular Angle)**: Outward ballooning ($10.8\text{mm}$) completely eliminating the previous sharp step/ledge.
+    - **Chin Body & Submental Flange**: Smooth forward ($6.5\text{mm}$) and lateral expansion smoothly blending with the jawline.
+    - **Lips & Mouth Seal**: Forward protrusion ($6.5\text{mm}$) preventing the lips from stretching flat or creasing at the commissures.
+  - **10-Pass Topological Laplacian Relaxation**: Applied over vertex adjacency graph to eliminate faceting, surface pinching, and normal wrinkles, guaranteeing $C^2$ continuous, silky-smooth "balon karet" curvature.
+  - **Strict $X=0$ Bilateral Symmetry**: Symmetrized across all left/right vertex pairs ($3,065$ pairs) for identical bilateral expansion.
+  - **Direct Driver Wiring**: Wired 1:1 float driver (`val`) from `head_lod0_ORIGINAL.data.shape_keys["cheekPuff"]` directly into `DiaochanRigged_Head.data.shape_keys["cheekPuff"]`.
+- **Viewport Camera Alignment (Pure Front Orthographic View)**:
+  - Resolved the 3/4 perspective convergence issue caused by close camera proximity on side-by-side models.
+  - Switched camera to **Orthographic Mode** (`ortho_scale = 0.45`, Location: `(0.0283, -1.0, 1.525)`, Rotation: `(90°, 0°, 0°)`), guaranteeing 100% parallel dead-on front view for both MetaHuman and Diaochan simultaneously without any perspective distortion or parallax angle.
+- **Artifacts**:
+  - `blender-workshop/create_diaochan_pure_cheek_blendshape.py` (updated standalone generator).
+  - `blender-workshop/wire_diaochan_cheek_nose_drivers.py` (decoupled from puff).
+
+---
+
+### 🎭 Milestone 216: MetaHuman 3D Eyeballs & Diaochan Complete ARKit Eye Suite (`eyeLook*`, `eyeWide`, `eyeSquint`) [COMPLETED]
+- **MetaHuman 3D Eyeball Assembly & Realistic Shader**:
+  - Unhid `eyeLeft_ORIGINAL` and `eyeRight_ORIGINAL`, restored identity parent inverse to `head_lod0_ORIGINAL` ensuring 1:1 world alignment into the eye sockets.
+  - Created procedural multi-layer cornea/iris/sclera shader (`MetaHuman_Eye_Shader`) with deep black pupil, amber-brown iris, dark limbal ring, and crisp white sclera.
+  - Verified MetaHuman native eyeball rotation: `eyeLook*` sliders rotate the eyeballs dynamically.
+- **Diaochan Eyeball Gaze Suite (`eyeLookUp`, `eyeLookDown`, `eyeLookIn`, `eyeLookOut`)**:
+  - **Eyeball Pivot Bones (`MCH-eye.L` & `MCH-eye.R`)**: Switched rotation mode to Euler XYZ and wired 8 scripted drivers tracking MetaHuman:
+    - **Pitch (X)**: `0.35 * lookUp - 0.35 * lookDown` ($+20^\circ$ Up / $-20^\circ$ Down).
+    - **Yaw (Z)**: `0.35 * lookOut - 0.35 * lookIn` ($+20^\circ$ Lateral Out / $-20^\circ$ Medial In).
+- **Diaochan Eyelid Suite Expansion & Lid-Gaze Tracking**:
+  - **Upper Eyelids (`DEF-lid.T.L` / `DEF-lid.T.R`)**: Added `eyeWide` and `lid-gaze tracking` into driver expressions (`0.1263 * blink - 0.055 * wide + 0.045 * lookDown - 0.025 * lookUp`), lifting both upper eyelid skin (`DiaochanRigged_Head`) and 3D eyelashes (`DiaochanRigged_EyeLashesTop`) in unison along the eyeball spherical curvature without clipping or tearing.
+  - **Lower Eyelids (`DEF-lid.B.L` / `DEF-lid.B.R`)**: Wired `eyeSquint` drivers (`0.022 * squintL` / `-0.022 * squintR`), raising the lower eyelids for focused anime squint.
+  - Harmonious integration: All 14 ARKit eye controls operate concurrently with zero deviation at rest pose ($0.000\text{mm}$).
+- **Artifacts**:
+  - `blender-workshop/wire_diaochan_eyelid_drivers.py` (standalone full eye suite driver manager).
+  - `blender-workshop/backups/diaochan-riggedblend-0652Arkit.blend` (Milestone 217 golden snapshot).
+
+---
+
+### 💾 Milestone 217: Golden ARKit 52 Milestone Snapshot (`0652Arkit`) [COMPLETED]
+- **Verification of 90% ARKit Sync Completion**:
+  - Pure soft-tissue blendshapes (`cheekPuff`) fully decoupled from skeletal drivers and behaving with smooth rubber balloon elasticity ($C^2$ continuity, 10-pass Laplacian relaxation).
+  - Eyeball Gaze Suite (`MCH-eye.L` & `MCH-eye.R`) calibrated with bilateral symmetry:
+    - **`lookOut`**: Increased to `0.68 rad` ($\sim 39^\circ$) so the iris tucks right into the outer almond canthus corner.
+    - **`lookIn`**: Calibrated to `0.45 rad` ($\sim 26^\circ$) for cross-eyed medial gaze.
+    - **Pitch (`lookUp` / `lookDown`)**: Symmetrical $\pm 0.35\text{ rad}$ ($\sim 20^\circ$).
+  - Full Eyelid Suite (`eyeBlink`, `eyeWide`, `eyeSquint`, lid-gaze tracking) operating harmoniously on both `DiaochanRigged_Head` and `DiaochanRigged_EyeLashesTop`.
+- **Golden Backup Created**:
+  - Source: `c:\projects\focus-rpg\blender-workshop\diaochan-rigged-blendshape.blend` (51,255,329 bytes, saved at 09:27:32).
+  - Destination: `c:\projects\focus-rpg\blender-workshop\backups\diaochan-riggedblend-0652Arkit.blend`
+  - SHA256 Verification: `d89686d92dcf1c4be1d378c7a76f36e4fd12ec1d8bcced06227c8c352a0ad6d4` (100% Bit-for-bit identical).
+
+---
+
+### 👄 Milestone 218: Diaochan Neutral Rest Pose Basis Mingkem Calibration [COMPLETED]
+- **Root Cause of Visible Teeth at Rest**:
+  - Original 3D sculpt had an aesthetic parted-lip gap of $\approx 3.6\text{mm}$ in `Basis`, allowing the upper teeth (`DiaochanRigged_Jaw_Top`) to show through even at neutral `0.0`.
+- **Mingkem Baking directly into `Basis`**:
+  - Evaluated the natural, soft lip closure deformation ($0.65\times$ closure) onto `DiaochanRigged_Head`.
+  - Applied vertex displacement $\delta_i$ directly to `Basis` and propagated the exact offset to all relative shape keys (`mouthSmileLeft`, `mouthSmileRight`, `cheekPuff`, `eyeBlinkLeft`, `eyeBlinkRight`) so their relative delta shapes remain 100% preserved.
+- **Verification**:
+  - **At Rest Pose (`0.000` on all sliders)**: Lips are softly, elegantly closed together; teeth are 100% hidden.
+  - **Mouth Opening (`jawOpen = 1.0`)**: Opens cleanly and widely to expose teeth and oral cavity without distortion.
+  - **Smile (`mouthSmile = 1.0`)**: Corners lift naturally into an appealing, cheerful anime smile.
+- **Artifacts**:
+  - `blender-workshop/apply_diaochan_mingkem_basis.py` (standalone generator script).
+  - `blender-workshop/backups/diaochan-riggedblend-0652Arkit.blend` (Updated & Protected with +R, SHA-256: `CA879B0DF7CFE395E0229577F0E8F521F2D9307A9C46FD3A5D6501E84409D4AA`).
+- **Disk Cleanup**:
+  - Purged obsolete legacy backups `diaochan-rigged-blendshape-backup03.blend` (51 MB) and `diaochan-riggedblend-mouth04.blend` (78 MB), freeing ~130 MB of disk space.
+
+---
+
+### 👅 Milestone 219: Full 52nd ARKit `tongueOut` (Melet Ilat) Implementation [COMPLETED]
+- **Apple ARKit 52 Completion on MetaHuman Master**:
+  - Added the 52nd official ARKit standard shape key: `tongueOut` (0.0 to 1.0) to `head_lod0_ORIGINAL`, completing the full 52-slider ARKit master console.
+- **Diaochan Tongue Architecture**:
+  - **PBR Shader Upgrade**: Converted flat white clay shader `Tongue` into a lively anime organic strawberry pink (Base Color: `0.86, 0.28, 0.36`, Roughness: `0.22`, Subsurface Weight: `0.25`).
+  - **Tongue Shape Key (Compact Anime Melet)**: Recalibrated `tongueOut` on `DiaochanRigged_Tongue` with smooth monotonic plump curve (+0.22 forward, +0.048 lift over lower teeth, -0.025 slight tip curve, -0.10 taper) completely eliminating the overlong ("kedawan") flaccid spade look.
+  - **Melet Anime Preset (`😜 Melet`)**: Updated N-panel preset to composite `tongueOut: 1.0` with `jawOpen: 0.32`, `mouthSmileLeft/Right: 0.70`, and `cheekSquintLeft/Right: 0.25`, achieving an authentic cheerful teasing anime smile.
+  - **Rest Pose Reversion**: At `tongueOut = 0.000` (or `Reset Netral`), mouth returns 100% to clean mingkem rest pose with zero teeth showing.
+- **Artifacts**:
+  - `blender-workshop/wire_diaochan_tongue_out.py` (standalone generator script).
+  - `blender-workshop/arkit_helper_panel.py` (updated UI panel with 52 sliders and Melet combo presets).
+  - `blender-workshop/backups/diaochan-riggedblend-07rigblendtongue.blend` (Milestone 07 Backup, Protected +R, 51,317,944 bytes, SHA-256: `5EBFA13293A4AFFCEFA2A0CD363C21859F7E2150398BFE18D3E11EE338BA47CC`).
+
+### 🦴 Milestone 220: Facial Rig Bone Efficiency & Top-to-Bottom Anatomical Validation [COMPLETED]
+- **Vertex Group Hygiene & De-Bloat (Zero Mesh Damage)**:
+  - Eliminated 467 empty (0-weight) vertex groups from `DiaochanRigged_Head`, slimming from 557 down to exactly 90 active functional `DEF-` groups.
+  - Cleaned peripheral facial meshes:
+    - `DiaochanRigged_EyeBraw`: 557 -> 10 VGs (547 empty removed).
+    - `DiaochanRigged_EyeLashesTop`: 557 -> 18 VGs (539 empty removed).
+    - `DiaochanRigged_EyeLashesDown`: 557 -> 8 VGs (549 empty removed).
+    - `DiaochanRigged_Tongue`: 557 -> 5 VGs (552 empty removed).
+- **Armature Deform Flag Correction**:
+  - Out of 557 bones in `DiaochanRigged_Rig`, set `use_deform = False` on all 450 non-DEF bones (`MCH-*`, `ORG-*`, tweak controls), locking `use_deform = True` strictly on the 107 `DEF-*` bones.
+- **Top-to-Bottom Sequential Zone Validation (No Short-Circuits)**:
+  - **Zone 1 (Forehead & Eyebrows - Top)**: Tested `browInnerUp` and `browDownLeft/Right` -> 3D eyebrow mesh & forehead skin deform smoothly.
+  - **Zone 2 (Eyes & Eyelids)**: Tested `eyeBlinkRight/Left` -> Eyelids and eyelashes close with full light-seal without cornea clipping.
+  - **Zone 3 (Cheeks & Nose)**: Tested `cheekPuff` -> Pure blendshape rubber balloon curvature without faceting.
+  - **Zone 4 (Mouth, Lips, Tongue)**: Tested `meletflat01` combo (`mouthFunnel: 1.0` + `tongueOut: 1.0`) -> Symmetrical flat melet centered over lower lip.
+  - **Zone 5 (Jaw & Chin - Bottom)**: Tested `jawOpen: 1.0` -> Lower lip and jaw drop 25.3mm via skeletal hinge articulation.
+  - **Rest Pose Reversion**: Single-click `Reset Netral (0.0)` returns 100% to natural mingkem with zero teeth showing.
+
+### 👗 Milestone 221: Dedicated Fullbody Dressing Project Creation (`diaochan-dressing-fullbody.blend`) [COMPLETED]
+- **Target File**: `blender-workshop/diaochan-dressing-fullbody.blend` (22,191,999 bytes, ~22 MB - trimmed from 51 MB, a 56% size reduction!).
+- **De-Clutter & Isolation**:
+  - Removed all obsolete/temporary meshes: `Diaochan_Head`, `Diaochan_Eyes`, `eyeLeft_ORIGINAL`, `eyeRight_ORIGINAL`, `teeth_ORIGINAL`, `Icosphere`.
+  - Removed all empty object hierarchies: `grp_blendShapes_01*`, `grp_eye_*`, `grp_head*`, `grp_mouth`.
+- **Pure Diaochan Component Retention**:
+  - Preserved active parts: `DiaochanRigged_Head`, `DiaochanRigged_Eye.L/R`, `DiaochanRigged_EyeBraw`, `DiaochanRigged_EyeLashesTop/Down`, `DiaochanRigged_Hair/HairBand`, `DiaochanRigged_Jaw_Bottom/Top`, `DiaochanRigged_Tongue`, `DiaochanRigged_Rig`, and `WGT-*` controls.
+- **World Origin Centering**:
+  - Set `DiaochanRigged_Rig.location.x = 0.0` (and camera/camfocus at `X=0.0`), placing Diaochan right at the World Origin for optimal bilateral symmetry, mirroring, and fullbody modeling.
+- **Embedded ARKit Face Helper**:
+  - `arkit_helper_panel.py` embedded inside `bpy.data.texts` with `use_module = True`.
+  - `head_lod0_ORIGINAL` hidden inside `ARKit_Controller_Hidden` collection so the 52 ARKit drivers and presets keep working in the background without visual viewport clutter.
+
+### 🧹 Milestone 222: DiaochanRigged_Head.glb Update & Blender Workshop Tidy-Up [COMPLETED]
+- **Updated `DiaochanRigged_Head.glb`**:
+  - Exported fresh from `diaochan-dressing-fullbody.blend` with all components: `Head`, `Eye.L/R`, `EyeBraw`, `EyeLashesTop/Down`, `Hair`, `HairBand`, `Jaw_Bottom/Top`, `Tongue`, and `Rig`.
+  - File size dropped from 8.9 MB to **2.2 MB (2,208,156 bytes)** — a 75% reduction due to bone efficiency and 467 zero-weight vertex groups stripped.
+  - Full ARKit blendshapes (`cheekPuff`, `tongueOut`, `mouthSmileLeft/Right`, `eyeBlinkLeft/Right`) packaged and ready for Godot 4 / WebGL.
+  - Centered at World Origin $(0, 0, 0)$.
+- **Blender-Workshop Directory Cleanup**:
+  - Purged 18 debug screenshot images (`_debug_*.png`) freeing ~30 MB.
+  - Purged 4 temporary scratch scripts (`step1681_code.py`, `setup_dressing_fullbody.py`, `apply_diaochan_mingkem_basis.py`, `mirror_diaochan_eyebrow.py`).
+  - Organized active generator scripts into `blender-workshop/scripts/`.
+  - Root workspace now strictly contains the core blend files, textures, the updated GLB, and the active UI panel script.
+
+### 💇‍♀️ Milestone 223: 8 Modular Female Hairstyles Extraction & Rigging into Diaochan Dressing [COMPLETED]
+- **Source Archive**: Extracted `female-hairs.zip` into `blender-workshop/hairs/` containing `source/Sketchfab_2020_04_15_12_16_04.blend` and 8 PBR textures (`01.png` - `08.png`).
+- **Imported to `diaochan-dressing-fullbody.blend`**:
+  - Appended all 8 hair models into a dedicated collection: `"Diaochan_Hairs"`.
+  - Replaced the previous single untextured static hair mesh.
+  - Converted scale from centimeters (0.01x) to Blender meters.
+  - Centered X-offsets to $(X=0.0000)$.
+  - Set up PBR materials with matching diffuse textures (`01.png` .. `08.png`).
+  - Added `DEF-head` vertex group (weight 1.0) and `Armature` modifier pointing to `DiaochanRigged_Rig` so all hair styles move, turn, and tilt perfectly with Diaochan's head.
+- **Modular Switcher Ready**:
+  - `Hair_Style_01` (2,930 verts) active by default.
+  - `Hair_Style_02` (3,298 verts), `03` (2,036 verts), `04` (6,663 verts), `05` (4,179 verts), `06` (4,281 verts + ribbon), `07` (9,384 verts), `08` (3,382 verts) togglable in the Outliner.
+
+### 📐 Milestone 224: Hairstyle Bilateral Symmetry & Roll Tilt Correction [COMPLETED]
+- **Symmetry Centering**:
+  - Detected $+7.04\text{mm}$ rightward shift in `Hair_Style_01` and offset misalignment in styles 02-08.
+  - Mathematically re-centered all 8 hair models so the bilateral midpoint sits squarely at $X=0.0000$ (sub-millimeter tolerance $<0.2\text{mm}$).
+- **Rotation Calibration**:
+  - Detected and corrected a $+2.74^\circ$ roll tilt around the skull center $(X=0, Y=0.02, Z=1.55)$, aligning the ear-level locks to be perfectly level on both sides.
+- **Scale Preserved**:
+  - Zero scaling or distortion applied ("ojo disscaling atau sizing"); preserved 1:1 original proportion.
+- **Dedicated Dressing Tab Addon**:
+  - Installed `diaochan_dressing_panel.py` into `%APPDATA%\Blender Foundation\Blender\5.2\scripts\addons\`.
+  - Provides a dedicated `Dressing` tab in the 3D Viewport Sidebar with 1-click selectors for all 8 styles, plus botak toggle and expression presets.
+
+
+
+
+
+
+
+
+
+
+### Godot Diaochan dressing gestures [PENDING DEPLOYMENT] (2026-09-24)
+
+- Local Godot work only. Added seven dressing gestures (Soft Idle, Elegant Inspect, Confident Armor, Cute Wave, Hair Touch, Cheek Touch, Blown Kiss) with one body/facial timeline, deferred equipment reactions, interruption fade, and gear-aware final hand clearance.
+- Added dressing_pose_director.gd, dressing_pose_modifier.gd and dressing_pose_panel.gd. Updated dressing_stage.gd, breath_modifier.gd and dressing_expression_director.gd. Stage owns runtime modifiers and UI; cleanup restores mission processing. Mesh, rig rest transforms, Blender assets and original proto scene were not edited.
+- GESTURES button opens preview, hold/scrub, strength, speed, head motion, left/right hand, target offsets in centimetres, markers, Save/Reset/Stop. Calibration is per gesture in user://diaochan_dressing_gestures.cfg. Automatic idle waits 10–18 seconds; equipment events use a single coalesced reaction.
+- Backup initially created in TscnGd/_MASTER, then found relocated externally to TscnGd_MASTER/anim01eoprodiaochan/_MASTER: proto2.5diaochan_facialanimated.tscn, original .scn.bak and 212 original scripts with SHA256 manifest and .gdignore. Original proto scene still matches its binary backup.
+- Validation: Godot 4.7.2 runtime exercised both hands across seven gestures and six timeline positions, finite transforms and preserved bone rests, facial kiss/release, existing Strip All tongue values, calibration file round-trip, safe/expressive profiles, interruption, completion, mission exit and reentry. No gesture-check failures. Rendered front/side views with gloves/bracers and bare-hand examples; UI sliders changed actual targets. Contact offsets remain configurable for other outfit variants; not every hairstyle/armor combination has been visually checked. Engine shutdown still reports ObjectDB/resource cleanup warnings, also seen during the pre-change scene inspection.
+- Test scripts, logs and preview captures are outside the Godot project in the Codex visualization task directory under dressing_gestures.
+
+
+### Diaochan dressing arm transition smoothing [PENDING DEPLOYMENT] (2026-09-24)
+
+- Fixed the visible one-frame kink while Hair Touch/Cheek Touch raised a hand toward the head. The arm solver now blends from the animation's current elbow plane, lets the shoulder lead a small share of the lift, follows a curved wrist approach around the torso, and preserves the current elbow branch.
+- Godot 4.7.2 validation replayed all seven gestures on both hands and all timeline checkpoints, Strip All facial/tongue behavior, calibration persistence, interruption, mission exit and dressing reentry with zero failures. A 60 fps motion probe measured Hair/Cheek wrist, elbow and shoulder steps below one millimeter per frame; final front and side renders were visually checked with armor and bracers.
+
+
+### Diaochan arm smoothing correction [PENDING DEPLOYMENT] (2026-09-24)
+
+- Reverted the experimental shoulder lead, curved wrist path and animated elbow-plane blend after an external-angle play check showed the upper arm bending behind the torso. The final geometry again uses the previously approved arm IK and fixed side-aware elbow pole.
+- The hitch fix now lives only in the gesture clock: a delayed render frame advances the gesture by at most 1/30 second, so the hand briefly slows instead of skipping several positions. This does not modify shoulder orientation or mesh deformation.
+- Re-ran all gesture checkpoints and inspected Hair Touch from front and side. Seven gestures, Strip All facial/tongue behavior, calibration, interruption, mission cleanup and reentry passed with zero failures.
+
+
+### Diaochan hand-on-hip transition boundary correction [PENDING DEPLOYMENT] (2026-09-24)
+
+- Fixed the remaining discontinuity at both boundaries between the dressing idle hand-on-hip pose and raised-hand gestures. The two-bone arm solve now captures the exact local upper-arm, lower-arm and hand rotations from the current `dress_pose_02` frame, solves the final IK target, then blends those local rotations from the captured base pose. At zero gesture weight the result is therefore exactly the authored hand-on-hip pose.
+- Removed the second easing pass inside the modifier. The director now owns a single wider 38% rise / 24% hold / 38% return envelope, giving Hair Touch about 1.4 seconds to rise and 1.4 seconds to return at normal speed instead of lingering at the hip and accelerating abruptly.
+- Boundary probes sampled Hair Touch, Cheek Touch and Blown Kiss at four points of the underlying dressing idle clip. Maximum discontinuity was 0.03956 degrees and all checks passed. A nine-frame front-view sequence was inspected through lift, hold and return; no outward arm twist or visible snap remained. Full gesture regression completed successfully.
+
+### 2026-10-05 [PENDING DEPLOYMENT] — Diaochan Mesh2Motion rig artifact
+- Prepared `artifacts/diaochan-mesh2motion/` GLB, FBX, editable Blender source, QA poses, bone mapping and validation report for the user-supplied Diaochan FBX.
+- Transferred the adjacent Mixamo rig using verified identical vertex geometry; normalized skin weights to four influences; verified all 65 official Mesh2Motion Mixamo mappings and Blender GLB/FBX reimports.
+- Local asset preparation only: no application integration, deployment or commit in this task. Mesh2Motion desktop playback remains unverified; the supplied FBX contains no textures.
+
+### 2026-10-05 [PENDING DEPLOYMENT] — Diaochan Sword Dash animation
+- Downloaded the official Mesh2Motion human-base animation pack; retargeted Sword_Dash_RM to Diaochan's 65-bone Mixamo rig and baked AN_Diaochan_Sword_Dash_RM at 30 fps, frames 1–48.5.
+- Preserved root motion through Mixamo Hips, corrected opposite-side lower-leg skinning, and split the fused foot centre seam exposed by the dash pose. Original input and previous rig files remain preserved.
+- Added animated Blender/GLB/FBX artifacts, follow camera, preview and per-frame validation in artifacts/diaochan-mesh2motion. Local production work only; no app integration or deployment.
+
+### 2026-10-06 [PENDING DEPLOYMENT] — Diaochan city façade composition pass
+- Kept the imported façades continuous after an in-engine capture exposed distracting gaps from an overly broad alley-spacing experiment; instead added subtle per-building depth offsets and a continuous backing volume.
+- Added shallow returns from the original GLB side meshes (capped at 0.75 m) and scaled its separate hero-door mesh to 2.25 m while grounding the threshold. The original GLB was read-only; no Blender import or source-asset edits.
+- Extended the city floor collision toward the foreground road, moved only this stage's front boundary, and widened Diaochan/mecha depth limits to 4.4 m. Horizontal bounds, attack/hit logic and knockback animations remain unchanged.
+- Captured and inspected the actual gameplay scene in Godot 4.7.2. Player remained grounded at z=3.8; runtime checks confirmed the 2.25 m door, 0.75 m façade return, mecha lane limit and front boundary. Local only; no commit or deployment.

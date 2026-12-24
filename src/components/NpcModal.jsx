@@ -218,7 +218,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
 
   const handleCombine = () => {
     if (!selectedSacrificeUid) {
-      alert('Pilih senjata tumbal terlebih dahulu.')
+      alert('Select a weapon to sacrifice first.')
       return
     }
     combineWeapon(Number(selectedSacrificeUid))
@@ -573,7 +573,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
               {/* Price Table */}
               <div style={{ background: 'rgba(0,229,255,0.06)', border: '1px solid rgba(0,229,255,0.2)', borderRadius: 10, padding: 14 }}>
                 <div style={{ fontFamily: 'var(--font-title)', fontSize: 13, color: '#00e5ff', fontWeight: 800, marginBottom: 10 }}>COMMON WEAPON SHOP</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#88aadd', marginBottom: 10 }}>Harga sesuai Map/Sektor saat ini</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#88aadd', marginBottom: 10 }}>Prices follow your current Map/Sector</div>
                 {[{ type: 'weapon', label: '⚔️ Weapon', mult: 1.0 }].map(({ type, label, mult }) => {
                   const BASE = [125000, 225000, 450000, 900000, 1800000]
                   const sec = Math.min((player.sector || 1) - 1, 4)
@@ -594,7 +594,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
               </div>
               {/* Price Reference by Map */}
               <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: 12 }}>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#88aadd', marginBottom: 8, fontWeight: 700 }}>HARGA REFERENSI PER MAP</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#88aadd', marginBottom: 8, fontWeight: 700 }}>REFERENCE PRICES PER MAP</div>
                 {[
                   { map: '🌱 Map 1 (Lv.1-12)', weapon: '125,000' },
                   { map: '🌿 Map 2 (Lv.13-25)', weapon: '225,000' },
@@ -624,7 +624,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
               {/* Buy Shop */}
               <div style={{ background: 'rgba(0,229,255,0.06)', border: '1px solid rgba(0,229,255,0.2)', borderRadius: 10, padding: 14 }}>
                 <div style={{ fontFamily: 'var(--font-title)', fontSize: 13, color: '#00e5ff', fontWeight: 800, marginBottom: 10 }}>COMMON ARMOR SHOP</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#88aadd', marginBottom: 6 }}>Harga sesuai Map/Sektor saat ini</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#88aadd', marginBottom: 6 }}>Prices follow your current Map/Sector</div>
                 {[
                   { type: 'armor', label: '🛡️ Armor', mult: 1.0 },
                   { type: 'shield', label: '🛡️ Shield', mult: 0.8 },
@@ -652,7 +652,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
               </div>
               {/* Price Reference */}
               <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: 12 }}>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#88aadd', marginBottom: 6, fontWeight: 700 }}>HARGA PER MAP (ARMOR)</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#88aadd', marginBottom: 6, fontWeight: 700 }}>PRICES PER MAP (ARMOR)</div>
                 {[
                   { map: '🌱 Map 1', armor: '125K', helmet: '62.5K', pants: '100K', gloves: '50K', boots: '50K', shield: '100K' },
                   { map: '🌿 Map 2', armor: '225K', helmet: '112.5K', pants: '180K', gloves: '90K', boots: '90K', shield: '180K' },
@@ -682,18 +682,18 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
               <div style={{ background: 'rgba(0,229,255,0.06)', border: '1px solid rgba(0,229,255,0.2)', borderRadius: 10, padding: 14 }}>
                 <div style={{ fontFamily: 'var(--font-title)', fontSize: 13, color: '#00e5ff', fontWeight: 800, marginBottom: 10 }}>SERVICES</div>
                 <ul style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: '#e0f4ff', listStyle: 'none', padding: 0, margin: 0 }}>
-                  <li style={{ marginBottom: 6 }}>✨ Enhancement Equipment <strong>+1 hingga +8</strong></li>
-                  <li style={{ marginBottom: 6 }}>🪨 Material: <strong>Arcanite</strong> × 1 (setiap level)</li>
+                  <li style={{ marginBottom: 6 }}>✨ Enhancement Equipment <strong>+1 to +8</strong></li>
+                  <li style={{ marginBottom: 6 }}>🪨 Material: <strong>Arcanite</strong> × 1 (per level)</li>
                   <li style={{ marginBottom: 6 }}>🛡️ Material: <strong>Divine Crest</strong> × 20~200</li>
-                  <li>🍀 Opsional: <strong>Lucky Relic</strong> × 1 (+10% success rate)</li>
+                  <li>🍀 Optional: <strong>Lucky Relic</strong> × 1 (+10% success rate)</li>
                 </ul>
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
                 <div style={{ flex: 1, background: 'rgba(0,255,136,0.08)', border: '1px solid rgba(0,255,136,0.25)', borderRadius: 8, padding: 10, fontFamily: 'var(--font-mono)', fontSize: 11, color: '#00ff88' }}>
-                  ✅ <strong>+1~+5 Gagal:</strong><br/>Material hilang, equipment aman
+                  ✅ <strong>+1~+5 Fail:</strong><br/>Materials lost, equipment safe
                 </div>
                 <div style={{ flex: 1, background: 'rgba(255,68,68,0.08)', border: '1px solid rgba(255,68,68,0.25)', borderRadius: 8, padding: 10, fontFamily: 'var(--font-mono)', fontSize: 11, color: '#ff6666' }}>
-                  ⚠️ <strong>+6~+8 Gagal:</strong><br/>Material hilang, equipment hancur!
+                  ⚠️ <strong>+6~+8 Fail:</strong><br/>Materials lost, equipment destroyed!
                 </div>
               </div>
               {/* ───────── ITEM ENHANCEMENT TAB ───────── */}
@@ -964,7 +964,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                         style={{ cursor: 'pointer', width: 15, height: 15 }}
                       />
                       <label htmlFor="useLuckyRelicChk" style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: '#fff', cursor: 'pointer', userSelect: 'none' }}>
-                        Gunakan Lucky Relic (+10% Success Rate)
+                        Use Lucky Relic (+10% Success Rate)
                       </label>
                     </div>
 
@@ -1198,8 +1198,8 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                       <button
                         onClick={() => {
                           const res = selectedRecipe.action();
-                          if (res?.ok) alert(`✨ Berhasil craft ${selectedRecipe.name}!`);
-                          else alert(`❌ ${res?.msg || 'Gagal craft'}`);
+                          if (res?.ok) alert(`✨ Crafted ${selectedRecipe.name}!`);
+                          else alert(`❌ ${res?.msg || 'Crafting failed'}`);
                         }}
                         disabled={!canCraft}
                         style={{ width: '100%', border: 'none', borderRadius: '10px', padding: '11px 0', textAlign: 'center', background: canCraft ? `linear-gradient(135deg, ${theme.primary}, #b32c0d)` : 'rgba(28,36,56,0.8)', boxShadow: canCraft ? `0 0 14px ${theme.primary}66` : 'none', fontFamily: "'Orbitron', sans-serif", fontSize: '13px', fontWeight: '800', color: canCraft ? '#fff' : '#4a8fa8', letterSpacing: '1px', cursor: canCraft ? 'pointer' : 'not-allowed' }}
@@ -1364,12 +1364,12 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                               disabled={alreadyOwned || !canAfford}
                               onClick={() => {
                                 const result = buySetItem(piece.id)
-                                if (result?.ok) alert(`✅ ${piece.name} berhasil dibeli!`)
+                                if (result?.ok) alert(`✅ ${piece.name} purchased!`)
                                 else alert(`❌ ${result?.msg}`)
                               }}
                               style={{ border: 'none', borderRadius: 6, padding: '6px 12px', fontFamily: 'var(--font-title)', fontSize: 12, fontWeight: 800, cursor: alreadyOwned || !canAfford ? 'not-allowed' : 'pointer', background: alreadyOwned ? 'rgba(57,255,20,0.15)' : canAfford ? set.color : 'rgba(28,36,56,0.8)', color: alreadyOwned ? '#39ff14' : canAfford ? '#000' : '#4a8fa8', whiteSpace: 'nowrap' }}
                             >
-                              {alreadyOwned ? 'OWNED' : canAfford ? 'BELI' : 'CRD ❌'}
+                              {alreadyOwned ? 'OWNED' : canAfford ? 'BUY' : 'CRD ❌'}
                             </button>
                           </div>
                         )
@@ -1421,7 +1421,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
               </div>
               <div style={{ background: 'rgba(0,229,255,0.06)', border: '1px solid rgba(0,229,255,0.2)', borderRadius: 10, padding: 14 }}>
                 <div style={{ fontFamily: 'var(--font-title)', fontSize: 13, color: '#00e5ff', fontWeight: 800, marginBottom: 10 }}>MINING SUPPLIES SHOP</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#88aadd', marginBottom: 10 }}>Peralatan Mining &amp; Trinity Core Mine</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#88aadd', marginBottom: 10 }}>Mining &amp; Trinity Core Mine Equipment</div>
                 {[
                   { 
                     id: 'tool_mining_pickaxe', 
@@ -1472,7 +1472,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                 "Looking for premium items? You've come to the right place. NXC accepted here."
               </div>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#667799', textAlign: 'center' }}>
-                Saldo NXC kamu: <strong style={{ color: '#ffd700' }}>{(player.resources?.nxc || 0).toLocaleString()} NXC</strong>
+                Your NXC balance: <strong style={{ color: '#ffd700' }}>{(player.resources?.nxc || 0).toLocaleString()} NXC</strong>
               </div>
               <button
                 onClick={() => {
@@ -1493,7 +1493,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                   cursor: 'pointer',
                 }}
               >
-                💎 BUKA PREMIUM SHOP
+                💎 OPEN PREMIUM SHOP
               </button>
             </div>
           )}
@@ -1539,7 +1539,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                         key={item.uid} 
                         onClick={() => depositToWarehouse(item.uid)}
                         style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', padding: 6, borderRadius: 6, cursor: 'pointer', transition: 'background 0.2s' }}
-                        title="Klik untuk Simpan ke Warehouse"
+                        title="Click to store in Warehouse"
                       >
                         <span style={{ fontSize: 20 }}>{item.emoji}</span>
                         <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
@@ -1549,7 +1549,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                       </div>
                     ))}
                     {player.inventory.length === 0 && (
-                      <div style={{ textAlign: 'center', padding: 20, fontSize: 11, color: '#aaa' }}>Inventory Kosong</div>
+                      <div style={{ textAlign: 'center', padding: 20, fontSize: 11, color: '#aaa' }}>Inventory is empty</div>
                     )}
                   </div>
                 </div>
@@ -1566,7 +1566,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                         key={item.uid} 
                         onClick={() => withdrawFromWarehouse(item.uid)}
                         style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', padding: 6, borderRadius: 6, cursor: 'pointer', transition: 'background 0.2s' }}
-                        title="Klik untuk Ambil ke Inventory"
+                        title="Click to move to Inventory"
                       >
                         <span style={{ fontSize: 20 }}>{item.emoji}</span>
                         <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
@@ -1576,7 +1576,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                       </div>
                     ))}
                     {(player.warehouse || []).length === 0 && (
-                      <div style={{ textAlign: 'center', padding: 20, fontSize: 11, color: '#aaa' }}>Warehouse Kosong</div>
+                      <div style={{ textAlign: 'center', padding: 20, fontSize: 11, color: '#aaa' }}>Warehouse is empty</div>
                     )}
                   </div>
                 </div>
@@ -1592,7 +1592,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                 Trade Broker
               </div>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: '#88aadd', textAlign: 'center', lineHeight: 1.6, maxWidth: '85%' }}>
-                "Selamat datang di Astrum Mercatus, Galactic Exchange Network. Di sini Anda dapat memperdagangkan Equipment, Cape, dan Material Crafting dengan pilot lainnya secara real-time."
+                "Welcome to Astrum Mercatus, the Galactic Exchange Network. Here you can trade Equipment, Capes and Crafting Materials with other pilots in real time."
               </div>
               <button 
                 onClick={() => {
@@ -1633,18 +1633,18 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                 <div style={styles.npcAvatarLarge}>
                   <span style={{ fontSize: 44 }}>🧪</span>
                 </div>
-                <div style={styles.npcDialog}>"Butuh ramuan penyembuh HP atau pengisi FP untuk mecha-mu, Commander? Kualitas nomor satu!"</div>
+                <div style={styles.npcDialog}>"Need a tonic to restore HP or refill the FP of your mecha, Commander? Only the finest quality!"</div>
               </div>
 
               <div style={{ fontFamily: 'var(--font-title)', color: '#00e5ff', fontSize: 13, borderBottom: '1px solid rgba(0,229,255,0.2)', paddingBottom: 6 }}>
-                DAFTAR ITEM POTION
+                POTION LIST
               </div>
 
               {/* Potions List */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, overflowY: 'auto', flex: 1 }} className="no-scrollbar">
                 {[
-                  { id: 'hp', name: 'HP Potion [S]', emoji: '🧪', desc: 'Memulihkan 1,000 HP seketika.', cost: 2500 },
-                  { id: 'fp', name: 'FP Potion [S]', emoji: '🧪', desc: 'Memulihkan 2,500 FP seketika.', cost: 10000 }
+                  { id: 'hp', name: 'HP Potion [S]', emoji: '🧪', desc: 'Restores 1,000 HP instantly.', cost: 2500 },
+                  { id: 'fp', name: 'FP Potion [S]', emoji: '🧪', desc: 'Restores 2,500 FP instantly.', cost: 10000 }
                 ].map((pot) => {
                   const hasCredits = (player.resources.crd || 0) >= pot.cost
                   return (
@@ -1653,13 +1653,13 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                       <div style={{ flex: 1, textAlign: 'left' }}>
                         <div style={{ fontWeight: 'bold', color: '#fff', fontSize: 14 }}>{pot.name}</div>
                         <div style={{ fontSize: 12, color: '#aaa', marginTop: 2 }}>{pot.desc}</div>
-                        <div style={{ fontSize: 11, color: '#00ff88', marginTop: 4, fontFamily: 'var(--font-mono)' }}>Harga: {pot.cost.toLocaleString()} CRD</div>
+                        <div style={{ fontSize: 11, color: '#00ff88', marginTop: 4, fontFamily: 'var(--font-mono)' }}>Price: {pot.cost.toLocaleString()} CRD</div>
                       </div>
                       <button 
                         onClick={() => {
                           const crd = player.resources.crd || 0
                           if (crd < pot.cost) {
-                            alert(`CRD tidak cukup! Membutuhkan ${pot.cost.toLocaleString()} CRD.`)
+                            alert(`Not enough CRD! You need ${pot.cost.toLocaleString()} CRD.`)
                             return
                           }
 
@@ -1676,7 +1676,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                           }
 
                           if (!canStack && player.inventory.length >= invSlots) {
-                            alert("Inventory penuh! Kosongkan slot atau upgrade bag Anda.")
+                            alert("Inventory is full! Free up a slot or upgrade your bag.")
                             return
                           }
 
@@ -1691,7 +1691,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                               savedAt: Date.now()
                             }
                           }))
-                          alert(`Berhasil membeli ${pot.name}!`)
+                          alert(`Purchased ${pot.name}!`)
                         }}
                         style={{
                           background: hasCredits ? 'linear-gradient(90deg, #0088ff, #00e5ff)' : 'rgba(255,255,255,0.1)',
@@ -1707,7 +1707,7 @@ export default function NpcModal({ onClose, initialView = 'lobby', hideLobby = f
                         }}
                         disabled={!hasCredits}
                       >
-                        BELI
+                        BUY
                       </button>
                     </div>
                   )
