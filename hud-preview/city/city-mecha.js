@@ -96,15 +96,17 @@ Object.assign(City.prototype, {
     if (live) register(); const m = live && await mecha({ only: ['Stand', 'Walking', 'Running'], bodies: [], first: false }); this.baked = {}
     const make = async (key) => { if (key.startsWith('npc-')) { const id = key.slice(4), snap = m.snap; await rest(); await m.needBare(id); finish(m, id); m.setBody(id); hands(m); m.snap = (a, b) => { snap(a, b); clear(m) }; const stand = this.shoot(m, key + '_stand', 'Stand', 9, 2, 384); m.snap = snap; m.drop('', id); return { stand } } const [, c, id] = /^(\D+)(\d+)$/.exec(key), out = {}; await rest(); await m.need(id, c); m.cls = c; for (const s of WORN) m.on[s] = id; m.on.weapon = false; m.dress(); out.stand = this.shoot(m, key + '_stand', 'Stand', 9, 2, 384); if (crowd.includes(key)) out.walk = this.shoot(m, key + '_walk', 'Walking', 5, 10, 256); m.drop(id, c); return out }
     const load = async (key) => { const [stand, walk] = await Promise.all([this.sheet(key + '_stand', 9, 2), crowd.includes(key) && this.sheet(key + '_walk', 5, 10)]); return { stand, walk } }
+    const soon = {}, ask = (i) => { const k = keys[i]; if (k && !soon[k]) { soon[k] = load(k); soon[k].catch(() => {}) } return soon[k] } // papat sekaligus, sing cedhak dhisik
     for (const key of keys) try {
-      const { stand, walk } = await (live ? make : load)(key); for (const p of all) if (keyOf(p) === key) this.npcs.push({ p, x: p.x, z: p.z - 215, stand, yaw: 0, ph: R() * 200 })
+      const at = keys.indexOf(key); if (!live) for (let i = 1; i < 4; i++) ask(at + i)
+      const { stand, walk } = await (live ? make(key) : ask(at)); for (const p of all) if (keyOf(p) === key) this.npcs.push({ p, x: p.x, z: p.z - 215, stand, yaw: 0, ph: R() * 200 })
       if (walk) for (let i = crowd.indexOf(key); i < 9; i += crowd.length) { const a = M.PLACES[R() * M.PLACES.length | 0], [x, z] = M.push(a.px + (R() - 0.5) * 500, a.pz - 150); this.crowd.push({ x, z, stand, go: walk, way: [], yaw: 0, gait: R(), ph: R() * 200, v: 7.5 + R() * 3, wait: 0 }) }
     } catch (e) { console.error('City people: ' + key, e) }
     this.bakeMs = performance.now() - t0
   },
   /** Lembar sing wis dipotret (mecha/people/*.webp). */
   async sheet(name, nd, n) {
-    const b = await fetch(SHEETS + name + '.webp').then((r) => { if (!r.ok) throw new Error('Missing ' + name + '.webp'); return r.blob() }), k = this.lite ? 0.7 : 1; let im = await createImageBitmap(b, { premultiplyAlpha: 'premultiply' }); if (k < 1) im = await createImageBitmap(im, { resizeWidth: im.width * k | 0, resizeHeight: im.height * k | 0, resizeQuality: 'high' })
+    const get = () => fetch(SHEETS + name + '.webp').then((r) => { if (!r.ok) throw new Error('Missing ' + name + '.webp'); return r.blob() }), again = (n) => get().catch((e) => { if (!n) throw e; return new Promise((r) => setTimeout(r, 2000)).then(() => again(n - 1)) }), b = await again(3), k = this.lite ? 0.7 : 1; let im = await createImageBitmap(b, { premultiplyAlpha: 'premultiply' }); if (k < 1) im = await createImageBitmap(im, { resizeWidth: im.width * k | 0, resizeHeight: im.height * k | 0, resizeQuality: 'high' })
     const t = this.gl.createTexture(); upload(this.gl, t, im, true); this.params(this.gl.LINEAR_MIPMAP_LINEAR); im.close(); return { t, nd, n }
   },
   /** Potret siji sandhangan: nd arah (0 = madhep kamera .. 180 = geger, sisih liyane dicerminake) x n gambar. */

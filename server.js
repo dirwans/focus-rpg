@@ -1,4 +1,5 @@
 import express from 'express'
+import compression from 'compression'
 import XLSX from 'xlsx'
 import fs, { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
@@ -2063,6 +2064,10 @@ app.post('/api/audit/import_excel', (req, res) => {
 // Serve public assets (gear images, sprites, materials) from public/assets
 // Redirect old dressing-room.html → arctron-dressing.html
 app.get('/dressing-room.html', (_req, res) => res.redirect(301, '/arctron-dressing.html'))
+
+// Shrink JS, CSS, JSON and HTML on the way out (images and sound are already compact). Not for /api: the live save stream must not be buffered
+const squeeze = compression()
+app.use((req, res, next) => (req.path.startsWith('/api/') ? next() : squeeze(req, res, next)))
 
 // Arctron city demo: sample player, own browser storage, no account data
 app.get('/arctron-city.html', (_req, res) => {

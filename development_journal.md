@@ -1,5 +1,12 @@
 # Focus-RPG Development Journal & Log
 
+## 2026-12-24 - [PENDING DEPLOYMENT] Lighter first load for the city page
+- First visit went from 16.5-16.9 MB to 5.75 MB. At a simulated 10 Mbps phone connection the city shows after about 7 s instead of 18 s (laptop test, not a real phone).
+- `server.js` compresses JS, CSS, JSON and HTML (`compression` package, new dependency). `/api` is left out because of the live save stream. The main game gets this too.
+- `mecha_city.glb` (606 KB instead of 3.5 MB: only Walking and Running clips, 1024 px WebP texture), WebP panel and logo. Made by `hud-preview/city/tools/make-city-lite.py`; original files unchanged.
+- City loads only the footstep sound; the other 44 load when a fight opens. Stage 1 loads its sounds as before.
+- Important files are preloaded, people sheets load four at a time, and a dropped people sheet download is retried up to three times.
+
 ## 2026-12-24 - [DEPLOYED] Arctron city demo page on the live site
 - Address: `/arctron-city.html`. Sample player, no login. `vite.config.js` builds it as a second page, `server.js` serves it.
 - It shares its address with the real game, so a guard script at the top of `arctron-city.html` gives it separate browser storage and answers `/api` with sample data. The real save and login token are never read or written.

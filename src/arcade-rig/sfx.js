@@ -9,15 +9,15 @@
     puff: [0.55, 160, 2], puffhurt: [0.5, 130, 2], puffdie: [0.7, 90, 3], puffroar: [1, 300, 1], hop: [0.5, 180, 2], hophurt: [0.5, 130, 2], hopdie: [0.7, 90, 3], hoproar: [1, 300, 1], imp: [0.55, 160, 2], imphurt: [0.55, 130, 2], impdie: [0.75, 90, 3], improar: [1, 300, 1], boar: [0.7, 180, 2], boarhurt: [0.65, 160, 2], boardie: [0.85, 90, 2], boarroar: [1, 300, 1],
     behroar: [1.1, 900, 1], behgroan: [0.7, 700, 1], behdie: [1.1, 900, 1], behhurt: [0.5, 900, 1], whoosh: [0.95, 200, 2], behstep: [0.55, 130, 2], quake: [1.35, 160, 2], slam: [0.85, 90, 3], root: [0.75, 70, 3], crystal: [0.6, 50, 4], ultcharge: [0.9, 900, 1], beam: [1, 300, 2],
   };
-  const VOICE = { puff: 'puff', hopper: 'hop', imp: 'imp', boar: 'boar' }, buf = {}, last = {}, live = {}, count = {};
-  let ctx = null, out = null, loading = null, off = false; try { off = localStorage.getItem(KEY) === '1'; } catch { /* mode privat */ }
+  const VOICE = { puff: 'puff', hopper: 'hop', imp: 'imp', boar: 'boar' }, buf = {}, got = {}, last = {}, live = {}, count = {};
+  let ctx = null, out = null, city = false, off = false; try { off = localStorage.getItem(KEY) === '1'; } catch { /* mode privat */ }
 
   let held = false; // pause: swara mandheg ing panggonane, lanjut saka kono maneh
   function open() { // browser mung ngolehi swara sawise ana sentuhan / tombol
     if (off) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     if (!ctx) { ctx = new AC(); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 8; lim.attack.value = 0.008; lim.release.value = 0.14; const low = ctx.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 130; low.gain.value = 3; out = ctx.createGain(); out.gain.value = 0.95; out.connect(low); low.connect(lim); const top = ctx.createWaveShaper(); top.curve = Float32Array.from({ length: 2049 }, (_, i) => { const x = i / 1024 - 1, a = Math.abs(x); return a < 0.6 ? x : Math.sign(x) * (0.6 + 0.36 * Math.tanh((a - 0.6) / 0.36)); }); lim.connect(top); top.connect(ctx.destination); }
     if (ctx.state !== 'running' && !held) ctx.resume().catch(() => {}); ctx.onstatechange ||= () => dispatchEvent(new Event('arcade-sfx'));
-    return loading ||= Promise.all(Object.keys(S).map(async (n) => { try { const r = await fetch(DIR + n + '.wav'); if (!r.ok) throw new Error(r.status); buf[n] = await ctx.decodeAudioData(await r.arrayBuffer()); } catch (e) { console.warn('SFX failed to load:', n, e); } }));
+    return Promise.all((city ? ['step'] : Object.keys(S)).map((n) => got[n] ||= (async () => { try { const r = await fetch(DIR + n + '.wav'); if (!r.ok) throw new Error(r.status); buf[n] = await ctx.decodeAudioData(await r.arrayBuffer()); } catch (e) { console.warn('SFX failed to load:', n, e); } })()));
   }
   /** v = pengali banter, r = nada, pan = -1 kiwa .. 1 tengen */
   function play(n, v = 1, r = 1, pan = 0) {
@@ -33,7 +33,7 @@
 
   /** Pasang kuping neng rig bengkel utawa stage. */
   function attach(r) {
-    if (r.sfx) return; r.sfx = true; open(); /* swara dikemot saiki, dadi klik kapisan langsung muni */ const tick = r.tick, HS = new WeakMap(), seen = new WeakSet(), mem = new WeakMap(), pan = (f) => (f.e.x - r.x) * (r.dir || 1) / 1900, panX = (x) => (x - (r.wx ?? x)) / 1900;
+    if (r.sfx) return; r.sfx = true; city = !!window.ArcadeCity && r instanceof window.ArcadeCity.City; /* kutha mung butuh swara jangkah; liyane diundhuh pas tarung */ open(); /* swara dikemot saiki, dadi klik kapisan langsung muni */ const tick = r.tick, HS = new WeakMap(), seen = new WeakSet(), mem = new WeakMap(), pan = (f) => (f.e.x - r.x) * (r.dir || 1) / 1900, panX = (x) => (x - (r.wx ?? x)) / 1900;
     const big = (f) => f?.d?.boss || f?.k === 'boar' || f?.culprit;
     const hooks = r.hooks || {}, hit = hooks.hit; r.hooks = { ...hooks, hit: (q) => { hit?.(q); if (q.kind === 'dmg') land(q); else if (!q.evade) play(q.kind === 'block' ? 'block' : 'hurt'); } };
     if (r.ui) { const u = r.ui.hit; r.ui.hit = (q) => { u?.(q); if (q.kind === 'hurt') play('hurt'); else if (q.kind === 'block' && !q.evade) play('block'); }; }

@@ -95,7 +95,7 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,FOG*c.a,fog
     /** Kamera: 'low' = biyasa, 'high' = luwih dhuwur. now = langsung, tanpa alus. */
     look(k, now) { const c = this.view3 = CAMS[k] || CAMS.low; this.zoom = c.zoom; if (now) { this.camh = c.h; this.feet = c.feet; } }
     async load() {
-      const gl = this.gl, [panel, logo] = await Promise.all([loadImg(BASE + 'arctron/arctron_panel_bg.png'), loadImg(BASE + 'arctron/arctron_logo.png'), document.fonts?.load('800 62px Oxanium').catch(() => {})]);
+      const gl = this.gl, [panel, logo] = await Promise.all([loadImg(BASE + 'arctron/arctron_panel_bg.webp'), loadImg(BASE + 'arctron/arctron_logo_512.webp'), document.fonts?.load('800 62px Oxanium').catch(() => {})]);
       const t = this.panel = this.texture(panel), ext = gl.getExtension('EXT_texture_filter_anisotropic'); gl.bindTexture(gl.TEXTURE_2D, t); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.MIRRORED_REPEAT); if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
       const [small, lx] = canvas(512, 512); lx.drawImage(logo, 0, 0, 512, 512); this.logoTex = this.texture(small); this.lampTex = this.bakeLight(); this.sky = sky(); 
       const mesh = (a) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); } gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); return { v, n: a.length / 9 }; };

@@ -18,7 +18,7 @@ export const SLOTS = [...WORN, 'weapon']
 export async function mecha({ only = null, bodies = Object.keys(BODY), first = true, changed = () => {} } = {}) {
   const strip = (n) => n.replace(/^mixamorig:?/, ''), SLOT_OF = (b) => /^(Head|Neck)/.test(b) ? 'helmet' : /ForeArm|Hand/.test(b) ? 'gloves' : /^Spine|Shoulder|Arm/.test(b) ? 'armor' : /^Hips|UpLeg/.test(b) ? 'pants' : 'boots'
   const HIDE = (b) => /^(Head|HeadTop_End)$|^Spine|Foot|Toe|Leg$|ForeArm|Shoulder|Arm$/.test(b) // tangan bawaan ora tau digambar, diganti hand3d.js; sing iki ketutup wutuh dening gear, ora perlu digambar
-  const g = await new GLTFLoader().loadAsync(ART + 'mecha/mecha_base.glb'), hero = new THREE.Group(); hero.position.y = 1; hero.add(g.scene)
+  const g = await new GLTFLoader().loadAsync(ART + (only?.every((n) => /^(Stand|Walking|Running)$/.test(n)) ? 'mecha/mecha_city.glb' : 'mecha/mecha_base.glb')), hero = new THREE.Group(); hero.position.y = 1; hero.add(g.scene)
   let skin; g.scene.traverse((o) => { if (o.isSkinnedMesh) skin = o }); skin.castShadow = true; skin.frustumCulled = false; skin.skeleton.pose(); g.scene.updateMatrixWorld(true)
   const bones = Object.fromEntries(skin.skeleton.bones.map((b) => [strip(b.name), b]))
   // Balungan saben class dipasake karo gambare: dawane lengen lan sikil, ambane pundhak lan pinggul. wide = sendhi lengen pas zirah dienggo
