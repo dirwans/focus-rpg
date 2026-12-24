@@ -1,0 +1,16 @@
+/* Klip Mixamo "Firing Rifle" dipindhah menyang balung mecha -> public/assets/arctron/mecha/weapons/clips/firing-rifle.json. File asline ora diowahi. node make-rifle-clip.mjs */
+import fs from 'fs'; import { fileURLToPath } from 'url'
+globalThis.window = globalThis; globalThis.self = globalThis
+const root = fileURLToPath(new URL('../../../../', import.meta.url)), T = await import('three'), { FBXLoader } = await import('three/addons/loaders/FBXLoader.js'), { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), name = (n) => n.replace(/^mixamorig:?/, '')
+const buf = (p) => { const b = fs.readFileSync(root + p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }
+const src = new FBXLoader().parse(buf('blender-workshop/Mixamo/Animations/Firing Rifle.fbx'), '')
+// GLB tanpa gambar, ben bisa diwaca ing node
+const raw = Buffer.from(buf('public/assets/arctron/mecha/mecha_base.glb')), n = raw.readUInt32LE(12), j = JSON.parse(raw.subarray(20, 20 + n)); delete j.images; delete j.textures; delete j.samplers; j.materials = [{}]; j.animations = []; let J = Buffer.from(JSON.stringify(j)); J = Buffer.concat([J, Buffer.alloc((4 - J.length % 4) % 4, 32)]); const head = Buffer.alloc(20), rest = raw.subarray(20 + n); head.write('glTF'); head.writeUInt32LE(2, 4); head.writeUInt32LE(20 + J.length + rest.length, 8); head.writeUInt32LE(J.length, 12); head.write('JSON', 16); const all = Buffer.concat([head, J, rest])
+const g = await new GLTFLoader().parseAsync(all.buffer.slice(all.byteOffset, all.byteOffset + all.length), ''); let skin; g.scene.traverse((o) => { if (o.isSkinnedMesh) skin = o }); skin.skeleton.pose(); g.scene.updateMatrixWorld(true); src.updateMatrixWorld(true)
+const A = {}, B = {}; src.traverse((o) => { if (o.isBone) A[name(o.name)] = o }); for (const b of skin.skeleton.bones) B[name(b.name)] = b
+const wq = (o) => o.getWorldQuaternion(new T.Quaternion()), wp = (o) => o.getWorldPosition(new T.Vector3()), use = Object.keys(B).filter((k) => A[k] && !/Hand.|_End$/.test(k)), a0 = {}, b0 = {}; for (const k of use) { a0[k] = wq(A[k]).invert(); b0[k] = wq(B[k]) }
+const h0 = wp(A.Hips), b1 = wp(B.Hips), k = (b1.y - wp(B.LeftFoot).y) / (h0.y - wp(A.LeftFoot).y), mix = new T.AnimationMixer(src), clip = src.animations[0]; mix.clipAction(clip).play()
+const N = Math.round(clip.duration * 30), out = { duration: +clip.duration.toFixed(4), times: [], hips: [], q: Object.fromEntries(use.map((b) => [b, []])) }, r = (v) => +v.toFixed(4)
+for (let i = 0; i <= N; i++) { const t = clip.duration * Math.min(i / N, 0.9999); mix.setTime(t); src.updateMatrixWorld(true); out.times.push(r(clip.duration * i / N)); const d = wp(A.Hips).sub(h0).multiplyScalar(k).add(b1); out.hips.push(...B.Hips.parent.worldToLocal(d).toArray().map(r))
+  for (const b of use) { const w = wq(A[b]).multiply(a0[b]).multiply(b0[b]); B[b].quaternion.copy(wq(B[b].parent).invert().multiply(w)); B[b].updateMatrixWorld(true); out.q[b].push(...B[b].quaternion.toArray().map(r)) } }
+fs.writeFileSync(root + 'public/assets/arctron/mecha/weapons/clips/firing-rifle.json', JSON.stringify(out)); console.log(use.length, 'bones', N + 1, 'frames', JSON.stringify(out).length, 'bytes; hips', out.hips.slice(0, 3))
