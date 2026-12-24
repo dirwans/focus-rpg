@@ -2064,6 +2064,12 @@ app.post('/api/audit/import_excel', (req, res) => {
 // Redirect old dressing-room.html → arctron-dressing.html
 app.get('/dressing-room.html', (_req, res) => res.redirect(301, '/arctron-dressing.html'))
 
+// Arctron city demo: sample player, own browser storage, no account data
+app.get('/arctron-city.html', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache')
+  res.sendFile(join(__dirname, 'dist', 'hud-preview', 'city', 'arctron-city.html'))
+})
+
 app.use('/assets', express.static(join(__dirname, 'public', 'assets'), {
   maxAge: '1d',
   setHeaders: (res) => {

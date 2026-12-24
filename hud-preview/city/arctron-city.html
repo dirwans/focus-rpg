@@ -8,6 +8,30 @@
 </head>
 <body>
   <div id="root"></div>
+  <script>
+  /* Demo guard. This page shares its address with the real game, so before any game code loads:
+     1) its browser storage gets its own prefix (never touches the real save or login token),
+     2) /api calls are answered here with sample data. Only the two public read-only data files reach the server. */
+  (() => {
+    const P = 'arctron-city:', mem = {}; let L = null; try { L = window.localStorage; L.getItem(P) } catch { L = null }
+    const raw = L || { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v) }, removeItem: (k) => { delete mem[k] } }, keys = () => Object.keys(L || mem).filter((k) => k.startsWith(P))
+    const box = { getItem: (k) => raw.getItem(P + k), setItem: (k, v) => raw.setItem(P + k, v), removeItem: (k) => raw.removeItem(P + k), clear: () => keys().forEach((k) => raw.removeItem(k)), key: (i) => keys()[i]?.slice(P.length) ?? null, get length() { return keys().length } }
+    try { Object.defineProperty(window, 'localStorage', { configurable: true, get: () => box }) } catch { /* checked below */ }
+    if (window.localStorage !== box) { location.replace('/'); return }
+    const zero = () => ({ arctron: 0, bionex: 0, celestra: 0 }), none = () => ({ arctron: {}, bionex: {}, celestra: {} }), list = () => ({ arctron: [], bionex: [], celestra: [] })
+    const board = ['Vorgath', 'Kaelix', 'Drennor', 'Iskarn', 'Mordrax', 'Tessarn'].map((username, i) => ({ username, level: 61 - i * 4, sector: 5 - (i >> 1), totalSessions: 420 - i * 51, totalMinutes: 10300 - i * 1240, cp: 98000 - i * 11200, race: ['arctron', 'bionex', 'celestra'][i % 3], gender: 'male' }))
+    const API = {
+      '/me': () => ({ username: 'CITY-DEMO' }), '/save': () => ({ game_state: null, ok: true }), '/market': () => ({ items: [] }), '/leaderboard': () => ({ board }), '/pvp/targets': () => ({ targets: [] }), '/pvp/war': () => ({ scores: zero() }),
+      '/chip-war': () => ({ towers: {}, raceDamage: zero(), window: null, winnerRace: 'arctron', runnerUpRace: 'bionex', lastPlaceRace: 'celestra' }),
+      '/archon': () => ({ endAt: Date.now() + 3 * 864e5, archons: {}, candidates: list(), tallies: none(), myVote: null }),
+    }, OPEN = ['/game/gear_coords', '/audit/all_data'], real = window.fetch.bind(window), json = (d, status = 200) => Promise.resolve(new Response(JSON.stringify(d), { status, headers: { 'Content-Type': 'application/json' } }))
+    window.fetch = (q, o) => {
+      const u = new URL(q?.url || q, location.href), i = u.pathname.indexOf('/api/'); if (i < 0) return real(q, o)
+      const p = u.pathname.slice(i + 4), read = (o?.method || q?.method || 'GET') === 'GET'
+      if (read && OPEN.includes(p)) return real('/api' + p, { credentials: 'omit' }); return read ? json(API[p]?.() || {}) : json({ error: 'This is the city demo. Online features work in the main game.' }, 503)
+    }
+  })()
+  </script>
   <script>window.ARCADE_BASE = ''</script>
   <script type="module" src="./main.jsx"></script>
 </body>

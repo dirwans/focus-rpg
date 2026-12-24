@@ -36,6 +36,8 @@ export default defineConfig({
     },
   },
   build: {
-    assetsInlineLimit: 0
+    assetsInlineLimit: 0,
+    // The game plus the Arctron city demo page (server.js serves it at /arctron-city.html)
+    rolldownOptions: { input: { main: 'index.html', 'arctron-city': 'hud-preview/city/arctron-city.html' } }
   }
 })

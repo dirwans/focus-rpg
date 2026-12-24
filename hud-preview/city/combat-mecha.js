@@ -9,7 +9,8 @@ import { combatPose } from '../motion-lab/combat-pose.js'
 import { combatFx, tint } from '../motion-lab/combat-fx.js'
 import { inkWidth } from '../mecha-lab/gear3d.js'
 
-const { Stage, ASP } = window.ArcadeStage
+const { Stage } = window.ArcadeStage
+const ASP = window.ArcadeCity?.ASP || 16 / 9
 const Stage0 = { drawHero: Stage.prototype.drawHero }
 const { clamp } = THREE.MathUtils
 

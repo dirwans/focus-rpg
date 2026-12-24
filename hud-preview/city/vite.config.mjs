@@ -8,12 +8,7 @@ import { join } from 'node:path'
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)), PAGE = '/hud-preview/city/arctron-city.html', OLD = ['/', '/hud-preview/city', '/hud-preview/city/', '/hud-preview/city/index.html'] // alamat lawas dialihake
 const json = (f) => { try { return JSON.parse(readFileSync(join(ROOT, 'src/data', f), 'utf8')) } catch { return null } }
 const stamp = new Map(), mtime = (f) => { try { return statSync(f).mtimeMs } catch { return 0 } }
-const empty = () => ({ bionex: [], celestra: [], arctron: [] }), zero = () => ({ arctron: 0, bionex: 0, celestra: 0 })
-const board = ['Vorgath', 'Kaelix', 'Drennor', 'Iskarn', 'Mordrax', 'Tessarn'].map((username, i) => ({ username, level: 61 - i * 4, sector: 5 - (i >> 1), totalSessions: 420 - i * 51, totalMinutes: 10300 - i * 1240, cp: 98000 - i * 11200, race: ['arctron', 'bionex', 'celestra'][i % 3], gender: 'male' }))
-const API = {
-  '/me': () => ({ username: 'CITY-DEMO' }), '/save': () => ({ game_state: null, ok: true }), '/market': () => ({ items: [] }), '/leaderboard': () => ({ board }), '/pvp/targets': () => ({ targets: [] }), '/pvp/war': () => ({ scores: zero() }),
-  '/chip-war': () => ({ towers: {}, raceDamage: zero(), window: null, winnerRace: 'arctron', runnerUpRace: 'bionex', lastPlaceRace: 'celestra' }),
-  '/archon': () => ({ endAt: Date.now() + 3 * 864e5, archons: {}, candidates: empty(), tallies: { bionex: {}, celestra: {}, arctron: {} }, myVote: null }),
+const API = { // liyane dijawab ing arctron-city.html
   '/game/gear_coords': () => json('LOCK-GEARS-CALIBRATION.json') || {},
   '/audit/all_data': () => { const g = ['arctron', 'bionex', 'celestra', 'universal'].flatMap((r) => json(r + '_gears.json') || []); return { items: { items: [...(json('items.json')?.items || []), ...g] }, enemies: json('enemies.json'), recipes: json('recipes.json'), lore: json('lore.json'), jobs: json('jobs.json'), races: json('races.json'), drafts: [] } },
 }

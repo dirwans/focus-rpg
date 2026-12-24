@@ -1,5 +1,10 @@
 # Focus-RPG Development Journal & Log
 
+## 2026-12-24 - [DEPLOYED] Arctron city demo page on the live site
+- Address: `/arctron-city.html`. Sample player, no login. `vite.config.js` builds it as a second page, `server.js` serves it.
+- It shares its address with the real game, so a guard script at the top of `arctron-city.html` gives it separate browser storage and answers `/api` with sample data. The real save and login token are never read or written.
+- Shipped at the user's direct request, so it did not wait for a batch of five changes.
+
 ## 2026-12-24 - [DEPLOYED] Commit 92e5016 live on Contabo
 - Live: craft and mining shop fixes, English game and server messages, unused old images removed, app address moved to Contabo. Everything below marked pending and living in `src/`, `public/` or `server.js` went out with this commit.
 - In the repo but not reachable on the live site: the 3D city, NPC and mecha workshops in `hud-preview/`. The app build does not include them.

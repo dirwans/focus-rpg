@@ -6,7 +6,7 @@ import { useGameStore } from '../../src/store/gameStore'
 import { useAuthStore } from '../../src/store/authStore'
 import CityApp from './CityApp.jsx'
 
-/* Pemain conto: ora ana login lan ora ana server. Port-e dhewe, dadi simpenan browser-e uga kapisah karo app. */
+/* Pemain conto: ora ana login lan ora ana server. Simpenan browser lan /api dipisah saka game asli dening skrip ing arctron-city.html. */
 const NAME = 'CITY-DEMO'; let uid = 900100
 const G = (id) => { const i = gears.find((q) => q.id === id); return i && { ...i, uid: ++uid } }
 function demo() {
