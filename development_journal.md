@@ -1,5 +1,11 @@
 # Focus-RPG Development Journal & Log
 
+## 2026-12-24 - [DEPLOYED] Commit 92e5016 live on Contabo
+- Live: craft and mining shop fixes, English game and server messages, unused old images removed, app address moved to Contabo. Everything below marked pending and living in `src/`, `public/` or `server.js` went out with this commit.
+- In the repo but not reachable on the live site: the 3D city, NPC and mecha workshops in `hud-preview/`. The app build does not include them.
+- Server folder is `/opt/focus-rpg`. `deploy.ps1` still points to `~/focus-rpg`, which does not exist there, so this deploy was done by hand: build beside the live site, then swap.
+- Rollback copy (data, old build, commit id): `/root/focus-rpg-backup-20261224-1711` on Contabo. The server still has its own small uncommitted edit in `src/App.jsx` (landscape on the loading and login screens).
+
 ## 2026-12-24 - [PENDING DEPLOYMENT] NPC shop rooms in the local city
 - 12 rooms made in Google Flow (project "Arctron", 0 credits), one per NPC, in `public/assets/arctron/mecha/rooms/` (24 webp, 2.7 MB; originals in `ref/Arctron/NPC Arctron Char/rooms/`), shown as the shop background.
 - New shop panels for all 12 NPCs (`hud-preview/city/ShopPanel.jsx`, `shop.css`): Oxanium/Saira fonts, real item art, no emoji, replies spoken by the NPC instead of browser alerts. Prices and rules still come from `gameStore`. `NpcModal` and the live game are unchanged.
