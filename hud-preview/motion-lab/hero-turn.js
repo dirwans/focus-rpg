@@ -33,7 +33,8 @@ const curve = (list, a) => { for (let i = 1; i < list.length; i++) if (a <= list
 
 /** Where the weapon is carried, seen from the chest (x- = its right side, y+ = up, z+ = forward), in metres. mid = the same with everything on the middle line: there the mirrored picture is identical. */
 export const CARRY = {
-  axe: { rest: true, at: [-0.2, -0.4, 0.26], rod: [-0.46, -0.4, 0.79], left: [0.12, -0.34, 0.34], two: 1, gs: 0, tw: -40, mid: { at: [-0.02, -0.38, 0.3], rod: [0, -0.38, 0.92] } }, // low in front, so face and chest stay visible; rest = also while standing
+  axe: { rest: true, at: [-0.5, -0.46, 0.02], rod: [-0.62, -0.42, -0.66], left: [0.36, -0.46, 0.2], two: 0, gs: 20, tw: -40, swing: 0.17, sway: 0.85, lean: 6, mid: { at: [-0.02, -0.45, 0.36], rod: [0, -0.4, 0.9] }, // walking: one hand, the blade trails low behind; swing = free arm, sway = shoulders, lean = forward
+    still: { at: [-0.46, -0.42, 0.12], rod: [-0.62, 0.75, -0.1], left: [0.4, -0.5, 0.16], flat: 80, tall: 0.6 } }, // standing: blade raised at the side with its flat side to the camera, chest up
   sword: { at: [-0.2, -0.42, 0.3], rod: [-0.5, -0.22, 0.84], left: [0.1, -0.44, 0.34], two: 1, gs: 0, tw: -52, mid: { at: [-0.02, -0.42, 0.32], rod: [0, -0.25, 0.97] } },
   shield: { at: [-0.34, -0.42, 0.28], rod: [-0.3, 0.62, 0.72], left: [0.2, -0.24, 0.34], two: 0, gs: 0, tw: 96, mid: { at: [-0.02, -0.4, 0.4], rod: [0, -0.35, 0.94], left: [-0.05, -0.2, 0.3], plate: [0, -0.1, 0.52], gs: -50 } },
   gun: { at: [-0.2, -0.36, 0.22], rod: [0.5, -0.36, 0.78], up: [0, 0.9, 0.4], left: [0.15, -0.4, 0.4], two: 1, gs: 0, tw: 122, mid: { at: [-0.02, -0.36, 0.2], rod: [0, -0.34, 0.94] } },
@@ -137,12 +138,13 @@ export function heroTurn(M, P) {
     const n = T0 < 0 || st.T < T0 || st.T - T0 > 12 ? 0 : st.T - T0; T0 = st.T; if (!n) reset(st)
     let flipped = false; const frozen = st.stop > 0; for (let i = 0; i < n; i++) { if (i) { lastX = st.wx; lastZ = st.z } if (tick(st, tilt, !frozen)) flipped = true }
     let p = blend(st, n > 0); const w = soft(k), c = soft(centre), kd = kind(), C = CARRY[kd], hk = Math.max(w, soft(rest)), s = m ? -1 : 1, W = sample(ph + (m ? 0.5 : 0), pace)
-    if (hk) p = { ...p, two: lerp(p.two, C.two, hk), gs: lerp(p.gs, lerp(C.gs, C.mid.gs ?? C.gs, c), hk), tw: lerp(p.tw, C.tw, hk), ne: lerp(p.ne ?? 1, 1, hk), pl: lerp(p.pl, 0, hk), rl: lerp(p.rl, 0, hk) }
+    if (hk) p = { ...p, two: lerp(p.two, C.two, hk), gs: lerp(p.gs, lerp(C.gs, C.mid.gs ?? C.gs, c), hk), tw: lerp(p.tw, C.tw, hk), ne: lerp(p.ne ?? 1, 1, hk), pl: lerp(p.pl, 0, hk), rl: lerp(p.rl, 0, hk), lean: (p.lean || 0) * (1 - (C.still?.tall || 0) * hk) }
     // body in the space of the fight rig (x+ = enemy): the angles change sign when mirrored
-    const hips = ang.hips * s, chest = ang.chest * s, head = ang.head * s, steady = going ? 1 : 0.15, twist = (n, a, t) => turnY(a).multiply(Q().slerp(W.q[n], t)), tilt2 = Q().setFromAxisAngle(V(0, 0, 1), -lean * s * D), carry = kd === 'shield' ? 0.8 : 0.55
-    const q = { Hips: twist('Hips', hips, steady), Spine: twist('Spine', lerp(hips, chest, 0.3), steady), Spine1: twist('Spine1', lerp(hips, chest, 0.7), steady * 0.8), Spine2: tilt2.clone().multiply(twist('Spine2', chest, steady * carry)), Head: twist('Head', head, steady * 0.35) }
+    const hips = ang.hips * s, chest = ang.chest * s, head = ang.head * s, steady = going ? 1 : 0.15, twist = (n, a, t) => turnY(a).multiply(Q().slerp(W.q[n], t)), tilt2 = Q().setFromAxisAngle(V(0, 0, 1), -lean * s * D), carry = C.sway || (kd === 'shield' ? 0.8 : 0.55), fore = Q().setFromAxisAngle(V(1, 0, 0), (C.lean || 0) * amp * steady * D)
+    const q = { Hips: twist('Hips', hips, steady), Spine: twist('Spine', lerp(hips, chest, 0.3), steady), Spine1: twist('Spine1', lerp(hips, chest, 0.7), steady * 0.8), Spine2: tilt2.clone().multiply(twist('Spine2', chest, steady * carry)).multiply(fore), Head: twist('Head', head, steady * 0.35) }
     const mid = W.mid.clone(); mid.x *= amp; mid.z *= amp; mid.applyQuaternion(turnY(hips)); if (!going) { mid.x = mid.z = 0 } mid.y -= going ? 0.02 : 0.07
-    const mix3 = (a, b) => a.map((x, i) => lerp(x, b[i], c)), hold = hk ? { k: hk, at: mix3(C.at, C.mid.at).map((x, i) => i === 2 ? x + 0.4 * c * (1 - c) : x), rod: mix3(C.rod, C.mid.rod), up: C.up || [0, 0, 1], left: mix3(C.left, C.mid.left || C.left) } : null
+    const S0 = C.still, own = (n) => S0 ? S0[n].map((x, i) => lerp(x, C[n][i], w)) : C[n], beat = Math.cos((ph + (m ? 0.5 : 0)) * 2 * Math.PI) * amp * w * (going ? 1 : 0), free = own('left').map((x, i) => i === 2 ? x + (C.swing || 0) * beat : i === 1 ? x + (C.swing || 0) * 0.35 * Math.abs(beat) : x)
+    const mix3 = (a, b) => a.map((x, i) => lerp(x, b[i], c)), hold = hk ? { k: hk, flat: (S0?.flat || 0) * (1 - w) * (1 - c), at: mix3(own('at'), C.mid.at).map((x, i) => i === 2 ? x + 0.4 * c * (1 - c) : x), rod: mix3(own('rod'), C.mid.rod), up: C.up || [0, 0, 1], left: mix3(free, C.mid.left || free) } : null
     const way = V(move.x * s, 0, move.z).divideScalar(Math.max(move.now, move.v, 0.5)), side = V(1, 0, 0).applyQuaternion(turnY(hips))
     const foot = (d, at, knee, turn) => {
       const f = feet[m ? other[d] : d], g = W[d], walking = going, spot = at.clone(); let down = true, high = at.y

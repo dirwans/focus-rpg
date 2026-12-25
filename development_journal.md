@@ -9,6 +9,7 @@
 - New page `/arctron-combat.html?class=...`: Lumora Fields to the Behemoth, the chosen class leads, "City" and "Back to city" return. Without a class it sends the visitor to the city. No login, no `/api`, no game save. `?safe=1` shows the older Stage 1 look (not tested).
 - The city downloads the field in the background, so Deploy opens it sooner; the field page shows a loading percentage.
 - The field opens only when every 3D hero is ready, so the old 2D heroes no longer show first.
+- Warrior axe: runs with the axe trailing low behind in one hand, stands with the blade raised at the side.
 - Deploy panel: Team (3 mechas) or Solo (the chosen class alone, with more HP and attack). Solo on AUTO: won 10 of 10 as Ranger, 4 of 4 as Technician, 2 of 2 as Warrior (Warrior before the last tuning).
 - City menu: new Credits window naming the four Sketchfab authors (CC BY 4.0) and Kenney.
 - Both pages fill the whole landscape screen; upright screens get a "turn to landscape" notice.
