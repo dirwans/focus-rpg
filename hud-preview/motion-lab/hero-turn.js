@@ -33,7 +33,7 @@ const curve = (list, a) => { for (let i = 1; i < list.length; i++) if (a <= list
 
 /** Where the weapon is carried, seen from the chest (x- = its right side, y+ = up, z+ = forward), in metres. mid = the same with everything on the middle line: there the mirrored picture is identical. */
 export const CARRY = {
-  axe: { at: [-0.27, -0.34, 0.3], rod: [-0.74, 0.62, 0.3], left: [0.16, -0.42, 0.3], two: 1, gs: 0, tw: -40, mid: { at: [-0.02, -0.18, 0.37], rod: [0, 0.96, 0.26] } }, // both hands, blade up at the shoulder; standing = the fight pose itself. The user wants this one: do not change it again
+  axe: { at: [-0.27, -0.34, 0.3], rod: [-0.74, 0.62, 0.3], left: [0.16, -0.42, 0.3], two: 1, gs: 0, tw: -40, guard: 0.92, step: { lift: 0.5, rear: 0.5, half: 0.2, low: 0.15, long: 0.86, out: 0.55, hips: 0.25, turn: 0.5, face: [[0, 6], [45, 28], [90, 40], [150, 48], [180, 170]], hipFace: [[0, 2], [45, 28], [90, 36], [150, 46], [180, 176]], look: [[0, 4], [45, 34], [90, 50], [150, 60], [180, 150]] }, mid: { at: [-0.02, -0.18, 0.37], rod: [0, 0.96, 0.26] } }, // guard = standing AND walking keep the two-handed fight pose, axe at the shoulder, chest open; only the legs walk, with heavy wide steps (half = metres from the middle to each foot, low = hips lower, long = length of a step, out = knees outward, lift / rear = height of the foot in front / behind; face, hipFace, look like FEEL: also walking up and to the side the chest stays open). The user wants exactly this: do not change it again. at/rod/left only while turning round or walking away
   sword: { at: [-0.2, -0.42, 0.3], rod: [-0.5, -0.22, 0.84], left: [0.1, -0.44, 0.34], two: 1, gs: 0, tw: -52, mid: { at: [-0.02, -0.42, 0.32], rod: [0, -0.25, 0.97] } },
   shield: { at: [-0.34, -0.42, 0.28], rod: [-0.3, 0.62, 0.72], left: [0.2, -0.24, 0.34], two: 0, gs: 0, tw: 96, mid: { at: [-0.02, -0.4, 0.4], rod: [0, -0.35, 0.94], left: [-0.05, -0.2, 0.3], plate: [0, -0.1, 0.52], gs: -50 } },
   gun: { at: [-0.2, -0.36, 0.22], rod: [0.5, -0.36, 0.78], up: [0, 0.9, 0.4], left: [0.15, -0.4, 0.4], two: 1, gs: 0, tw: 122, mid: { at: [-0.02, -0.36, 0.2], rod: [0, -0.34, 0.94] } },
@@ -101,13 +101,13 @@ export function heroTurn(M, P) {
     rest = clamp(!hurry && !st.dead && CARRY[kind()].rest ? rest + 1 / FEEL.rest : rest - 1 / (into || FEEL.stop), 0, 1)
     centre = clamp(turning ? centre + (hurry ? 0.5 : 1 / FEEL.swap) : centre - 1 / (into || FEEL.back), 0, 1)
     // angles, on screen; right <-> left goes through the front, away on both sides through the back
-    const want3 = go ? { chest: curve(FEEL.face, goal.a), hips: curve(FEEL.hipFace, goal.a), head: curve(FEEL.look, goal.a) } : { chest: 28, hips: 30, head: 44 }
+    const F = CARRY[kind()].step || FEEL, want3 = go ? { chest: curve(F.face, goal.a), hips: curve(F.hipFace, goal.a), head: curve(F.look, goal.a) } : { chest: 28, hips: 30, head: 44 }
     for (const n in ang) { let to = want3[n] * sgn; if (Math.abs(to - ang[n]) > 200) to += 360 * Math.sign(ang[n] - to); spring(n, to, FEEL[n] * (hurry ? 1.8 : 1)) }
     if (ang.chest > 200 || ang.chest < -200) { const s = 360 * Math.sign(ang.chest); for (const n in ang) ang[n] -= s }
     // gait: the cycle advances with the ground covered, so the feet do not slide
     const speed = move.now = Math.hypot(dx, dz) * 60; if (go) { pace = lerp(pace, clamp((speed - 1.5) / 3.1, 0, 1), 0.15); amp = lerp(amp, clamp(speed / 1.3, 0.45, 1), 0.3) }
     if (go && !going) { ph = feet.Right.P.x * Math.sin(ang.hips * D) + feet.Right.P.z * Math.cos(ang.hips * D) < feet.Left.P.x * Math.sin(ang.hips * D) + feet.Left.P.z * Math.cos(ang.hips * D) ? 0.42 : 0.92 }
-    if (go) ph += Math.hypot(dx, dz) / (lerp(table.Walking.stride, table.Running.stride, pace) * Math.max(amp, 0.45))
+    if (go) ph += Math.hypot(dx, dz) / (lerp(table.Walking.stride, table.Running.stride, pace) * Math.max(amp, 0.45) * (CARRY[kind()].step?.long || 1))
     lean = lerp(lean, go ? clamp((dx * 60 - move.x) * 5, -7, 7) : 0, 0.25)
     // feet leave the walk (or the other side) with steps, one after the other
     if (going && !go) { const f = feet.Right, g = feet.Left, first = f.down && !g.down ? g : f, second = first === f ? g : f; stepOver(first, mv ? 5 : 8); stepOver(second, mv ? 5 : 8, mv ? 1 : 6) }
@@ -136,17 +136,18 @@ export function heroTurn(M, P) {
     const id = M.cls + (M.on.armor || ''); if (made !== id) { table = cycle(M); made = id; reset(st) }
     const n = T0 < 0 || st.T < T0 || st.T - T0 > 12 ? 0 : st.T - T0; T0 = st.T; if (!n) reset(st)
     let flipped = false; const frozen = st.stop > 0; for (let i = 0; i < n; i++) { if (i) { lastX = st.wx; lastZ = st.z } if (tick(st, tilt, !frozen)) flipped = true }
-    let p = blend(st, n > 0); const w = soft(k), c = soft(centre), kd = kind(), C = CARRY[kd], hk = Math.max(w, soft(rest)), s = m ? -1 : 1, W = sample(ph + (m ? 0.5 : 0), pace)
+    let p = blend(st, n > 0); const w = soft(k), c = soft(centre), kd = kind(), C = CARRY[kd], far = clamp((Math.abs(ang.chest) - 75) / 35, 0, 1), grd = (C.guard || 0) * (1 - soft(far)) * (1 - c), hk = C.guard ? Math.max(w * soft(far), c) : Math.max(w, soft(rest)), s = m ? -1 : 1, W = sample(ph + (m ? 0.5 : 0), pace)
     if (hk) p = { ...p, two: lerp(p.two, C.two, hk), gs: lerp(p.gs, lerp(C.gs, C.mid.gs ?? C.gs, c), hk), tw: lerp(p.tw, C.tw, hk), ne: lerp(p.ne ?? 1, 1, hk), pl: lerp(p.pl, 0, hk), rl: lerp(p.rl, 0, hk) }
     // body in the space of the fight rig (x+ = enemy): the angles change sign when mirrored
     const hips = ang.hips * s, chest = ang.chest * s, head = ang.head * s, steady = going ? 1 : 0.15, twist = (n, a, t) => turnY(a).multiply(Q().slerp(W.q[n], t)), tilt2 = Q().setFromAxisAngle(V(0, 0, 1), -lean * s * D), carry = kd === 'shield' ? 0.8 : 0.55
-    const q = { Hips: twist('Hips', hips, steady), Spine: twist('Spine', lerp(hips, chest, 0.3), steady), Spine1: twist('Spine1', lerp(hips, chest, 0.7), steady * 0.8), Spine2: tilt2.clone().multiply(twist('Spine2', chest, steady * carry)), Head: twist('Head', head, steady * 0.35) }
-    const mid = W.mid.clone(); mid.x *= amp; mid.z *= amp; mid.applyQuaternion(turnY(hips)); if (!going) { mid.x = mid.z = 0 } mid.y -= going ? 0.02 : 0.07
+    const q = { Hips: twist('Hips', hips, steady * (C.step?.hips ?? 1)), Spine: twist('Spine', lerp(hips, chest, 0.3), steady), Spine1: twist('Spine1', lerp(hips, chest, 0.7), steady * 0.8), Spine2: tilt2.clone().multiply(twist('Spine2', chest, steady * carry)), Head: twist('Head', head, steady * 0.35) }
+    const mid = W.mid.clone(); mid.x *= amp * (C.step?.hips ?? 1); mid.z *= amp; mid.applyQuaternion(turnY(hips)); if (!going) { mid.x = mid.z = 0 } mid.y -= going ? 0.02 + (C.step?.low || 0) : 0.07
     const mix3 = (a, b) => a.map((x, i) => lerp(x, b[i], c)), hold = hk ? { k: hk, at: mix3(C.at, C.mid.at).map((x, i) => i === 2 ? x + 0.4 * c * (1 - c) : x), rod: mix3(C.rod, C.mid.rod), up: C.up || [0, 0, 1], left: mix3(C.left, C.mid.left || C.left) } : null
     const way = V(move.x * s, 0, move.z).divideScalar(Math.max(move.now, move.v, 0.5)), side = V(1, 0, 0).applyQuaternion(turnY(hips))
+    const sideOf = (d) => Math.sign(table.Walking.reduce((a, o) => a + o[d].at.x, 0)) // which side of the body this leg is on
     const foot = (d, at, knee, turn) => {
       const f = feet[m ? other[d] : d], g = W[d], walking = going, spot = at.clone(); let down = true, high = at.y
-      if (walking) { spot.copy(way).multiplyScalar(g.at.z * amp).addScaledVector(side, g.at.x); high = table.foot + (g.at.y - table.foot) * lerp(0.6, 1, amp); down = g.down && high < table.foot + 0.14 } // a heel this high: the foot has left the ground
+      if (walking) { spot.copy(way).multiplyScalar(g.at.z * amp * (C.step?.long || 1)).addScaledVector(side, C.step ? sideOf(d) * Math.max(C.step.half, Math.abs(g.at.x)) : g.at.x); high = table.foot + (g.at.y - table.foot) * lerp(0.6, 1, amp) * (C.step ? lerp(C.step.lift, C.step.rear, clamp(-g.at.z / 0.5, 0, 1)) : 1); down = g.down && high < table.foot + 0.14 } // a heel this high: the foot has left the ground
       if (!walking && f.tuck) { spot.x *= 1 - f.tuck; spot.z *= 1 - f.tuck }
       const target = toScreen(spot.clone()).setY(0).add(root) // on the ground of the stage
       if (!f.ready) { f.P.copy(target); f.ready = true; f.t = f.n; f.w = walking ? 1 : 0; f.gap.set(0, 0, 0); f.y = high }
@@ -158,10 +159,10 @@ export function heroTurn(M, P) {
         f.y += clamp(high + (walking ? 0 : f.h) - f.y, -0.09, 0.09); f.at.copy(target).sub(root); f.w = clamp(f.w + (walking ? 0.2 : -0.16), 0, 1)
       }
       const loose = walking && !down ? Math.min(0.06, f.gap.length() * 0.12) : 0, put = f.P.clone().sub(root); if (m) put.x = -put.x; at.set(put.x, f.y + loose, put.z)
-      const u = soft(f.w), kneeW = g.knee.clone().applyQuaternion(turnY(hips)), turnW = turnY(hips).multiply(g.q); if (u) { knee.normalize().lerp(kneeW, u); turn.slerp(turnW, u) } toe[d] = table.restToe[d].clone().slerp(g.toe, u)
+      const u = soft(f.w), kneeW = (C.step ? g.knee.clone().add(V(sideOf(d) * C.step.out, 0, 0)).normalize() : g.knee.clone()).applyQuaternion(turnY(hips)), turnW = turnY(hips).multiply(C.step ? Q().slerp(g.q, C.step.turn) : g.q); if (u) { knee.normalize().lerp(kneeW, u); turn.slerp(turnW, u) } toe[d] = table.restToe[d].clone().slerp(g.toe, u)
     }, toe = {}
     if (moved) { const [it, a, b, z] = moved; it.position.copy(a); it.quaternion.copy(b); it.scale.copy(z); it.updateMatrixWorld(true); moved = null }
-    P.apply(p, 0, flipped || !n ? 0 : n, { k: w, q, mid, foot, toe, hold }); if (kd === 'shield') plateAcross(C.mid.plate, c * hk, chest); return !!m
+    P.apply(p, 0, flipped || !n ? 0 : n, { k: w, top: w * (1 - grd), dip: C.step ? lerp(0.5, 0.04, w) : 0.5, q, mid, foot, toe, hold }); if (kd === 'shield') plateAcross(C.mid.plate, c * hk, chest); return !!m
   }
   return { step, reset, info }
 }

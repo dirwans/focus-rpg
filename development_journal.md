@@ -55,6 +55,10 @@
 - Checks: old page without the switch keeps `wide=false`, `zlim=[60,860]`, `hz0=230`, `camh=1280`, `horBase=0.71`; city demo opens normally; AUTO `?wide=1` from 1-1 through Boss won 5 of 5 runs; landscape phone 844x390 keeps hero feet clear of the skill buttons.
 - Known temporary issue: `hud-preview/city/combat-mecha.js:504` still clamps the hero foot shadow to 60..860, so the shadow can sit wrong when the hero is deep in the far half. During the Boss fight the camera depth stays near 0, so heroes at the very back look small (same as the old Boss back view).
 
+## 2026-12-25 - [PENDING DEPLOYMENT] Warrior walks with the axe in the standing fight pose
+- `hud-preview/motion-lab/hero-turn.js` (`CARRY.axe.guard` / `step`) and `combat-pose.js` (`B.top`, `B.dip`): with the axe the upper body keeps the two-handed fight pose, blade up at the rear shoulder, chest to the camera; only the legs walk, wide and low. Walking straight away from the camera still shows the back.
+- Checked: all directions, start, stop, turns and an attack out of the walk, sets 42 and 55. Axe attacks, sword, shield, Ranger and Technician are identical to the version before (bone positions compared).
+
 ## 2026-12-25 - [PENDING DEPLOYMENT] Stage 1 new hero look connected, behind `?v2=1`
 - **Where**: `hud-preview/city/combat-mecha.js`. Off by default; without `?v2=1` the heroes are drawn as before and the new files are not loaded. Full version: `warrior-rig-test.html?v2=1&wide=1#stage1`. It also works without `wide=1`. Backup: `hud-preview/backups/step3_before/`.
 - **What v2 does**: merged hero meshes (`merge.js`), turning and the low weapon carry (`hero-turn.js`, camera 7 m instead of 14 m), ink lines between gear pieces (`seams.js`, not around effects, thinner on small heroes), foot shadows limited by `this.zlim`, hero canvas in steps of 64 px that follows the size on screen (High 512-832, Medium 448-704, Low 384-512). On Low the lines have no soft shadow, and the gun flash and slash sit on the real weapon.

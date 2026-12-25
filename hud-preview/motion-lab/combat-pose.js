@@ -99,13 +99,13 @@ export function combatPose(M) {
     const J = window.ArcadeRig.solve({ ...p, sp: 0 }).J, scale = hero.scale.x, L = (a, b) => at(a).distanceTo(at(b)), thigh = L('RightUpLeg', 'RightLeg'), shin = L('RightLeg', 'RightFoot')
     const k = info.k = (thigh + shin) / (LEG), ankle = skel().foot * scale, H = (y) => ankle + (-78 - y) * k
     const li = p.li || 0, hip = tip(p.lean * lerp(0.35, 1, li)).multiply(turnY(p.hyaw)), chest = tip(p.lean).multiply(turnY(p.yaw)), bk = B ? B.k : 0, C0 = B?.hold, hk = C0 ? C0.k : 0, spine = hip.clone().slerp(chest, 0.3), spine1 = hip.clone().slerp(chest, 0.68)
-    if (bk) { hip.slerp(B.q.Hips, bk); spine.slerp(B.q.Spine, bk); spine1.slerp(B.q.Spine1, bk); chest.slerp(B.q.Spine2, bk) }
+    const upper = B ? B.top ?? bk : 0; if (bk) { hip.slerp(B.q.Hips, bk); spine.slerp(B.q.Spine, (bk + upper) / 2); spine1.slerp(B.q.Spine1, upper); chest.slerp(B.q.Spine2, upper) } // upper = the same weight for the upper body: less = it keeps the fight pose while the legs walk
 
     // trunk
     put('Hips', hip); const mid = at('RightUpLeg').add(at('LeftUpLeg')).multiplyScalar(0.5).sub(at('Hips')), goal = V((J.nH[0] + J.fH[0]) / 2 * k, H((J.nH[1] + J.fH[1]) / 2), 0); if (bk) goal.lerp(B.mid, bk); goal.sub(mid)
     bones.Hips.position.copy(inward(bones.Hips.parent, goal.clone())); moved(bones.Hips)
     put('Spine', spine); put('Spine1', spine1); put('Spine2', chest)
-    const face = clamp(TUNE.look, p.yaw - TUNE.neck, p.yaw + TUNE.neck), head = tip(p.lean * lerp(0.55, 1, li) + p.head).multiply(turnY(lerp(face, p.yaw, li))); if (bk) head.slerp(B.q.Head, bk); put('Neck', chest.clone().slerp(head, 0.45)); put('Head', head)
+    const face = clamp(TUNE.look, p.yaw - TUNE.neck, p.yaw + TUNE.neck), head = tip(p.lean * lerp(0.55, 1, li) + p.head).multiply(turnY(lerp(face, p.yaw, li))); if (bk) head.slerp(B.q.Head, upper); put('Neck', chest.clone().slerp(head, 0.45)); put('Head', head)
 
     if (li) { const low = Math.min(...['RightArm', 'LeftArm', 'Head'].map((n) => at(n).y)) - 0.15; if (low < 0) { goal.y -= low; bones.Hips.position.copy(inward(bones.Hips.parent, goal.clone())); moved(bones.Hips) } }
 
@@ -117,9 +117,9 @@ export function combatPose(M) {
       aim(d + 'UpLeg', d + 'Leg', u, V().crossVectors(hinge, u)); aim(d + 'Leg', d + 'Foot', s, V().crossVectors(hinge, s))
       put(d + 'Foot', turnY(yaw).multiply(Q().setFromAxisAngle(V(1, 0, 0), a * D)))
     }
-    if (B) { // the hips come down until both feet reach the ground, then the legs follow
+    if (B) { // the hips come down until both feet reach the ground (at most B.dip metres, then the rear foot comes up instead), then the legs follow
       const far = (thigh + shin) * 0.992; let low = 0; for (const d in legs2) { const h = at(d + 'UpLeg'), f = legs2[d].foot, flat = (h.x - f.x) ** 2 + (h.z - f.z) ** 2; low = Math.max(low, h.y - f.y - Math.sqrt(Math.max(0.04, far * far - flat))) }
-      if (low > 0 && !li) { goal.y -= Math.min(low, 0.5); bones.Hips.position.copy(inward(bones.Hips.parent, goal.clone())); moved(bones.Hips) }
+      if (low > 0 && !li) { goal.y -= Math.min(low, B.dip ?? 0.5); bones.Hips.position.copy(inward(bones.Hips.parent, goal.clone())); moved(bones.Hips) }
       for (const d in legs2) { const h = at(d + 'UpLeg'), { foot, knee, q } = legs2[d], [u, s, front] = reach(h, foot, thigh, shin, knee), hinge = V().crossVectors(foot.clone().sub(h).normalize(), front); aim(d + 'UpLeg', d + 'Leg', u, V().crossVectors(hinge, u)); aim(d + 'Leg', d + 'Foot', s, V().crossVectors(hinge, s)); put(d + 'Foot', q); const t = bones[d + 'ToeBase']; if (t && B.toe) { t.quaternion.copy(B.toe[d]); moved(t) } }
     }
 
