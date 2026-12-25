@@ -7,6 +7,9 @@
 ## 2026-12-25 - [DEPLOYED] Sponsor demo: city, class choice, Stage 1 combat online
 - City (`/arctron-city.html`): a DEPLOY button and the War Gate open a new panel (`DeployPanel.jsx`). A class (Warrior, Ranger, Technician) must be chosen before Deploy works.
 - New page `/arctron-combat.html?class=...`: Lumora Fields to the Behemoth, the chosen class leads, "City" and "Back to city" return. Without a class it sends the visitor to the city. No login, no `/api`, no game save. `?safe=1` shows the older Stage 1 look (not tested).
+- The city downloads the field in the background, so Deploy opens it sooner; the field page shows a loading percentage.
+- The field opens only when every 3D hero is ready, so the old 2D heroes no longer show first.
+- Deploy panel: Team (3 mechas) or Solo (the chosen class alone, with more HP and attack). Solo on AUTO: Warrior and Technician won every run; Ranger loses or stalls in some runs.
 - City menu: new Credits window naming the four Sketchfab authors (CC BY 4.0) and Kenney.
 - Both pages fill the whole landscape screen; upright screens get a "turn to landscape" notice.
 - New `combat-vfx3d.js`: 3D slashes, explosions, ground waves, dome and shards above the stage picture, pooled, `?fx3d=0` turns it off. Texture from the Kenney Particle Pack (CC0).

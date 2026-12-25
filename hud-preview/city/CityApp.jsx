@@ -9,6 +9,7 @@ import ShopPanel, { SHOPS } from './ShopPanel'
 import NpcLive from './NpcLive'
 import DeployPanel from './DeployPanel'
 import CreditsPanel from './CreditsPanel'
+import { preloadField } from './combat-files'
 import '../../src/arcade-rig/city-kit.js'
 import '../../src/arcade-rig/city-dock.js'
 import MailboxModal from '../../src/components/MailboxModal'
@@ -92,6 +93,7 @@ export default function CityApp() {
     const blur = () => st.halt(); addEventListener('keydown', key); addEventListener('keyup', key); addEventListener('blur', blur)
     return () => { dead = true; cancelAnimationFrame(raf); removeEventListener('resize', size); removeEventListener('keydown', key); removeEventListener('keyup', key); removeEventListener('blur', blur) }
   }, [])
+  useEffect(() => { if (!load) { const id = setTimeout(preloadField, 800); return () => clearTimeout(id) } }, [load]) // field diunduh saiki, dadi Deploy cepet
   // zoom: rodha mouse, jiwit rong driji, tombol + -
   const zoom = useCallback((f) => { const st = city.current; if (!st) return; const m = st.zoomTo(st.mag * f); setMag(m); localStorage.setItem('kutha-zoom3', m) }, [])
   const fingers = useRef(new Map()), wide = () => { const [a, b] = [...fingers.current.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) }

@@ -10,12 +10,12 @@ const CLASSES = [
 ]
 
 export default function DeployPanel({ onClose }) {
-  const [cls, setCls] = useState(null), [going, setGoing] = useState(false), name = CLASSES.find((c) => c[0] === cls)?.[1]
-  const deploy = () => { if (!cls || going) return; setGoing(true); useGameStore.setState((s) => ({ player: { ...s.player, job: cls } })); location.href = './arctron-combat.html?class=' + cls }
+  const [cls, setCls] = useState(null), [solo, setSolo] = useState(false), [going, setGoing] = useState(false), name = CLASSES.find((c) => c[0] === cls)?.[1]
+  const deploy = () => { if (!cls || going) return; setGoing(true); useGameStore.setState((s) => ({ player: { ...s.player, job: cls } })); location.href = './arctron-combat.html?class=' + cls + (solo ? '&mode=solo' : '') }
   return <div className="dp">
-    <div className="dp-head"><div><h2>Choose your class</h2><p>You lead one mecha. The other two fight beside you on AUTO.</p></div><div className="dp-field"><b>Lumora Fields</b><span>Stage 1 · 4 fields + Boss</span></div></div>
+    <div className="dp-head"><div><h2>Choose your class</h2><p>{solo ? 'You fight alone, with more HP and attack power.' : 'You lead one mecha. The other two fight beside you on AUTO.'}</p></div><div className="dp-field"><b>Lumora Fields</b><span>Stage 1 · 4 fields + Boss</span></div></div>
     <div className="dp-cards" role="radiogroup" aria-label="Class">{CLASSES.map(([id, n, text, hp, ...bars]) => <button key={id} role="radio" aria-checked={cls === id} className={'dp-card ' + id} disabled={going} onClick={() => setCls(id)}>
       <img src={`/assets/arctron/mecha/${id}_front.webp`} alt="" /><span className="dp-txt"><b>{n}</b><small>{text}</small><em>HP {hp.toLocaleString('en-US')}</em>{bars.map(([t, v]) => <i key={t}><u>{t}</u><s style={{ '--v': v / 5 }} /></i>)}</span></button>)}</div>
-    <div className="dp-foot"><button onClick={onClose} disabled={going}>Back to city</button><button className="dp-go" disabled={!cls || going} onClick={deploy}>{going ? 'Deploying…' : cls ? `Deploy as ${name}` : 'Choose a class first'}</button></div>
+    <div className="dp-foot"><div className="dp-mode" role="radiogroup" aria-label="Party">{[[false, 'Team', '3 mechas'], [true, 'Solo', '1 mecha']].map(([v, t, n]) => <button key={t} role="radio" aria-checked={solo === v} disabled={going} onClick={() => setSolo(v)}>{t}<small>{n}</small></button>)}</div><button onClick={onClose} disabled={going}>Back to city</button><button className="dp-go" disabled={!cls || going} onClick={deploy}>{going ? 'Deploying…' : cls ? `Deploy ${name} ${solo ? 'solo' : '+ team'}` : 'Choose a class first'}</button></div>
   </div>
 }

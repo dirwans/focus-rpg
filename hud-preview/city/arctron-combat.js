@@ -2,12 +2,20 @@
    Mesine maca saklar saka alamat nalika dimuat, dadi saklar dipasang dhisik lan alamate dibalekake sawise siap.
    ?class=warrior|ranger|technician saka War Gate ing kutha (wajib); tanpa class bali menyang kutha. ?direct=1 = layar judhul, tanpa kutha.
    ?safe=1 = tampilan Stage 1 sing lawas (cadangan). */
+import { FILES } from './combat-files.js'
 const $ = (id) => document.getElementById(id), home = location.href, q = new URLSearchParams(location.search)
 if (!q.has('safe')) for (const [k, v] of [['wide', '1'], ['v2', '1']]) if (!q.has(k)) q.set(k, v)
 history.replaceState(null, '', location.pathname + '?' + q)
 
 const CLS = ['warrior', 'ranger', 'technician'], cls = CLS.includes(q.get('class')) ? q.get('class') : '', toCity = () => location.replace('./arctron-city.html')
 if (cls) document.body.classList.add('deploy'); else if (!q.has('direct') && !q.has('safe')) { toCity(); await new Promise(() => {}) }
+
+// Persentase = pira berkas field sing wis teka
+const bar = $('bar'), names = new Set(FILES.map((f) => new URL(f, location.href).pathname)), got = new Set()
+let ready3d = false
+const SOLO = { warrior: [2.2, 2.2], ranger: [3.4, 3.2], technician: [2.8, 3] } // [HP, serangan] ping pira
+const count = (l) => { for (const e of l) { const p = new URL(e.name).pathname; if (names.has(p)) got.add(p) } const v = Math.min(99, Math.round(got.size / names.size * 100)); if (ready3d) return; bar.style.setProperty('--p', Math.max(3, v)); bar.lastElementChild.textContent = `Loading the field… ${v}%` }
+try { new PerformanceObserver((l) => count(l.getEntries())).observe({ type: 'resource', buffered: true }) } catch { /* tanpa persentase */ }
 
 const play = $('play'), watch = $('watch')
 try {
@@ -28,9 +36,33 @@ try {
   await import('./combat-mecha.js')
 
   const game = window.STAGE = window.ArcadeStage.mount($('game')), { st } = game
+  // Solo: mung class sing dipilih. Musuhe cacahe padha, dadi HP lan serangane ditambah
+  const solo = !!cls && q.get('mode') === 'solo'
+  if (solo) {
+    const h = st.party.find((x) => x.cls === cls), rows = document.querySelectorAll('.st .who'), tags = document.querySelectorAll('.st .tag')
+    st.party.forEach((x, i) => { if (x !== h) { rows[i].style.display = 'none'; tags[i].style.display = 'none' } })
+    h.d = { ...h.d, hp: Math.round(h.d.hp * SOLO[cls][0]), at: [0, h.d.at[1]] }; st.party = [h]; st.lead = st.me = h; st.take(h)
+    st.hooks = { hit: (o) => o.kind === 'dmg' && st.wound({ ...o, base: o.base * SOLO[cls][1] }) }
+    // AUTO dewekan nganggo bedhil: yen dikrubut ojo mundur terus, mandheg lan nembak
+    const force0 = st.force; let shaken = -999; st.force = function (k, ...a) { if (/^s(Hit|Hurt)/.test(k)) { if (this.T >= shaken && this.T - shaken < 100) return; shaken = this.T } return force0.call(this, k, ...a) } // ora kejebak kena pukul terus-terusan
+    const brain0 = st.brain; let back = 0
+    st.brain = function () {
+      const v = brain0.call(this), t = this.tgt; if (this.mv?.fire) back = 0
+      if (this.kind !== 'gun' || this.mv || this.ask || this.dead || this.over || !t || t.dead || !(v[0] || v[1]) || Math.abs(t.e.x - this.x) > 1100 || ++back < 10) return v
+      back = 0; if (t.e.x < this.x) this.face(-this.dir); this.combine(1, Math.abs(t.e.x - this.x)); return [0, 0]
+    }
+    document.querySelector('.st [aria-label="Switch hero"]').style.display = 'none'
+    const ask0 = st.ui.ask; st.ui.ask = (f, strong, policy) => { if (f) { strong = h.hp > h.max * 0.6 && st.pots > 0; f.tip = strong } ask0(f, strong, policy) }
+  }
   game.pause(false)
   await game.wear('warrior', { weapon: 'axe42' }, 'SSS') // klambi gawan saben jagoan
   if (q.get('fx3d') !== '0' && !q.has('safe')) try { window.FX3D = (await import('./combat-vfx3d.js')).vfx3d(st) } catch (e) { console.warn('3D effects off', e) }
+  // Hero 2D lawas ora oleh ketok: enteni nganti kabeh hero 3D siap (paling suwe 60 detik)
+  ready3d = true; bar.lastElementChild.textContent = 'Preparing your mecha…'; bar.style.setProperty('--p', 99)
+  let k3 = 0 // gambar pisanan sing njaluk hero 3D digawe; sabanjure mung ngenteni
+  const need = st.party.map((h) => h.i + ':' + h.cls), t0 = performance.now(), nap = (ms) => new Promise((r) => setTimeout(r, ms))
+  while (window.COMBAT3D && !need.every((k) => window.COMBAT3D.actors.has(k)) && performance.now() - t0 < 60000) { if (!(k3++ % 25)) st.render(); await nap(60) }
+  for (let i = 0; i < 4; i++) { st.render(); await nap(40) } // tekstur munggah menyang GPU
   const begin = (auto) => {
     document.body.classList.remove('title'); $('title').hidden = true
     if (matchMedia('(hover:none)').matches) document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {})
