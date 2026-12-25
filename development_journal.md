@@ -1,6 +1,206 @@
 # Focus-RPG Development Journal & Log
 
-## 2026-12-24 - [PENDING DEPLOYMENT] Lighter first load for the city page
+
+
+
+
+## 2026-12-25 - [DEPLOYED] Sponsor demo: city, class choice, Stage 1 combat online
+- City (`/arctron-city.html`): a DEPLOY button and the War Gate open a new panel (`DeployPanel.jsx`). A class (Warrior, Ranger, Technician) must be chosen before Deploy works.
+- New page `/arctron-combat.html?class=...`: Lumora Fields to the Behemoth, the chosen class leads, "City" and "Back to city" return. Without a class it sends the visitor to the city. No login, no `/api`, no game save. `?safe=1` shows the older Stage 1 look (not tested).
+- City menu: new Credits window naming the four Sketchfab authors (CC BY 4.0) and Kenney.
+- Both pages fill the whole landscape screen; upright screens get a "turn to landscape" notice.
+- New `combat-vfx3d.js`: 3D slashes, explosions, ground waves, dome and shards above the stage picture, pooled, `?fx3d=0` turns it off. Texture from the Kenney Particle Pack (CC0).
+- Goes online with it, from the entries below: wide arena, hero turning, merged meshes, ink lines, deeper city backdrop, new NPC looks.
+- `twig_imp` and `puffling` pictures copied to `public/assets/stage1/foes/`: `ref/` is not served online.
+- Checked locally: AUTO as Ranger from 1-1 to the Boss, won in about 295 s of game time, no errors; views at 1366x650, 1280x720 and 844x390. Not tried on a real phone; frame rate not measured in a visible window.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Stage 1 wider arena behind ?wide=1 - Round 2 fixes (Step 2E-2)
+- `src/arcade-rig/stage.js` only (Round 1 `behemoth.js` depth clamps still in place; no new Round 2 edits were needed there). Hero stacking and follower lag: normal-play checks (AUTO off, manual walk front/back/left/right) and AUTO combat show the three bodies separate on screen at all depths; followers speed up toward their formation spot (up to 2.1x) instead of trailing in a line.
+- Boss: wide mode caps hero depth at `WBOSSZ = 660` during the Boss wave, easing the cap and hero depth by at most 8 units per tick; hero targeting, lane depth, attack depth, markers and AUTO all read `this.zlim`. In the natural AUTO Boss run the cap reached 660 and the heroes settled in front of the Boss, all three visible.
+- Forest and floor: large trunks, bright crystals, mushrooms and plants sit behind the new boundary in layered depth, fog only in the farthest layer; centre stays open. The playable floor is dirt with a noisy front grass fringe and a far grass transition instead of flat green. Nature object count old 287 (trunks 68, plants 118, mushrooms 101) vs wide 291 (81, 110, 100), +4 objects.
+- Hit FX: non-Boss enemy effects are tagged with their owner in `onHit` and drawn with the enemy's lens and height scale, so bursts and stars sit on Pufflings, Imps, Hoppers and Boars at any depth; hero shots/beams and Boss effects stay on the hero lens.
+- Checks: plain page without the switch keeps `wide=false`, `zlim=[60,860]`, `hz0=230`, `camh=1280`, `horBase=0.71`, `slotR=190`, 3 party, 287 decor objects. City demo opens normally. Landscape phone 844x390 keeps hero feet clear of the skill buttons.
+- Clip: `hud-preview/arena-wide-shots/r2-wide-walk-fight-25fps.mp4`, 13.06 s, 327 captured frames (about 25 fps, encoded at 25 fps, 676x380), recorded in the real loop with Low graphics (the 675x380 minimum canvas at High in headless only reached about 23 fps): walk front to back, back to front, left and right, then one 1-1 fight.
+- AUTO `?wide=1` from 1-1 through Boss, 5 runs, all WIN, 0 wipes: run 1 (1280x900, default gfx) 276 s, 3 hero downs (W1/R1/T1); run 2 (1280x900, default gfx, natural Boss shot) 238 s, 0 downs; runs 3-5 (960x600, Low gfx) 234 s / 210 s / 223 s, 4 downs (W2/R1/T1), 1 down (R1), 1 down (R1). Total 9 downs (W3/R4/T2).
+- Screenshots for this round in `hud-preview/arena-wide-shots/r2-*.png` (old vs wide 1-1, 1-3, Boss; city; phone).
+- Known outside this file: `hud-preview/city/combat-mecha.js:504` still clamps the hero foot shadow depth to 60..860, so deep wide heroes can have a misplaced shadow; left for the owner of that file.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Mecha Workshop: Warrior Set 42 boots in separate plates (sample, waiting for the user's verdict)
+- New `hud-preview/mecha-lab/set42-boots.js`: ankle, instep, toe cap, heel and sole stand out from each other, so every seam gets its line. Pictures come from the set's own art. `set42.js` is unchanged; only `cel-look-test.html?boots` uses the new boots.
+- Same number of draw calls (27), 1,126 triangles more. Seen in one or two frames of each of the seven axe moves and from the front, side and back.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Mecha Workshop: old colours with ink lines between the gear pieces (look approved by the user 2026-12-25, not connected yet)
+- The user found the cel colours flat, so colours, metal and shadows are the old ones again. `cel.js` stays, behind its own switch, off.
+- New `hud-preview/mecha-lab/seams.js`: draws every piece once more as a flat number and puts a line where two numbers meet. Outline 2.7 px, seams 2.3 px, thinner on small parts and weapons, plus a faint shadow on the lower piece. No hand work per set; seen on Warrior sets 1, 32, 42 and 55; works with `merge.js` and gear swap. Nothing in the game, combat or city loads it.
+- `cel-look-test.html`: switches for Lines and Cel colours, and a close up of the legs.
+- Measured merged, no other test running: High 0.91 to 1.73 ms, Medium 0.77 to 1.32 ms, Low 0.65 to 1.09 ms; draw calls 16 to 27 (Low 13 to 24). Not tried on a phone, nor on Ranger and Technician.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Mecha Workshop: cel look sample (off by default, waiting for the user's verdict)
+- New `hud-preview/mecha-lab/cel.js`: two flat tones with tinted shadows, hard highlight and rim light, smoothed shading normals, calmer textures, thin inner and thicker outer ink lines with a width in screen pixels. Works on top of `merge.js` and live gear swap; switched off it gives the old picture back exactly. Nothing in the game, combat or city loads it.
+- New test page `hud-preview/mecha-lab/cel-look-test.html`: old and new side by side in front of the Stage 1 forest, at combat size and close up.
+- Measured merged, Warrior Set 42 with the axe, medians of interleaved runs while another session's test browser was open: High 1.15 ms old, 1.09 ms new; Low 0.93 ms old, 1.00 ms new. Draw calls 16 to 15, triangles 330,934 to 479,945 (the second ink line).
+- Still open: soft texture patches on legs and hips, less detail on the back armour, sets 1, 32 and 55 need their own tuning. Ranger and Technician not tried.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Stage 1 wider arena behind ?wide=1 (Step 2E)
+- `src/arcade-rig/stage.js`: behind `?wide=1` only, the Stage 1 hero depth path grows from 230..860 to 400..1950 (about 2.5x), the camera follows hero depth smoothly and sits slightly higher, and `proj()`, `ground()`, `screen()`, floor/3D shaders, nameplates, red markers, shadows and effects all share the same camera. Trees, rocks, crystals and bushes move behind the new far edge; the centre stays open and nothing sits in front. Waves and the 3-hero formation spread across the new depth, with enemies coming from front, back and sides. One depth limit `this.zlim = [near, far]` is used for bounds. Without `?wide=1` every value and path stays as before.
+- `src/arcade-rig/behemoth.js`: depth bounds in `mark()`, falling crystals, cracks, debris and smoke read `st.zlim` instead of hardcoded 60/860; non-wide defaults stay the same.
+- `City` (`src/arcade-rig/city.js`) is untouched and the wide flag is false for subclasses, so the city keeps its own camera and behaviour.
+- Checks: old page without the switch keeps `wide=false`, `zlim=[60,860]`, `hz0=230`, `camh=1280`, `horBase=0.71`; city demo opens normally; AUTO `?wide=1` from 1-1 through Boss won 5 of 5 runs; landscape phone 844x390 keeps hero feet clear of the skill buttons.
+- Known temporary issue: `hud-preview/city/combat-mecha.js:504` still clamps the hero foot shadow to 60..860, so the shadow can sit wrong when the hero is deep in the far half. During the Boss fight the camera depth stays near 0, so heroes at the very back look small (same as the old Boss back view).
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Stage 1 heroes turn and walk in real 3D (test page, not connected to the game yet)
+- **New** `hud-preview/motion-lab/hero-turn.js`: decides how the three 3D heroes get from one pose to the next. Walking uses the Walking and Running clips in 8 directions (right and left keep a diagonal front view); turns run through the front in about 0.25-0.3 s, head first, then chest, hips and feet; the weapon changes hands in one frame while it is held in the middle of the chest; fight poses are blended in 2-8 frames, always before the first hit. If an attack starts during a turn, the attack wins.
+- `hud-preview/motion-lab/combat-pose.js`: `apply()` takes an optional fourth argument (the walking or turning body). Without it the fight poses stay as they were.
+- **Test page** `hud-preview/motion-lab/stage-turn.html` with buttons New motion / Old motion / Slow motion. It uses `combat-mecha-turn.js`, a copy of `hud-preview/city/combat-mecha.js` with the new motion connected and the camera at 7 m instead of 14 m. Delete the copy once the original is connected.
+- **Fixed after the first clips**: the axe handle no longer enters the body in a turn on the run (0.15 m before, under 0.005 m now); the shield has its own path in front of the chest, facing forward at the moment the hands change; a new direction must last 3 frames before the body turns, so AUTO no longer makes a hero twitch left and right; walking feet floated about 0.12 m above the ground and slid, now they stand on it and stay in place (typically about 1 cm per tick, up to 3.4 cm just before they lift).
+- **Getting up** after a knockout was already right in real play (sits, kneels, stands, about 1 s); the jump from lying to walking came from a test that ended the move by force.
+- **Lane depth**: the depth of a step is asked from the stage camera (`st.ground`, `st.proj`), and foot shadows use `stage.zlim` when it is there, so the deeper lane (`?wide=1`) works. Only a short walk up and down was tried there.
+- **Checks**: Stage 1 on AUTO from 1-1 until the Behemoth was beaten, with the new motion and before the foot fix; after the foot fix 4,200 ticks (waves 1-4) again. No stuck turns, no gun pointing away from the enemy, no attack landing while the picture faced the wrong way. Same random seed, 2,500 ticks: hits, HP, positions and move frames identical between old and new (all three classes before the foot fix, Warrior and Ranger after it). Cost per hero and frame was measured before these fixes: old about 0.9-1.5 ms, new about 1.0-1.5 ms (headless Chrome on the PC).
+- **Weapon carry, after the user's change ("Cocog, geser kapake")**: while walking, turning and standing the Warrior now holds the axe low in front with both hands, blade down, instead of in front of his face; the sword is carried the same way while walking and turning. Checked on sets 1, 32, 42 and 55 with axe and sword (there is no axe for set 1, so axe 32 was used): the face is free in every sampled frame, the chest at most about 13% covered.
+- **Clipping fixed**: Axe Sweep (0.15 m and 0.07 m), Diagonal Chop (0.09 m), Skyfall (0.07 m), also Axe Tempest (0.16 m) and the start of a hit reaction (0.09 m) are now under 0.02 m. `combat-pose.js` got an extra step at the end of the two-handed grip: a weapon that is still inside the body is pushed out and, if needed, turned forward, while the left hand slides along the shaft. Against the previous version 552 of 597 sampled axe frames are identical; the others belong to these moves. All 467 sampled frames of the sword-and-shield attacks are identical. Sword and shield while turning: 0.04 m before, at most about 0.02 m now.
+- `combat-pose.js` is already used by the game page, so the clipping fix is active there too; the new carry and turning are not.
+- **Checks after this**: Warrior, same random seed, 2,500 ticks: hits, HP, positions and move frames identical between old and new.
+- **Still open**: in some axe moves the left hand does not reach the shaft (up to 0.35 m for a frame or two; the old version has this too), lying on the ground the weapon still cuts into the body, as before. Not tested: phone, a full run of `?wide=1`, a real knockout caused by enemies. The user approved the turning look on 2026-12-25; the new carry is waiting for a verdict. Next: connect `hero-turn.js` in `combat-mecha.js`.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Mecha Workshop: merged meshes for the 3D heroes (off until a page connects it)
+- New `hud-preview/mecha-lab/merge.js`: one mesh per material that follows the original parts, so weapons, shields, hinges and fingers keep moving on their own. The original parts stay in the scene for other code, only undrawn. Nothing changes until a page calls `merge(M)`; combat and city are not connected yet.
+- Draw calls per hero in the test scene: 545-983 before, 12-24 after, floor and shadows included (28 with the Technician's tower, which stays separate). Warrior Set 42 with sword and shield: 18 for colour and 2 for shadow.
+- Triangles, Warrior Set 42: 432,145 to 322,201 with sword and shield. Only the shadow caster is simplified (143,532 to 33,478, at most 0.5 mm off). Not done: simplifying the black outline (visibly different) and removing hidden geometry (12% at most).
+- Three dressed heroes on the desktop (GTX 1050): 8.8 to 3.3 ms per picture with shadows, 5.6 to 1.9 without. Building all three takes about 0.4 s while loading. Geometry data is about the same size, 18.8 and 19.6 MB. Not measured on a phone.
+- Swapping gear is rebuilt in steps of about 4 ms per frame (rare peaks of 15-22 ms seen); until it is ready the new piece is drawn the old way. Graphics memory stays constant over repeated swaps.
+- Compared with the original pictures: 3 classes, bare and sets 1 / 32 / 42 / 55, mixed sets, all weapons, shields and guns, 12 NPCs, and attack poses with the real combat code. Not bit for bit equal: up to about 150 of 409,600 pixels differ, scattered along edges and shadows, about as many as when the camera moves 0.001 mm to 3 times that.
+- Test pages: `merge-test.html` and `merge-combat-test.html`.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Stage 1 Combat 3D — Step 2B (Low/Medium/High presets, Kenney CC0 WebP atlas, 30 fps cap, alloc cleanup)
+- **Defaults & Bagian 1 polish**:
+  - `hud-preview/city/combat-mecha.js` & `src/arcade-rig/stage.js`: set `depth=abcd2` and `buf=832` (`1051x832`) as default.
+  - Reduced `DEPTH2` background fog by ~25% (`FS_FLOOR` fog `640..2080`, max `0.93`, dim `0.86`; sky `[0.82, 0.87, 0.89]`; trees `z>900` fog max `0.72`, tint `0.70`) so forest colors stay rich while heroes remain clearly separated.
+  - Technician repositioning in `stage.js` `brain()`: picks an unobstructed visible spot *before* firing on non-boss enemies (no sliding during attack animation). Confirmed no nameplate bug — missing labels in `step2d2_1_3_full.png` / `step2d2_boss_full.png` were only from the temporary comparison CSS (`tmp-cmp`) left active during screenshots; verified all labels visible in `step2b_1_3_check.png` and `step2b_boss_check.png`.
+- **Bagian 2 — Graphics presets (`Low / Medium / High`, English UI in `stage-ui.js`)**:
+  - **High**: `1051x832`, shadow map `1024`, 3D `combat-fx.js` shaders, full particles, 60 fps.
+  - **Medium**: `768x608`, shadow map `512`, 3D shaders, reduced particles (motes 24, leaves 45), 60 fps.
+  - **Low**: `566x448`, 3D shadow map **OFF** (per-foot + body silhouette shadows stay ON), 3D shaders **OFF**, **replaced** (not stacked) by single 31 KB Kenney CC0 WebP additive atlas (`public/assets/vfx/kenney_low_atlas.webp` + `.json` + `KENNEY_CC0_LICENSE.txt`), fixed pre-allocated 24-sprite pool, reduced particles (motes 10, leaves 18), **30 fps cap** catching up fixed 60 Hz ticks (`renderFps: 30.5`, `ticksPerSec: 63.4` verified).
+  - Saved in `localStorage` (`focus-rpg-gfx`); first open auto-selects once from 90 active combat frames (`>28 ms` Low, `>17.5 ms` Medium, else High) and locks (no mid-battle flip-flop).
+- **Memory allocation cleanup (in-scope files only)**:
+  - Reused scratch vectors/arrays in `combat-mecha.js` (`_moveVec`, `_foeVec`, `_fvA/_fvB`, `_feet`, `_uv`, `_shTris`, `_lowTris`) and `stage.js` (`_mk`, `_renderList`, `_fogTris`, `_tint`, `_moteCol`, `_skyCol`).
+  - Remaining allocators reported (OUT OF SCOPE, untouched): `combat-fx.js:117` (`add`, 16.3 KB/60f) & `combat-fx.js:5` (`V`, 4 KB), `engine.js` (`solve`, `leg`, `enemyTick`, `spark`, `moveTick` ~38 KB/60f), `puffling.js:1226` (4.1 KB), `three.module` (`clone`, 4 KB). Heap still grows ~103-380 KB/f even on Low (shader FX off), so GC spikes (-890 to -1050 KB/f avg over 90f windows) come mainly from outside `combat-fx.js`.
+- **Active Benchmarks (3x90 frames, `WINDOW_VIS: visible`, 1-1 = 5 active foes, Boss = 1-5)**:
+  - High 1-1: `jsMed 16.9-19.0`, `jsAvg 17.0-20.0`, `jsMax 22.3-102.1 ms`, `calls: 2,429`, `tris: 867,823`.
+  - High Boss: `jsMed 17.3-18.5`, `jsAvg 17.4-21.2`, `jsMax 19.6-85.9 ms`, `calls: 2,429`, `tris: 867,880`.
+  - Medium 1-1: `jsMed 17.7-18.1`, `jsAvg 18.2-19.4`, `jsMax 24.0-93.5 ms`, `calls: 2,429`, `tris: 867,894`.
+  - Medium Boss: `jsMed 16.6-16.9`, `jsAvg 16.7-21.4`, `jsMax 19.8-96.6 ms`, `calls: 2,429`, `tris: 867,636`.
+  - Low 1-1: `jsMed 14.7-15.0`, `jsAvg 14.9-15.4`, `jsMax 17.5-22.8 ms`, `calls: 1,503 (-38%)`, `tris: 580,358 (-33%)`.
+  - Low Boss: `jsMed 14.5-15.1`, `jsAvg 14.6-15.8`, `jsMax 17.2-28.0 ms`, `calls: 1,503 (-38%)`, `tris: 580,358 (-33%)`.
+- **Artifacts**: `step2b_1_3_check.png`, `step2b_boss_check.png`, `sheet_2b_lmh.png`, `step2b_cmp_high.png`, `step2b_cmp_medium.png`, `step2b_cmp_low.png`. `STAGE_ERRORS: []`.
+- **Known Issues / Honest Notes**:
+  - In `step2b_1_3_check.png`, Warrior ran across Technician's line *after* Technician had already started `Bullet Flip`, briefly overlapping; 1-1 and Boss separate cleanly.
+  - `sheet_2b_lmh.png` shots were taken a fraction of a second apart in fight phase (still same 1-1 wave, 5 Pufflings).
+  - Real mobile device / Android APK untested. Stopped after Step 2B awaiting user ACC (no commit/push/deploy).
+## 2026-12-25 - [PENDING DEPLOYMENT] City zooms out further
+- The start view shows about 28% more width than before, and the player can zoom out to about 72% more. The start view is now called 100%; the range is 74% to 385% by mouse wheel, + and - buttons, or pinch. `ZOOM` in `city.js` holds the limits.
+- When zooming out the camera also rises, so floor and sky stay balanced. Walking and running are unchanged.
+- Container yards and more dock were added outside the side walls, so the ends of the city are not empty at the widest zoom.
+- Building names can be clicked directly. EVENT and LIBRARY names are drawn over the light masts from the plaza.
+- Checks: wheel, buttons and pinch over the full range, clicks at five zoom levels, 23 of 23 routes, 60 fps at the widest zoom on the laptop. Not tested on a real phone.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Stage 1 Combat 3D — Step 2D-2 (?depth=abcd2 stronger 3D depth, per-foot shadow, warm/cool light, background separation)
+- **Kept `depth=abcd` and `buf=832` (`1051x832`) as default comparison baseline**; added `?depth=abcd2` switch (no 2B started, no commit/push/deploy).
+- **Changes**:
+  - `hud-preview/city/combat-mecha.js` (`abcd2` only): camera tilt raised `12 -> 17 deg` (`feetErrPx: 0`); attack body turn stays at `-12 deg` toward camera instead of `0 deg` (idle/walk `-22 deg`, smooth lerp); punchy warm sunlight key (`3.65`, `0xfff0d4`, `[-2.6, 4.1, 3.3]`, `shadow.intensity: 0.58` so raised-axe Warrior chest stays sculpted & readable) + cool slate fill (`0.42`, `0x5d82a8`) + thin forest emerald rim (`1.35`, `0x9ff2b8`) + `envIntensity: 0.34` + `exposure: 1.08`; two tight dark per-foot contact shadows from `LeftFoot/RightFoot` world bones + fading vertex-alpha body silhouette shadow (`0.60` at feet -> `0.06` at tip) that detaches/fades on jump/fall.
+  - `src/arcade-rig/stage.js`: cheap background separation active only on `?depth=abcd2` (no blur/extra pass: dimmed far sky, closer/cooler `FS_FLOOR` fog via `farDim`, dimmer/foggier trees `z > 900`); tighter non-boss camera framing (`+1080`, min zoom `0.62`) and stronger Technician-vs-Warrior sideways nudge in `stride()`.
+- **Artifacts**: `pair_idle_abcd_vs_abcd2.png`, `pair_axe_abcd_vs_abcd2.png`, `pair_ranger_abcd_vs_abcd2.png` (1040 px side-by-side, zero leftover FX/numbers), `step2d2_jump_shadow.png`, `step2d2_walk_atk_idle.webp` (42 frames), `step2d2_1_3_full.png`, `step2d2_boss_full.png`.
+- **Active-Combat Pure JS Benchmark (3x90 frames, `abcd2`, `buf=832`)**:
+  - 1-1 (`foes: 5`): `jsMed` `20.6-24.7 ms`, `jsAvg` `23.33-27.94 ms`, `jsMax` `51.8-70.7 ms` (`hero: 15.0-17.7`, `three: 8.9-10.4`, `foe: 4.7-5.5`, `otherRend: 2.6-4.0`, `tick: 0.55-0.68`, `bar: 0.46-0.52 ms`).
+  - Boss (`foes: 1`): `jsMed` `19.2-21.2 ms`, `jsAvg` `22.14-23.61 ms`, `jsMax` `60.2-76.3 ms` (`hero: 15.4-16.1`, `three: 9.2-9.8`, `foe: 2.8-3.6`, `otherRend: 2.9-3.2`, `tick: 0.32-0.41`, `bar: 0.38-0.66 ms`).
+  - **Spike diagnosis (83-116 ms+)**: (1) `renderWithNewT` allocates `~0.339 MB/frame` (vs `tickOnly: 0`, `barOnly: 0`), growing JS heap `+17-84 MB` across 90 frames and triggering `-40 to -103 MB` V8 Major GC pauses; (2) when Edge was occluded/hidden, Chromium throttled rAF to `1000 ms` (and external stalls produced `gap: 533-783 ms` with `js: 14.5-29.3 ms`).
+- **Known Issues / Honest Notes**:
+  - In `step2d2_1_3_full.png`, Technician briefly stayed behind Warrior during Warrior's rush at a left-flanking Puffling (because `stride()` only nudges when `!this.mv`).
+  - Full active `1-1 -> Boss` simulated completion & City `4180` re-checked in Step 2D-2 report.
+  - Real mobile device / Android APK untested; active 5-enemy JS time (`23-28 ms`) exceeds `16.67 ms` 60 Hz budget (headroom for 2B Low / GC reduction).
+- **Status**: STOPPED after Step 2D-2 awaiting user ACC (before 2B).
+## 2026-12-25 - [PENDING DEPLOYMENT] Huge ships at an outer port; finished Skydock pieces restored
+- Corrects the entry below: the CHAR container dock, the landing ship and its ground pad, the tall dock tower and the plaza arches are back as they were. The two front light masts moved 110 units outward so names stay visible.
+- The plain back wall is open on both sides of BASE, so the plaza looks out over a far horizon.
+- Three giant ship silhouettes hang behind the far skyline with docking pylons, haze and blinking lights. They hover slowly, and the cargo ship leaves and returns about every 2 minutes 20 seconds. Drawn in code, in `city-dock.js`.
+- Checks: 23 of 23 routes, no contact in 560 flight positions, 60 fps on the laptop, about 6 KB more code than before the wide view. Not tested on a real phone.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Wide city view with sunset sky and raised dock
+- New default camera "Wide" at zoom 100% (C cycles Wide, High, Normal). Zoom and camera choices are saved under new keys, so everyone starts on the wide view once.
+- The tall back row of buildings is now one low raised dock with rails, stairs, parked ships and container stacks near the ends. The seven hall entrances stay in it. ASCENSION, EVENT and LIBRARY moved slightly so their names are visible from the start point.
+- New sky drawn in code: purple to orange sunset, drifting clouds and three skyline layers that move at different speeds. No image files.
+- The landing pad moved on top of the dock, so the landing is visible from the start point. The dock control tower is lower. `?spire` still shows the old glass tower.
+- Objects between the camera and the player fade at any distance. On phones the picture is centred vertically, so the sky is not cut off.
+- Checks: 23 of 23 routes, no contact in 560 flight positions, 60 fps on the laptop, about 2.4 KB more code to download. Not tested on a real phone.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Stage 1 Combat 3D — Step 2D (spacing, damage HP-bar gap, ?buf=608/832, ?depth=0/a/ab/abc/abcd)
+- **Bagian 1**:
+  - `src/arcade-rig/stage.js`: raised hero min Z to `HZ0 = 230` (feet cleanly above skill buttons: 69-129 px clearance in 1-3), spread `PARTY` (`warrior [0,-60]`, `ranger [-1020,40]`, `technician [-680,290]`), widened `stride()` sideways separation (`580x280`, stronger X push `0.75`), and staggered non-boss gunner reach (`ranger 1220`, `technician 980`, `warrior 700`; Boss unchanged at `1480/1290/1120`). Full AUTO `1-1 -> 1-2 -> 1-3 -> 1-4 -> 1-5 Boss` cleared in `191.8 s` (x2), 58 kills (Warrior `Down 5`, Ranger `850`, Technician `1000`).
+  - `src/arcade-rig/stage-ui.js`: damage popup collision boxes now union `.tag`/`.ftag` with `.bar2` (HP bar) plus `+10 px` stroke allowance and `px=16, py=18` tag margin. Stage 1-3 busy check: `nearOrOverlap: []` across 7 damage pops and 4 visible nameplates/bars.
+  - `hud-preview/city/combat-mecha.js`: URL buffer switch `?buf=832` (`1051x832`, default) and `?buf=608` (`768x608`), still one `R.setSize()` call total (`setSizes: 0` per frame).
+- **Bagian 2 (URL switches `?depth=0/a/ab/abc/abcd`)**:
+  - **A**: 12 deg tilted telephoto `PerspectiveCamera` (`dist = 14`) with `setViewOffset` pinning feet `(0,0,0)` to exact ground line (`feetErrPx: 0`, `headNdcY: 0.5393`).
+  - **B**: 22 deg chest turn toward camera (`+Z`) on idle/walk, easing smoothly to `0` on attack so weapons/muzzle stay aimed at enemies (`P.outer.updateMatrixWorld(true)` before `P.weapon()`); verified facing both right and left.
+  - **C**: Single warm sun key from upper-left matching forest rays (`envIntensity: 0.26`, `key: 2.85`, cool bounce fill `0.28`, thin emerald rim `0.95`); X flips with `this.dir` so sunlight stays fixed upper-left after UV mirror.
+  - **D**: Slanted body silhouette shadow on ground from the already-rendered hero texture (`bb(0)`, `k=[0,0,0,shA]`, `shH=0.28*hUp`, `shear=+0.52*hUp`, zero extra 3D render); contact blob softened to `0.38` when D is active.
+- **Benchmarks (3x alternating, tab active in front, `vis: visible`, `setSizesTotal: 0`)**:
+  - 1-1 `buf=608` vs `832` (`depth=abcd`): med `16.7` / worst `83.4 ms` (avg `18.42`) vs med `16.7` / worst `99.9 ms` (avg `19.05`).
+  - Boss `buf=608` vs `832` (`depth=abcd`): med `16.7` / worst `33.4 ms` (avg `18.29`) vs med `16.7` / worst `33.5 ms` (avg `17.94`).
+  - 1-1 `depth=0` vs `abcd` (`buf=832`): med `16.7` / worst `83.4 ms` (avg `19.06`) vs med `16.7` / worst `83.3 ms` (avg `18.92`).
+  - Boss `depth=0` vs `abcd` (`buf=832`): med `16.7` / worst `66.8 ms` (avg `19.76`) vs med `16.7` / worst `116.5 ms` (avg `20.20`).
+- **Artifacts**: `step2d_1_3_spacing.png`, `sheet_idle.png`, `sheet_axe.png`, `sheet_ranger.png`, `cmp_idle_left_abcd.png`, `cmp_axe_left_abcd.png`, `step2d_city_compare.png`.
+- **Known Issues / Honest Notes**:
+  - In `step2d_1_3_spacing.png`, Technician briefly stood behind Warrior when a flanking Puffling spawned from the left.
+  - In `sheet_axe.png` under `abc`/`abcd`, Warrior's raised-axe shadow darkens the purple chest plates slightly (can lift `envIntensity` or fill slightly if chosen).
+  - Old `depth=0` ortho camera had `(0,0,0)` projected lower than `depth=a`'s exact ground pin (`feetErrPx: 0`), so `depth=0` sits slightly lower in the contact sheets; a stray leftover damage pop/smoke also appeared on two comparison frames.
+  - Boss `depth=abcd` run #1 had one `116.5 ms` spike (runs #2/#3 were `33.5` / `66.6 ms`).
+  - Real mobile device / Android APK untested. Stopped after 2D awaiting user ACC (2B not started; no commit/push/deploy).
+## 2026-12-25 - [PENDING DEPLOYMENT] Flying dropship and dock control tower in Arctron City
+- New `src/arcade-rig/city-dock.js`: the dropship arrives, lands beside CHAR, stays 26 seconds and takes off again on a 74-second loop, with engine glow, dust, shadow and pad lights. Three distant ships cross the sky; the old light dots are gone.
+- The glass spire in the plaza is replaced by a dock control tower with a flight board that follows the real ship. The spire is still there: open the city with `?spire`, or set `TOWER` in `city-map.js`.
+- CHAR moved from x 4180 to 3980 so the ship fits between CHAR and BASE.
+- Checks: no contact with buildings in 560 sampled flight positions, nobody can walk under the pad, all 23 places reachable, 60 fps on the laptop. About 5 KB extra to download, no new images or models.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Stage 1 Combat 3D — Step 2A-kecil (damage vs nameplate avoidance, Culprit dialog, 5x Boss AUTO, Warrior crop)
+- `src/arcade-rig/stage-ui.js`: damage popups now avoid visible hero `.tag` and enemy `.ftag` nameplates (in addition to other damage popups) using smallest-overlap placement across a 6x7 search grid. Stage 1-3 busy check confirmed `hits: []` across 4 damage pops and 4 visible nameplates.
+- `src/arcade-rig/stage-ui.js`: added `.st.asking .tag, .st.asking .ftag { visibility:hidden !important; }` toggled while the Culprit dialog is open (and cleared on reset). Verified on Culprit Puffling: `tagsVis: 0` while open, `tagsVis: 4` after closing.
+- `src/arcade-rig/stage-ui.js`: removed unused `popSeq` variable.
+- AUTO Boss 5x per version (x2 speed, no FPS/ms benchmark per instruction): Current (`1480/1290/1120`) **4 WIN + 1 TIMEOUT** (run 1 timed out at 101.2 s with boss HP `58%`, cause not yet isolated); avg over 4 wins: **45.7 s**, Warrior **768.3**, Ranger **825.0**, Technician **1,000.0**, total **2,593.3/3,100**. Backup (`arcCharcombat3Dproto01`) **5/5 WIN**; avg: **47.4 s**, Warrior **602.8**, Ranger **362.0**, Technician **861.0**, total **1,825.8/3,100** (2 heroes downed on run 5). No distance reduction needed.
+- Warrior 100% native-pixel crop comparison (`360x420`, `dpr: 1`, canvas `1558x876`): backup dynamic (`warrior_crop_before_dyn.png`) vs locked `768x608` (`warrior_crop_after_768.png`). Locked `768x608` is visibly slightly softer on helmet horns/chest seams/ink lines when zoomed 100% (fine at normal view); backup script intercepted `combat-mecha.js` but `__wAll` did not log exact frame sizes in that run.
+- City `http://localhost:4180/hud-preview/city/arctron-city.html` re-checked after edits (see Step 2A-kecil report). `combat-pose.js` untouched; no FPS/ms benchmark run; no commit/push/deploy.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Stage 1 Combat 3D — Step 2A (lag diagnosis, buffer lock, boss separation, damage spacing)
+- Diagnosis (2A-1, no repo edits during profiling): Stage 1-1 dynamic rAF avg 30.15 ms (max 83.3), JS avg 29.20 ms, `gpuFinish` 0.01 ms (CPU/JS-bound), `setSize` 2.09/f (2.61 ms, 8.3%), `R.render` 3.03/f (7.18 ms), `texImage2D` 0.08 ms. Boss dynamic rAF avg 28.09 ms, JS avg 26.87 ms, `setSize` 2.21/f (2.54 ms, 9.0%). Top hotspot (out of scope): `combat-pose.js` `updateMatrixWorld`/`multiplyMatrices`/`updateWorldMatrix` = 29.1% (1-1) / 31.5% (Boss).
+- `setSize` A/B proof (locked vs dynamic): Stage 1-1 JS avg 29.20 -> 23.64 ms (-5.56 ms, max rAF 83.3 -> 33.5 ms); Boss JS avg 26.87 -> 22.46 ms (-4.41 ms, max rAF 49.9 -> 33.4 ms).
+- 3x alternating Boss benchmark (current vs backup `arcCharcombat3Dproto01`): current JS avg 25.53 ms (rAF 26.59) vs backup JS avg 25.52 ms (rAF 26.34) — 0.01 ms diff (earlier 30.52 ms was single-run variance, not a Step 1 regression).
+- Changes (2A-2): `hud-preview/city/combat-mecha.js` locked studio buffer to `768x608` (0 `setSize`/f) and marks `this.me.__drawn3d = this.T`; `src/arcade-rig/stage.js` separated Boss reach (`ranger 1480`, `technician 1290`, `warrior 1120`) and skips 2D `drawTrail()` only when `h.__drawn3d === this.T`; `src/arcade-rig/stage-ui.js` added width-aware damage popup avoidance and fixed duplicate Culprit nameplate (`!/culprit/i.test(f.name)`).
+- Verification (2A-3): 1-1 rAF avg 27.53 ms / JS 26.51 ms (`setSizeCalls: 0`), Boss rAF avg 23.22 ms / JS 22.30 ms (`setSizeCalls: 0`), `STAGE_ERRORS: NONE`; City 0 app errors. Known remaining items addressed or tracked in 2A-kecil above; real mobile/APK untested.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Stage 1 Combat 3D Baseline & Step 1 (formation, staggered damage numbers, enemy HP labels)
+- Backup Master: saved working 3D Stage 1 baseline (Warrior, Ranger, Technician) to `hud-preview/backups/arcCharcombat3Dproto01/`.
+- Step 0 baseline metrics (Edge, `127.0.0.1:5174`, 3x 3D heroes): Stage 1-1 Shadows ON avg 31.46 ms (31.8 FPS, p95/max 50.0 ms), Shadows OFF avg 30.71 ms (shadow cost ~1.82 ms/f); Boss 1-5 Shadows ON avg 26.59 ms (37.6 FPS), Shadows OFF avg 25.84 ms (shadow cost ~1.52 ms/f). Found dynamic `st.R.setSize()` switching (808x640 / 970x768 / 1051x832).
+- Step 1 changes (`src/arcade-rig/stage.js` & `src/arcade-rig/stage-ui.js`): spread `PARTY` formation (Warrior `[0,0]`, Ranger `[-860,-260]`, Technician `[-520,320]`), wider `SUBS` spawns, hero-hero soft separation in `stride()` (360x220), crisp English enemy nameplates + HP bars via `foeHead(f)` / `foeLabels`, and lifted/staggered damage popups.
+- Verification: Stage 1-1/1-5 `STAGE_ERRORS: NONE`; City `CITY_ERRORS: NONE`.
+## 2026-12-25 - [PENDING DEPLOYMENT] First Skydock Market corner in Arctron City
+- Armor Master now stands in a cargo-container shop with a loading deck and stairs behind it. Frame Bay (CHAR) is a container dock moved from x 4500 to 4180, next to a landing pad with a parked dropship. Mailbox is a real terminal with a lit screen. The dusk sky is warmer.
+- Four Sketchfab models (CC BY 4.0, see `Arctron-assets/CREDITS.md`). 126 MB of originals shrink to 762 KB with `hud-preview/city/tools/make-city-kit.mjs`.
+- `src/arcade-rig/city-kit.js` draws textured objects with normal maps in the existing city engine. If its files do not load, the old buildings stay.
+- Tested on the laptop: routes to all 23 places work, 60 fps in the busiest view.
+- Before deploying: the four authors must be named on a credits page inside the game.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] 3D fight poses cost about a third, and look exactly the same
+- `hud-preview/motion-lab/combat-pose.js` only. One pose recalculated 16,000-27,000 matrices in a tree of about 800 objects; now a matrix is calculated again only when that bone or one above it moved. The collision arithmetic is the same, without thousands of small arrays; the shield no longer searches for a free place that is overwritten right after.
+- Checked against the old file: 33 combinations of class, set (1 / 32 / 42 / 55), weapon and shield, every move plus standing, walking and running, about 38,000 poses, all bones, gear and weapons: difference 0.
+- `apply()` mean per pose, before and after: Warrior axe 3.25 to 0.78 ms, Warrior sword + shield 3.61 to 0.87, Ranger rifle 4.98 to 1.21, Ranger launcher 5.99 to 1.58, Technician rifle 3.17 to 0.91.
+- Stage 1-1 with three 3D heroes (headless Chrome on the laptop, two clean pairs of runs): poses 9.7 to 3.7 ms and 12.0 to 4.0 ms per frame, script time per frame 21.7 to 17.1 ms and 29.3 to 19.3 ms. Not measured on a phone.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] City no longer freezes when a shop NPC is prepared
+- Walking up to a shop froze the picture for 199-289 ms; now the longest frame is 45-102 ms (same laptop, headless Chrome). First drawing of the NPC in the shop: 270-685 ms before, 27-40 ms now.
+- `gear3d.js` / `npcs.js`: optional `pace.rest`, set only by the city, spreads image and body building over frames. Without it (workshop, combat, `?bake`) everything is built at once as before.
+- `city-mecha.js`: textures and shaders go to the GPU one at a time before the shop opens; only the last two shop NPCs stay in memory.
+- Citizen and NPC sheets checked by baking all 20 again: no visible difference from the files in use, so none were replaced. No citizen or NPC wears Set 42.
+
+## 2026-12-25 - [DEPLOYED] Lighter first load for the city page
+- Live since 2026-12-25, commit `8762170`. Live check at a simulated 10 Mbps: 5.75 MB, city after 7.3-7.7 s, all 12 NPCs after 10-13 s. Rollback copy on the server: `/root/focus-rpg-backup-20261225-0019-lite` (includes the old `dist`).
 - First visit went from 16.5-16.9 MB to 5.75 MB. At a simulated 10 Mbps phone connection the city shows after about 7 s instead of 18 s (laptop test, not a real phone).
 - `server.js` compresses JS, CSS, JSON and HTML (`compression` package, new dependency). `/api` is left out because of the live save stream. The main game gets this too.
 - `mecha_city.glb` (606 KB instead of 3.5 MB: only Walking and Running clips, 1024 px WebP texture), WebP panel and logo. Made by `hud-preview/city/tools/make-city-lite.py`; original files unchanged.
@@ -3346,3 +3546,4 @@ esolveArmorSetImage\) and \PilotSprites.jsx\ to intelligently detect \playerGend
 - Added shallow returns from the original GLB side meshes (capped at 0.75 m) and scaled its separate hero-door mesh to 2.25 m while grounding the threshold. The original GLB was read-only; no Blender import or source-asset edits.
 - Extended the city floor collision toward the foreground road, moved only this stage's front boundary, and widened Diaochan/mecha depth limits to 4.4 m. Horizontal bounds, attack/hit logic and knockback animations remain unchanged.
 - Captured and inspected the actual gameplay scene in Godot 4.7.2. Player remained grounded at z=3.8; runtime checks confirmed the 2.25 m door, 0.75 m façade return, mecha lane limit and front boundary. Local only; no commit or deployment.
+

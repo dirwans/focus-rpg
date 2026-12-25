@@ -9,30 +9,124 @@
   /* sikil adoh nyilih seni sing cedhak, luwih peteng */
   const ART = { f: { h: [232, 206], k: [240, 262], a: [205, 314] }, h: { h: [313, 186], k: [323, 252], a: [320, 303] } };
   const LEGS = { fh: { n: 'h', h: [268, 186], a: [262, 290], shade: 0.5 }, ff: { n: 'f', h: [122, 202], a: [84, 304], shade: 0.56 }, nh: { n: 'h' }, nf: { n: 'f' } };
-  for (const l of Object.values(LEGS)) { const r = l.art = ART[l.n]; l.h ||= r.h; l.a ||= r.a; l.l1 = Math.hypot(r.k[0] - r.h[0], r.k[1] - r.h[1]); l.l2 = Math.hypot(r.a[0] - r.k[0], r.a[1] - r.k[1]); l.sg = Math.sign((r.a[0] - r.h[0]) * (r.k[1] - r.h[1]) - (r.a[1] - r.h[1]) * (r.k[0] - r.h[0])); }
+  const LEG_IDS = Object.keys(LEGS);
+  for (const l of Object.values(LEGS)) {
+    const r = l.art = ART[l.n];
+    l.h ||= r.h; l.a ||= r.a;
+    l.l1 = Math.hypot(r.k[0] - r.h[0], r.k[1] - r.h[1]);
+    l.l2 = Math.hypot(r.a[0] - r.k[0], r.a[1] - r.k[1]);
+    l.sg = Math.sign((r.a[0] - r.h[0]) * (r.k[1] - r.h[1]) - (r.a[1] - r.h[1]) * (r.k[0] - r.h[0]));
+    l.u1 = Math.atan2(r.k[1] - r.h[1], r.k[0] - r.h[0]);
+    l.u2 = Math.atan2(r.a[1] - r.k[1], r.a[0] - r.k[0]);
+    l.kdx = r.a[0] - r.h[0]; l.kdy = r.a[1] - r.h[1]; l.kdl = Math.hypot(l.kdx, l.kdy);
+  }
+  const CH_DL = Math.hypot(-1, 0.1), TL_DL = Math.hypot(1, 0.35), HD_DL = Math.hypot(-1, -0.12);
+  const _pt = [0, 0];
 
   function solve(en, pose, X, Y) {
-    const p = (k) => pose[k] || 0, FL = 26, fl = p('fl'), sit = (y) => { const o = y - FL; return fl && o > -24 ? y - fl * (o > 24 ? o * 0.88 : (o + 24) ** 2 / 96 * 0.88) : y; };
-    const out = (q) => { const a = spin([(q[0] - O[0]) * K * (pose.sx || 1) + p('px'), (q[1] - O[1]) * K * (pose.sq || 1) + p('py')], [0, 0], p('rot') * D), t = pose.tum ? spin(a, [0, -MID], pose.tum * D) : a; return [X + t[0], sit(Y + t[1] + p('drop'))]; };
-    const T = (q) => { const r = spin(q, HP, p('rear') * D); return [r[0] + p('bx'), r[1] + p('by')]; }; // awak ngadeg saka bokong
-    const bend = (q) => { const w = side(q[0], q[1], CH, [-1, 0.1], 70), u = side(q[0], q[1], CH, [1, 0], 70); if (w) q = spin(q, CH, p('ch') * D * w); if (u) q = spin(q, CH, -p('ru') * D * u); return q; }; // geger mlengkung
-    const head0 = (q) => T(bend(spin([q[0] + p('hx'), q[1]], NK, p('head') * D))), hy = pose.tum || p('loose') > 0.5 ? 0 : -Math.max(0, Math.max(head0([98, 290])[1], head0([48, 282])[1]) - 334 - p('jw') * 4), headAt = (q) => { const r = head0(q); return [r[0], r[1] + hy]; }; // congor ora oleh kleleb lemah
-    const maps = {}, J = {};
+    const FL = 26, fl = pose.fl || 0, px = pose.px || 0, py = pose.py || 0, sx = pose.sx || 1, sq = pose.sq || 1;
+    const bx = pose.bx || 0, by = pose.by || 0, drop = pose.drop || 0;
+    const rotA = (pose.rot || 0) * D, cRot = C(rotA), sRot = S(rotA);
+    const hasTum = !!pose.tum, tumA = hasTum ? pose.tum * D : 0, cTum = hasTum ? C(tumA) : 1, sTum = hasTum ? S(tumA) : 0;
+    const rearA = (pose.rear || 0) * D, cRear = C(rearA), sRear = S(rearA);
+    const chA = (pose.ch || 0) * D, ruA = -(pose.ru || 0) * D;
+    const headA = (pose.head || 0) * D, cHead = C(headA), sHead = S(headA);
+    const hx = pose.hx || 0, jw = pose.jw || 0, mn = pose.mn || 0, be = pose.be || 0, ab = pose.ab || 0, up = pose.up || 0;
+    const tlA = (pose.tl || 0) * D;
+    const kSx = K * sx, kSq = K * sq, Ox = O[0], Oy = O[1], HPx = HP[0], HPy = HP[1], NKx = NK[0], NKy = NK[1], CHx = CH[0], CHy = CH[1], JHx = JH[0], JHy = JH[1], TLx = TL[0], TLy = TL[1];
+    const outXY = (qx, qy, dst) => {
+      const ax = (qx - Ox) * kSx + px, ay = (qy - Oy) * kSq + py;
+      const rx = ax * cRot - ay * sRot, ry = ax * sRot + ay * cRot;
+      let tx, ty;
+      if (hasTum) { const dy = ry + MID; tx = rx * cTum - dy * sTum; ty = rx * sTum + dy * cTum - MID; }
+      else { tx = rx; ty = ry; }
+      let y = Y + ty + drop;
+      if (fl) { const o = y - FL; if (o > -24) y -= fl * (o > 24 ? o * 0.88 : (o + 24) ** 2 / 96 * 0.88); }
+      dst[0] = X + tx; dst[1] = y;
+      return dst;
+    };
+    const bendXY = (qx, qy, dst) => {
+      let x = qx, y = qy;
+      if (chA) { const w = ease((((x - CHx) * -1 + (y - CHy) * 0.1) / CH_DL + 70) / 140); if (w) { const dx = x - CHx, dy = y - CHy, a = chA * w, ca = C(a), sa = S(a); x = CHx + dx * ca - dy * sa; y = CHy + dx * sa + dy * ca; } }
+      if (ruA) { const u = ease(((x - CHx) + 70) / 140); if (u) { const dx = x - CHx, dy = y - CHy, a = ruA * u, ca = C(a), sa = S(a); x = CHx + dx * ca - dy * sa; y = CHy + dx * sa + dy * ca; } }
+      dst[0] = x; dst[1] = y;
+    };
+    const bT = (x, y, dst) => {
+      bendXY(x, y, dst);
+      const rx = dst[0] - HPx, ry = dst[1] - HPy;
+      dst[0] = HPx + rx * cRear - ry * sRear + bx;
+      dst[1] = HPy + rx * sRear + ry * cRear + by;
+    };
+    const head0XY = (x, y, dst) => {
+      const dx = x + hx - NKx, dy = y - NKy;
+      bT(NKx + dx * cHead - dy * sHead, NKy + dx * sHead + dy * cHead, dst);
+    };
+    let hy = 0;
+    if (!hasTum && (pose.loose || 0) <= 0.5) {
+      const t0 = [0, 0], t1 = [0, 0];
+      head0XY(98, 290, t0); head0XY(48, 282, t1);
+      hy = -Math.max(0, Math.max(t0[1], t1[1]) - 334 - jw * 4);
+    }
+    const maps = {}, J = {}, _t = [0, 0];
     maps.body = (x, y) => {
-      let q = [x, y]; const top = clamp((118 - y) / 90, 0, 1) ** 1.4, low = clamp((y - 236) / 60, 0, 1), belly = Math.exp(-(((x - 215) / 90) ** 2 + ((y - 225) / 50) ** 2)); q = [q[0] + top * p('mn') + low * p('be') * (x < 210 ? 1 : 0.3), q[1] + belly * p('ab') - top * p('up') * 0.4];
-      const t = side(x, y, TL, [1, 0.35], 9); if (t && x > 326 && y > 196) q = spin(q, TL, p('tl') * D * t);
-      const w = side(x, y, [128, 178], [-1, -0.12], 46); if (w) q = spin([q[0] + p('hx') * w, q[1]], NK, p('head') * D * w * 0.82); q = T(bend(q)); return out([q[0], q[1] + hy * w]); };
-    maps.head = (x, y) => out(headAt([x, y]));
-    const jaw = (q) => spin(q, JH, -p('jw') * 30 * D);
-    maps.jaw = (x, y) => out(headAt(jaw([x, y - 4 * (1 - p('jw'))])));
-    maps.maw = (x, y) => { const u = [50 + x, 272 - ((x / 92) ** 2) * 16], v = y / 30, a = u, b = jaw([u[0] + 2, u[1] + 8]); return out(headAt([lerp(a[0], b[0], v), lerp(a[1] - 4, b[1], v)])); };
-    for (const id in LEGS) {
-      const l = LEGS[id], r = l.art, b = clamp(p(id + 'b') + p('loose'), 0, 1), cu = p('cu'), H = T(bend(l.h)), rest = [lerp(l.a[0], l.h[0] - 22, cu), lerp(l.a[1], l.h[1] + 62, cu)], off = [p(id + 'x'), p(id + 'y')];
-      const g = [rest[0] + off[0] - p('px') / K, rest[1] + off[1]], f = T(bend([rest[0] + off[0], rest[1] + off[1]])), A = [lerp(g[0], f[0], b), lerp(g[1], f[1], b)];
-      const dx = A[0] - H[0], dy = A[1] - H[1], d0 = Math.hypot(dx, dy), st = clamp(d0 / ((l.l1 + l.l2) * 0.985), 1, 1.12), L1 = l.l1 * st, L2 = l.l2 * st, d = clamp(d0, Math.abs(L1 - L2) + 26, (L1 + L2) * 0.995), base = Math.atan2(dy, dx), ka = base + l.sg * Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
-      const N = [H[0] + C(ka) * L1, H[1] + S(ka) * L1], F = [H[0] + C(base) * d, H[1] + S(base) * d], wr = (a) => Math.atan2(S(a), C(a)), a1 = wr(ka - Math.atan2(r.k[1] - r.h[1], r.k[0] - r.h[0])), a2 = a1 + wr(Math.atan2(F[1] - N[1], F[0] - N[0]) - Math.atan2(r.a[1] - r.k[1], r.a[0] - r.k[0]) - a1), fa = a2 * b * 0.7 + (b > 0.5 ? 0 : p('rear') * D * 0) + p(id + 'a') * D;
-      const put = (x, y, o, to, a) => { const q = spin([x, y], o, a); return [q[0] - o[0] + to[0], q[1] - o[1] + to[1]]; }, kd = [(r.a[0] - r.h[0]), (r.a[1] - r.h[1])];
-      maps[id] = (x, y) => { const w1 = side(x, y, r.k, kd, 20), w2 = side(x, y, r.a, [0, 1], 11), P = put(x, y, r.h, H, a1); let q = P; if (w1) { const s = put(x, y, r.k, N, a2); q = [lerp(P[0], s[0], w1), lerp(P[1], s[1], w1)]; } if (w2) { const s = put(x, y, r.a, F, fa); q = [lerp(q[0], s[0], w2), lerp(q[1], s[1], w2)]; } return out(q); }; J[id] = [H, N, F].map(out);
+      const top = clamp((118 - y) / 90, 0, 1) ** 1.4, low = clamp((y - 236) / 60, 0, 1);
+      const bdx = (x - 215) / 90, bdy = (y - 225) / 50, belly = Math.exp(-(bdx * bdx + bdy * bdy));
+      let qx = x + top * mn + low * be * (x < 210 ? 1 : 0.3);
+      let qy = y + belly * ab - top * up * 0.4;
+      if (tlA && x > 326 && y > 196) {
+        const t = ease((((x - TLx) + (y - TLy) * 0.35) / TL_DL + 9) / 18);
+        if (t) { const dx = qx - TLx, dy = qy - TLy, a = tlA * t, ca = C(a), sa = S(a); qx = TLx + dx * ca - dy * sa; qy = TLy + dx * sa + dy * ca; }
+      }
+      const w = ease((((x - 128) * -1 + (y - 178) * -0.12) / HD_DL + 46) / 92);
+      if (w && (hx || headA)) {
+        const dx = qx + hx * w - NKx, dy = qy - NKy, a = headA * w * 0.82, ca = C(a), sa = S(a);
+        qx = NKx + dx * ca - dy * sa; qy = NKy + dx * sa + dy * ca;
+      }
+      bT(qx, qy, _t);
+      return outXY(_t[0], _t[1] + hy * w, _pt);
+    };
+    maps.head = (x, y) => { head0XY(x, y, _t); return outXY(_t[0], _t[1] + hy, _pt); };
+    const jawA = -jw * 30 * D, cJaw = C(jawA), sJaw = S(jawA), jOff = -4 * (1 - jw);
+    maps.jaw = (x, y) => {
+      const dx = x - JHx, dy = y + jOff - JHy;
+      head0XY(JHx + dx * cJaw - dy * sJaw, JHy + dx * sJaw + dy * cJaw, _t);
+      return outXY(_t[0], _t[1] + hy, _pt);
+    };
+    maps.maw = (x, y) => {
+      const ax = 50 + x, ay = 272 - ((x / 92) ** 2) * 16, v = y / 30;
+      const dx = ax + 2 - JHx, dy = ay + 8 - JHy;
+      const bx0 = JHx + dx * cJaw - dy * sJaw, by0 = JHy + dx * sJaw + dy * cJaw;
+      head0XY(lerp(ax, bx0, v), lerp(ay - 4, by0, v), _t);
+      return outXY(_t[0], _t[1] + hy, _pt);
+    };
+    const cu = pose.cu || 0, loose = pose.loose || 0, pxK = px / K;
+    for (let li = 0; li < LEG_IDS.length; li++) {
+      const id = LEG_IDS[li], l = LEGS[id], r = l.art, b = clamp((pose[id + 'b'] || 0) + loose, 0, 1);
+      const hTmp = [0, 0], fTmp = [0, 0];
+      bT(l.h[0], l.h[1], hTmp); const Hx = hTmp[0], Hy = hTmp[1];
+      const restX = lerp(l.a[0], l.h[0] - 22, cu), restY = lerp(l.a[1], l.h[1] + 62, cu);
+      const ox0 = pose[id + 'x'] || 0, oy0 = pose[id + 'y'] || 0;
+      const gx = restX + ox0 - pxK, gy = restY + oy0;
+      bT(restX + ox0, restY + oy0, fTmp);
+      const Ax = lerp(gx, fTmp[0], b), Ay = lerp(gy, fTmp[1], b);
+      const dx = Ax - Hx, dy = Ay - Hy, d0 = Math.hypot(dx, dy), st = clamp(d0 / ((l.l1 + l.l2) * 0.985), 1, 1.12);
+      const L1 = l.l1 * st, L2 = l.l2 * st, d = clamp(d0, Math.abs(L1 - L2) + 26, (L1 + L2) * 0.995), base = Math.atan2(dy, dx);
+      const ka = base + l.sg * Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
+      const Nx = Hx + C(ka) * L1, Ny = Hy + S(ka) * L1, Fx = Hx + C(base) * d, Fy = Hy + S(base) * d;
+      const d1 = ka - l.u1, a1 = Math.atan2(S(d1), C(d1)), cA1 = C(a1), sA1 = S(a1);
+      const d2 = Math.atan2(Fy - Ny, Fx - Nx) - l.u2 - a1, a2 = a1 + Math.atan2(S(d2), C(d2)), cA2 = C(a2), sA2 = S(a2);
+      const fa = a2 * b * 0.7 + (pose[id + 'a'] || 0) * D, cFa = C(fa), sFa = S(fa);
+      const rhx = r.h[0], rhy = r.h[1], rkx = r.k[0], rky = r.k[1], rax = r.a[0], ray = r.a[1], kdx = l.kdx, kdy = l.kdy, kdl = l.kdl;
+      maps[id] = (x, y) => {
+        const w1 = ease((((x - rkx) * kdx + (y - rky) * kdy) / kdl + 20) / 40);
+        const w2 = ease(((y - ray) + 11) / 22);
+        const pdx = x - rhx, pdy = y - rhy, Px = Hx + pdx * cA1 - pdy * sA1, Py = Hy + pdx * sA1 + pdy * cA1;
+        let qx = Px, qy = Py;
+        if (w1) { const qdx = x - rkx, qdy = y - rky, Sx = Nx + qdx * cA2 - qdy * sA2, Sy = Ny + qdx * sA2 + qdy * cA2; qx = lerp(Px, Sx, w1); qy = lerp(Py, Sy, w1); }
+        if (w2) { const fdx = x - rax, fdy = y - ray, Sx = Fx + fdx * cFa - fdy * sFa, Sy = Fy + fdx * sFa + fdy * cFa; qx = lerp(qx, Sx, w2); qy = lerp(qy, Sy, w2); }
+        return outXY(qx, qy, _pt);
+      };
+      J[id] = [outXY(Hx, Hy, [0, 0]), outXY(Nx, Ny, [0, 0]), outXY(Fx, Fy, [0, 0])];
     }
     return { maps, J };
   }
@@ -88,49 +182,130 @@
     for (const [id, off] of [['nf', 0], ['ff', 0.1], ['nh', 0.48], ['fh', 0.58]]) { const [x, y, r] = leg(off); Object.assign(o, feet(id, x * k, y * k, r * k)); } return o;
   }
 
+  const addFoot = (p, n, x, y, a = 0) => { p[n + 'x'] = (p[n + 'x'] || 0) + x; p[n + 'y'] = (p[n + 'y'] || 0) + y; if (a) p[n + 'a'] = (p[n + 'a'] || 0) + a; };
+  const _GAIT = [['nf', 0], ['fh', 0.06], ['ff', 0.5], ['nh', 0.56]];
+  const _LEG_ORDER = ['fh', 'ff', 'nh', 'nf'];
+  function addGallop(p, g, k) {
+    const a = g * 6.2832;
+    p.by = (p.by || 0) + (-12 * k * Math.max(0, S(a + 0.6)) + 6) * k;
+    p.rear = (p.rear || 0) + S(a) * 6.5 * k * k;
+    p.ch = (p.ch || 0) + S(a + 1.1) * 8 * k * k;
+    p.ru = (p.ru || 0) + S(a + 0.4) * 9 * k * k;
+    p.head = (p.head || 0) + (-17 * k - S(a + 0.5) * 7 * k) * k;
+    p.jw = (p.jw || 0) + 0.45 * k * k;
+    p.up = (p.up || 0) + 6 * k * k;
+    p.tl = (p.tl || 0) + S(a * 2) * 22 * k;
+    for (let i = 0; i < 4; i++) {
+      const id = i === 0 ? 'nf' : i === 1 ? 'ff' : i === 2 ? 'nh' : 'fh';
+      const off = i === 0 ? 0 : i === 1 ? 0.1 : i === 2 ? 0.48 : 0.58;
+      const u = (((g + off) % 1) + 1) % 1;
+      let lx, ly, lr;
+      if (u < 0.4) { lx = lerp(-46, 44, u / 0.4); ly = 0; lr = u > 0.26 ? (u - 0.26) * 220 : 0; }
+      else { const e = (u - 0.4) / 0.6; lx = lerp(44, -46, ease(e)); ly = -S(e * Math.PI) * 40; lr = lerp(34, -20, e); }
+      addFoot(p, id, lx * k * k, ly * k * k, lr * k * k);
+    }
+  }
   function act(st, f) {
     const e = f.e, p = e.pose, cul = f.culprit, to = -(f.face ?? 1) * st.dir, X0 = st.fx2w(e.x), T = e.t, z = f.size, stand = !e.clip && !e.air && !e.down && !f.dead; let lid = 'open'; f.drama = 0;
-    const add = (o, k = 1) => { for (const n in o) p[n] = (p[n] || 0) + o[n] * k; }, clods = (n, back = 1) => st.leaf(X0 - to * 120 * z, f.z, 14, n, () => [-to * (8 + 12 * Math.random()) * back, 8 + 12 * Math.random(), Math.random() * 6 - 3]);
+    const clods = (n, back = 1) => st.leaf(X0 - to * 120 * z, f.z, 14, n, () => [-to * (8 + 12 * Math.random()) * back, 8 + 12 * Math.random(), Math.random() * 6 - 3]);
     if (cul && !f.dead && !f.mad && f.hp < f.max * 0.5) { f.mad = true; f.sig = 0; f.alt = false; st.say('BOAR ENRAGED!', 'Charges back and forth'); }
     if (f.again && st.T >= f.again.at) { if (!f.dead && !f.rush) f.rush = f.again; f.again = null; }
-    const M = st.marks.filter((m) => m.f === f && !f.dead), slam = M.find((m) => m.slam), q = f.rush; if (!f.dead && stand) { p.rot = 0; p.py = 0; p.sq = 1; p.sx = 1; }
-    if (f.asleep) { lid = 'shut'; add({ ...belly, by: 36, head: -13, ch: -3, sq: 0 }); add({ ab: S(st.idle * 0.05) * 4, by: S(st.idle * 0.05) * 1.6 }); }
-    else if (q) {
+    let hasM = false, slam = null;
+    if (!f.dead) {
+      const mks = st.marks;
+      for (let i = 0; i < mks.length; i++) { const m = mks[i]; if (m.f !== f) continue; hasM = true; if (!slam && m.slam) slam = m; }
+    }
+    const q = f.rush; if (!f.dead && stand) { p.rot = 0; p.py = 0; p.sq = 1; p.sx = 1; }
+    if (f.asleep) {
+      lid = 'shut';
+      p.by = (p.by || 0) + 36 + S(st.idle * 0.05) * 1.6; p.head = (p.head || 0) - 13; p.ch = (p.ch || 0) - 3; p.sq = 0; p.ab = (p.ab || 0) + S(st.idle * 0.05) * 4;
+      addFoot(p, 'nf', -40, 4, 12); addFoot(p, 'ff', -38, 10, 12); addFoot(p, 'nh', 16, 14, 0); addFoot(p, 'fh', 14, 12, 0);
+    } else if (q) {
       if (q.t <= 0) { // nyakar lemah, endhas mudhun, ngempet
-        const L = q.t0 || 64, c = ease((q.t + L) / 14), w = q.t * 0.3, s = S(w); f.drama = cul && q.t > -52 && q.t < -14 ? 0.55 : 0; add({ by: 13, bx: 9, rear: -5, ch: -6, ru: -4, head: -24 + S(q.t * 1.7) * 1.6, jw: 0.35 + 0.15 * S(q.t * 0.5), up: 7, tl: S(q.t * 0.8) * 24 }, c);
-        add(feet('nf', C(w) * 30 - 6, -Math.max(0, s) * 26, Math.max(0, s) * 30), c); if (s < -0.2 && q.t % 2 === 0) { st.dust(e.x + 60, 3, 1); if (q.t % 6 === 0) clods(2); }
-        if (q.t === -30) { st.shake = Math.max(st.shake, 8); st.gusts.push({ X: X0 + to * 230 * z, z: f.z, y: 130 * z, d: to, t: 0, s: 0.7 * z }); } if (q.t === -30 || q.t === -26) st.leaf(X0 + to * 250 * z, f.z, 90, 5, () => [to * (12 + 10 * Math.random()), 2 + 4 * Math.random(), Math.random() * 6 - 3]);
+        const L = q.t0 || 64, c = ease((q.t + L) / 14), w = q.t * 0.3, s = S(w); f.drama = cul && q.t > -52 && q.t < -14 ? 0.55 : 0;
+        p.by = (p.by || 0) + 13 * c; p.bx = (p.bx || 0) + 9 * c; p.rear = (p.rear || 0) - 5 * c; p.ch = (p.ch || 0) - 6 * c; p.ru = (p.ru || 0) - 4 * c;
+        p.head = (p.head || 0) + (-24 + S(q.t * 1.7) * 1.6) * c; p.jw = (p.jw || 0) + (0.35 + 0.15 * S(q.t * 0.5)) * c; p.up = (p.up || 0) + 7 * c; p.tl = (p.tl || 0) + S(q.t * 0.8) * 24 * c;
+        addFoot(p, 'nf', (C(w) * 30 - 6) * c, -Math.max(0, s) * 26 * c, Math.max(0, s) * 30 * c);
+        if (s < -0.2 && q.t % 2 === 0) { st.dust(e.x + 60, 3, 1); if (q.t % 6 === 0) clods(2); }
+        if (q.t === -30) { st.shake = Math.max(st.shake, 8); st.gusts.push({ X: X0 + to * 230 * z, z: f.z, y: 130 * z, d: to, t: 0, s: 0.7 * z }); }
+        if (q.t === -30 || q.t === -26) st.leaf(X0 + to * 250 * z, f.z, 90, 5, () => [to * (12 + 10 * Math.random()), 2 + 4 * Math.random(), Math.random() * 6 - 3]);
       } else { // nyruduk; pungkasane nyundhang munggah
-        const k = clamp(q.t / q.T, 0, 1), n = ease((k - 0.78) / 0.22); f.gp = (f.gp || 0) + 0.074; add(gallop(f.gp, 1), 1 - n * 0.6); add({ head: 44, ch: 9, rear: 9, jw: 0.5 }, n); if (q.t % 2 === 0) clods(2); if (q.t % 5 === 0) st.shake = Math.max(st.shake, 5); f.land = -1; f.hot = to;
+        const k = clamp(q.t / q.T, 0, 1), n = ease((k - 0.78) / 0.22), g1 = 1 - n * 0.6; f.gp = (f.gp || 0) + 0.074;
+        addGallop(p, f.gp, g1);
+        p.head = (p.head || 0) + 44 * n; p.ch = (p.ch || 0) + 9 * n; p.rear = (p.rear || 0) + 9 * n; p.jw = (p.jw || 0) + 0.5 * n;
+        if (q.t % 2 === 0) clods(2); if (q.t % 5 === 0) st.shake = Math.max(st.shake, 5); f.land = -1; f.hot = to;
       }
     } else if (slam) { // ngadeg nganggo sikil mburi, terus nggebrug sikil ngarep
       const u = slam.t - slam.T, a = ease((u + 34) / 20), b = ease((u + 7) / 7), sh = S(u * 1.4) * a * (1 - b), k = a * (1 - b); f.drama = 0.7 * k; f.land = -3;
-      add({ rear: 41 * k - 7 * b, bx: 10 * k - 10 * b, by: -4 * k + 12 * b, ch: 9 * k - 8 * b, ru: 5 * k, head: 16 * k - 22 * b + sh * 3, jw: Math.max(k, 0.4 * b), up: 8 * k, tl: sh * 30 });
-      const w = S(u * 0.32); add({ nfb: k, ffb: k, ...feet('nf', (-22 - w * 20) * k, (-26 - w * 22) * k, 34 * k), ...feet('ff', (-34 + w * 20) * k, (-30 + w * 22) * k, 34 * k) });
+      p.rear = (p.rear || 0) + 41 * k - 7 * b; p.bx = (p.bx || 0) + 10 * k - 10 * b; p.by = (p.by || 0) - 4 * k + 12 * b;
+      p.ch = (p.ch || 0) + 9 * k - 8 * b; p.ru = (p.ru || 0) + 5 * k; p.head = (p.head || 0) + 16 * k - 22 * b + sh * 3;
+      p.jw = (p.jw || 0) + Math.max(k, 0.4 * b); p.up = (p.up || 0) + 8 * k; p.tl = (p.tl || 0) + sh * 30;
+      const w = S(u * 0.32); p.nfb = (p.nfb || 0) + k; p.ffb = (p.ffb || 0) + k;
+      addFoot(p, 'nf', (-22 - w * 20) * k, (-26 - w * 22) * k, 34 * k);
+      addFoot(p, 'ff', (-34 + w * 20) * k, (-30 + w * 22) * k, 34 * k);
       if (u === -14) { st.shake = Math.max(st.shake, 7); st.gusts.push({ X: X0 + to * 150 * z, z: f.z, y: 420 * z, d: to, t: 0, s: z }); }
     } else if (stand && f.w > 0.02) { // mlaku: sikil nyilang, abot, endhas manthuk
-      const R = 27; f.gp = (f.gp || 0) + (f.vx || 0) / (K * z) / (4 * R); f.step = 1;
-      for (const [id, g] of [['nf', 0], ['fh', 0.06], ['ff', 0.5], ['nh', 0.56]]) { const u = (((f.gp + g) % 1) + 1) % 1, s = u < 0.5 ? [lerp(-1, 1, u * 2), 0, 0] : [lerp(1, -1, ease(u * 2 - 1)), -S((u - 0.5) * 6.2832), 1]; add(feet(id, s[0] * R * f.w, s[1] * 20 * f.w, S((u - 0.5) * 12.566) * -26 * s[2] * f.w)); }
-      const g = f.gp * 12.566; add({ by: 3 + S(g) * 3.4, rear: S(g * 0.5) * 2.2, ch: S(g * 0.5 + 1) * 3, ru: S(g * 0.5 + 2.2) * 3, head: -5 - S(g + 0.8) * 4.5, tl: S(g * 0.5) * 16, mn: S(g) * 2.5 }, f.w); const n = Math.floor(f.gp * 2); if (n !== f.gn) { f.gn = n; st.dust(e.x, cul ? 4 : 2, 0); if (cul) st.shake = Math.max(st.shake, 2.5); }
-    } else if (stand && f.land == null && !M.length) { // mandheg: ngendus lemah / nyakar / ngosek siyung
+      const R = 27, w = f.w; f.gp = (f.gp || 0) + (f.vx || 0) / (K * z) / (4 * R); f.step = 1;
+      for (let i = 0; i < 4; i++) {
+        const gt = _GAIT[i], id = gt[0], u = (((f.gp + gt[1]) % 1) + 1) % 1;
+        let sx, sy, sa;
+        if (u < 0.5) { sx = lerp(-1, 1, u * 2); sy = 0; sa = 0; }
+        else { sx = lerp(1, -1, ease(u * 2 - 1)); sy = -S((u - 0.5) * 6.2832); sa = S((u - 0.5) * 12.566) * -26; }
+        addFoot(p, id, sx * R * w, sy * 20 * w, sa * w);
+      }
+      const g = f.gp * 12.566;
+      p.by = (p.by || 0) + (3 + S(g) * 3.4) * w; p.rear = (p.rear || 0) + S(g * 0.5) * 2.2 * w; p.ch = (p.ch || 0) + S(g * 0.5 + 1) * 3 * w;
+      p.ru = (p.ru || 0) + S(g * 0.5 + 2.2) * 3 * w; p.head = (p.head || 0) + (-5 - S(g + 0.8) * 4.5) * w; p.tl = (p.tl || 0) + S(g * 0.5) * 16 * w; p.mn = (p.mn || 0) + S(g) * 2.5 * w;
+      const n = Math.floor(f.gp * 2); if (n !== f.gn) { f.gn = n; st.dust(e.x, cul ? 4 : 2, 0); if (cul) st.shake = Math.max(st.shake, 2.5); }
+    } else if (stand && f.land == null && !hasM) { // mandheg: ngendus lemah / nyakar / ngosek siyung
       const n = 110, v = st.idle + f.ph * 4, k = v % n / n, b = S(Math.PI * k) ** 0.6 * (1 - ease(f.w * 1.6)), a = k * 6.2832, j = Math.floor(v / n) % 3;
-      if (j === 0) { add({ by: 13 * b, bx: -7 * b, rear: -6 * b, ch: -6 * b, head: (-14 + S(a * 6) * 4) * b, jw: Math.max(0, S(a * 6)) * 0.3 * b }); if (b > 0.7 && v % 16 === 0) st.dust(e.x - 330 * z, 2, -1); }
-      else if (j === 1) { const s = S(a * 4); add({ by: 5 * b, bx: 5 * b, head: -13 * b, ch: -3 * b }); add(feet('nf', C(a * 4) * 22 * b, -Math.max(0, s) * 20 * b, Math.max(0, s) * 28 * b)); if (s < -0.5 && v % 6 === 0) st.dust(e.x + 40, 2, 1); }
-      else { const s = S(a * 3) * b; add({ head: s * 16, ch: s * 5, ru: -s * 3, bx: s * 4, by: Math.abs(s) * 4, jw: 0.35 * b, tl: s * 30 }); }
+      if (j === 0) { p.by = (p.by || 0) + 13 * b; p.bx = (p.bx || 0) - 7 * b; p.rear = (p.rear || 0) - 6 * b; p.ch = (p.ch || 0) - 6 * b; p.head = (p.head || 0) + (-14 + S(a * 6) * 4) * b; p.jw = (p.jw || 0) + Math.max(0, S(a * 6)) * 0.3 * b; if (b > 0.7 && v % 16 === 0) st.dust(e.x - 330 * z, 2, -1); }
+      else if (j === 1) { const s = S(a * 4); p.by = (p.by || 0) + 5 * b; p.bx = (p.bx || 0) + 5 * b; p.head = (p.head || 0) - 13 * b; p.ch = (p.ch || 0) - 3 * b; addFoot(p, 'nf', C(a * 4) * 22 * b, -Math.max(0, s) * 20 * b, Math.max(0, s) * 28 * b); if (s < -0.5 && v % 6 === 0) st.dust(e.x + 40, 2, 1); }
+      else { const s = S(a * 3) * b; p.head = (p.head || 0) + s * 16; p.ch = (p.ch || 0) + s * 5; p.ru = (p.ru || 0) - s * 3; p.bx = (p.bx || 0) + s * 4; p.by = (p.by || 0) + Math.abs(s) * 4; p.jw = (p.jw || 0) + 0.35 * b; p.tl = (p.tl || 0) + s * 30; }
     }
-    if (e.clip === 'atk' && !f.dead) { const c = ease(T / 10) * (1 - ease((T - 19) / 5)), s = S(T * 0.7); add(feet('nf', C(T * 0.7) * 20 * c, -Math.max(0, s) * 18 * c)); const n = ease((T - 22) / 5) * (1 - ease((T - 32) / 8)); add({ nfb: 0.5 * n, ffb: 0.5 * n }); if (T === HIT) { st.slashes.push({ X: X0 + to * (330 * z - (p.px || 0) * z), z: f.z, y: 300 * z, d: to, t: 0, s: z * 1.05, flip: 1 }); st.shake = Math.max(st.shake, 6); clods(4); } if (T === 38) st.dust(e.x - 180, 5, 0); }
-    if (!q && !slam && f.land < 0) { // ngerem utawa bar nggebrug
-      if (f.land === -3) { st.leaf(X0 + to * 180 * z, f.z, 30, 26, (i) => { const a = i / 26 * 6.28; return [C(a) * (14 + 12 * Math.random()), 13 + 20 * Math.random(), S(a) * 10]; }); st.gusts.push({ X: X0 + to * 200 * z, z: f.z, y: 0, d: 0, t: 0, s: 1.5 }, { X: X0 + to * 200 * z, z: f.z, y: 0, d: 0, t: -6, s: 2 }); st.shake = Math.max(st.shake, 18); f.heavy = 1; } else { f.heavy = 0; st.slashes.push({ X: X0 + to * 300 * z, z: f.z, y: 320 * z, d: to, t: 0, s: z * 1.25, flip: 1 }); clods(8, -1); } f.land = 0; }
+    if (e.clip === 'atk' && !f.dead) {
+      const c = ease(T / 10) * (1 - ease((T - 19) / 5)), s = S(T * 0.7);
+      addFoot(p, 'nf', C(T * 0.7) * 20 * c, -Math.max(0, s) * 18 * c, 0);
+      const n = ease((T - 22) / 5) * (1 - ease((T - 32) / 8)); p.nfb = (p.nfb || 0) + 0.5 * n; p.ffb = (p.ffb || 0) + 0.5 * n;
+      if (T === HIT) { st.slashes.push({ X: X0 + to * (330 * z - (p.px || 0) * z), z: f.z, y: 300 * z, d: to, t: 0, s: z * 1.05, flip: 1 }); st.shake = Math.max(st.shake, 6); clods(4); }
+      if (T === 38) st.dust(e.x - 180, 5, 0);
+    }
+    if (!q && !slam && f.land < 0) {
+      if (f.land === -3) { st.leaf(X0 + to * 180 * z, f.z, 30, 26, (i) => { const a = i / 26 * 6.28; return [C(a) * (14 + 12 * Math.random()), 13 + 20 * Math.random(), S(a) * 10]; }); st.gusts.push({ X: X0 + to * 200 * z, z: f.z, y: 0, d: 0, t: 0, s: 1.5 }, { X: X0 + to * 200 * z, z: f.z, y: 0, d: 0, t: -6, s: 2 }); st.shake = Math.max(st.shake, 18); f.heavy = 1; }
+      else { f.heavy = 0; st.slashes.push({ X: X0 + to * 300 * z, z: f.z, y: 320 * z, d: to, t: 0, s: z * 1.25, flip: 1 }); clods(8, -1); }
+      f.land = 0;
+    }
     if (f.land != null && f.land >= 0 && !q && !slam && !f.dead) {
-      const t = f.land++, d = Math.exp(-t / 9) * C(t * 0.3); if (stand && f.heavy) add({ by: 24 * d, rear: -8 * d, ch: -8 * d, head: -20 * d, ab: 16 * d, jw: 0.5 * Math.max(0, d) });
-      else if (stand) { const b = 1 - ease((t - 10) / 18); add({ rear: 13 * d, ch: 7 * d, head: 40 * d, bx: 16 * b, by: 12 * b, jw: 0.8 * b }); add({ ...feet('nf', -32 * b, 0, -14 * b), ...feet('ff', -26 * b, 0, -14 * b), ...feet('nh', -22 * b, 0), ...feet('fh', -18 * b, 0) }); if (t < 14 && t % 2 === 0) { st.dust(e.x - 160, 4, -1); } } if (t > 38) f.land = null; }
-    const flung = e.clip === 'air' || e.clip === 'air2' || e.clip === 'crash', limp = flung ? 1 : e.clip === 'down' ? (T < 66 ? 0.8 : T < 78 ? 0.35 : 0) : 0; // sikil nggrayang
-    if (limp) { let i = 0; for (const id in LEGS) { const w = T * 0.34 + f.ph + i++ * 1.9; add(feet(id, S(w) * 34 * limp, C(w * 1.1) * 22 * limp, S(w * 0.9) * 34 * limp)); } add({ head: S(T * 0.24) * 7 * limp, tl: S(T * 0.4) * 30 * limp, jw: 0.2 * limp * Math.max(0, S(T * 0.3)) }); }
-    if (e.clip === 'down' && T > 106 && T < 134) { const a = S((T - 106) / 28 * Math.PI), w = S(T * 1.25) * a; add({ head: w * 12, ch: -w * 5, ru: w * 5, mn: w * 9, be: -w * 9, tl: -w * 34 }); if (T % 4 === 0) st.leaf(X0, f.z, 330 * z, 1, () => [Math.random() * 16 - 8, 7, Math.random() * 6 - 3]); }
-    if (e.clip === 'dead' && T === 44) { st.shake = Math.max(st.shake, cul ? 16 : 6); st.dust(e.x, 9, 0); clods(5); }
-    if (f.dead || ['hit', 'air', 'air2', 'launch', 'crash'].includes(e.clip) || (e.clip === 'down' && T < 90)) lid = 'shut'; else if (f.mad) lid = 'rage'; else if (lid === 'open' && (st.idle + f.ph) % 190 < 6) lid = 'shut'; f.lid = lid;
-    const Y = e.y + (p.py || 0) + (p.drop || 0) + (p.by || 0) * K, X = X0 - ((p.px || 0) + (p.bx || 0) * K) * to, vy = f.y0 == null ? 0 : Y - f.y0, fw = f.wx0 == null ? 0 : (X0 - f.wx0) * to, vx = f.x0 == null ? 0 : (X - f.x0) * to; f.y0 = Y; f.x0 = X; f.wx0 = X0; f.vx = lerp(f.vx || 0, clamp(fw, -26, 26), 0.35); f.jig ||= {};
-    for (const n in JIG) { const [gy, gx, lim] = JIG[n], s = f.jig[n] ||= [0, 0]; s[1] = (s[1] + (clamp(vy * gy + vx * gx, -lim, lim) - s[0]) * 0.16) * 0.76; s[0] += s[1]; p[n] = (p[n] || 0) + s[0]; }
+      const t = f.land++, d = Math.exp(-t / 9) * C(t * 0.3);
+      if (stand && f.heavy) { p.by = (p.by || 0) + 24 * d; p.rear = (p.rear || 0) - 8 * d; p.ch = (p.ch || 0) - 8 * d; p.head = (p.head || 0) - 20 * d; p.ab = (p.ab || 0) + 16 * d; p.jw = (p.jw || 0) + 0.5 * Math.max(0, d); }
+      else if (stand) {
+        const b = 1 - ease((t - 10) / 18);
+        p.rear = (p.rear || 0) + 13 * d; p.ch = (p.ch || 0) + 7 * d; p.head = (p.head || 0) + 40 * d; p.bx = (p.bx || 0) + 16 * b; p.by = (p.by || 0) + 12 * b; p.jw = (p.jw || 0) + 0.8 * b;
+        addFoot(p, 'nf', -32 * b, 0, -14 * b); addFoot(p, 'ff', -26 * b, 0, -14 * b); addFoot(p, 'nh', -22 * b, 0, 0); addFoot(p, 'fh', -18 * b, 0, 0);
+        if (t < 14 && t % 2 === 0) st.dust(e.x - 160, 4, -1);
+      }
+      if (t > 38) f.land = null;
+    }
+    const cl = e.clip, flung = cl === 'air' || cl === 'air2' || cl === 'crash', limp = flung ? 1 : cl === 'down' ? (T < 66 ? 0.8 : T < 78 ? 0.35 : 0) : 0; // sikil nggrayang
+    if (limp) {
+      for (let i = 0; i < 4; i++) { const w = T * 0.34 + f.ph + i * 1.9; addFoot(p, _LEG_ORDER[i], S(w) * 34 * limp, C(w * 1.1) * 22 * limp, S(w * 0.9) * 34 * limp); }
+      p.head = (p.head || 0) + S(T * 0.24) * 7 * limp; p.tl = (p.tl || 0) + S(T * 0.4) * 30 * limp; p.jw = (p.jw || 0) + 0.2 * limp * Math.max(0, S(T * 0.3));
+    }
+    if (cl === 'down' && T > 106 && T < 134) {
+      const a = S((T - 106) / 28 * Math.PI), w = S(T * 1.25) * a;
+      p.head = (p.head || 0) + w * 12; p.ch = (p.ch || 0) - w * 5; p.ru = (p.ru || 0) + w * 5; p.mn = (p.mn || 0) + w * 9; p.be = (p.be || 0) - w * 9; p.tl = (p.tl || 0) - w * 34;
+      if (T % 4 === 0) st.leaf(X0, f.z, 330 * z, 1, () => [Math.random() * 16 - 8, 7, Math.random() * 6 - 3]);
+    }
+    if (cl === 'dead' && T === 44) { st.shake = Math.max(st.shake, cul ? 16 : 6); st.dust(e.x, 9, 0); clods(5); }
+    if (f.dead || cl === 'hit' || cl === 'air' || cl === 'air2' || cl === 'launch' || cl === 'crash' || (cl === 'down' && T < 90)) lid = 'shut'; else if (f.mad) lid = 'rage'; else if (lid === 'open' && (st.idle + f.ph) % 190 < 6) lid = 'shut'; f.lid = lid;
+    const Y = e.y + (p.py || 0) + (p.drop || 0) + (p.by || 0) * K, X = X0 - ((p.px || 0) + (p.bx || 0) * K) * to, vy = f.y0 == null ? 0 : Y - f.y0, fw = f.wx0 == null ? 0 : (X0 - f.wx0) * to, vx = f.x0 == null ? 0 : (X - f.x0) * to; f.y0 = Y; f.x0 = X; f.wx0 = X0; f.vx = lerp(f.vx || 0, clamp(fw, -26, 26), 0.35);
+    const jig = f.jig ||= { mn: [0, 0], be: [0, 0], ab: [0, 0], tl: [0, 0], up: [0, 0] };
+    let s;
+    s = jig.mn; s[1] = (s[1] + (clamp(vy * -0.42 + vx * 0.5, -15, 15) - s[0]) * 0.16) * 0.76; s[0] += s[1]; p.mn = (p.mn || 0) + s[0];
+    s = jig.be; s[1] = (s[1] + (clamp(vy * -0.3 + vx * 0.6, -14, 14) - s[0]) * 0.16) * 0.76; s[0] += s[1]; p.be = (p.be || 0) + s[0];
+    s = jig.ab; s[1] = (s[1] + (clamp(vy * 0.55, -12, 12) - s[0]) * 0.16) * 0.76; s[0] += s[1]; p.ab = (p.ab || 0) + s[0];
+    s = jig.tl; s[1] = (s[1] + (clamp(vy * -1.1 + vx * 0.9, -40, 40) - s[0]) * 0.16) * 0.76; s[0] += s[1]; p.tl = (p.tl || 0) + s[0];
+    s = jig.up; s[1] = (s[1] + (clamp(vy * 0.5, -10, 10) - s[0]) * 0.16) * 0.76; s[0] += s[1]; p.up = (p.up || 0) + s[0];
   }
   window.ArcadeBoar = { build };
 })();

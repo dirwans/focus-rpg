@@ -171,33 +171,56 @@
 
   /** Pose -> fungsi pemetaan saben lapisan (piksel gambar -> donya). */
   const TALL = 235;
+  const _out = [0, 0], _pre = [0, 0];
+  function prepBone(b) {
+    if (b._ready) return b;
+    if (b.d) { b._dl = Math.hypot(b.d[0], b.d[1]); b._2r = 2 * b.r; }
+    if (b.or) { const o = b.or; b._orL = Math.hypot(o[1][0], o[1][1]); b._or2r = 2 * o[2]; }
+    if (b.and) { b._andL = b.and.map((q) => Math.hypot(q[1][0], q[1][1])); b._and2r = b.and.map((q) => 2 * q[2]); }
+    b._ready = true;
+    return b;
+  }
+  const sideP = (x, y, at, d, l, r, r2) => smooth((((x - at[0]) * d[0] + (y - at[1]) * d[1]) / l + r) / r2);
+  function prepLayer(l, B) {
+    if (l._bList) return l._bList;
+    const list = l.bones.map((n) => {
+      const full = n.endsWith('*'), id = full ? n.slice(0, -1) : n;
+      return { b: prepBone(B[id]), id, full };
+    });
+    l._bList = list;
+    l._bAng = new Float64Array(list.length);
+    return list;
+  }
   function solve(en, pose, X, Y, time) {
     if (en.def.solve) return en.def.solve(en, pose, X, Y, time);
-    const { def } = en, MID = def.mid || TALL, B = def.bones, p = (k) => pose[k] || 0, k = def.k, O = def.origin;
-    const FL = 26, fl = p('fl'), sit = (y) => { const o = y - FL; return fl && o > -24 ? y - fl * (o > 24 ? o * 0.88 : (o + 24) ** 2 / 96 * 0.88) : y; }; // lemah: bagean sing nembus digepengake
-    const out = (q) => { const lift = pose.tum ? fl * (def.lift || 0) : 0, a = spin([(q[0] - O[0]) * k * (pose.sx || 1) + p('px'), (q[1] - O[1]) * k * (pose.sq || 1) + p('py') - (def.hover || 0)], [0, 0], p('rot') * D), t = pose.tum ? spin(a, [0, -MID], pose.tum * D) : a; return [X + t[0], sit(Y + t[1] + p('drop') + lift)]; }; // tum = mlungker neng poros awak, drop = mudhun menyang lemah
-    const chainOf = (list, ang) => {
-      const c = list.map((n) => { const full = n.endsWith('*'), id = n.replace('*', ''); return { b: B[id], full, a: ang(id) * D }; }).filter((q) => q.a);
-      return (x, y) => {
-        let q = [x, y];
-        for (const { b, full, a } of c) { // anak dhisik, lagi wong tuwane
-          let w = full ? 1 : side(x, y, b.at, b.d, b.r);
-          if (b.or && !full) w = Math.max(w, side(x, y, ...b.or));
-          if (b.and && w) for (const [at, d, r] of b.and) w *= side(x, y, at, d, r);
-          if (w) q = spin(q, b.at, a * w);
-        }
-        return q;
-      };
+    const { def } = en, MID = def.mid || TALL, B = def.bones, k = def.k, Ox = def.origin[0], Oy = def.origin[1];
+    const FL = 26, fl = pose.fl || 0, px = pose.px || 0, py = pose.py || 0, sx = pose.sx || 1, sq = pose.sq || 1;
+    const rotA = (pose.rot || 0) * D, cR = C(rotA), sR = S(rotA);
+    const hasTum = !!pose.tum, tumA = hasTum ? pose.tum * D : 0, cT = hasTum ? C(tumA) : 1, sT = hasTum ? S(tumA) : 0;
+    const drop = pose.drop || 0, lift = hasTum ? fl * (def.lift || 0) : 0, hover = def.hover || 0;
+    const kSx = k * sx, kSq = k * sq, yAdd = drop + lift;
+    const outXY = (qx, qy, dst) => {
+      const ax = (qx - Ox) * kSx + px, ay = (qy - Oy) * kSq + py - hover;
+      const rx = ax * cR - ay * sR, ry = ax * sR + ay * cR;
+      let tx, ty;
+      if (hasTum) { const dy = ry + MID; tx = rx * cT - dy * sT; ty = rx * sT + dy * cT - MID; }
+      else { tx = rx; ty = ry; }
+      let y = Y + ty + yAdd;
+      if (fl) { const o = y - FL; if (o > -24) y -= fl * (o > 24 ? o * 0.88 : (o + 24) ** 2 / 96 * 0.88); }
+      dst[0] = X + tx; dst[1] = y;
+      return dst;
     };
+    const p = (n) => pose[n] || 0;
     const maps = {}, J = {};
-    for (const l of en.layers) {
+    for (let li = 0; li < en.layers.length; li++) {
+      const l = en.layers[li];
       if (l.leg) {
         const R = l.leg === 'R', { h, k: kn, a } = LEG, ho = R ? [34, 2] : [0, 0], fo = R ? [112, -12] : [0, 0], n = 'f' + l.leg;
         const hip = spin([h[0] + ho[0], h[1] + ho[1]], B.hip.at, p('hip') * D); // pinggul melu obah
-        const T = [a[0] + fo[0] + p(n + 'x') - p('px') / k, a[1] + fo[1] + p(n + 'y') - p('py') / k]; // telapak tetep neng lemah
-        if (pose.tum && p('loose') < 1) { // tangi: telapak napak lemah sanajan awak isih miring
-          const w = spin([(T[0] - O[0]) * k + p('px'), (T[1] - O[1]) * k + p('py') - p('drop')], [0, -MID], -pose.tum * D), z = 1 - p('loose');
-          T[0] += ((w[0] - p('px')) / k + O[0] - T[0]) * z; T[1] += ((w[1] - p('py')) / k + O[1] - T[1]) * z;
+        const T = [a[0] + fo[0] + p(n + 'x') - px / k, a[1] + fo[1] + p(n + 'y') - py / k]; // telapak tetep neng lemah
+        if (hasTum && p('loose') < 1) { // tangi: telapak napak lemah sanajan awak isih miring
+          const w = spin([(T[0] - Ox) * k + px, (T[1] - Oy) * k + py - drop], [0, -MID], -tumA), z = 1 - p('loose');
+          T[0] += ((w[0] - px) / k + Ox - T[0]) * z; T[1] += ((w[1] - py) / k + Oy - T[1]) * z;
         }
         const l1 = Math.hypot(kn[0] - h[0], kn[1] - h[1]), l2 = Math.hypot(a[0] - kn[0], a[1] - kn[1]);
         const dx = T[0] - hip[0], dy = T[1] - hip[1], d = clamp(Math.hypot(dx, dy), 40, (l1 + l2) * 0.995), base = Math.atan2(dy, dx);
@@ -205,13 +228,46 @@
         const K = [hip[0] + C(ka) * l1, hip[1] + S(ka) * l1], A = [hip[0] + C(base) * d, hip[1] + S(base) * d];
         const wrap = (v) => Math.atan2(S(v), C(v)) / D;
         const dt = wrap(ka - Math.atan2(kn[1] - h[1], kn[0] - h[0])), ds = wrap(Math.atan2(A[1] - K[1], A[0] - K[0]) - Math.atan2(a[1] - kn[1], a[0] - kn[0])) - dt;
-        const g = { t: dt, s: ds, f: p(n) - dt - ds }, m = chainOf(l.bones, (id) => g[id]);
-        maps[l.id] = (x, y) => { const q = m(x, y); return out([q[0] + hip[0] - h[0], q[1] + hip[1] - h[1]]); };
-        J[l.id] = [hip, K, A].map(out);
+        const g = { t: dt, s: ds, f: p(n) - dt - ds };
+        const bl = prepLayer(l, B), active = [];
+        for (let bi = 0; bi < bl.length; bi++) { const e = bl[bi], av = (g[e.id] || 0) * D; if (av) active.push(e.b, e.full, av); }
+        const dhx = hip[0] - h[0], dhy = hip[1] - h[1], alen = active.length;
+        maps[l.id] = (x, y) => {
+          let qx = x, qy = y;
+          for (let i = 0; i < alen; i += 3) {
+            const b = active[i], full = active[i + 1], av = active[i + 2];
+            let w = full ? 1 : sideP(x, y, b.at, b.d, b._dl, b.r, b._2r);
+            if (!full && b.or) { const ow = sideP(x, y, b.or[0], b.or[1], b._orL, b.or[2], b._or2r); if (ow > w) w = ow; }
+            if (b.and && w) for (let ai = 0; ai < b.and.length; ai++) { const q = b.and[ai]; w *= sideP(x, y, q[0], q[1], b._andL[ai], q[2], b._and2r[ai]); }
+            if (w) { const ox = b.at[0], oy = b.at[1], rx = qx - ox, ry = qy - oy, wa = av * w, cw = C(wa), sw = S(wa); qx = ox + rx * cw - ry * sw; qy = oy + rx * sw + ry * cw; }
+          }
+          return outXY(qx + dhx, qy + dhy, _out);
+        };
+        J[l.id] = [outXY(hip[0], hip[1], [0, 0]), outXY(K[0], K[1], [0, 0]), outXY(A[0], A[1], [0, 0])];
       } else {
-        const m = chainOf(l.bones, p), sw = l.sway;
-        maps[l.id] = (x, y) => { if (l.pre) [x, y] = l.pre(x, y, p); if (sw && y < sw[1]) x += S(time * 0.07 + x * 0.012) * sw[3] * ((sw[1] - y) / sw[2]) ** 1.5; return out(m(x, y)); };
-        J[l.id] = l.bones.map((n) => B[n.replace('*', '')].at).map((q) => maps[l.id](...q));
+        const bl = prepLayer(l, B), active = [], jPts = new Array(bl.length);
+        for (let bi = 0; bi < bl.length; bi++) {
+          const e = bl[bi], av = (pose[e.id] || 0) * D;
+          if (av) active.push(e.b, e.full, av);
+        }
+        const alen = active.length, sw = l.sway, pre = l.pre, preXY = l.preXY;
+        const evalPt = (x, y, dst) => {
+          if (preXY) { preXY(x, y, pose, _pre); x = _pre[0]; y = _pre[1]; }
+          else if (pre) { const pv = pre(x, y, p); x = pv[0]; y = pv[1]; }
+          if (sw && y < sw[1]) x += S(time * 0.07 + x * 0.012) * sw[3] * ((sw[1] - y) / sw[2]) ** 1.5;
+          let qx = x, qy = y;
+          for (let i = 0; i < alen; i += 3) {
+            const b = active[i], full = active[i + 1], av = active[i + 2];
+            let w = full ? 1 : sideP(x, y, b.at, b.d, b._dl, b.r, b._2r);
+            if (!full && b.or) { const ow = sideP(x, y, b.or[0], b.or[1], b._orL, b.or[2], b._or2r); if (ow > w) w = ow; }
+            if (b.and && w) for (let ai = 0; ai < b.and.length; ai++) { const q = b.and[ai]; w *= sideP(x, y, q[0], q[1], b._andL[ai], q[2], b._and2r[ai]); }
+            if (w) { const ox = b.at[0], oy = b.at[1], rx = qx - ox, ry = qy - oy, wa = av * w, cw = C(wa), sw = S(wa); qx = ox + rx * cw - ry * sw; qy = oy + rx * sw + ry * cw; }
+          }
+          return outXY(qx, qy, dst);
+        };
+        maps[l.id] = (x, y) => evalPt(x, y, _out);
+        for (let bi = 0; bi < bl.length; bi++) { const q = bl[bi].b.at; jPts[bi] = evalPt(q[0], q[1], [0, 0]); }
+        J[l.id] = jPts;
       }
     }
     return { maps, J };

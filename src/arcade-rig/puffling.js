@@ -7,6 +7,27 @@
 
   /* cangkem mbukak: ngisor irung mudhun, irung munggah sithik, dhadha ngisor nahan */
   /* sikil: uL/uR/uH = ngangkat telapak (piksel), balung pL/pR/hi = ngayunake sikil */
+  const jawXY = (x, y, pose, dst) => {
+    const up = ease((y - 226) / 34);
+    if (up) {
+      const a = (pose.uL || 0) * ease((76 - x) / 16);
+      const b = (pose.uR || 0) * ease((x - 98) / 14) * ease((190 - x) / 16);
+      const c = (pose.uH || 0) * ease((x - 192) / 16);
+      y -= (a + b + c) * up;
+    }
+    const j = pose.jaw || 0;
+    if (j) {
+      const dx = (x - MX) / 44, g = Math.exp(-(dx * dx));
+      if (y < MY) y -= 7 * j * g * clamp((y - 120) / 70, 0, 1);
+      else y += 30 * j * g * clamp((y - MY) / 5, 0, 1) * (1 - ease((y - 208) / 62));
+    }
+    dst[0] = x; dst[1] = y;
+  };
+  const mawXY = (x, y, pose, dst) => {
+    const j = pose.jaw || 0;
+    dst[0] = MX + (x - MX) * (0.62 + 0.38 * j);
+    dst[1] = MY - 6 * j + (y - MY) * j;
+  };
   const legs = (x, y, p) => { const up = ease((y - 226) / 34); if (up) { const a = p('uL') * ease((76 - x) / 16), b = p('uR') * ease((x - 98) / 14) * ease((190 - x) / 16), c = p('uH') * ease((x - 192) / 16); y -= (a + b + c) * up; } return [x, y]; };
   const jaw = (x, y, p) => { [x, y] = legs(x, y, p); const j = p('jaw'); if (!j) return [x, y]; const g = Math.exp(-(((x - MX) / 44) ** 2)); if (y < MY) return [x, y - 7 * j * g * clamp((y - 120) / 70, 0, 1)]; return [x, y + 30 * j * g * clamp((y - MY) / 5, 0, 1) * (1 - ease((y - 208) / 62))]; };
   const maw = (x, y, p) => { const j = p('jaw'); return [MX + (x - MX) * (0.62 + 0.38 * j), MY - 6 * j + (y - MY) * j]; };
@@ -19,7 +40,7 @@
       pL: { at: [42, 220], d: [0, 1], r: 16, and: [[[70, 250], [-1, 0], 10]] }, pR: { at: [152, 218], d: [0, 1], r: 18, and: [[[106, 250], [1, 0], 11], [[190, 250], [-1, 0], 12]] }, hi: { at: [214, 200], d: [0, 1], r: 22, and: [[[194, 230], [1, 0], 14]] },
       head: { at: [W * 0.46, H * 0.62], d: [-0.6, -0.8], r: H * 0.24 }, rump: { at: [150, 262], d: [1, -0.2], r: 60 }, chest: { at: [W * 0.55, H * 0.8], d: [0, -1], r: H * 0.3 },
     },
-    layers: [{ id: 'awak', bones: ['eL', 'eR', 'cr', 't1', 't0', 'pL', 'pR', 'hi', 'head', 'rump', 'chest'], grid: [24, 26], pre: jaw }, { id: 'maw', use: 'awak' }],
+    layers: [{ id: 'awak', bones: ['eL', 'eR', 'cr', 't1', 't0', 'pL', 'pR', 'hi', 'head', 'rump', 'chest'], grid: [24, 26], pre: jaw, preXY: jawXY }, { id: 'maw', use: 'awak' }],
   }; };
 
   /* ---------- lukisan: kelopak mripat & cangkem ---------- */
@@ -54,7 +75,7 @@
   }
   function paint(en) {
     const [a, m] = en.layers, src = a.tex.canvas; a.skins = Object.fromEntries(['shut', 'angry', 'rage'].map((k) => [k, lids(src, k)])); a.skins = Object.fromEntries(Object.entries(a.skins).map(([k, c]) => [k, { ...a.tex, canvas: c }]));
-    Object.assign(m, { tex: { canvas: mouth(), x: MX - 39, y: MY - 7, w: 80, h: 62 }, pre: maw, grid: [8, 8], show: (p) => (p.jaw || 0) > 0.06, lit: 0 });
+    Object.assign(m, { tex: { canvas: mouth(), x: MX - 39, y: MY - 7, w: 80, h: 62 }, pre: maw, preXY: mawXY, grid: [8, 8], show: (p) => (p.jaw || 0) > 0.06, lit: 0 });
   }
 
   /* ---------- gerakan ---------- */
@@ -78,41 +99,103 @@
   const JIG = { eL: [-0.85, 0.7, 40], eR: [-0.95, 0.8, 44], cr: [-0.4, 0.35, 20], t0: [-0.3, 0.2, 14], t1: [-0.5, 0.35, 24] }; // [munggah-mudhun, maju, wates]
   /** Dipanggil saben frame sawise pikirane mungsuh: nemtokake ekspresi, ancang-ancang, tiba, lan ayunan. */
   function act(st, f) {
-    const e = f.e, p = e.pose, cul = f.culprit, to = -(f.face ?? 1) * st.dir, X0 = st.fx2w(e.x), fur = !e.clip && !e.air && !e.down; const flung = e.clip === 'air' || e.clip === 'air2' || e.clip === 'crash'; let lid = 'open'; f.drama = 0;
+    const e = f.e, p = e.pose, cul = f.culprit, to = -(f.face ?? 1) * st.dir, X0 = st.fx2w(e.x), fur = !e.clip && !e.air && !e.down;
+    const cl = e.clip, flung = cl === 'air' || cl === 'air2' || cl === 'crash'; let lid = 'open'; f.drama = 0;
     if (cul && !f.dead && !f.mad && f.hp < f.max * 0.5) { f.mad = true; f.sig = 0; st.say('PUFFLING ENRAGED!', 'Triple slam'); }
-    const m = st.marks.find((q) => q.f === f && q.leap && q.t >= 0 && q.t < q.T - UP), q = f.rush, add = (o, k = 1) => { for (const n in o) { const d = n === 'sq' || n === 'sx'; p[n] = d ? (p[n] ?? 1) * lerp(1, o[n], k) : (p[n] || 0) + o[n] * k; } };
+    let m = null; const mks = st.marks;
+    for (let i = 0; i < mks.length; i++) { const mq = mks[i]; if (mq.f === f && mq.leap && mq.t >= 0 && mq.t < mq.T - UP) { m = mq; break; } }
+    const q = f.rush;
+    const addSq = (v, k = 1) => { p.sq = (p.sq ?? 1) * lerp(1, v, k); };
+    const addSx = (v, k = 1) => { p.sx = (p.sx ?? 1) * lerp(1, v, k); };
+    const addBack = (k) => { p.eL = (p.eL || 0) + 30 * k; p.eR = (p.eR || 0) + 38 * k; p.cr = (p.cr || 0) + 12 * k; };
     if (f.dead) lid = 'shut';
-    else if (f.asleep) { lid = 'shut'; add({ eL: 16, eR: 22, cr: 6, t1: 30 }); }
+    else if (f.asleep) { lid = 'shut'; p.eL = (p.eL || 0) + 16; p.eR = (p.eR || 0) + 22; p.cr = (p.cr || 0) + 6; p.t1 = (p.t1 || 0) + 30; }
     else if (q && !q.hop) { // nyruduk: nyakar lemah, mlayu congklang, pungkasane nerkam
-      lid = 'angry'; p.rot = 0; p.py = 0; if (q.t <= 0) { const c = ease((q.t + 64) / 18), w = q.t * 0.42, s = Math.max(0, S(w)); f.drama = q.t < -20 ? 0.6 : 0; add({ ...back, sq: 0.8, sx: 1.1, px: 30, head: 12, rump: -6, jaw: 0.45 }, c); add({ uR: s * 34 - 6, pR: C(w) * 52, t1: S(q.t * 0.8) * 12 }, c); if (S(w) < 0 && q.t % 3 === 0) st.dust(e.x + 60, 3, 1); }
-      else { const k = q.t / q.T, n = ease((k - 0.68) * 5), g = q.t * 0.62, u = S(g), v = C(g); add({ py: -26 - Math.max(0, u) * 62, sq: 1.02 - 0.12 * v, sx: 1 + 0.12 * v, rot: u * 11, pL: v * 62, pR: v * 58, hi: -v * 56, uL: -14 - v * 6, uR: -16 - v * 6, uH: -12 + v * 8, chest: v * 5, jaw: 0.5 }, 1 - n); add({ py: -S(Math.PI * clamp((k - 0.68) / 0.32, 0, 1)) * 150, sq: 1.1, sx: 1.06, rot: lerp(14, -20, clamp((k - 0.68) / 0.32, 0, 1)), jaw: 1, pL: 58, pR: 64, hi: -50, uL: -16, uR: -18, uH: -12 }, n); if (q.t % 3 === 0) st.leaf(X0, f.z, 20, 1, () => [-to * 8 * Math.random(), 8 + 8 * Math.random(), Math.random() * 6 - 3]); }
+      lid = 'angry'; p.rot = 0; p.py = 0;
+      if (q.t <= 0) {
+        const c = ease((q.t + 64) / 18), w = q.t * 0.42, s = Math.max(0, S(w)); f.drama = q.t < -20 ? 0.6 : 0;
+        addBack(c); addSq(0.8, c); addSx(1.1, c); p.px = (p.px || 0) + 30 * c; p.head = (p.head || 0) + 12 * c; p.rump = (p.rump || 0) - 6 * c; p.jaw = (p.jaw || 0) + 0.45 * c;
+        p.uR = (p.uR || 0) + (s * 34 - 6) * c; p.pR = (p.pR || 0) + C(w) * 52 * c; p.t1 = (p.t1 || 0) + S(q.t * 0.8) * 12 * c;
+        if (S(w) < 0 && q.t % 3 === 0) st.dust(e.x + 60, 3, 1);
+      } else {
+        const k = q.t / q.T, n = ease((k - 0.68) * 5), g = q.t * 0.62, u = S(g), v = C(g), k1 = 1 - n, lk = clamp((k - 0.68) / 0.32, 0, 1);
+        p.py = (p.py || 0) + (-26 - Math.max(0, u) * 62) * k1 - S(Math.PI * lk) * 150 * n;
+        addSq(1.02 - 0.12 * v, k1); addSx(1 + 0.12 * v, k1);
+        addSq(1.1, n); addSx(1.06, n);
+        p.rot = (p.rot || 0) + u * 11 * k1 + lerp(14, -20, lk) * n;
+        p.pL = (p.pL || 0) + v * 62 * k1 + 58 * n; p.pR = (p.pR || 0) + v * 58 * k1 + 64 * n; p.hi = (p.hi || 0) - v * 56 * k1 - 50 * n;
+        p.uL = (p.uL || 0) + (-14 - v * 6) * k1 - 16 * n; p.uR = (p.uR || 0) + (-16 - v * 6) * k1 - 18 * n; p.uH = (p.uH || 0) + (-12 + v * 8) * k1 - 12 * n;
+        p.chest = (p.chest || 0) + v * 5 * k1; p.jaw = (p.jaw || 0) + 0.5 * k1 + n;
+        if (q.t % 3 === 0) st.leaf(X0, f.z, 20, 1, () => [-to * 8 * Math.random(), 8 + 8 * Math.random(), Math.random() * 6 - 3]);
+      }
       f.land = -1;
     } else if (q) { // neng awang-awang
       const k = clamp(q.t / q.T, 0, 1); lid = 'angry'; p.rot = 0;
-      if (q.spin) { p.tum = -360 * k; p.fl = 0; p.drop = p.py; p.py = 0; add({ sq: 0.94, sx: 0.95, eL: 34, eR: 40, cr: 16, t0: 12, t1: 20, uL: 16, uR: 18, uH: 14, pL: 20, pR: 24, hi: -20 }); }
-      else add({ rot: lerp(26, -26, ease(k)), sq: 1 + 0.2 * (1 - ease(k * 3)) + 0.1 * ease(k * 4 - 3), sx: 1 - 0.08 * (1 - ease(k * 3)), jaw: ease((k - 0.25) * 4), pL: lerp(-34, 48, ease(k * 1.6)), pR: lerp(-38, 52, ease(k * 1.6)), hi: lerp(-46, 26, ease(k * 1.4 - 0.3)), uL: -10 * (1 - k), uR: -10 * (1 - k), head: 8 }); f.land = -1;
+      if (q.spin) {
+        p.tum = -360 * k; p.fl = 0; p.drop = p.py; p.py = 0;
+        addSq(0.94); addSx(0.95); p.eL = (p.eL || 0) + 34; p.eR = (p.eR || 0) + 40; p.cr = (p.cr || 0) + 16; p.t0 = (p.t0 || 0) + 12; p.t1 = (p.t1 || 0) + 20; p.uL = (p.uL || 0) + 16; p.uR = (p.uR || 0) + 18; p.uH = (p.uH || 0) + 14; p.pL = (p.pL || 0) + 20; p.pR = (p.pR || 0) + 24; p.hi = (p.hi || 0) - 20;
+      } else {
+        p.rot = (p.rot || 0) + lerp(26, -26, ease(k));
+        addSq(1 + 0.2 * (1 - ease(k * 3)) + 0.1 * ease(k * 4 - 3)); addSx(1 - 0.08 * (1 - ease(k * 3)));
+        p.jaw = (p.jaw || 0) + ease((k - 0.25) * 4); p.pL = (p.pL || 0) + lerp(-34, 48, ease(k * 1.6)); p.pR = (p.pR || 0) + lerp(-38, 52, ease(k * 1.6)); p.hi = (p.hi || 0) + lerp(-46, 26, ease(k * 1.4 - 0.3)); p.uL = (p.uL || 0) - 10 * (1 - k); p.uR = (p.uR || 0) - 10 * (1 - k); p.head = (p.head || 0) + 8;
+      }
+      f.land = -1;
     } else if (m && fur) {
       lid = 'angry'; const L = m.T - UP, r = m.roar || 0, c = ease((m.t - r) / Math.max(6, (L - r) * 0.7));
       if (m.t < r) { // ambegan, terus nggereng
         const a = ease(m.t / 9), b = ease((m.t - 9) / 5) * (1 - ease((m.t - r + 7) / 7)), sh = S(m.t * 2.4); f.drama = 1;
-        add({ sq: 1 + 0.1 * a * (1 - b), sx: 1 - 0.03 * a, rot: 9 * a - 14 * b + sh * 1.5 * b, head: 10 * a - 8 * b, px: 30 * a - 58 * b + sh * 5 * b, jaw: Math.max(b, 0.12 * a) * (0.93 + 0.07 * sh), eL: 28 * b + sh * 3, eR: 36 * b - sh * 3, cr: 14 * b, t1: sh * 12 * b });
+        addSq(1 + 0.1 * a * (1 - b)); addSx(1 - 0.03 * a);
+        p.rot = (p.rot || 0) + 9 * a - 14 * b + sh * 1.5 * b; p.head = (p.head || 0) + 10 * a - 8 * b; p.px = (p.px || 0) + 30 * a - 58 * b + sh * 5 * b;
+        p.jaw = (p.jaw || 0) + Math.max(b, 0.12 * a) * (0.93 + 0.07 * sh);
+        p.eL = (p.eL || 0) + 28 * b + sh * 3; p.eR = (p.eR || 0) + 36 * b - sh * 3; p.cr = (p.cr || 0) + 14 * b; p.t1 = (p.t1 || 0) + sh * 12 * b;
         if (m.t === 11) { st.shake = Math.max(st.shake, 13); for (let i = 0; i < 3; i++) st.gusts.push({ X: X0 + to * 150 * f.size, z: f.z, y: 200 * f.size, d: to, t: -i * 6, s: f.size }); }
         if (b > 0.5) { st.shake = Math.max(st.shake, 4); st.leaf(X0 + to * 170 * f.size, f.z - 10, 190 * f.size, 2, (i) => [to * (16 + 16 * Math.random()), Math.random() * 9 - 3, Math.random() * 10 - 5, i]); }
-      } else { const w = S(m.t * 0.85) * c; add({ ...back, sq: 0.7, sx: 1.16, px: 34, head: 9, jaw: 0.22 }, c); add({ rump: w * 7, rot: w * 2.2, uL: Math.max(0, S(m.t * 0.42)) * 13 * c, uR: Math.max(0, -S(m.t * 0.42)) * 13 * c, hi: w * 8, t0: w * 7, t1: w * 12 }); if (m.t % 5 === 0) st.dust(e.x + 130, 3, 1); }
+      } else {
+        const w = S(m.t * 0.85) * c;
+        addBack(c); addSq(0.7, c); addSx(1.16, c); p.px = (p.px || 0) + 34 * c; p.head = (p.head || 0) + 9 * c; p.jaw = (p.jaw || 0) + 0.22 * c;
+        p.rump = (p.rump || 0) + w * 7; p.rot = (p.rot || 0) + w * 2.2; p.uL = (p.uL || 0) + Math.max(0, S(m.t * 0.42)) * 13 * c; p.uR = (p.uR || 0) + Math.max(0, -S(m.t * 0.42)) * 13 * c; p.hi = (p.hi || 0) + w * 8; p.t0 = (p.t0 || 0) + w * 7; p.t1 = (p.t1 || 0) + w * 12;
+        if (m.t % 5 === 0) st.dust(e.x + 130, 3, 1);
+      }
     } else if (fur && f.w > 0.02) { // mlaku: jongkok - mabur - napak
       const u = f.hp0 = ((f.hp0 || 0) + 1 / (cul ? 25 : 20)) % 1, w = f.w, a = clamp((u - 0.2) / 0.52, 0, 1), air = u > 0.2 && u < 0.72; f.step = air ? 1.75 : 0.12;
-      if (air) add({ py: -S(Math.PI * a) * (cul ? 95 : 120), rot: lerp(13, -13, a), sq: 1.09 - 0.05 * a, sx: 0.96, pL: lerp(-24, 34, a), pR: lerp(-30, 38, a), hi: lerp(-34, 22, a), uL: 9 * S(Math.PI * a), uR: 12 * S(Math.PI * a) }, w); else { const c = u <= 0.2 ? S(u / 0.2 * Math.PI) * 0.8 : 1 - ease((u - 0.72) / 0.28); add({ sq: 0.83, sx: 1.08, head: -5 }, c * w); }
+      if (air) {
+        const sa = S(Math.PI * a);
+        p.py = (p.py || 0) - sa * (cul ? 95 : 120) * w; p.rot = (p.rot || 0) + lerp(13, -13, a) * w;
+        addSq(1.09 - 0.05 * a, w); addSx(0.96, w);
+        p.pL = (p.pL || 0) + lerp(-24, 34, a) * w; p.pR = (p.pR || 0) + lerp(-30, 38, a) * w; p.hi = (p.hi || 0) + lerp(-34, 22, a) * w;
+        p.uL = (p.uL || 0) + 9 * sa * w; p.uR = (p.uR || 0) + 12 * sa * w;
+      } else {
+        const c = (u <= 0.2 ? S(u / 0.2 * Math.PI) * 0.8 : 1 - ease((u - 0.72) / 0.28)) * w;
+        addSq(0.83, c); addSx(1.08, c); p.head = (p.head || 0) - 5 * c;
+      }
       if (f.wasAir && !air && w > 0.5) st.dust(e.x, cul ? 5 : 2, 0); f.wasAir = air;
     }
     if (!q && f.land === -1) { f.land = 0; if (cul) { const n = f.mad ? 16 : 26; st.leaf(X0, f.z, 40, n, (i) => { const a = i / n * 6.28; return [C(a) * (12 + 14 * Math.random()), 14 + 20 * Math.random(), S(a) * (7 + 8 * Math.random()), i]; }); st.gusts.push({ X: X0, z: f.z, y: 0, d: 0, t: 0, s: 1 }, { X: X0, z: f.z, y: 0, d: 0, t: -5, s: 1.4 }); st.shake = Math.max(st.shake, 16); } }
-    if (f.land >= 0 && !q && !f.dead) { const t = f.land++, d = Math.exp(-t / 6) * C(t * 0.42); add({ sq: 1 - 0.42 * d, sx: 1 + 0.24 * d, head: -10 * d, jaw: t < 3 ? 0.5 : 0, rump: -6 * d }); if (t < 14 && lid !== 'shut') lid = 'angry'; if (t > 34) f.land = null; }
-    if (e.clip === 'atk') lid = 'angry'; if (['hit', 'air', 'air2', 'launch', 'crash', 'down'].includes(e.clip)) { lid = 'shut'; if (flung || e.clip === 'launch') p.jaw = Math.max(p.jaw || 0, 0.6); }
-    const T = e.t, limp = flung ? 1 : e.clip === 'down' ? (T < 66 ? Math.exp(-T / 16) + 0.06 : 0) : e.clip === 'dead' ? Math.exp(-T / 16) : 0;
-    if (limp > 0.03) { const w = T * 0.36 + f.ph; add({ pL: S(w) * 40, pR: S(w + 2) * 44, hi: S(w + 4) * 34, uL: S(w + 1) * 8, uR: S(w + 3) * 8, uH: S(w + 5) * 8, head: S(w * 0.7) * 7, eL: S(w * 0.8) * 16, eR: S(w * 0.8 + 1) * 16, t1: S(w * 0.6) * 24 }, limp); }
-    if (e.clip === 'down' && T > 94 && T < 120) { const a = S((T - 94) / 26 * Math.PI), w = S(T * 1.5) * a; add({ head: w * 13, chest: -w * 4, rot: w * 2, eL: w * 22, eR: w * 22, cr: w * 14, t1: -w * 30 }); if (T % 5 === 0) st.leaf(X0, f.z, 260 * f.size, 1, () => [Math.random() * 14 - 7, 6, Math.random() * 6 - 3]); }
+    if (f.land >= 0 && !q && !f.dead) { const t = f.land++, d = Math.exp(-t / 6) * C(t * 0.42); addSq(1 - 0.42 * d); addSx(1 + 0.24 * d); p.head = (p.head || 0) - 10 * d; if (t < 3) p.jaw = (p.jaw || 0) + 0.5; p.rump = (p.rump || 0) - 6 * d; if (t < 14 && lid !== 'shut') lid = 'angry'; if (t > 34) f.land = null; }
+    if (cl === 'atk') lid = 'angry';
+    if (cl === 'hit' || cl === 'air' || cl === 'air2' || cl === 'launch' || cl === 'crash' || cl === 'down') { lid = 'shut'; if (flung || cl === 'launch') p.jaw = Math.max(p.jaw || 0, 0.6); }
+    const T = e.t, limp = flung ? 1 : cl === 'down' ? (T < 66 ? Math.exp(-T / 16) + 0.06 : 0) : cl === 'dead' ? Math.exp(-T / 16) : 0;
+    if (limp > 0.03) {
+      const w = T * 0.36 + f.ph;
+      p.pL = (p.pL || 0) + S(w) * 40 * limp; p.pR = (p.pR || 0) + S(w + 2) * 44 * limp; p.hi = (p.hi || 0) + S(w + 4) * 34 * limp;
+      p.uL = (p.uL || 0) + S(w + 1) * 8 * limp; p.uR = (p.uR || 0) + S(w + 3) * 8 * limp; p.uH = (p.uH || 0) + S(w + 5) * 8 * limp;
+      p.head = (p.head || 0) + S(w * 0.7) * 7 * limp; p.eL = (p.eL || 0) + S(w * 0.8) * 16 * limp; p.eR = (p.eR || 0) + S(w * 0.8 + 1) * 16 * limp; p.t1 = (p.t1 || 0) + S(w * 0.6) * 24 * limp;
+    }
+    if (cl === 'down' && T > 94 && T < 120) {
+      const a = S((T - 94) / 26 * Math.PI), w = S(T * 1.5) * a;
+      p.head = (p.head || 0) + w * 13; p.chest = (p.chest || 0) - w * 4; p.rot = (p.rot || 0) + w * 2;
+      p.eL = (p.eL || 0) + w * 22; p.eR = (p.eR || 0) + w * 22; p.cr = (p.cr || 0) + w * 14; p.t1 = (p.t1 || 0) - w * 30;
+      if (T % 5 === 0) st.leaf(X0, f.z, 260 * f.size, 1, () => [Math.random() * 14 - 7, 6, Math.random() * 6 - 3]);
+    }
     if (f.mad && lid !== 'shut') lid = 'rage'; if (lid === 'open' && (st.idle + f.ph) % 170 < 6) lid = 'shut'; f.lid = lid;
-    const Y = e.y + (p.py || 0) + (p.drop || 0), X = X0 - (p.px || 0) * to, vy = f.y0 == null ? 0 : Y - f.y0, vx = f.x0 == null ? 0 : (X - f.x0) * to; f.y0 = Y; f.x0 = X; f.jig ||= {};
-    for (const n in JIG) { const [gy, gx, lim] = JIG[n], s = f.jig[n] ||= [0, 0]; s[1] = (s[1] + (clamp(vy * gy + vx * gx, -lim * 0.7, lim) - s[0]) * 0.17) * 0.74; s[0] += s[1]; p[n] = (p[n] || 0) + s[0]; }
+    const Y = e.y + (p.py || 0) + (p.drop || 0), X = X0 - (p.px || 0) * to, vy = f.y0 == null ? 0 : Y - f.y0, vx = f.x0 == null ? 0 : (X - f.x0) * to; f.y0 = Y; f.x0 = X;
+    const jig = f.jig ||= { eL: [0, 0], eR: [0, 0], cr: [0, 0], t0: [0, 0], t1: [0, 0] };
+    let s;
+    s = jig.eL; s[1] = (s[1] + (clamp(vy * -0.85 + vx * 0.7, -28, 40) - s[0]) * 0.17) * 0.74; s[0] += s[1]; p.eL = (p.eL || 0) + s[0];
+    s = jig.eR; s[1] = (s[1] + (clamp(vy * -0.95 + vx * 0.8, -30.8, 44) - s[0]) * 0.17) * 0.74; s[0] += s[1]; p.eR = (p.eR || 0) + s[0];
+    s = jig.cr; s[1] = (s[1] + (clamp(vy * -0.4 + vx * 0.35, -14, 20) - s[0]) * 0.17) * 0.74; s[0] += s[1]; p.cr = (p.cr || 0) + s[0];
+    s = jig.t0; s[1] = (s[1] + (clamp(vy * -0.3 + vx * 0.2, -9.8, 14) - s[0]) * 0.17) * 0.74; s[0] += s[1]; p.t0 = (p.t0 || 0) + s[0];
+    s = jig.t1; s[1] = (s[1] + (clamp(vy * -0.5 + vx * 0.35, -16.8, 24) - s[0]) * 0.17) * 0.74; s[0] += s[1]; p.t1 = (p.t1 || 0) + s[0];
   }
   window.ArcadePuff = { rig, UP };
 })();

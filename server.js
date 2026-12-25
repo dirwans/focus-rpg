@@ -2070,9 +2070,9 @@ const squeeze = compression()
 app.use((req, res, next) => (req.path.startsWith('/api/') ? next() : squeeze(req, res, next)))
 
 // Arctron city demo: sample player, own browser storage, no account data
-app.get('/arctron-city.html', (_req, res) => {
+for (const page of ['arctron-city.html', 'arctron-combat.html']) app.get('/' + page, (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache')
-  res.sendFile(join(__dirname, 'dist', 'hud-preview', 'city', 'arctron-city.html'))
+  res.sendFile(join(__dirname, 'dist', 'hud-preview', 'city', page))
 })
 
 app.use('/assets', express.static(join(__dirname, 'public', 'assets'), {

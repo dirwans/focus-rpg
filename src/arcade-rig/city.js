@@ -4,7 +4,7 @@
   const { Rig } = window.ArcadeRig, { Stage } = window.ArcadeStage, M = window.ArcadeCityMap, B = window.ArcadeCityBuild, BASE = (window.ARCADE_BASE || '') + '/assets/';
   const S = Math.sin, C = Math.cos, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a);
   const CYCLE = 483, RUNLEN = window.ArcadeRig.RUNLEN; // adohe siji puteran langkah mlaku (rong langkah), cocog karo WALK neng engine.js
-  const VIEW = 2900, ASP = 16 / 9, FOCAL = 2400, CAMS = { low: { h: 1750, zoom: 0.86, feet: -0.44 }, high: { h: 2750, zoom: 0.76, feet: -0.52 } }, DEEP = 1000, FOG = [0.135, 0.075, 0.06], FAR = 6500; // DEEP = adohe jagoan saka bidang ngarep, CAMS = dhuwure kamera, zoom, lan papan telapak neng layar
+  const VIEW = 2900, ASP = 16 / 9, FOCAL = 2400, CAMS = { wide: { h: 2000, zoom: 0.76, feet: -0.62 }, low: { h: 1750, zoom: 0.86, feet: -0.44 }, high: { h: 2750, zoom: 0.76, feet: -0.52 } }, ZOOM = { min: 0.58, start: 0.78, max: 3 }, DEEP = 1000, FOG = [0.135, 0.075, 0.06], FAR = 6500; // DEEP = adohe jagoan saka bidang ngarep, CAMS = dhuwure kamera, zoom, lan papan telapak neng layar
   const LX = M.X0 - 512, LZ = M.Z0 - 1536, LG = 64, LW = 220, LH = 128;
   const HUES = [[1, 0.42, 0.1], [0.1, 0.8, 0.95], [1, 0.14, 0.09], [1, 0.78, 0.5], [0.85, 0.35, 1], [0.25, 1, 0.5]], v3 = (a) => `vec3(${a.map((q) => q.toFixed(3)).join()})`;
 
@@ -18,6 +18,7 @@ const vec3 FOG=${v3(FOG)}; float haze(float z){ return smoothstep(1500.,6000.,z)
   /* Lemah: lempengan logam teles. Saben piksel diitung bali menyang titik donya, dadi perspektife pas karo gedhonge. */
   const FS_FLOOR = `#version 300 es
 precision highp float; in vec2 v; uniform sampler2D s, logo; uniform vec4 cam; uniform float cz, time; uniform vec4 mk; uniform vec4 pool[9]; uniform vec3 pcol[9]; out vec4 o; ${LIB}
+const float RING=${M.TOWER === 'dock' ? '.34' : '1.'};
 float line(float d, float w, float a){ return smoothstep(w+a,w,abs(d)); }
 void main(){ float q=(cam.z-v.y)/cam.w; if(q<.15) discard; float z=${FOCAL}./q-${FOCAL}.; vec2 w=vec2(v.x/(q*cam.y)+cam.x,z+cz); float aa=max(fwidth(w.x),1.)*1.2, az=max(fwidth(w.y),1.)*1.2;
  vec2 g=w/vec2(460.,300.); g.x+=.5*mod(floor(g.y),2.); vec2 id=floor(g), f=(fract(g)-.5)*vec2(460.,300.); float r=h(id);
@@ -28,7 +29,7 @@ void main(){ float q=(cam.z-v.y)/cam.w; if(q<.15) discard; float z=${FOCAL}./q-$
  float grime=n(w/310.)*.6+n(w/90.)*.4; c*=.62+.7*grime;
  vec3 L=lamp(w); for(int i=0;i<9;i++){ float e=length((w-pool[i].xy)*vec2(1.,1.1))/max(pool[i].z,1.); L+=pcol[i]*pool[i].w*(.9*smoothstep(1.,.72,e)+.6*max(0.,1.-e)); } vec3 up=lamp(w+vec2(0.,420.)); float wet=smoothstep(.5,.72,n(w/520.+3.)*.7+n(w/140.)*.3)*(1.-seam);
  vec2 d=w-vec2(${M.CORE.x}.,${M.CORE.z}.); float R=length(d*vec2(1.,1.)), glow=0.; vec3 gc=${v3(HUES[0])};
- if(R<1050.){ c=mix(c,vec3(.075,.075,.085)*(.6+.9*l),.75); float a=atan(d.y,d.x); glow+=line(R-980.,7.,aa*2.)+.7*line(R-930.,3.,aa*2.)*step(.35,fract(a*7.64))+.8*line(R-560.,5.,aa*2.); float tick=step(.86,fract(a*9.549))*smoothstep(770.,775.,R)*smoothstep(900.,895.,R); glow+=tick*.55; }
+ if(R<1050.){ c=mix(c,vec3(.075,.075,.085)*(.6+.9*l),.75); float a=atan(d.y,d.x); glow+=(line(R-980.,7.,aa*2.)+.7*line(R-930.,3.,aa*2.)*step(.35,fract(a*7.64)))*RING+.8*line(R-560.,5.,aa*2.)*step(.5,RING); float tick=step(.86,fract(a*9.549))*smoothstep(770.,775.,R)*smoothstep(900.,895.,R); glow+=tick*.55*step(.5,RING); }
  float road=min(abs(abs(w.y-4180.)-300.),abs(abs(w.y-1900.)-300.)); float open=smoothstep(1010.,1080.,R); float dash=step(.12,fract(w.x/460.)); glow+=line(road,5.,az*1.6)*dash*open*.8;
  float ax=abs(abs(w.x-${M.CORE.x}.)-520.); glow+=line(ax,5.,aa*1.6)*step(.1,fract(w.y/300.))*open*.8;
  vec2 e=(w-vec2(${M.CORE.x}.,1250.))/vec2(760.,560.)+.5; if(e.x>0.&&e.x<1.&&e.y>0.&&e.y<1.){ float m=texture(logo,vec2(e.x,1.-e.y)).a; c=mix(c,vec3(.30,.085,.03)*(.5+l),m*.7); glow+=m*.13; }
@@ -38,8 +39,8 @@ void main(){ float q=(cam.z-v.y)/cam.w; if(q<.15) discard; float z=${FOCAL}./q-$
  if(mk.z>0.){ float y=length(w-mk.xy), a=mk.w; c+=vec3(1.,.62,.2)*(line(y-mk.z*(.45+.55*a),7.,aa*2.)*(1.-a)+.35*smoothstep(46.,0.,y)*(1.-a)); }
  c=mix(c,FOG,haze(z)); o=vec4(c,1.); }`;
   const VS_3D = `#version 300 es
-layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec3 c; uniform vec4 cam; uniform vec3 at, sc; uniform vec2 ro; uniform float cz, kh, ch; out vec3 P, W, N, K;
-void main(){ vec3 a=p*sc, m=n*sc; a.xz=vec2(a.x*ro.x-a.z*ro.y,a.x*ro.y+a.z*ro.x); m.xz=vec2(m.x*ro.x-m.z*ro.y,m.x*ro.y+m.z*ro.x); vec3 w=a+at; float z=w.z-cz, q=(${FOCAL}.+z)/${FOCAL}.; gl_Position=vec4((w.x-cam.x)*cam.y,cam.z*q-(ch-w.y)*kh,((z+2300.)/5000.-1.)*q,q); P=p+at*.37; W=w; N=m; K=c; }`;
+layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec3 c; uniform vec4 cam; uniform vec3 at, sc; uniform vec2 ro, lean; uniform float cz, kh, ch; out vec3 P, W, N, K;
+void main(){ vec3 a=p*sc, m=n*sc; a.xz=vec2(a.x*ro.x-a.z*ro.y,a.x*ro.y+a.z*ro.x); m.xz=vec2(m.x*ro.x-m.z*ro.y,m.x*ro.y+m.z*ro.x); a.y+=a.z*lean.x+a.x*lean.y; vec3 w=a+at; float z=w.z-cz, q=(${FOCAL}.+z)/${FOCAL}.; gl_Position=vec4((w.x-cam.x)*cam.y,cam.z*q-(ch-w.y)*kh,((z+2300.)/5000.-1.)*q,q); P=p+at*.37; W=w; N=m; K=c; }`;
   const FS_3D = `#version 300 es
 precision highp float; in vec3 P, W, N, K; uniform sampler2D s; uniform vec4 cam; uniform float cz, time, al, ch; out vec4 o; ${LIB}
 const vec3 HU[6]=vec3[6](${HUES.map(v3).join()});
@@ -75,25 +76,34 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,FOG*c.a,fog
     const [c, x] = canvas(640, 150); x.font = 'italic 800 62px Oxanium, "Segoe UI", sans-serif'; const pad = icon ? 104 : 36, w = Math.min(632, x.measureText(tag).width + pad + 44), k = Math.min(1, (632 - pad - 44) / x.measureText(tag).width), l = (640 - w) / 2;
     x.beginPath(); x.moveTo(l + 26, 12); x.lineTo(l + w, 12); x.lineTo(l + w, 112); x.lineTo(l + w - 26, 138); x.lineTo(l, 138); x.lineTo(l, 38); x.closePath(); x.fillStyle = 'rgba(9,8,11,.9)'; x.fill(); x.lineWidth = 5; x.strokeStyle = css(hue); x.shadowColor = css(hue); x.shadowBlur = 16; x.stroke();
     x.fillStyle = '#fff4ea'; x.shadowBlur = 20; x.textBaseline = 'middle'; x.save(); x.translate(l + pad, 78); x.scale(k, 1); x.fillText(tag, 0, 0); x.fillText(tag, 0, 0); x.restore();
-    if (icon) { x.save(); x.translate(l + 28, 42); x.scale(2.8, 2.8); x.lineWidth = 2; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = css(hue); x.stroke(new Path2D(ICON[icon])); x.restore(); } return c;
+    if (icon) { x.save(); x.translate(l + 28, 42); x.scale(2.8, 2.8); x.lineWidth = 2; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = css(hue); x.stroke(new Path2D(ICON[icon])); x.restore(); } c.frac = w / 640; return c;
   }
-  /** Langit: kabut pabrik oranye lan siluet menara mesin, telung lapis. */
+  /** Langit sore: ungu menyang oranye, mega, lan telung lapis kutha adoh. Kabeh digambar nalika mbukak, ora ana file. */
   function sky() {
-    const R = M.seeded(9), [a, x] = canvas(1024, 512), g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#08080d'); g.addColorStop(0.45, '#1c1013'); g.addColorStop(0.8, '#4a2013'); g.addColorStop(1, '#6b2f16'); x.fillStyle = g; x.fillRect(0, 0, 1024, 512);
-    for (let i = 0; i < 40; i++) { const y = 120 + R() * 380, r = 80 + R() * 190, X = R() * 1024, q = x.createRadialGradient(X, y, 0, X, y, r); q.addColorStop(0, `rgba(${R() < 0.5 ? '150,64,28' : '30,16,20'},.16)`); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 1024, 512); }
-    const layer = (seed, tone, top, n, win) => { const Q = M.seeded(seed), [c, y] = canvas(2048, 512); for (let i = 0; i < n; i++) { const w = 50 + Q() * 120, h = top * (0.45 + Q() * 0.55), X = (i + Q() * 0.6) / n * 2048 - 40, k = w * (0.12 + Q() * 0.2); y.fillStyle = tone; y.beginPath(); y.moveTo(X, 512); y.lineTo(X, 512 - h * 0.7); y.lineTo(X + k, 512 - h * 0.82); y.lineTo(X + k, 512 - h); y.lineTo(X + w - k * 1.4, 512 - h); y.lineTo(X + w - k, 512 - h * 0.86); y.lineTo(X + w, 512 - h * 0.74); y.lineTo(X + w, 512); y.fill(); y.fillRect(X + w * 0.45, 512 - h - 40 * Q() - 12, 3, 60); if (Q() < 0.45) { y.beginPath(); y.moveTo(X + k, 512 - h); y.lineTo(X - 8, 512 - h - 50); y.lineTo(X + k + 14, 512 - h); y.fill(); }
-        for (let j = 0; j < win; j++) { y.fillStyle = Q() < 0.82 ? `rgba(255,${120 + Q() * 70 | 0},50,${0.25 + Q() * 0.6})` : 'rgba(60,220,240,.7)'; y.fillRect(X + 6 + Q() * (w - 14), 512 - h * (0.05 + Q() * 0.65), 2 + Q() * 7, 2); } if (Q() < 0.5) { y.fillStyle = 'rgba(255,90,30,.55)'; y.fillRect(X + w * 0.2, 512 - h * 0.66, 2.5, h * 0.4); } } return c; };
-    return [a, layer(5, '#2b1512', 330, 26, 16), layer(8, '#170d0f', 250, 20, 34)];
+    const [a, x] = canvas(64, 512), g = x.createLinearGradient(0, 0, 0, 512); for (const [t, c] of [[0, '#1d1a38'], [0.28, '#3b2750'], [0.5, '#6e3552'], [0.68, '#a84a40'], [0.84, '#dd7534'], [1, '#f3a052']]) g.addColorStop(t, c); x.fillStyle = g; x.fillRect(0, 0, 64, 512);
+    // mega: derau alus sing dipipihake; ngisore kena srengenge, ndhuwure peteng
+    const W = 640, H = 256, [cl, y] = canvas(W, H), im = y.createImageData(W, H), N = M.seeded(41), grid = Float32Array.from({ length: 4096 }, () => N()), v = (X, Y, P = 8) => { const i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, u = f * f * (3 - 2 * f), w = h * h * (3 - 2 * h), q = (p, r) => grid[p % P + ((r & 63) << 6)]; return lerp(lerp(q(i, j), q(i + 1, j), u), lerp(q(i, j + 1), q(i + 1, j + 1), u), w); };
+    const fb = (X, Y) => v(X, Y) * 0.46 + v(X * 2, Y * 2.1 + 5, 16) * 0.27 + v(X * 4, Y * 4.3 + 9, 32) * 0.17 + v(X * 8, Y * 8.7 + 2, 64) * 0.1, F = new Float32Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) F[j * W + i] = fb(i / 80, (j + 26 * v(i / 80, j / 60 + 30)) / (22 + 26 * (1 - j / H)));
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const t = j / H, d = F[j * W + i], s = clamp((d - 0.46 - 0.05 * Math.abs(t - 0.5)) * 6.5, 0, 1), e = clamp((d - F[Math.min(H - 1, j + 5) * W + i]) * 9 + 0.35, 0, 1) * (0.35 + 0.65 * t), o = (j * W + i) * 4; im.data[o] = lerp(44, 255, e); im.data[o + 1] = lerp(27, 138, e); im.data[o + 2] = lerp(56, 74, e); im.data[o + 3] = 255 * s * s * (3 - 2 * s) * 0.8 * Math.min(1, t * 6) * Math.min(1, (1 - t) * 5); } y.putImageData(im, 0, 0);
+    /* lapis kutha: gedhong undha-undhakan, cendhela, tandhon, antena, crane; ngisore ilang ing kabut */
+    const layer = (seed, tone, rim, mist, top, n, win, big) => { const Q = M.seeded(seed), [c, y] = canvas(2048, 512), at = []; for (let i = 0; i < n; i++) at.push(i); at.sort(() => Q() - 0.5);
+      for (const i of at) { const X = (i + Q() * 0.7) / n * 2048 - 50, m = big.reduce((q, [p, w, u]) => Math.max(q, u * Math.exp(-(((X - p) / w) ** 2))), 0.42), w = 60 + Q() * 95, h = top * m * (0.62 + Q() * 0.38); let x0 = X, x1 = X + w, y0 = 512; const T = 2 + (Q() * 3 | 0);
+        for (let t = 0; t < T; t++) { const y1 = 512 - h * (0.55 + 0.45 * (t + 1) / T); y.fillStyle = tone; y.fillRect(x0, y1, x1 - x0, y0 - y1); y.fillRect(x0 - 3, y1, x1 - x0 + 6, 3); y.fillStyle = rim; y.fillRect(x0, y1, x1 - x0, 1.2); y.fillRect(x1 - 1.4, y1, 1.4, y0 - y1);
+          for (let b = y1 + 9; b < y0 - 4; b += 9) for (let a = x0 + 5; a < x1 - 6; a += 7) if (Q() < win) { y.fillStyle = Q() < 0.9 ? `rgba(255,${150 + Q() * 70 | 0},${70 + Q() * 50 | 0},${0.45 + Q() * 0.55})` : 'rgba(120,225,240,.7)'; y.fillRect(a, b, 3.4, 3.6); }
+          y0 = y1; const s = (x1 - x0) * (0.08 + Q() * 0.16); x0 += s; x1 -= s * (0.4 + Q()); }
+        y.fillStyle = tone; if (Q() < 0.6) y.fillRect(lerp(x0, x1, 0.3), y0 - 12, 14, 12); for (let j = 0; j < 2; j++) if (Q() < 0.6) { const X = lerp(x0, x1, 0.2 + Q() * 0.6), l = 18 + Q() * 46; y.fillRect(X, y0 - l, 2.2, l); y.fillStyle = 'rgba(255,70,40,.9)'; y.fillRect(X - 0.6, y0 - l - 2, 3.4, 3.4); y.fillStyle = tone; } if (Q() < 0.16) { const l = 50 + Q() * 40; y.fillRect(x0 + 6, y0 - 46, 4, 46); y.fillRect(x0 - l * 0.35, y0 - 46, l * 1.5, 3.4); } }
+      const g = y.createLinearGradient(0, 512 - top, 0, 512); g.addColorStop(0, mist.replace('A', 0)); g.addColorStop(0.45, mist.replace('A', 0.16)); g.addColorStop(1, mist.replace('A', 0.92)); y.globalCompositeOperation = 'source-atop'; y.fillStyle = g; y.fillRect(0, 0, 2048, 512); return c; };
+    return [a, cl, layer(5, '#6b3a4a', 'rgba(255,170,100,.55)', 'rgba(226,122,64,A)', 470, 34, 0.1, [[1000, 260, 1], [300, 130, 0.72], [1700, 170, 0.8]]), layer(8, '#3d2332', 'rgba(255,140,70,.5)', 'rgba(150,72,52,A)', 440, 30, 0.2, [[620, 150, 0.95], [1420, 210, 0.9]]), layer(12, '#1f141d', 'rgba(240,110,50,.4)', 'rgba(70,34,32,A)', 400, 26, 0.26, [[200, 160, 1], [1150, 120, 0.8], [1850, 200, 1]])];
   }
 
   class City extends Stage {
     constructor(cv, ui = {}) {
-      super(cv, ui); const gl = this.gl; this.mag = 1; this.look('low', true); this.near = null; this.way = []; this.goal = null; this.mark = [0, 0, 0, 1]; this.fps = 60;
+      super(cv, ui); const gl = this.gl; this.mag = ZOOM.start; this.look('wide', true); this.near = null; this.way = []; this.goal = null; this.mark = [0, 0, 0, 1]; this.fps = 60;
       const prog = (vs, fs) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } if (vs === PASS) ['p', 't', 'c'].forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); gl.useProgram(p); const u = new Proxy({}, { get: (o, n) => o[n] ??= gl.getUniformLocation(p, n) }); gl.uniform1i(u.lm, 2); gl.uniform1i(u.logo, 3); return { p, u }; };
-      this.Z = { floor: prog(PASS, FS_FLOOR), mesh: prog(VS_3D, FS_3D), card: prog(PASS, FS_CARD) };
+      this.Z = { floor: prog(PASS, FS_FLOOR), mesh: prog(VS_3D, FS_3D), card: prog(PASS, FS_CARD) }; this.prog = prog;
     }
     /** Kamera: 'low' = biyasa, 'high' = luwih dhuwur. now = langsung, tanpa alus. */
-    look(k, now) { const c = this.view3 = CAMS[k] || CAMS.low; this.zoom = c.zoom; if (now) { this.camh = c.h; this.feet = c.feet; } }
+    look(k, now) { const c = this.view3 = CAMS[k] || CAMS.wide; this.zoom = c.zoom; if (now) { this.camh = c.h + 800 * this.far01; this.feet = c.feet + 0.09 * this.far01; } }
     async load() {
       const gl = this.gl, [panel, logo] = await Promise.all([loadImg(BASE + 'arctron/arctron_panel_bg.webp'), loadImg(BASE + 'arctron/arctron_logo_512.webp'), document.fonts?.load('800 62px Oxanium').catch(() => {})]);
       const t = this.panel = this.texture(panel), ext = gl.getExtension('EXT_texture_filter_anisotropic'); gl.bindTexture(gl.TEXTURE_2D, t); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.MIRRORED_REPEAT); if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
@@ -110,7 +120,16 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,FOG*c.a,fog
         else if (q.k === 'wall') add(get('wall', B.wall), q, q.z + 340, { w: 420, sx: q.side }); else add(get(q.k, B[q.k]), q, q.k === 'vent' ? q.z + 120 : q.z, { w: 300 });
       }
       D.sort((a, b) => b.key - a.key); for (const p of M.PLACES) p.sign = sign(p.tag, p.hue, p.icon);
-      this.ready = true; this.start(); await this.ui.wear?.(this); this.ui.ready?.(); await this.people(); this.ui.full?.(); // mlebu dhisik, NPC nyusul siji-siji
+      this.ready = true; this.start(); const kit = this.skydock(add, mesh).catch((e) => console.warn('city kit:', e.message)); await Promise.all([kit, this.ui.wear?.(this)]); this.ui.ready?.(); await Promise.all([this.people(), kit]); this.ui.full?.(); // mlebu dhisik, NPC nyusul siji-siji
+    }
+    /** Skydock: barang lawas ing pojok iki diganti barang tekstur sawise file-e kundhuh. */
+    async skydock(add, mesh) {
+      const K = window.ArcadeCityKit; if (!K || !M.DOCK) return; const gl = this.gl, k = await K.load(gl), memo = {}, P = this.Z.kit = this.prog(VS_3D, K.frag(LIB, FOCAL)); gl.uniform1i(P.u.kc, 4); gl.uniform1i(P.u.kn, 5); this.kit = k;
+      const make = (n) => memo[n] ||= mesh(K.SETS[n](new K.Pile(k.item)).v), glow = (n, h) => memo[n + h] ||= (() => { const b = new B.Kit(); K.SETS[n](b, h); return mesh(b.v); })();
+      const D = [];
+      for (const d of M.DOCK) { if (!d.set) continue; const hall = d.place?.type === 'hall', o = { w: d.w || 300, hide: d.hide, place: hall ? null : d.place, sx: d.sx, tower: d.tower, y: d.y, ry: d.ry, near: d.near, hue: d.hue || 0 }, key = d.key ?? d.z; D.push({ m: make(d.set), kit: d.tint || [1, 1, 1], x: d.x, z: d.z, key, ...o }); if (hall) D.push({ fx: () => this.board(d.place, 1), x: d.x, z: d.z, key: M.HALL + 25 }); if (d.glow) D.push({ m: glow(d.glow, o.hue), x: d.x, z: d.z, key: key - 0.5, ...o, place: null }); }
+      for (const p of M.PLACES) { if (p.low) Object.assign(p, p.low); if (p.id === 'event' || p.id === 'library') { p.late = 1; D.push({ fx: () => { if (this.z < 1880) this.board(p, 1); }, x: p.x, z: p.z, key: 1880 }); } } M.LOW = 1; // late: jenenge digambar sawise menara sorot, ben ora ketutup
+      this.things = [...this.things.filter((q) => !M.DOCK.some((d) => d.off?.(q))), ...D]; window.ArcadeCityDock?.life(this, { make, M, ASP }); this.things.sort((a, b) => b.key - a.key);
     }
     bakeLight() {
       const gl = this.gl, A = this.lmap = new Uint8Array(LW * LH * 4); for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++) { const x = LX + i * LG, z = LZ + j * LG, c = [0.17, 0.13, 0.14]; for (const [lx, lz, r, h, a] of M.LIGHTS) { const d = Math.hypot(x - lx, (z - lz) * 1.1) / r; if (d < 1) { const k = a * (1 - d) ** 1.7; for (let q = 0; q < 3; q++) c[q] += h[q] * k; } } for (let q = 0; q < 3; q++) A[(j * LW + i) * 4 + q] = Math.min(255, c[q] * 127); A[(j * LW + i) * 4 + 3] = 255; }
@@ -136,7 +155,7 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,FOG*c.a,fog
     /** Titik layar (0..1 saka canvas) -> panggonan / lemah. */
     pick2(u, v) {
       const nx = u * 2 - 1, ny = 1 - v * 2; let hit = null, bz = 1e9;
-      for (const p of M.PLACES) { const z = p.type === 'hall' ? M.HALL : p.z - (p.type === 'stall' ? 200 : 0), [x, y] = this.ground(p.x, z), k = this.K * this.proj(z), w = (p.type === 'hall' ? p.w : p.type === 'stall' ? 380 : 190) * k, h = (p.type === 'hall' ? p.h * 0.8 : 980) * k * ASP; if (Math.abs(nx - x) < w && ny > y - 0.01 && ny < y + h && z < bz && z > this.cz - 300) { bz = z; hit = p; } }
+      for (const p of M.PLACES) { const z = p.type === 'hall' ? M.HALL : p.z - (p.type === 'stall' ? 200 : 0), [x, y] = this.ground(p.x, z), k = this.K * this.proj(z), w = (p.type === 'hall' ? p.w : p.type === 'stall' ? 380 : 190) * k, h = (p.type === 'hall' ? p.h * 0.8 : 980) * k * ASP; const t = p.tap, sign = t && t[4] === this.shown && Math.abs(nx - t[0]) < t[2] && Math.abs(ny - t[1]) < t[3]; if ((sign || (Math.abs(nx - x) < w && ny > y - 0.01 && ny < y + h)) && z < bz && (sign || z > this.cz - 300)) { bz = z; hit = p; } }
       const q = Math.max(0.3, (this.hor - ny) / (this.camh * this.K * ASP)), z = FOCAL / q - FOCAL + this.cz, x = nx / (q * this.K) + this.view0; if (hit && z < bz - 60 && z > M.Z0 && ny < this.ground(hit.x, bz)[1]) hit = null; return { place: hit, x: clamp(x, M.X0, M.X1), z: clamp(z, M.Z0, M.Z1) };
     }
     stride(mx, mz) {
@@ -153,8 +172,8 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,FOG*c.a,fog
     tick() {
       if (!this.on) return; this.T++; this.me = this.lead; const [mx, mz] = this.steer(); this.stride(mx, mz); this.quiet = true; Rig.prototype.tick.call(this); this.quiet = false; this.fx = []; this.camera(); this.mark[3] = Math.min(1, this.mark[3] + 0.035);
       const p = M.near(this.wx, this.z); if (p !== this.near) { this.near = p; this.ui.near?.(p); }
-      for (const q of this.crowd || []) this.wander(q);
-      if (this.T % 9 === 0) for (const [x, z] of M.VENTS) if (Math.abs(x - this.sc.x) < 2600) this.puffs.push({ x: x + rnd(-40, 40), z, y: 20, vx: rnd(-0.6, 1), vy: rnd(3.2, 5), s: rnd(50, 90), g: 2.2, t: 0, T: rnd(70, 120), a: 0.13, c: [0.5, 0.36, 0.3] });
+      for (const q of this.crowd || []) this.wander(q); this.dockTick?.();
+      if (this.T % 9 === 0) for (const [x, z] of M.VENTS) if (Math.abs(x - this.sc.x) < this.reach) this.puffs.push({ x: x + rnd(-40, 40), z, y: 20, vx: rnd(-0.6, 1), vy: rnd(3.2, 5), s: rnd(50, 90), g: 2.2, t: 0, T: rnd(70, 120), a: 0.13, c: [0.5, 0.36, 0.3] });
       for (const q of this.puffs) { q.t++; q.x += q.vx; q.y += q.vy; q.vy *= 0.985; } this.puffs = this.puffs.filter((q) => q.t < q.T); for (const s of this.ships) s.p = (s.p + s.v + 1) % 1;
     }
     wander(q) {
@@ -166,12 +185,15 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,FOG*c.a,fog
     /* ---------- kamera ---------- */
     czAt(z) { return clamp(z - DEEP / this.zoom * 0.86, -620, M.Z1 - 1500); }
     camera() {
-      if (this.quiet) return; const c = this.sc, m = this.mag, n = this.near01, hw = VIEW / 2 / this.zoom / m / 0.72; c.z = lerp(c.z, this.zoom * m, 0.12); this.camh = lerp(this.camh, lerp(this.view3.h, 1500, n), 0.12); this.feet = lerp(this.feet, lerp(this.view3.feet, -0.66, n), 0.12); c.x = lerp(c.x, clamp(this.wx + this.vx * 420 / m, M.X0 - 420 + hw * 0.92, M.X1 + 420 - hw * 0.92), 0.06); this.cz = lerp(this.cz, this.czAt(this.z + this.vz * 220), 0.06); this.roll = 0; this.lens0();
+      if (this.quiet) return; const c = this.sc, m = this.mag, n = this.near01, hw = VIEW / 2 / this.zoom / m / 0.72; c.z = lerp(c.z, this.zoom * m, 0.12); this.camh = lerp(this.camh, lerp(this.view3.h, 1500, n) + 800 * this.far01, 0.12); this.feet = lerp(this.feet, lerp(this.view3.feet, -0.66, n) + 0.09 * this.far01, 0.12); c.x = lerp(c.x, clamp(this.wx + this.vx * 420 / m, M.X0 - 420 + hw * 0.92, M.X1 + 420 - hw * 0.92), 0.06); this.cz = lerp(this.cz, this.czAt(this.z + this.vz * 220), 0.06); this.roll = 0; this.lens0();
     }
-    lens0() { const n = this.nz = lerp(this.nz ?? this.near01, this.near01, 0.12); this.view0 = this.sc.x; this.hor = this.sc.h = this.feet + this.camh * lerp(FOCAL / (FOCAL + DEEP), this.proj(this.z), Math.min(1, n * 3)) * this.K * ASP; } // cedhak: horison nututi jagoan, ben ora metu layar neng pinggir kutha
-    /** Zoom pemain: 1 = biasa, 3 = cedhak banget. */
-    zoomTo(m) { return this.mag = clamp(m, 1, 3); }
-    get near01() { return (this.mag - 1) / 2; }
+    lens0() { this.fz = lerp(this.fz ?? this.far01, this.far01, 0.12); const n = this.nz = lerp(this.nz ?? this.near01, this.near01, 0.12); this.view0 = this.sc.x; this.hor = this.sc.h = this.feet + this.camh * lerp(FOCAL / (FOCAL + DEEP), this.proj(this.z), Math.min(1, n * 3)) * this.K * ASP; } // cedhak: horison nututi jagoan, ben ora metu layar neng pinggir kutha
+    /** Zoom pemain: ZOOM.start = biasa, min = paling amba, max = cedhak banget. */
+    zoomTo(m) { return this.mag = clamp(m, ZOOM.min, ZOOM.max); }
+    get near01() { return Math.max(0, (this.mag - 1) / 2); }
+    /** 0 = biasa, 1 = paling amba: kamera melu munggah, ben lemah lan langite tetep imbang. */
+    get far01() { return clamp((1 - this.mag) / (1 - ZOOM.min), 0, 1); }
+    get reach() { return 2600 / Math.min(1, this.mag); }
     proj(z) { return FOCAL / Math.max(300, FOCAL + z - this.cz); }
     ground(X, z) { const q = this.proj(z); return [(X - this.view0) * q * this.K, this.hor - this.camh * q * this.K * ASP]; }
 
@@ -179,28 +201,33 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,FOG*c.a,fog
     card(mode, tex, fog = 0) { const gl = this.gl, P = this.Z.card; gl.useProgram(P.p); gl.uniform1i(P.u.mode, mode); gl.uniform1f(P.u.fog, fog); gl.uniform1f(P.u.time, this.T / 60); if (tex) gl.bindTexture(gl.TEXTURE_2D, tex); }
     haze(z) { const t = clamp((z - this.cz - 1500) / 4500, 0, 1); return t * t * (3 - 2 * t) * 0.86; }
     /** Apa barang neng (x, z) iki nutupi jagoan? */
-    covers(x, z, w, deep = 1700) { return z < this.z - 40 && z > this.z - deep && Math.abs((this.wx - this.view0) * this.proj(this.z) - (x - this.view0) * this.proj(z)) < (w + 130) * this.proj(z); }
+    covers(x, z, w) { return z < this.z - 40 && (this.camh - (w >= 400 ? 1750 : 1000)) * this.proj(z) < this.camh * this.proj(this.z) && Math.abs((this.wx - this.view0) * this.proj(this.z) - (x - this.view0) * this.proj(z)) < (w + 130) * this.proj(z); }
     mesh3(q) {
-      const [nx] = this.ground(q.x, q.z), k = this.K * this.proj(q.z - 200); if (Math.abs(nx) > 1 + q.w * k || q.z < this.cz - 900) return; const gl = this.gl, P = this.Z.mesh, u = P.u;
-      const al = q.al = lerp(q.al ?? 1, q.hide && this.covers(q.x, q.z, q.w, q.core || q.spin ? 3200 : 1700) ? 0.2 : 1, 0.14), thin = al < 0.98; // sing nutupi jagoan dadi tembus
-      gl.useProgram(P.p); gl.uniform4f(u.cam, this.view0, this.K, this.hor, 0); gl.uniform1f(u.kh, this.K * ASP); gl.uniform1f(u.ch, this.camh); gl.uniform1f(u.cz, this.cz); gl.uniform1f(u.time, this.T / 60); gl.uniform1f(u.al, thin ? al : 1); gl.uniform3f(u.at, q.x, 0, q.z); gl.uniform3f(u.sc, q.sx || 1, 1, 1); const a = (q.spin || 0) * this.T; gl.uniform2f(u.ro, C(a), S(a)); gl.bindTexture(gl.TEXTURE_2D, this.panel);
+      if (q.skip) return;
+      const [nx] = this.ground(q.x, q.z), k = this.K * this.proj(q.z - 200); if (Math.abs(nx) > 1 + q.w * k || q.z < this.cz - 900) return; const gl = this.gl, P = q.kit ? this.Z.kit : this.Z.mesh, u = P.u;
+      const al = q.al = lerp(q.al ?? 1, q.hide && this.covers(q.x, q.z, q.w) ? 0.2 : 1, 0.14), thin = al < 0.98; // sing nutupi jagoan dadi tembus
+      gl.useProgram(P.p); gl.uniform4f(u.cam, this.view0, this.K, this.hor, 0); gl.uniform1f(u.kh, this.K * ASP); gl.uniform1f(u.ch, this.camh); gl.uniform1f(u.cz, this.cz); gl.uniform1f(u.time, this.T / 60); gl.uniform1f(u.al, thin ? al : 1); gl.uniform3f(u.at, q.x, q.y || 0, q.z); const g = q.s || 1; gl.uniform3f(u.sc, (q.sx || 1) * g, g, g); gl.uniform2f(u.lean, ...(q.lean || [0, 0])); const a = (q.spin || 0) * this.T + (q.ry || 0); gl.uniform2f(u.ro, C(a), S(a)); if (q.kit) { gl.uniform3f(u.tint, ...q.kit); gl.uniform3f(u.glow, ...HUES[q.hue]); gl.uniform1f(u.near, q.near || 0); } else gl.bindTexture(gl.TEXTURE_2D, this.panel);
       gl.enable(gl.DEPTH_TEST); gl.bindVertexArray(q.m.v); if (thin) { gl.colorMask(false, false, false, false); gl.drawArrays(gl.TRIANGLES, 0, q.m.n); gl.colorMask(true, true, true, true); gl.depthFunc(gl.LEQUAL); } else gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, q.m.n); gl.depthFunc(gl.LESS); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-      if (q.place) this.board(q.place, q.al); if (q.core) { const [x, y] = this.ground(q.x, q.z), g = this.K * this.proj(q.z), b = 0.85 + 0.15 * S(this.T * 0.05); this.card(1); this.quad(x - 620 * g, y + 80 * g * ASP, x + 620 * g, y + 1320 * g * ASP, [-1, -1, 1, 1], [0.1, 0.62, 0.75, 0.42 * b * q.al]); this.card(7); this.quad(x - 90 * g, y + 1000 * g * ASP, x + 90 * g, y + 3600 * g * ASP, [-1, 1, 1, 0], [0.2, 0.75, 0.9, 0.5 * b * q.al * (q.beam = lerp(q.beam ?? 1, this.z > q.z && Math.abs(this.wx - q.x) < 420 ? 0.12 : 1, 0.1))]); }
+      if (q.place && !(q.place.late && this.z < 1880)) this.board(q.place, q.al); if (q.core) { const [x, y] = this.ground(q.x, q.z), g = this.K * this.proj(q.z), b = 0.85 + 0.15 * S(this.T * 0.05); this.card(1); this.quad(x - 620 * g, y + 80 * g * ASP, x + 620 * g, y + 1320 * g * ASP, [-1, -1, 1, 1], [0.1, 0.62, 0.75, 0.42 * b * q.al]); this.card(7); this.quad(x - 90 * g, y + 1000 * g * ASP, x + 90 * g, y + 3600 * g * ASP, [-1, 1, 1, 0], [0.2, 0.75, 0.9, 0.5 * b * q.al * (q.beam = lerp(q.beam ?? 1, this.z > q.z && Math.abs(this.wx - q.x) < 420 ? 0.12 : 1, 0.1))]); }
     }
     lume(x, y, rx, ry, c, a) { this.card(1); this.quad(x - rx, y - ry * ASP, x + rx, y + ry * ASP, [-1, -1, 1, 1], [...c, a]); }
     /** Papan neon, hologram, lan gapura energi. */
     board(p, al) {
-      const hall = p.type === 'hall', z = hall ? M.HALL - 30 : p.z - (p.type === 'stall' ? 210 : 0), [x, y] = this.ground(p.x, z), k = this.K * this.proj(z), f = this.haze(z) * 0.5, up = hall ? (p.kind === 'gate' ? p.h * 0.62 : Math.max(930, p.h * 0.58)) : p.type === 'stall' ? 850 : 690, w = (hall ? p.w * 0.5 : p.type === 'stall' ? 330 : 235) * k, h = w * 150 / 640, on = this.near === p || this.goal === p, c = HUES[p.hue];
-      if (p.kind === 'gate') { this.card(6); this.quad(x - p.w * 0.5 * k, y, x + p.w * 0.5 * k, y + p.h * 0.46 * k * ASP, [-1, -1, 1, 1], [1, 0.2, 0.08, 0.95]); }
-      const Y = y + up * k * ASP + (p.type === 'post' ? S(this.T * 0.03 + p.x) * 8 * k * ASP : 0); this.lume(x, Y, w * 1.35, h * 3.4, c, (on ? 0.5 : 0.26) * al); this.card(p.type === 'post' ? 5 : 0, this.texture(p.sign), f); const b = on ? 1.25 + 0.15 * S(this.T * 0.15) : 1; this.quad(x - w, Y - h * ASP, x + w, Y + h * ASP, [0, 0, 1, 1], [b, b, b, al]);
+      const hall = p.type === 'hall', z = hall ? M.HALL - 30 : p.z - (p.type === 'stall' ? 210 : 0), [x, y] = this.ground(p.x + (p.dx || 0), z), k = this.K * this.proj(z), f = this.haze(z) * 0.5, up = p.up || (hall ? (p.kind === 'gate' ? p.h * 0.62 : Math.max(930, p.h * 0.58)) : p.type === 'stall' ? 850 : 690), w1 = (hall ? p.w * 0.5 : p.type === 'stall' ? 330 : 235) * k, w = Math.max(w1, hall ? 0.1 : 0.074), h = w * 150 / 640, on = this.near === p || this.goal === p, c = HUES[p.hue];
+      if (p.kind === 'gate') { this.card(6); this.quad(x - (p.door ? 300 : p.w * 0.5) * k, y, x + (p.door ? 300 : p.w * 0.5) * k, y + (p.door || p.h * 0.46) * k * ASP, [-1, -1, 1, 1], [1, 0.2, 0.08, 0.95]); }
+      const Y = y + up * k * ASP + (p.type === 'post' ? S(this.T * 0.03 + p.x) * 8 * k * ASP : 0); this.lume(x, Y, w * 1.35, h * 3.4, c, (on ? 0.5 : 0.26) * al); p.tap = [x, Y, w * p.sign.frac, h * ASP, this.shown]; this.card(p.type === 'post' ? 5 : 0, this.texture(p.sign), f); const b = on ? 1.25 + 0.15 * S(this.T * 0.15) : 1; this.quad(x - w, Y - h * ASP, x + w, Y + h * ASP, [0, 0, 1, 1], [b, b, b, al]);
     }
     render() {
-      if (!this.ready) return; this.me = this.lead; const gl = this.gl, fc = FOG; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.W, this.H); gl.disable(gl.SCISSOR_TEST); gl.depthMask(true); gl.clearColor(...fc, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      if (!this.ready) return; this.shown = (this.shown || 0) + 1; this.me = this.lead; const gl = this.gl, fc = FOG; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.W, this.H); gl.disable(gl.SCISSOR_TEST); gl.depthMask(true); gl.clearColor(...fc, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       for (const [i, t] of [[2, this.lampTex], [3, this.logoTex]]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); } gl.activeTexture(gl.TEXTURE0);
-      const top = this.ground(0, this.cz + FAR)[1], one = [1, 1, 1, 1]; this.card(0, this.texture(this.sky[0])); this.quad(-1, top - 0.05, 1, 1, [0, 0, 1, 1], one);
-      for (const [i, h, p] of [[1, 0.62, 0.00003], [2, 0.44, 0.00006]]) { const w = h * 4 / ASP * 1.25, o = this.view0 * p, i0 = Math.floor((o - 1) / (2 * w)); this.card(0, this.texture(this.sky[i])); for (let j = i0; j < i0 + 3; j++) { const x = j * 2 * w - o; this.quad(x, top - 0.02, x + 2 * w + 0.002, top + h, j & 1 ? [1, 0, 0, 1] : [0, 0, 1, 1], one); } }
-      for (const s of this.ships) { const x = s.p * 2.6 - 1.3, d = Math.sign(s.v); this.lume(x, s.y, 0.012, 0.012, HUES[s.h], 0.9); this.lume(x - d * 0.035, s.y, 0.05, 0.004, HUES[s.h], 0.5); }
-      { const P = this.Z.floor, u = P.u; gl.useProgram(P.p); gl.uniform4f(u.cam, this.view0, this.K, this.hor, this.camh * this.K * ASP); gl.uniform1f(u.cz, this.cz); gl.uniform1f(u.time, this.T / 60); this.pools?.(u); gl.uniform4f(u.mk, this.mark[0], this.mark[1], this.mark[3] < 1 ? this.mark[2] : 0, this.mark[3]); gl.bindTexture(gl.TEXTURE_2D, this.panel); this.tris([-1, -1, -1, -1, 1, 1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, -1, top, -1, top, 1, 1, 1, 1, 1, top, 1, top, 1, 1, 1, 1], true); }
+      const top = this.ground(0, this.cz + FAR)[1], one = [1, 1, 1, 1]; this.card(0, this.texture(this.sky[0])); this.quad(-1, top - 0.05, 1, Math.max(1.02, top + 0.9), [0, 0, 1, 1], one);
+      // lapis langit: [gambar, dhuwur, geser saben langkah, geser saben wektu, ngisor]
+      const band = (i, h, w, p, y, flip = 1) => { const o = this.view0 * p, i0 = Math.floor((o - 1) / (2 * w)); this.card(0, this.texture(this.sky[i])); for (let j = i0; j < i0 + 5; j++) { const x = j * 2 * w - o; if (x > 1.01) break; this.quad(x, y, x + 2 * w + 0.002, y + h, j & 1 && flip ? [1, 0, 0, 1] : [0, 0, 1, 1], one); } }, z = 1 + this.near01 * 0.5 - this.fz * 0.14;
+      this.lume(0.34 - (this.view0 - M.CORE.x) * 0.000012, top + 0.2, 0.62, 0.36, [1, 0.62, 0.3], 0.5); band(1, 0.92, 1.5, 0.000012 + this.T * 1e-9, top + 0.02, 0);
+      this.port?.(top, z);
+      for (const [i, h, p] of [[2, 0.52, 0.000024], [3, 0.42, 0.000042], [4, 0.34, 0.000075]]) band(i, h * z, h * z * 4 / ASP * 0.8, p, top - 0.02);
+      this.distant?.(top);
+      { const P = this.Z.floor, u = P.u; gl.useProgram(P.p); gl.uniform4f(u.cam, this.view0, this.K, this.hor, this.camh * this.K * ASP); gl.uniform1f(u.cz, this.cz); gl.uniform1f(u.time, this.T / 60); this.pools?.(u); gl.uniform4f(u.mk, this.mark[0], this.mark[1], this.mark[3] < 1 ? this.mark[2] : 0, this.mark[3]); gl.bindTexture(gl.TEXTURE_2D, this.panel); this.tris([-1, -1, -1, -1, 1, 1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, -1, top, -1, top, 1, 1, 1, 1, 1, top, 1, top, 1, 1, 1, 1], true); } this.under?.();
       const L = [{ z: this.z, h: 1 }, ...(this.npcs || []).map((n) => ({ z: n.z, n })), ...(this.crowd || []).map((q) => ({ z: q.z, q }))].filter((a) => a.z > this.cz - 600).sort((a, b) => b.z - a.z); let i = 0; const D = this.things, until = (z) => { for (; i < D.length && D[i].key >= z; i++) this.mesh3(D[i]); };
       for (const a of L) { until(a.z); if (a.h) { this.off = [0, 0]; this.drawHero(); } else this.person(a.n || a.q); }
       until(-1e9);
@@ -209,5 +236,5 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,FOG*c.a,fog
       this.card(3); this.quad(-1, -1, 1, 1, [-1, -1, 1, 1], [0.015, 0.01, 0.015, 0.5]);
     }
   }
-  window.ArcadeCity = { City, MAP: M, ASP };
+  window.ArcadeCity = { ZOOM, City, MAP: M, ASP };
 })();

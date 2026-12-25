@@ -57,7 +57,7 @@
   </section>
   <aside><div class="bar" id="sets" style="margin:0 0 8px"></div><div id="slots"></div></aside>
 </main>
-<script>window.ARCADE_BASE = '/public'</script>
+<script>window.ARCADE_BASE = location.port === '4177' ? '/public' : ''</script>
 <script src="/src/arcade-rig/plates.js"></script>
 <script src="/src/arcade-rig/gear.js"></script>
 <script src="/src/arcade-rig/moves.js"></script>
@@ -71,6 +71,7 @@
 <script src="/src/arcade-rig/sfx.js"></script>
 <script src="/src/arcade-rig/stage.js"></script>
 <script src="/src/arcade-rig/stage-ui.js"></script>
+<script type="module" src="/hud-preview/city/combat-mecha.js"></script>
 <script>
 const $ = (i) => document.getElementById(i), { CATALOG, CLASSES, kindOf, canEquip } = ArcadeGear, { MOVES } = ArcadeMoves;
 const NAMES = { helmet:'Helmet', armor:'Armor', pants:'Pants', gloves:'Gloves', boots:'Boots', mantle:'Mantle', shield:'Shield', weapon:'Weapon' };
@@ -152,7 +153,7 @@ function loop(t) { acc = Math.min(acc + (t - last) * speed, 80); last = t; let d
 function wake() { cancelAnimationFrame(raf); raf = 0; $('nap').hidden = !away || inStage || paused; if (booted && !paused && !inStage && !away) raf = requestAnimationFrame((t) => { last = t; loop(t); }); }
 addEventListener('blur', () => { away = true; wake(); }); for (const k of ['focus', 'pointerdown', 'keydown']) addEventListener(k, () => { if (away) { away = false; wake(); } });
 const wantStage = location.hash === '#stage1';
-(async () => { rig.setGrade(GRADES[grade][1], GRADES[grade][2]); await Promise.all([rig.setBg('/public/assets/arctron/arctron_panel_bg.png'), rig.setEnemy(ENEMIES[0][0]), setAll('none'), eq('mantle', 'none'), eq('shield', 's1'), mode(location.hash === '#warrior' ? 'warrior' : 'gunner')]); rig.flashT = {}; frames(MOVES.light); if (location.hash === '#stage1' || wantStage) openStage(true); window.READY = booted = true; rig.tick(); paint(); wake(); })().catch(fail);
+(async () => { rig.setGrade(GRADES[grade][1], GRADES[grade][2]); await Promise.all([rig.setBg((window.ARCADE_BASE || '') + '/assets/arctron/arctron_panel_bg.png'), rig.setEnemy(ENEMIES[0][0]), setAll('none'), eq('mantle', 'none'), eq('shield', 's1'), mode(location.hash === '#warrior' ? 'warrior' : 'gunner')]); rig.flashT = {}; frames(MOVES.light); if (location.hash === '#stage1' || wantStage) openStage(true); window.READY = booted = true; rig.tick(); paint(); wake(); })().catch(fail);
 </script>
 </body>
 </html>

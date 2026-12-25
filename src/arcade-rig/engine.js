@@ -228,18 +228,26 @@
   }
 
   const nearDeg = (v, r) => r + ((((v - r) % 360) + 540) % 360) - 180; // sudut sing padha, dipilih sing paling cedhak karo r
-  function evalMove(mv, t, from) {
-    let f0 = 0, a = { ...from, w: nearDeg(from.w, mv.keys[0][1].w) };
-    for (let [f, b, e] of mv.keys) {
-      if (f === mv.len) b = { ...b, w: nearDeg(b.w, a.w) }; // bali menyang kuda-kuda lewat dalan paling cedhak
+  function evalMove(mv, t, from, out) {
+    const keys = mv.keys, lenK = mv.len, k0w = keys[0][1].w;
+    let f0 = 0, a = from, aw = nearDeg(from.w, k0w);
+    for (let i = 0; i < keys.length; i++) {
+      const kf = keys[i], f = kf[0], b = kf[1], e = kf[2];
+      const bw = f === lenK ? nearDeg(b.w, aw) : b.w; // bali menyang kuda-kuda lewat dalan paling cedhak
       if (t <= f) {
-        const k = EASE[e](clamp((t - f0) / (f - f0 || 1), 0, 1)), o = {};
-        for (const q in GUARD) o[q] = lerp(a[q], q === 'nf' && (a.ne < 1 || b.ne < 1) ? nearDeg(b[q], a[q]) : b[q], k); // kapak: lengen ngisor uga lewat dalan paling cedhak
+        const k = EASE[e](clamp((t - f0) / (f - f0 || 1), 0, 1)), o = out || {};
+        for (const q in GUARD) {
+          const av = q === 'w' ? aw : a[q], bv = q === 'w' ? bw : b[q];
+          o[q] = lerp(av, q === 'nf' && (a.ne < 1 || b.ne < 1) ? nearDeg(bv, av) : bv, k); // kapak: lengen ngisor uga lewat dalan paling cedhak
+        }
         return o;
       }
-      f0 = f; a = b;
+      f0 = f; a = b; aw = bw;
     }
-    return { ...a };
+    const o = out || {};
+    for (const q in a) o[q] = a[q];
+    o.w = aw;
+    return o;
   }
 
   /* ---------- shader ---------- */
@@ -293,6 +301,13 @@ void main(){ vec3 c=k.rgb; float a=k.a;
  o=vec4(c*a,a); }`;
 
   const GRID = new Float32Array(32 * 32 * 8), VERT = new Float32Array(31 * 31 * 48); // wadhah jala, dienggo bola-bali
+  let TRIS = new Float32Array(4096); // wadhah Float32Array dienggo bola-bali kanggo tris()
+  const TMPV = []; // wadhah vertex JS dienggo bola-bali
+  const COS28 = new Float64Array(29), SIN28 = new Float64Array(29), COS40 = new Float64Array(41), SIN40 = new Float64Array(41);
+  for (let i = 0; i <= 28; i++) { const a = i / 28 * 6.2832; COS28[i] = C(a); SIN28[i] = S(a); }
+  for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.2832; COS40[i] = C(a); SIN40[i] = S(a); }
+  const compact = (arr, pred) => { let w = 0; for (let i = 0; i < arr.length; i++) { const it = arr[i]; if (pred(it)) arr[w++] = it; } arr.length = w; };
+  const QUAD_STD = new Float32Array([-1, -1, 0, 1, 1, 1, 1, 1, 1, -1, 1, 1, 1, 1, 1, 1, -1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1]);
   class Rig {
     constructor(canvas, hooks = {}, { view = 1880, asp = 16 / 9 } = {}) { // view = amba donya sing katon, asp = lebar / dhuwur layar
       this.cv = canvas; this.hooks = hooks; this.view = view; this.asp = asp;
@@ -442,18 +457,38 @@ void main(){ vec3 c=k.rgb; float a=k.a;
       const idle = set.idle(this.opt.step ? Math.floor(this.idle / 5) * 5 : this.idle), c = set[e.clip];
       if (!c) { e.pose = idle; return; }
       const f = ++e.t, q = this.opt.step && !(c.fast && f >= c.fast[0] && f <= c.fast[1]) ? Math.min(c.len, Math.ceil(f / 3) * 3) : f;
-      let f0 = 0, a = e.from, o = null;
-      for (const [kf, b, ez] of c.keys) {
-        const to = kf === c.len && !c.end ? { ...idle, al: 1 } : b; // bali alus menyang idle
-        if (q <= kf) { const k = EASE[ez](clamp((q - f0) / (kf - f0 || 1), 0, 1)); o = {}; for (const n of new Set([...Object.keys(a), ...Object.keys(to)])) { const d = n === 'al' || n === 'sq' || n === 'sx' ? 1 : 0; o[n] = lerp(a[n] ?? d, to[n] ?? d, k); } break; }
+      const prev = e.pose, o = (e._pA === prev ? (e._pB ||= {}) : (e._pA ||= {}));
+      for (const n in o) delete o[n];
+      let f0 = 0, a = e.from, matched = false;
+      const keys = c.keys;
+      for (let i = 0; i < keys.length; i++) {
+        const kv = keys[i], kf = kv[0], b = kv[1], ez = kv[2];
+        const isIdle = kf === c.len && !c.end;
+        const to = isIdle ? idle : b; // bali alus menyang idle
+        if (q <= kf) {
+          const k = EASE[ez](clamp((q - f0) / (kf - f0 || 1), 0, 1));
+          for (const n in a) {
+            const d = n === 'al' || n === 'sq' || n === 'sx' ? 1 : 0;
+            const tv = n === 'al' && isIdle ? 1 : (to[n] ?? d);
+            o[n] = lerp(a[n] ?? d, tv, k);
+          }
+          for (const n in to) {
+            if (n in a) continue;
+            const d = n === 'al' || n === 'sq' || n === 'sx' ? 1 : 0;
+            o[n] = lerp(d, to[n] ?? d, k);
+          }
+          if (isIdle && !('al' in a) && !('al' in to)) o.al = 1;
+          matched = true;
+          break;
+        }
         f0 = kf; a = to;
       }
-      o = { ...(o || a) };
+      if (!matched) for (const n in a) o[n] = a[n];
       if (c.soft) { // lemes: tangan, sikil lan buntut nyusul awak nganggo per, dadi ana ayunan susulan
-        const w = clamp((c.soft + 14 - f) / 14, 0, 1);
-        for (const n in o) if (LIMP.test(n)) { const s = e.sp[n] ||= { x: e.from[n] || 0, v: 0 }; s.v = (s.v + (o[n] - s.x) * 0.16) * 0.74; s.x += s.v; o[n] = lerp(o[n], s.x, w); }
-        if (this.opt.step && f % 3 && !(c.fast && f <= c.fast[1])) for (const n in o) if (LIMP.test(n)) o[n] = e.pose[n] ?? o[n];
-      } else e.sp = {};
+        const w = clamp((c.soft + 14 - f) / 14, 0, 1), sp = e.sp;
+        for (const n in o) if (LIMP.test(n)) { const s = sp[n] ||= { x: e.from[n] || 0, v: 0 }; s.v = (s.v + (o[n] - s.x) * 0.16) * 0.74; s.x += s.v; o[n] = lerp(o[n], s.x, w); }
+        if (this.opt.step && f % 3 && !(c.fast && f <= c.fast[1])) for (const n in o) if (LIMP.test(n)) o[n] = prev[n] ?? o[n];
+      } else if (e.sp) { for (const n in e.sp) delete e.sp[n]; }
       e.pose = o;
       if (f >= c.len) { e.clip = null; e.down = 0; if (c.end) { e.x = FOE; e.vx = 0; this.enemyPlay(c.end); } }
     }
@@ -485,10 +520,11 @@ void main(){ vec3 c=k.rgb; float a=k.a;
       if (mv.gap == null) return this.x0;
       const h = mv.hit[0]; return go(mv.slam ? 7 : Math.max(0, h - 9), h);
     }
-    poseAt(f) {
-      const p = this.hands(evalMove(this.mv, f, this.from)), mv = this.mv, d = this.aimD;
+    poseAt(f, out) {
+      const p = this.hands(evalMove(this.mv, f, this.from, out)), mv = this.mv, d = this.aimD;
       if (mv.fire && d) { p.w += d; p.nf += d * 0.8; p.nu += d * 0.45; p.lean -= d * 0.12; p.head -= d * 0.3; } // laras ngetutake mungsuh
-      for (const s of mv.fire || []) if (f > s) { const k = Math.exp((s - f) / 4) * (mv.kick || 1); p.hx -= 9 * k; p.lean -= 2.4 * k; p.nu -= 7 * k; p.w += Math.min(4, 3.4 * k); p.head += 2 * k; } // sentakan bedhil
+      const fires = mv.fire;
+      if (fires) for (let i = 0; i < fires.length; i++) { const s = fires[i]; if (f > s) { const k = Math.exp((s - f) / 4) * (mv.kick || 1); p.hx -= 9 * k; p.lean -= 2.4 * k; p.nu -= 7 * k; p.w += Math.min(4, 3.4 * k); p.head += 2 * k; } } // sentakan bedhil
       return p;
     }
     /** Titik pucuk laras, digoleki saka piksel paling tengen gambar senjata. */
@@ -519,7 +555,7 @@ void main(){ vec3 c=k.rgb; float a=k.a;
     shoot(mv) {
       const m = solve(this.pose, this.x), p = this.muzzle(m), e = this.e, col = this.gradeRgb || [1, 0.62, 0.2], s = (mv.big || 1) * (mv.impact && this.f !== mv.fire[mv.fire.length - 1] ? 0.6 : 1), T = mv.travel, ray = mv.beam && this.f > (mv.ray || 0); // ray = sakdurunge frame iki isih peluru biasa
       const r = this.barrel(m), dx = Math.max(60, e.x - 60 - p[0]), at = [p[0] + dx, p[1] + dx * Math.tan(clamp(r, -1.2, 1.2))]; this.aim = at; // peluru lurus terusane laras
-      const sh = Array.from({ length: 14 }, (_, i) => (i % 2 ? 0.22 : 0.55 + Math.random() * 0.4) * (i > 3 && i < 11 ? 0.55 : 1));
+      const sh = new Array(14); for (let i = 0; i < 14; i++) sh[i] = (i % 2 ? 0.22 : 0.55 + Math.random() * 0.4) * (i > 3 && i < 11 ? 0.55 : 1);
       this.fx.push({ k: 'halo', x: p[0], y: p[1], age: 0, life: 7, s: 190 * s, c: [1, 0.6, 0.22], mz: 0 }, { k: 'star', x: p[0] + C(r) * 34 * s, y: p[1] + S(r) * 34 * s, age: 0, life: 6, s: 118 * s, c: [1, 0.66, 0.2], sh, r, mz: 34 * s });
       this.fx.push({ k: ray ? 'beam' : 'shot', x: p[0], y: p[1], x1: at[0], y1: at[1], age: 0, life: ray ? T + 6 * mv.beam : T + 1, T, s: 9 * s, c: col, mz: ray ? 0 : null });
       for (let i = 0; i < 6 * s; i++) { const b = r + (Math.random() - 0.5) * 0.9, v = 12 + Math.random() * 22; this.fx.push({ k: 'dart', x: p[0], y: p[1], vx: C(b) * v, vy: S(b) * v, g: 0.5, age: 0, life: 7 + Math.random() * 7, s: 3 + Math.random() * 4, c: [1, 0.8, 0.4] }); }
@@ -532,12 +568,13 @@ void main(){ vec3 c=k.rgb; float a=k.a;
       if (this.imp) this.imp--; if (e.flash && !this.on) e.flash--;
       if (this.comboT && !--this.comboT) { this.combo = 0; this.hooks.combo?.(0); }
       for (const k in this.flashT) if (this.flashT[k] > 0) this.flashT[k]--;
-      this.fx = this.fx.filter((q) => (q.age += slow ? 0.35 : 1) < q.life);
+      const dt = slow ? 0.35 : 1;
+      compact(this.fx, (q) => (q.age += dt) < q.life);
       if (slow) { this.stop--; this.camera(); return; } // hitstop: donya mandheg
-      for (const q of this.fx) if (q.vx != null) { q.x += q.vx; q.y += q.vy; q.vx *= 0.92; q.vy = q.vy * 0.92 + (q.g || 0); }
+      for (let i = 0; i < this.fx.length; i++) { const q = this.fx[i]; if (q.vx != null) { q.x += q.vx; q.y += q.vy; q.vx *= 0.92; q.vy = q.vy * 0.92 + (q.g || 0); } }
       if (!this.on) this.foePhys(e); this.idle++; if (!this.on) this.enemyTick();
-      for (const t of this.trail) t.age++; this.trail = this.trail.filter((t) => t.age < TRAIL);
-      this.ghosts = this.ghosts.filter((q) => ++q.age < 14);
+      compact(this.trail, (t) => ++t.age < TRAIL);
+      compact(this.ghosts, (q) => ++q.age < 14);
       this.moveTick();
     }
     /** Tiba, mabur, mantul: mungsuh siji neng bengkel (stage duwe dhewe: foeBody). */
@@ -553,28 +590,35 @@ void main(){ vec3 c=k.rgb; float a=k.a;
       const mv = this.mv, e = this.e;
       if (!mv) { if (this.next && !this.e.air && !this.e.down) { this.play(this.next); this.camera(); this.cape(); return; } this.dark = 0; this.aimD = 0; if (this.x !== this.home) this.x = Math.abs(this.x - this.home) < 1 ? this.home : lerp(this.x, this.home, 0.2); const to = this.idlePose(); if (this.blend > 0) { this.blend--; this.pose.w = nearDeg(this.pose.w, to.w); for (const q in to) to[q] = lerp(this.pose[q], to[q], 0.3); } this.pose = to; this.camera(); this.cape(); return; }
       const prev = this.f, f = ++this.f;
+      const scratch = (this._pScratch ||= {});
       if (mv.trail && f > mv.trail[0] && f <= mv.trail[1] && this.parts.weapon?.length) {
         const L = this.parts.weapon[0].len;
         for (let i = 1; i <= 9; i++) { // sampling 9x saben frame ben lengkungane alus
-          const t = prev + i / 9, m = solve(this.poseAt(t), this.rootAt(t));
+          const t = prev + i / 9, m = solve(this.poseAt(t, scratch), this.rootAt(t));
           this.trail.push({ a: m.weapon(L * (mv.thrust ? 0.5 : 0.22), 0), b: m.weapon(L * 1.03, 0), age: 1 - i / 9 });
         }
       }
       this.x = this.rootAt(f); if (mv.fire) this.aimTick(mv, f);
-      const hit = mv.hit.includes(f), nh = mv.hit.find((h) => h >= f);
-      const fire = !!mv.fire?.includes(f), smear = (mv.trail && f > mv.trail[0] && f <= mv.trail[1]) || Math.abs(this.poseAt(f).sp % 360) > 8; // sabetan full 60fps, liyane ditahan
+      let hit = false, nh = null; const hits = mv.hit;
+      for (let i = 0; i < hits.length; i++) { const h = hits[i]; if (h === f) hit = true; if (nh == null && h >= f) nh = h; }
+      let fire = false, nf = null; const fires = mv.fire;
+      if (fires) for (let i = 0; i < fires.length; i++) { const h = fires[i]; if (h === f) fire = true; if (nf == null && h >= f) nf = h; }
+      const smear = (mv.trail && f > mv.trail[0] && f <= mv.trail[1]) || Math.abs(this.poseAt(f, scratch).sp % 360) > 8; // sabetan full 60fps, liyane ditahan
       let q = this.opt.step && !hit && !fire && !smear ? Math.min(mv.len, Math.ceil(f / 3) * 3) : f; // pose ditahan 3 frame kaya game arcade
       if (nh != null && q > nh) q = nh;
-      const nf = mv.fire?.find((h) => h >= f); if (nf != null && q > nf) q = nf;
+      if (nf != null && q > nf) q = nf;
       this.pose = this.poseAt(q);
       if (mv.ghost && f >= mv.ghost[0] && f <= mv.ghost[1] && f % 3 === 0) this.ghosts.push({ p: { ...this.pose }, x: this.x, age: 0 });
       this.dark = mv.dark && f >= mv.dark[0] && f <= mv.dark[1] ? Math.min(1, this.dark + 0.2) : Math.max(0, this.dark - 0.12);
       if (mv.enemyHits) {
-        const h = mv.hit[0], near = (mv.evade ? this.x0 + 130 : this.x) + (this.enemy?.def.reach || 330); if (f === 1) this.enemyPlay('atk');
+        const h = hits[0], near = (mv.evade ? this.x0 + 130 : this.x) + (this.enemy?.def.reach || 330); if (f === 1) this.enemyPlay('atk');
         e.x = f <= h ? lerp(this.enemyFrom, near, EASE.in(f / h)) : lerp(near, FOE, EASE.io(clamp((f - h) / (mv.len - h), 0, 1)));
       }
       if (fire) this.shoot(mv);
-      if (mv.fire && this.fx.some((q) => q.mz != null)) { const m = solve(this.pose, this.x), p = this.muzzle(m), r = this.barrel(m); for (const q of this.fx) if (q.mz != null && Math.abs(r - (q.r0 ??= r)) < 0.2) { q.x = p[0] + C(r) * q.mz; q.y = p[1] + S(r) * q.mz; } } // kilat & sinar tetep nempel pucuk laras
+      if (mv.fire) {
+        let hasMz = false; for (let i = 0; i < this.fx.length; i++) if (this.fx[i].mz != null) { hasMz = true; break; }
+        if (hasMz) { const m = solve(this.pose, this.x), p = this.muzzle(m), r = this.barrel(m); for (let i = 0; i < this.fx.length; i++) { const fxq = this.fx[i]; if (fxq.mz != null && Math.abs(r - (fxq.r0 ??= r)) < 0.2) { fxq.x = p[0] + C(r) * fxq.mz; fxq.y = p[1] + S(r) * fxq.mz; } } } // kilat & sinar tetep nempel pucuk laras
+      }
       if (mv.charge && f >= mv.charge[0] && f <= mv.charge[1]) { // daya nglumpuk neng pucuk laras
         const p = this.muzzle(solve(this.pose, this.x)), k = (f - mv.charge[0]) / (mv.charge[1] - mv.charge[0]), a = Math.random() * 6.28, d = 90 + Math.random() * 90, c = this.gradeRgb || [1, 0.62, 0.2];
         this.fx.push({ k: 'dart', x: p[0] + C(a) * d, y: p[1] + S(a) * d, vx: -C(a) * d / 7, vy: -S(a) * d / 7, age: 0, life: 9, s: 4 + 5 * k, c }); if (f % 3 === 0) this.fx.push({ k: 'halo', x: p[0], y: p[1], age: 0, life: 6, s: 40 + 110 * k, c });
@@ -647,7 +691,7 @@ void main(){ vec3 c=k.rgb; float a=k.a;
       this.hooks.hit?.({ kind: 'dmg', base: scale * mv.dmg / (mv.hit.length > 1 ? 2 : 1), big: last && !!mv.impact, at: this.screen(e.x, -470 + e.y * 0.7) });
     }
     spark(x, y, c, s) {
-      const sh = Array.from({ length: 26 }, (_, i) => (i % 2 ? 0.26 + Math.random() * 0.12 : 0.6 + Math.random() * 0.55));
+      const sh = new Array(26); for (let i = 0; i < 26; i++) sh[i] = i % 2 ? 0.26 + Math.random() * 0.12 : 0.6 + Math.random() * 0.55;
       this.fx.push({ k: 'halo', x, y, age: 0, life: 12, s: 330 * s, c }, { k: 'star', x, y, age: 0, life: 9, s: 210 * s, c, sh, r: Math.random() * 6 });
       for (let i = 0; i < 16 * s; i++) {
         const a = -0.2 + (Math.random() - 0.5) * 3, v = (14 + Math.random() * 26) * s;
@@ -688,7 +732,16 @@ void main(){ vec3 c=k.rgb; float a=k.a;
       const gl = this.gl, u = P.u; gl.useProgram(P.p);
       gl.uniform4f(u.cam, this.cam.x + this.off[0], this.cam.y + this.off[1], 2 / this.view * this.cam.z, this.asp); gl.uniform2f(u.rol, C(this.roll), S(this.roll)); gl.uniform1f(u.mir, this.mir || 0); return u; // mir = 1: madhep kosok balen (stage)
     }
-    tris(a, strip) { const gl = this.gl; gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STREAM_DRAW); gl.drawArrays(strip ? gl.TRIANGLE_STRIP : gl.TRIANGLES, 0, a.length / 8); }
+    tris(a, strip) {
+      const gl = this.gl, n = a.length; if (!n) return;
+      if (a instanceof Float32Array) { gl.bufferData(gl.ARRAY_BUFFER, a, gl.STREAM_DRAW); }
+      else {
+        if (n > TRIS.length) { let cap = TRIS.length; while (cap < n) cap *= 2; TRIS = new Float32Array(cap); }
+        for (let i = 0; i < n; i++) TRIS[i] = a[i];
+        gl.bufferData(gl.ARRAY_BUFFER, TRIS.subarray(0, n), gl.STREAM_DRAW);
+      }
+      gl.drawArrays(strip ? gl.TRIANGLE_STRIP : gl.TRIANGLES, 0, n / 8);
+    }
     mesh(tex, map, nx, ny, col, cull = false, lit = 0, shade = null) {
       const gl = this.gl, U = this.P.tex.u, G = GRID, sh = shade && this.opt.volume;
       gl.uniform1f(U.sh, 0); gl.uniform1f(U.lit, this.opt.volume ? lit : 0); if (lit) this.bindForm(tex);
@@ -707,7 +760,7 @@ void main(){ vec3 c=k.rgb; float a=k.a;
     bindForm(tex) {
       const gl = this.gl, U = this.P.tex.u, f = this.form(tex.canvas), t = this.texture(f.canvas);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t); gl.activeTexture(gl.TEXTURE0);
-      gl.uniform4f(U.nt, ...f.nt); gl.uniform2f(U.ns, ...f.ns); return f;
+      gl.uniform4f(U.nt, f.nt[0], f.nt[1], f.nt[2], f.nt[3]); gl.uniform2f(U.ns, f.ns[0], f.ns[1]); return f;
     }
     /** Bayangan alus sing mung tiba neng part sing wis kegambar neng ngisore. */
     shadow(tex, map, nx, ny, a) {
@@ -738,9 +791,18 @@ void main(){ vec3 c=k.rgb; float a=k.a;
       // tangan tameng sing diayunke mburi digambar neng mburi awak
       const back = pose.ff < 48, isArm = (q) => q.bone === 'fFore' || (q.bone === 'shield' && !this.duo);
       const turned = pose.yaw > 88, lift = (q) => (q.bone === 'weapon' && m.away ? 5 : q.bone === 'shield' && this.duo ? (turned ? 45.5 : 5) : q.bone === 'cape' && turned ? 45 : q.z); // awak muter: jubah neng ngarep, bilah sing ngadoh neng mburi
-      const list = m.away || turned || this.duo ? [...this.drawList].sort((a, b) => lift(a) - lift(b)) : this.drawList;
-      const order = back ? [...list.filter((q) => lift(q) < 10), ...list.filter(isArm), ...list.filter((q) => lift(q) >= 10 && !isArm(q))] : list;
-      for (const q of order) {
+      const list = m.away || turned || this.duo ? (this._list ||= []) : this.drawList;
+      if (list !== this.drawList) { list.length = 0; for (let i = 0; i < this.drawList.length; i++) list.push(this.drawList[i]); list.sort((a, b) => lift(a) - lift(b)); }
+      let order = list;
+      if (back) {
+        order = (this._order ||= []); order.length = 0;
+        for (let i = 0; i < list.length; i++) if (lift(list[i]) < 10) order.push(list[i]);
+        for (let i = 0; i < list.length; i++) if (isArm(list[i])) order.push(list[i]);
+        for (let i = 0; i < list.length; i++) if (lift(list[i]) >= 10 && !isArm(list[i])) order.push(list[i]);
+      }
+      const col = (this._col4 ||= [1, 1, 1, 1]);
+      for (let oi = 0; oi < order.length; oi++) {
+        const q = order[oi];
         if (q.own && b0(q) && !!q.back !== turned) continue; // dhadha: gambar ngarep utawa geger
         if (q.bone === 'nHand' || q.bone === 'nHandA' ? (pose.um ? q.bone !== 'nHand' : q.hold !== (pose.gr || 0) || (q.hold && !m[q.bone])) : (q.hold != null && !q.dyed && q.hold !== (q.own && q.bone === 'nFore' && !pose.gb ? 0 : pose.gr || 0)) || (q.hold && !m[q.bone])) continue; // tangan & lengen miturut gaman
         if (q.arm != null && q.arm !== (pose.k2 === 1 ? 1 : 0)) continue; // kapak nganggo lengen ngarep K2
@@ -750,7 +812,8 @@ void main(){ vec3 c=k.rgb; float a=k.a;
         if (q.bare && !q.dyed && this.parts.armor?.length) continue; // armor duwe tameng pundhak dhewe
         if (this.opt.solid ? q.flat : q.solid) continue; // versi gepeng <-> versi 3D
         gl.uniform4f(u.flash, 1, 1, 1, Math.min(1, (this.flashT[q.slot] || 0) / 9));
-        const b = q.bone, far = b[0] === 'f', s = far ? (/^f(Upper|Fore|Hand|Grip)/.test(b) ? 0.82 : 0.6) : b === 'cape' || b === 'tail' ? 0.62 : b === 'nUpper' || b === 'nFore' || b.startsWith('nHand') ? 1.08 : 1, col = [s, s, far ? s * (s > 0.7 ? 1.05 : 1.12) : s, 1];
+        const b = q.bone, far = b[0] === 'f', s = far ? (/^f(Upper|Fore|Hand|Grip)/.test(b) ? 0.82 : 0.6) : b === 'cape' || b === 'tail' ? 0.62 : b === 'nUpper' || b === 'nFore' || b.startsWith('nHand') ? 1.08 : 1;
+        col[0] = s; col[1] = s; col[2] = far ? s * (s > 0.7 ? 1.05 : 1.12) : s; col[3] = 1;
         if (q.own && b !== 'torso' && b !== 'pelvis') for (let i = 0; i < 3; i++) col[i] *= 0.86; // gambare wis duwe padhang-peteng dhewe
         if (this.opt.solid && q.dyed && b === 'torso' && this.parts.armor?.[0]?.solid) { col[0] *= 0.6; col[1] *= 0.62; col[2] *= 0.68; } // awak ngisor lempengan peteng, dadi armor-e metu
         if (this.opt.solid && q.bare && q.dyed && this.parts.armor?.[0]?.solid?.ball) for (let i = 0; i < 3; i++) col[i] *= this.parts.armor[0].solid.ball; // bal pundhak luwih peteng tinimbang lempengane
@@ -790,14 +853,20 @@ void main(){ vec3 c=k.rgb; float a=k.a;
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); draw();
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.cast?.(alpha, ink); gl.useProgram(P.p); // cast = bayangan awak neng lemah (stage)
       gl.uniform4f(u.cam, 0, 0, 1, 1); gl.uniform2f(u.rol, 1, 0); gl.uniform2f(u.px, 1 / this.W, 1 / this.H); gl.uniform1f(u.r, this.W / this.view * this.cam.z * 3.4);
-      gl.uniform4f(u.solid, ...(solid || [0, 0, 0, 0])); gl.uniform1f(u.al, alpha); gl.uniform3f(u.rim, ...(rim || [0, 0, 0])); gl.uniform1f(u.ink, ink);
+      if (solid) gl.uniform4f(u.solid, solid[0], solid[1], solid[2], solid[3]); else gl.uniform4f(u.solid, 0, 0, 0, 0);
+      gl.uniform1f(u.al, alpha);
+      if (rim) gl.uniform3f(u.rim, rim[0], rim[1], rim[2]); else gl.uniform3f(u.rim, 0, 0, 0);
+      gl.uniform1f(u.ink, ink);
       gl.bindTexture(gl.TEXTURE_2D, this.fboTex);
-      this.tris([-1, -1, 0, 1, 1, 1, 1, 1, 1, -1, 1, 1, 1, 1, 1, 1, -1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1], true);
+      this.tris(QUAD_STD, true);
     }
     fxKind(k) { const u = this.use(this.P.fx); this.gl.uniform1i(u.kind, k); }
     disc(x, y, rx, ry, c, a, kind = 2) {
-      this.fxKind(kind); const v = [], N = 28;
-      for (let i = 0; i < N; i++) { const p = i / N * 6.2832, q = (i + 1) / N * 6.2832; v.push(x, y, 0, 0, ...c, a, x + C(p) * rx, y + S(p) * ry, C(p), S(p), ...c, a, x + C(q) * rx, y + S(q) * ry, C(q), S(q), ...c, a); }
+      this.fxKind(kind); const v = TMPV; v.length = 0; const c0 = c[0], c1 = c[1], c2 = c[2];
+      for (let i = 0; i < 28; i++) {
+        const cp = COS28[i], sp = SIN28[i], cq = COS28[i + 1], sq = SIN28[i + 1];
+        v.push(x, y, 0, 0, c0, c1, c2, a, x + cp * rx, y + sp * ry, cp, sp, c0, c1, c2, a, x + cq * rx, y + sq * ry, cq, sq, c0, c1, c2, a);
+      }
       this.tris(v);
     }
     render() {
@@ -854,33 +923,65 @@ void main(){ vec3 c=k.rgb; float a=k.a;
       if (this.enemy) for (const j of Object.values(this.enemyJ || {})) { this.fxKind(0); for (let i = 1; i < j.length; i++) L(j[i - 1], j[i], 8, [0.45, 1, 0.45]); for (const q of j) this.disc(q[0], q[1], 8, 8, [1, 1, 1], 1, 0); }
     }
     drawTrail(c) {
-      const t = this.trail; if (t.length < 2) return; this.fxKind(1); const v = [];
-      for (const q of t) { const k = clamp(q.age / TRAIL, 0, 1), s = k * 0.7; v.push(lerp(q.a[0], q.b[0], s), lerp(q.a[1], q.b[1], s), k, 0, ...c, 1, q.b[0], q.b[1], k, 1, ...c, 1); }
+      const t = this.trail; if (t.length < 2) return; this.fxKind(1); const v = TMPV; v.length = 0; const c0 = c[0], c1 = c[1], c2 = c[2];
+      for (let i = 0; i < t.length; i++) { const q = t[i], k = clamp(q.age / TRAIL, 0, 1), s = k * 0.7; v.push(lerp(q.a[0], q.b[0], s), lerp(q.a[1], q.b[1], s), k, 0, c0, c1, c2, 1, q.b[0], q.b[1], k, 1, c0, c1, c2, 1); }
       this.tris(v, true);
     }
     drawFx(imp) {
-      for (const q of this.fx) {
-        const k = q.age / q.life, c = imp ? [0.5, 0.5, 0.5] : q.c;
+      const v = TMPV, fx = this.fx;
+      for (let fi = 0; fi < fx.length; fi++) {
+        const q = fx[fi], k = q.age / q.life, c = imp ? [0.5, 0.5, 0.5] : q.c, c0 = c[0], c1 = c[1], c2 = c[2];
         if (q.k === 'halo' && !imp) this.disc(q.x, q.y, q.s * (0.6 + k), q.s * (0.6 + k), c, 0.55 * (1 - k));
         else if (q.k === 'puff') this.disc(q.x, q.y, q.s * (1 + k), q.s * (0.8 + k * 0.6), c, 0.5 * (1 - k));
         else if (q.k === 'star') {
           const s = q.s * (0.55 + EASE.out(k) * 0.7), w = 1 - k * k, n = q.sh.length; if (w < 0.15) continue; this.fxKind(0);
-          for (const [m, col] of [[1, c], [0.66, [1, 1, 1]]]) {
-            const v = [], pt = (i) => { const r = q.sh[i % n] * s * m * w, a = i / n * 6.2832 + q.r; return [q.x + C(a) * r, q.y + S(a) * r * 0.82]; };
-            for (let i = 0; i < n; i++) v.push(q.x, q.y, 0, 0, ...col, 1, ...pt(i), 0, 0, ...col, 1, ...pt(i + 1), 0, 0, ...col, 1);
+          const step = 6.2832 / n;
+          for (let pass = 0; pass < 2; pass++) {
+            const m = pass ? 0.66 : 1, r0 = pass ? 1 : c0, r1 = pass ? 1 : c1, r2 = pass ? 1 : c2;
+            v.length = 0;
+            const sw = s * m * w;
+            let pa = q.r, pr = q.sh[0] * sw, px = q.x + C(pa) * pr, py = q.y + S(pa) * pr * 0.82;
+            for (let i = 0; i < n; i++) {
+              const ni = (i + 1) % n, na = (i + 1) * step + q.r, nr = q.sh[ni] * sw, nx = q.x + C(na) * nr, ny = q.y + S(na) * nr * 0.82;
+              v.push(q.x, q.y, 0, 0, r0, r1, r2, 1, px, py, 0, 0, r0, r1, r2, 1, nx, ny, 0, 0, r0, r1, r2, 1);
+              px = nx; py = ny;
+            }
             this.tris(v);
           }
         } else if (q.k === 'shot' || q.k === 'beam') { // peluru: garis padhang mlaku; sinar: garis wutuh sing ngurus
           this.fxKind(0); const t = clamp(q.age / q.T, 0, 1), dx = q.x1 - q.x, dy = q.y1 - q.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, f = q.k === 'beam' ? clamp((q.life - q.age) / (q.life - q.T), 0, 1) : 1, a = q.k === 'beam' ? 0 : clamp(t - 0.3, 0, 1);
-          const L = (w, c, al) => { const X = q.x + dx * t, Y = q.y + dy * t, x = q.x + dx * a, y = q.y + dy * a, tail = q.k === 'beam' ? al : 0; this.tris([x + nx * w * 0.5, y + ny * w * 0.5, 0, 0, ...c, tail, x - nx * w * 0.5, y - ny * w * 0.5, 0, 0, ...c, tail, X + nx * w, Y + ny * w, 0, 0, ...c, al, X - nx * w, Y - ny * w, 0, 0, ...c, al, X + dx / d * w * 3, Y + dy / d * w * 3, 0, 0, ...c, al], true); };
-          L(q.s * 2.1 * f, c, 0.45); L(q.s * 1.15 * f, c, 1); L(q.s * 0.55 * f, imp ? c : [1, 1, 1], 1); if (!imp && q.k === 'shot') this.disc(q.x + dx * t, q.y + dy * t, q.s * 5, q.s * 5, c, 0.5);
+          const X = q.x + dx * t, Y = q.y + dy * t, x = q.x + dx * a, y = q.y + dy * a, ux = dx / d, uy = dy / d;
+          for (let pass = 0; pass < 3; pass++) {
+            const w = (pass === 0 ? 2.1 : pass === 1 ? 1.15 : 0.55) * q.s * f;
+            const cr = pass === 2 && !imp ? 1 : c0, cg = pass === 2 && !imp ? 1 : c1, cb = pass === 2 && !imp ? 1 : c2;
+            const al = pass === 0 ? 0.45 : 1, tail = q.k === 'beam' ? al : 0;
+            v.length = 0;
+            v.push(
+              x + nx * w * 0.5, y + ny * w * 0.5, 0, 0, cr, cg, cb, tail,
+              x - nx * w * 0.5, y - ny * w * 0.5, 0, 0, cr, cg, cb, tail,
+              X + nx * w, Y + ny * w, 0, 0, cr, cg, cb, al,
+              X - nx * w, Y - ny * w, 0, 0, cr, cg, cb, al,
+              X + ux * w * 3, Y + uy * w * 3, 0, 0, cr, cg, cb, al
+            );
+            this.tris(v, true);
+          }
+          if (!imp && q.k === 'shot') this.disc(X, Y, q.s * 5, q.s * 5, c, 0.5);
         } else if (q.k === 'dart') {
           this.fxKind(0); const d = Math.hypot(q.vx, q.vy) || 1, x = q.vx / d, y = q.vy / d, l = d * 3 + 8, w = q.s * (1 - k);
-          const A = [q.x - y * w, q.y + x * w, 0, 0, ...c, 1], B = [q.x + y * w, q.y - x * w, 0, 0, ...c, 1];
-          this.tris([q.x + x * l * 0.4, q.y + y * l * 0.4, 0, 0, ...c, 1, ...A, ...B, q.x - x * l, q.y - y * l, 0, 0, ...c, 0.2, ...A, ...B]);
+          const ax = q.x - y * w, ay = q.y + x * w, bx = q.x + y * w, by = q.y - x * w;
+          v.length = 0;
+          v.push(
+            q.x + x * l * 0.4, q.y + y * l * 0.4, 0, 0, c0, c1, c2, 1,
+            ax, ay, 0, 0, c0, c1, c2, 1,
+            bx, by, 0, 0, c0, c1, c2, 1,
+            q.x - x * l, q.y - y * l, 0, 0, c0, c1, c2, 0.2,
+            ax, ay, 0, 0, c0, c1, c2, 1,
+            bx, by, 0, 0, c0, c1, c2, 1
+          );
+          this.tris(v);
         } else if (q.k === 'ring') {
-          this.fxKind(0); const v = [], r = q.s * EASE.out(k), w = 46 * (1 - k);
-          for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.2832; v.push(q.x + C(a) * r, q.y + S(a) * r * 0.16, 0, 0, ...c, 1 - k, q.x + C(a) * (r + w), q.y + S(a) * (r + w) * 0.16 - w * 0.4, 0, 0, 1, 1, 1, 1 - k); }
+          this.fxKind(0); v.length = 0; const r = q.s * EASE.out(k), w = 46 * (1 - k), al = 1 - k;
+          for (let i = 0; i <= 40; i++) { const ca = COS40[i], sa = SIN40[i]; v.push(q.x + ca * r, q.y + sa * r * 0.16, 0, 0, c0, c1, c2, al, q.x + ca * (r + w), q.y + sa * (r + w) * 0.16 - w * 0.4, 0, 0, 1, 1, 1, al); }
           this.tris(v, true);
         }
       }

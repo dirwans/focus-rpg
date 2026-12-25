@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { mecha, BODY, WORN } from '../mecha-lab/mecha.js'
 import { ART } from '../mecha-lab/art.js'
-import { inkWidth } from '../mecha-lab/gear3d.js'
+import { inkWidth, pace } from '../mecha-lab/gear3d.js'
 import { NPCS, register, finish, hands, clear } from '../mecha-lab/npcs.js'
 
 const { City, MAP: M, ASP } = window.ArcadeCity, City0 = { load: City.prototype.load, stride: City.prototype.stride, arrive: City.prototype.arrive }
@@ -26,9 +26,13 @@ const setOf = (id) => (/^(lv|tc|rg)(\d+)$/.exec(id) || [])[2] || false
 const SIDES = [[-1, 0], [1, 0], [0, 1], [0, -1]]
 const lampSides = (x, z, spots) => { const o = SIDES.map(() => [0, 0, 0]); for (const s of spots) SIDES.forEach(([sx, sz], i) => { const f = Math.max(0, s.dx * sx + s.dz * sz) * s.k * 1.5; for (let q = 0; q < 3; q++) o[i][q] += s.c[q] * f }); for (const [lx, lz, r, h, a] of M.LIGHTS) { const dx = lx - x, dz = (lz - z) * 1.1, D = Math.hypot(dx, dz), d = D / (r * 1.15); if (d >= 1) continue; const k = a * (1 - d) ** 1.3 * GLOW / Math.max(D, 160); SIDES.forEach(([sx, sz], i) => { const f = Math.max(0, dx * sx + dz * sz) * k; for (let q = 0; q < 3; q++) o[i][q] += (h[q] - 0.55 * Math.min(...h)) * f }) } return o }
 
+/** Nyicil: nyiapake NPC mung nganggo jatah cilik saben pigura, dadi mlakune ora kesendhat. budget = ms saben pigura. */
+let mark = 0; const slice = { budget: 5 }, nextFrame = () => new Promise((r) => { const go = () => { mark = performance.now(); r() }; document.hidden ? setTimeout(go, 16) : requestAnimationFrame(go) })
+const rest = () => performance.now() - mark < slice.budget ? null : nextFrame()
+
 /** Studio: siji renderer kanggo jagoan lan potret warga. */
 function studio() {
-  const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true }); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.98; R.setClearColor(0, 0); R.shadowMap.enabled = true; R.setPixelRatio(1)
+  const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true }); R.debug.checkShaderErrors = !!import.meta.env?.DEV; R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.98; R.setClearColor(0, 0); R.shadowMap.enabled = true; R.setPixelRatio(1)
   const S = new THREE.Scene(); S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; S.environmentIntensity = 0.55 // padha karo bengkel, mung luwih dim: lampu utama sing dikurangi, dudu warnane, ben sing putih ora gosong lan set peteng tetep ketok
   const key = new THREE.DirectionalLight(0xfff1e0, 1.3), rim = new THREE.DirectionalLight(0xb8a2ff, 1.6), cool = new THREE.DirectionalLight(0x9ab4ff, 0.8); key.position.set(2.2, 4.5, 3.5); rim.position.set(-3, 2, -3); cool.position.set(-3, 2.5, 2.5)
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 2, bottom: -2 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02; S.add(key, rim, cool)
@@ -70,10 +74,17 @@ Object.assign(City.prototype, {
 
   /* ---------- NPC ing njero toko ---------- */
   /** Siapake NPC toko 3D; dipanggil wiwit jagoan nyedhak, dadi pas lawang mbukak wis ana. */
-  host(npc) {
+  host(npc, now) { slice.budget = now ? 14 : 5; if (!live) pace.rest = rest // now = toko wis mbukak, pemain ngenteni
     const p = M.PLACES.find((q) => q.open?.npc === npc), id = p && npcOf(p); if (!id) return Promise.reject(new Error('No 3D body for ' + npc)); const box = this.hosts ||= {}
     this.rig3 ||= (register(), mecha({ only: ['Stand'], bodies: [], first: false }).then((m) => { m.play('Stand'); return m }))
-    return box[id] ||= this.rig3.then(async (m) => { await m.needBare(id); finish(m, id); return { m, id } }).catch((e) => { delete box[id]; throw e })
+    this.keep = [id, ...(this.keep || []).filter((k) => k !== id)] // mung loro pungkasan sing disimpen: siji NPC mangan memori GPU puluhan MB
+    const tidy = (m) => { for (const k of this.keep.slice(2)) { if (!m.bare[k]?.done || m.cls === k) continue; m.drop('', k); delete box[k]; this.keep = this.keep.filter((q) => q !== k) } }
+    return box[id] ||= this.rig3.then(async (m) => { await m.needBare(id); await finish(m, id); if (!live) await this.warm(m, id); tidy(m); return { m, id } }).catch((e) => { delete box[id]; throw e })
+  },
+  /** Tekstur, shader lan wujud dikirim menyang GPU siji-siji, sadurunge digambar pisanan. */
+  async warm(m, id) {
+    const { R, S, cam } = this.st, seen = new Set(), maps = []; m.setBody(id); hands(m); m.hero.traverse((o) => { if (o.visible) for (const q of [o.material].flat()) if (q) for (const k of ['map', 'emissiveMap', 'bumpMap']) if (q[k] && !seen.has(q[k])) { seen.add(q[k]); maps.push(q[k]) } })
+    for (const t of maps) { await nextFrame(); R.initTexture(t) } await nextFrame(); await R.compileAsync(m.hero, cam, S); await nextFrame()
   },
   /** Gambar NPC toko ing kanvas 2D. t = detik, talk = 0..1 tangan ngajak omong, look = -1..1 noleh. */
   drawHost({ m, id }, cv, { t, talk, nod, look }) {

@@ -21,13 +21,16 @@
   .st .lg { width:18px; height:18px; flex:none; background:#ff5a3c; -webkit-mask:var(--lg) center/108% no-repeat; mask:var(--lg) center/108% no-repeat; } .st .lgw { display:inline-flex; filter:drop-shadow(0 0 3px rgba(255,40,0,.9)); } .st .who .row > span:first-child, .st .tag b { display:inline-flex; align-items:center; gap:5px; }
   .st .pol { padding:5px 6px 6px; } .st .pol > span { display:block; margin:0 0 4px 2px; } .st .pol div { display:flex; gap:4px; } .st .pol button { flex:1; padding:0 4px; min-height:32px; font-size:12px; white-space:nowrap; } .st .pol button[aria-pressed=true], .st .way button[aria-pressed=true], .st .top button[aria-pressed=true] { background:rgba(169,228,255,.24); border-color:var(--ice); color:#fff; }
   .st .tag { position:absolute; left:0; top:0; pointer-events:none; text-align:center; white-space:nowrap; will-change:transform; z-index:1; } .st .tag b { font-weight:600; font-size:clamp(11px,1.05cqw,15px); padding:1px 7px 2px; background:rgba(8,14,20,.6); } .st .tag .bar2 { width:clamp(48px,5.4cqw,80px); height:5px; margin:2px auto 0; border:1px solid rgba(0,0,0,.6); } .st .tag.me b { box-shadow:inset 0 -2px 0 var(--ice); } .st .tag.down { opacity:.75; }
+  .st .ftag { position:absolute; left:0; top:0; pointer-events:none; text-align:center; white-space:nowrap; will-change:transform; z-index:1; } .st .ftag b { display:inline-block; font-weight:600; font-size:clamp(10px,.95cqw,13px); padding:1px 6px 2px; color:#ffe7b3; background:rgba(16,12,10,.72); border:1px solid rgba(255,190,85,.35); } .st .ftag.culprit b { color:#ffb4a8; border-color:rgba(255,90,75,.65); } .st .ftag .bar2 { width:clamp(56px,6.2cqw,92px); height:5px; margin:2px auto 0; border:1px solid rgba(0,0,0,.7); } .st .ftag .bar2 i { background:#f2b830; } .st .ftag.culprit .bar2 i { background:#ff4b3e; }
 
-  .st .top { position:absolute; right:14px; top:14px; display:flex; gap:6px; } .st .top button { width:40px; height:40px; padding:0; font-size:15px; } .st .top svg { width:22px; height:22px; }
+  .st .top { position:absolute; right:14px; top:14px; display:flex; gap:6px; align-items:center; } .st .top button { width:40px; height:40px; padding:0; font-size:15px; } .st .top svg { width:22px; height:22px; }
+  .st .gfx { display:flex; gap:2px; margin-right:4px; } .st .gfx button { width:auto; height:32px; min-height:0; padding:0 8px; font-size:11px; letter-spacing:.03em; } .st .gfx button[aria-pressed=true] { background:rgba(169,228,255,.24); border-color:var(--ice); color:#fff; }
   .st .way { position:absolute; left:50%; top:14px; transform:translateX(-50%); display:flex; gap:4px; } .st .way button { min-height:32px; min-width:44px; padding:0 9px; } .st .way .ok { color:#8ff0b8; }
   .st .boss { position:absolute; left:50%; top:56px; transform:translateX(-50%); width:min(560px,42cqw); padding:5px 11px; } .st .boss i { background:#e0483a; }
   .st .tap { position:absolute; right:14px; top:62px; background:#ffd24a; border-color:#ffd24a; color:#1a1200; z-index:3; }
   .st .big { position:absolute; left:0; right:0; top:14.6cqw; text-align:center; pointer-events:none; opacity:0; transition:opacity .25s; font:italic 900 clamp(26px,4.6cqw,64px)/1 Impact,'Arial Black',sans-serif; -webkit-text-stroke:5px #0d1b1a; paint-order:stroke fill; } .st .big.on { opacity:1; } .st .big small { display:block; margin-top:8px; font:600 clamp(13px,1.5cqw,20px) Bahnschrift,'Segoe UI',system-ui,sans-serif; -webkit-text-stroke:3px #0d1b1a; paint-order:stroke fill; }
   .st .ask, .st .done { position:absolute; left:50%; transform:translate(-50%,-50%); background:rgba(12,18,24,.92); z-index:4; } .st .ask { top:18cqw; padding:14px 18px; width:min(440px,80cqw); border-color:#ff6a55; } .st .ask b { font-size:19px; color:#ff9382; } .st .ask p { margin:5px 0 12px; } .st .ask div { display:flex; gap:8px; } .st .ask button { flex:1; min-height:44px; } .st .go2 { background:#e9750c !important; border-color:#e9750c !important; color:#160b02 !important; }
+  .st.asking .tag, .st.asking .ftag { visibility:hidden !important; }
   .st .done { top:28cqw; padding:18px 24px; text-align:center; } .st .done b { font-size:20px; } .st .done p { margin:6px 0 12px; }
   .st .load { position:absolute; inset:0; display:grid; place-items:center; background:#0c1418; font-size:16px; z-index:7; }
   .st .wt { position:absolute; inset:0; z-index:5; border:0; background:rgba(5,10,14,.55); display:grid; place-content:center; gap:4px; text-align:center; font-size:15px; } .st .wt b { font-size:clamp(26px,5cqw,58px); font-weight:700; letter-spacing:.06em; } .st .top, .st .way { z-index:6; }
@@ -45,10 +48,13 @@
   @keyframes st-no { 25% { transform:translateX(-3px); } 75% { transform:translateX(3px); } }
   .st .key { position:absolute; right:3px; bottom:1px; z-index:1; font-size:10px; line-height:1.2; color:#cfdde5; text-shadow:0 1px 2px #000; pointer-events:none; } .st .wheel .key { right:50%; bottom:2px; transform:translateX(50%); } .st .pot .key { display:none; } @media (hover:none) { .st .key { display:none; } }
   .st [hidden] { display:none !important; }
-  @container (max-width:900px) { .st .left { left:8px; top:8px; width:168px; gap:4px; } .st .hp { padding:3px; } .st .who { min-height:32px; padding:2px 6px; margin-bottom:2px; font-size:12px; } .st .who .bar2 { height:6px; margin-top:2px; } .st .hp .sub, .st .pol > span { font-size:11px; } .st .pol { padding:3px 4px 4px; } .st .pol button { font-size:11px; min-height:30px; } .st .top { right:8px; top:8px; gap:4px; } .st .top button { width:36px; height:36px; } .st .way { left:calc(50% + 8px); top:8px; gap:3px; } .st .way button { min-width:36px; min-height:36px; padding:0 5px; font-size:12px; } .st .boss { top:50px; } .st .tap { right:8px; top:50px; } .st .joy { left:14px; bottom:14px; } .st .slots { bottom:12px; gap:4px; left:calc(50% - 18px); } }
-  @container (max-width:640px) { .st canvas { margin-bottom:296px; } .st .big { top:27cqw; } .st .left { display:contents; } .st .hp { position:absolute; left:6px; top:6px; width:36cqw; } .st .who { min-height:0; padding:1px 5px; font-size:10px; } .st .who .bar2 { height:4px; margin-top:1px; } .st .hp .sub { display:none; } .st .lg { width:12px; height:12px; } .st .tag b { font-size:9px; padding:0 4px 1px; } .st .tag .bar2 { height:3px; }
+  .st .left, .st .hp { z-index:2; }
+  @media (pointer:coarse) { .st .gfx button, .st .way button, .st .pol button { min-height:40px; } }
+  @container (max-width:900px) { .st .left { left:8px; top:8px; width:168px; gap:4px; } .st .hp { padding:3px; } .st .who { min-height:32px; padding:2px 6px; margin-bottom:2px; font-size:12px; } .st .who .bar2 { height:6px; margin-top:2px; } .st .hp .sub, .st .pol > span { font-size:11px; } .st .pol { padding:3px 4px 4px; } .st .pol button { font-size:11px; min-height:30px; } .st .top { right:8px; top:8px; gap:4px; } .st .top button { width:36px; height:36px; } .st .way { left:calc(50% + 8px); top:8px; gap:3px; } .st .way button { min-width:36px; min-height:36px; padding:0 5px; font-size:12px; } .st .boss { top:50px; } .st .tap { right:8px; top:50px; } .st .joy { left:14px; bottom:14px; } .st .slots { bottom:12px; gap:4px; left:calc(50% - 18px); } /* small landscape: graphics buttons get a row of their own under the round of controls, right side */ .st .who { min-height:40px; } .st .pol button { min-height:40px; } .st .top button { width:40px; height:40px; } .st .top .gfx { position:absolute; right:0; top:46px; margin:0; gap:4px; } .st .top .gfx button { width:auto; min-width:44px; height:40px; padding:0 7px; } .st .way { left:calc(50% - 2px); } .st .way button { min-width:40px; min-height:40px; } .st .boss { left:calc(50% - 2px); top:54px; } .st .tap { top:102px; } }
+  @container (max-width:640px) { .st canvas { margin-bottom:346px; } .st .big { top:27cqw; } .st .left { display:contents; } .st .hp { position:absolute; left:6px; top:6px; width:36cqw; } .st .who { min-height:0; padding:1px 5px; font-size:10px; } .st .who .bar2 { height:4px; margin-top:1px; } .st .hp .sub { display:none; } .st .lg { width:12px; height:12px; } .st .tag b { font-size:9px; padding:0 4px 1px; } .st .tag .bar2 { height:3px; }
     .st .top { right:6px; top:6px; } .st .top button { width:32px; height:32px; min-height:0; } .st .way { left:50%; top:calc(56.25cqw + 8px); } .st .way button { min-height:34px; min-width:48px; white-space:nowrap; } .st .tap { right:6px; top:44px; } .st .boss { top:calc(56.25cqw - 40px); width:62cqw; padding:2px 8px; font-size:11px; }
-    .st .slots { left:50%; bottom:190px; } .st .joy { left:10px; bottom:26px; width:112px; } .st .wheel::before { display:none; } .st .pol { position:absolute; left:128px; right:calc(3.4*46px); bottom:18px; padding:4px; } .st .pol > span { text-align:center; margin:0 0 4px; } .st .pol div { flex-direction:column; } .st .pol button { flex:none; min-height:36px; } }`;
+    .st .slots { left:50%; bottom:190px; } .st .joy { left:10px; bottom:26px; width:112px; } .st .wheel::before { display:none; } .st .pol { position:absolute; left:128px; right:calc(3.4*46px); bottom:18px; padding:4px; } .st .pol > span { text-align:center; margin:0 0 4px; } .st .pol div { flex-direction:column; } .st .pol button { flex:none; min-height:40px; }
+    .st .who { min-height:30px; } .st .top button { width:40px; height:40px; } .st .top .gfx { top:calc(56.25cqw + 48px); right:calc(50cqw - 6px); transform:translateX(50%); } .st .top .gfx button { width:auto; min-width:64px; height:40px; font-size:12px; } .st .way button { min-width:48px; min-height:40px; } .st .way { left:50%; } .st .boss { left:50%; top:calc(56.25cqw - 40px); } .st .tap { top:52px; } }`;
 
   /* ---------- icons (24 x 24, drawn here so nothing has to load) ---------- */
   const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, p = (d, c = '') => `<path d="${d}"${c && ` class="${c}"`}/>`;
@@ -73,7 +79,7 @@
       <div class="left"><div class="pn hp"><div data-n="team" role="group" aria-label="Party"></div><div class="row sub"><span data-n="exp"></span><span data-n="crd"></span></div></div>
       <div class="pn pol"><span>Culprit found</span><div data-n="pol" role="group" aria-label="What AUTO does with a Culprit"></div></div></div>
       <div class="way" data-n="way"></div><div class="pn boss" data-n="boss" hidden><div class="row"><span>Lumora Behemoth</span><span data-n="bpt"></span></div><div class="bar2"><i data-n="bhp"></i></div></div>
-      <div class="top"><button data-n="fast" title="Double speed" aria-label="Double speed">x2</button><button data-n="snd"></button><button data-n="halt"></button><button data-n="again" title="Restart" aria-label="Restart">${ICON.again}</button></div>
+      <div class="top"><div class="gfx" data-n="gfx" role="group" aria-label="Graphics quality"><button data-g="low">Low</button><button data-g="medium">Medium</button><button data-g="high">High</button></div><button data-n="fast" title="Double speed" aria-label="Double speed">x2</button><button data-n="snd"></button><button data-n="halt"></button><button data-n="again" title="Restart" aria-label="Restart">${ICON.again}</button></div>
       <button class="wt" data-n="wt" hidden><b>PAUSED</b><span>Tap to continue</span></button>
       <button class="tap" data-n="tap" hidden>Tap for sound</button>
       <div class="big" data-n="big" role="status"></div>
@@ -81,20 +87,82 @@
       <div class="pad"><div class="slots" data-n="slots" role="group" aria-label="Skills"></div><div class="wheel" data-n="wheel" role="group" aria-label="Attack"></div></div>
       <div class="pn ask" data-n="ask" hidden></div><div class="pn done" data-n="done" hidden></div><div class="load" data-n="load">Loading Lumora Fields…</div></div>`;
     const N = {}; box.querySelectorAll('[data-n]').forEach((e) => N[e.dataset.n] = e); const root = box.firstChild; let tid = 0, off = true, speed = 1, busy = 0, stop = '', raf = 0, fire = false;
+    const foeLayer = document.createElement('div'); foeLayer.className = 'foe-labels'; foeLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:1;'; root.insertBefore(foeLayer, N.big);
+    const foeTags = new Map();
     /* Pause tenanan: ora ana loop sing mlaku, dadi ora ngitung lan ora nggambar. why = '' lanjut, 'user' tombol, 'away' ditinggal, 'done' stage rampung. */
     const run = () => { cancelAnimationFrame(raf); raf = 0; window.ArcadeSfx?.hold(!off && !!stop); if (off) return; st.W = 0; st.resize(); if (st.ready && stop) { st.render(); bar(); } if (!stop) raf = requestAnimationFrame((t) => { last = t; acc = 0; loop(t); }); };
     const halt = (why) => { if (why && stop && why !== 'done') return; const was = stop; stop = why; fire = false; N.halt.innerHTML = why ? ICON.play : ICON.pause; N.halt.title = why ? 'Continue (P)' : 'Pause (P)'; N.halt.setAttribute('aria-label', why ? 'Continue' : 'Pause'); N.halt.setAttribute('aria-pressed', !!why); N.wt.hidden = !why || why === 'done'; N.halt.hidden = why === 'done'; st.key = {}; if (was !== why) run(); };
+    const activePops = [];
     const ui = {
-      hit({ kind, text, big, at }) { if (busy > (big ? 11 : 7) && kind === 'dmg') return; // telu sing nggebug bareng: angkane diwatesi ben isih kewaca
-        const d = document.createElement('div'); d.className = 'dmg ' + (kind === 'dmg' ? (big ? 'big' : '') : kind); d.textContent = text; d.style.left = at[0] + (Math.random() - 0.5) * 130 + 'px'; d.style.top = Math.max(50, at[1]) + (Math.random() - 0.5) * 90 + 'px'; busy++; root.append(d); setTimeout(() => { d.remove(); busy--; }, 760); },
+      foeLabels: true,
+      hit({ kind, text, big, at }) { if (busy > (big ? 11 : 7) && kind === 'dmg') return; // limit simultaneous numbers so they stay readable
+        const H = st.cv.clientHeight || 540, W = st.cv.clientWidth || 960, now = performance.now();
+        for (let i = activePops.length - 1; i >= 0; i--) if (activePops[i].exp <= now) activePops.splice(i, 1);
+        const d = document.createElement('div'); d.className = 'dmg ' + (kind === 'dmg' ? (big ? 'big' : '') : kind); d.textContent = text;
+        d.style.left = '-9999px'; d.style.top = '-9999px';
+        busy++; root.append(d);
+        const bw = Math.max(d.offsetWidth || 0, Math.ceil(text.length * (big ? 24 : 16))) + 10; // extra allowance for thick text stroke
+        const bh = Math.max(d.offsetHeight || 0, big ? 44 : 30) + 10;
+        const padX = 16, padY = 12, minY = 96, maxY = H - 170;
+        const rootRect = root.getBoundingClientRect();
+        const blockers = activePops.map((q) => ({ x: q.x, y: q.y, w: q.w, h: q.h, px: padX, py: padY }));
+        if (!root.classList.contains('asking')) {
+          for (const el of root.querySelectorAll('.tag, .ftag')) {
+            if (el.style.visibility === 'hidden') continue;
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) continue;
+            let top = r.top, bottom = r.bottom, left = r.left, right = r.right;
+            const barEl = el.querySelector('.bar2');
+            if (barEl) {
+              const br = barEl.getBoundingClientRect();
+              if (br.width && br.height) {
+                top = Math.min(top, br.top);
+                bottom = Math.max(bottom, br.bottom);
+                left = Math.min(left, br.left);
+                right = Math.max(right, br.right);
+              }
+            }
+            blockers.push({ x: (left + right) / 2 - rootRect.left, y: (top + bottom) / 2 - rootRect.top, w: right - left, h: bottom - top, px: 16, py: 18 });
+          }
+        }
+        let x = Math.max(bw / 2 + 12, Math.min(W - bw / 2 - 12, at[0] + (kind === 'dmg' ? 16 : 0)));
+        let y = Math.max(minY, Math.min(maxY, at[1] - (kind === 'dmg' ? (big ? 145 : 112) : 92)));
+        const overlap = (cx, cy) => {
+          let area = 0;
+          for (const q of blockers) {
+            const ox = (bw + q.w) / 2 + q.px - Math.abs(cx - q.x);
+            const oy = (bh + q.h) / 2 + q.py - Math.abs(cy - q.y);
+            if (ox > 0 && oy > 0) area += ox * oy;
+          }
+          return area;
+        };
+        if (overlap(x, y) > 0) {
+          let bestX = x, bestY = y, bestArea = overlap(x, y), placed = false;
+          const stepX = bw + padX + 8;
+          const stepY = bh + padY;
+          for (let row = 0; row < 6 && !placed; row++) {
+            for (const dir of [0, 1, -1, 2, -2, 3, -3]) {
+              const tx = Math.max(bw / 2 + 12, Math.min(W - bw / 2 - 12, x + dir * stepX * 0.72));
+              const ty = Math.max(minY, Math.min(maxY, y - row * stepY));
+              const a = overlap(tx, ty);
+              if (a === 0) { bestX = tx; bestY = ty; placed = true; break; }
+              if (a < bestArea) { bestArea = a; bestX = tx; bestY = ty; }
+            }
+          }
+          x = bestX; y = bestY;
+        }
+        d.style.left = Math.round(x) + 'px';
+        d.style.top = Math.round(y) + 'px';
+        activePops.push({ x, y, w: bw, h: bh, exp: now + 720 });
+        setTimeout(() => { d.remove(); busy--; }, 760); },
       say(a, b) { N.big.textContent = a; if (b) { const s = document.createElement('small'); s.textContent = b; N.big.append(s); } N.big.classList.add('on'); clearTimeout(tid); tid = setTimeout(() => N.big.classList.remove('on'), 1700); },
       ask(f, strong, policy) {
-        N.ask.hidden = !f; if (!f) return; N.big.classList.remove('on'); const plan = policy === 'fight' || (policy === 'strong' && strong) ? 'fight' : 'avoid it';
+        N.ask.hidden = !f; root.classList.toggle('asking', !!f); if (!f) return; N.big.classList.remove('on'); const plan = policy === 'fight' || (policy === 'strong' && strong) ? 'fight' : 'avoid it';
         N.ask.innerHTML = `<b>${f.name}</b><p>${f.lore.tip}. Rewards x4.<br>${strong ? 'Your party has enough HP to fight.' : 'Your HP is too low to be safe.'}<br><span data-n="cd">${policy ? `AUTO will ${plan}…` : 'It is asleep. What now?'}</span></p><div></div>`;
         const b = (t, fn, c = '') => { const e = document.createElement('button'); e.textContent = t; e.className = c; e.onclick = fn; N.ask.lastChild.append(e); }; b('Fight myself', () => st.answer('fight', true), 'go2'); b('AUTO fight', () => { st.auto = true; st.answer('fight'); }); b('Avoid', () => st.answer('skip'));
       },
       done() { N.done.hidden = false; N.done.innerHTML = `<b>Stage 1 clear</b><p>${st.kills} enemies · ${st.exp} EXP · ${st.crd} CRD</p>`; const b = document.createElement('button'); b.textContent = 'Play again'; b.onclick = () => st.start(); N.done.append(b); halt('done'); },
-      reset() { halt(''); N.done.hidden = N.ask.hidden = true; ui.sync(); },
+      reset() { halt(''); N.done.hidden = N.ask.hidden = true; root.classList.remove('asking'); ui.sync(); },
       sync() {
         root.classList.toggle('auto', !!st.auto); W.auto.setAttribute('aria-pressed', !!st.auto); N.exp.textContent = `EXP ${(st.exp || 0).toLocaleString('en')}`; N.crd.textContent = `CRD ${(st.crd || 0).toLocaleString('en')}`; pot.lastChild.textContent = st.pots ?? 6; pot.classList.toggle('no', !st.pots); armed();
         [...N.way.children].forEach((e, i) => { const at = WAVES[Math.min(WAVES.length - 1, st.wave + (st.lock || st.ask || st.wave < 0 ? 0 : 1))]?.sub || 1; e.classList.toggle('ok', i + 1 < at || !!st.over); e.setAttribute('aria-pressed', i + 1 === at && !st.over); });
@@ -102,6 +170,26 @@
       },
     };
     const st = new Stage(root.querySelector('canvas'), ui); st.hooks = { hit: (q) => q.kind === 'dmg' && st.wound(q) }; const sfx = window.ArcadeSfx; sfx?.attach(st);
+    const GFX_KEY = 'focus-rpg-gfx';
+    const hasSavedGfx = (() => {
+      const q = new URLSearchParams(location.search).get('gfx');
+      if (q === 'low' || q === 'medium' || q === 'high') return true;
+      try { const v = localStorage.getItem(GFX_KEY); return v === 'low' || v === 'medium' || v === 'high'; } catch { return false; }
+    })();
+    let curGfx = window.COMBAT3D?.gfx || 'high';
+    const syncGfxUi = () => {
+      curGfx = window.COMBAT3D?.gfx || curGfx;
+      st.gfx = curGfx;
+      N.gfx.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === curGfx));
+    };
+    const applyGfx = (m, save = true) => {
+      if (window.COMBAT3D?.setGfx) window.COMBAT3D.setGfx(m, save);
+      else if (save) try { localStorage.setItem(GFX_KEY, m); } catch {}
+      curGfx = m; st.gfx = m; syncGfxUi();
+    };
+    N.gfx.querySelectorAll('button').forEach((b) => { b.onclick = () => { applyGfx(b.dataset.g, true); autoGfxDone = true; b.blur(); }; });
+    let autoGfxDone = hasSavedGfx, autoSamples = [];
+    syncGfxUi();
     const snd = () => { const w = sfx.waiting; N.snd.innerHTML = sfx.off ? ICON.off : ICON.on; N.snd.title = sfx.off ? 'Sound off' : 'Sound on'; N.snd.setAttribute('aria-label', 'Sound'); N.tap.hidden = !w; N.snd.setAttribute('aria-pressed', !sfx.off); }; if (sfx) { snd(); N.snd.onclick = () => { sfx.mute(!sfx.off); snd(); }; addEventListener('arcade-sfx', snd); N.tap.onclick = () => sfx.open(); } else N.snd.hidden = N.tap.hidden = true;
     for (let n = 1; n <= 5; n++) { const b = document.createElement('button'); b.textContent = n === 5 ? '1-5 Boss' : '1-' + n; b.onclick = () => st.ready && st.jump(n); N.way.append(b); }
     for (const [k, n] of [['fight', 'Fight'], ['strong', 'If strong'], ['skip', 'Avoid']]) { const b = document.createElement('button'); b.textContent = n; b.dataset.p = k; b.onclick = () => { st.policy = k; ui.sync(); if (st.ask && st.auto) ui.ask(st.ask, st.ask.tip, k); }; N.pol.append(b); }
@@ -146,10 +234,57 @@
       const put = []; for (const { h, row, tag, v, bars } of team) { const p = h.hp / h.max; for (const i of bars) { i.style.transform = `scaleX(${p})`; i.classList.toggle('low', p < 0.35); } v.textContent = h.dead ? 'Down ' + Math.ceil(h.dead / 60) : Math.ceil(h.hp); for (const e of [row, tag]) e.classList.toggle('down', !!h.dead);
         const [x, y] = st.head(h), px = (x + 1) / 2 * W, hi = W * 0.012 + 20; let py = Math.max(30, (1 - y) / 2 * H); for (const q of put) if (Math.abs(q[0] - px) < W * 0.07 && Math.abs(q[1] - py) < hi) py = q[1] - hi; put.push([px, py]); // label tumpuk: munggah siji larik
         tag.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-100%)`; tag.style.visibility = Math.abs(x) > 1.02 ? 'hidden' : ''; }
-      cooldowns(); const b = st.foes.find((f) => f.d.boss); N.boss.hidden = !b; if (b) { N.bhp.style.transform = `scaleX(${b.hp / b.max})`; N.bpt.textContent = Math.ceil(b.hp / b.max * 100) + '%'; } };
-    let slow = 16, bad = 0, good = 0, wait = 240;
+      cooldowns(); const b = st.foes.find((f) => f.d.boss); N.boss.hidden = !b; if (b) { N.bhp.style.transform = `scaleX(${b.hp / b.max})`; N.bpt.textContent = Math.ceil(b.hp / b.max * 100) + '%'; }
+      // Crisp English enemy nameplates + HP bars for hurt / culprit non-boss enemies
+      const active = new Set(), fPut = [];
+      for (const f of st.foes) {
+        if (f.dead || f.d.boss || (!f.hurt && !f.culprit)) continue;
+        active.add(f);
+        let entry = foeTags.get(f);
+        if (!entry) {
+          const el = document.createElement('div'); el.className = 'ftag' + (f.culprit ? ' culprit' : '');
+          el.innerHTML = `<b></b><div class="bar2"><i></i></div>`;
+          el.firstChild.textContent = (f.culprit && !/culprit/i.test(f.name)) ? `${f.name} · Culprit` : f.name;
+          foeLayer.append(el);
+          entry = { el, bar: el.querySelector('.bar2 i') };
+          foeTags.set(f, entry);
+        }
+        const p = Math.max(0, Math.min(1, f.hp / f.max));
+        entry.bar.style.transform = `scaleX(${p})`;
+        const [x, y] = st.foeHead(f), px = (x + 1) / 2 * W, hi = 34;
+        let py = Math.max(54, (1 - y) / 2 * H);
+        for (const q of fPut) if (Math.abs(q[0] - px) < W * 0.08 && Math.abs(q[1] - py) < hi) py = q[1] - hi;
+        fPut.push([px, py]);
+        entry.el.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-100%)`;
+        entry.el.style.visibility = Math.abs(x) > 1.02 ? 'hidden' : '';
+      }
+      for (const [f, entry] of foeTags) if (!active.has(f)) { entry.el.remove(); foeTags.delete(f); } };
+    let slow = 16, bad = 0, good = 0, wait = 240, lastDraw = 0;
     function loop(t) { if (off || stop) return; const gap = t - last; if (st.ready && gap < 200) { slow = slow * 0.97 + gap * 0.03; const q = st.q || 1, set = (v) => { st.q = v; st.W = 0; st.resize(); bad = good = 0; slow = 16; }; bad = slow > 25 ? bad + 1 : 0; good = slow < 19 ? good + 1 : 0; const min = Math.max(0.76, 1 / Math.min(2, window.devicePixelRatio || 1)); if (bad > 150 && q > min) { wait = Math.min(3600, wait * 2); set(Math.max(min, q * 0.87)); } else if (good > wait && q < 1) set(Math.min(1, q / 0.87)); } // mung layar rapet (HP) sing oleh mudhun, lan ora tau ngisor piksel asline layar: PC ora tau ngeblur
-      acc = Math.min(acc + (t - last) * speed, 90); last = t; let did = false; if (st.ready && !api.hold) { while (acc >= 1000 / 60) { acc -= 1000 / 60; st.tick(); st.askTick(); did = true; } if (did) { if (fire) st.press('attack'); st.render(); bar(); } } if (!off && !stop) raf = requestAnimationFrame(loop); }
+      const isLow = (window.COMBAT3D?.gfx || curGfx) === 'low';
+      acc = Math.min(acc + (t - last) * speed, isLow ? 120 : 90); last = t;
+      // On Low (30 fps cap), render every >=32.5 ms while catching up fixed 60 Hz ticks so game speed stays identical!
+      if (isLow && t - lastDraw < 32.5) { if (!off && !stop) raf = requestAnimationFrame(loop); return; }
+      lastDraw = t;
+      let did = false;
+      if (st.ready && !api.hold) {
+        const jsStart = !autoGfxDone && st.foes.length > 0 ? performance.now() : 0;
+        while (acc >= 1000 / 60) { acc -= 1000 / 60; st.tick(); st.askTick(); did = true; }
+        if (did) {
+          if (fire) st.press('attack');
+          st.render(); bar();
+          if (jsStart) {
+            autoSamples.push(performance.now() - jsStart);
+            if (autoSamples.length >= 90) {
+              autoSamples.sort((a, b) => a - b);
+              const med = autoSamples[Math.floor(autoSamples.length / 2)];
+              applyGfx(med > 28 ? 'low' : med > 17.5 ? 'medium' : 'high', true);
+              autoGfxDone = true;
+            }
+          }
+        }
+      }
+      if (!off && !stop) raf = requestAnimationFrame(loop); }
     const api = { st, hold: false, bar, swap,
       pause(v) { if (off === v) return; off = v; st.key = {}; run(); }, get stopped() { return stop; }, get looping() { return !!raf; },
       async wear(cls, equip, grade) { // gear bengkel -> stage

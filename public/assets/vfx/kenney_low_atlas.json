@@ -1,0 +1,82 @@
+{
+  "tile": 128,
+  "cols": 4,
+  "rows": 2,
+  "width": 512,
+  "height": 256,
+  "license": "CC0 1.0 (Kenney Particle Pack 1.1)",
+  "frames": {
+    "spark": {
+      "src": "spark_01.png",
+      "uv": [
+        0.0,
+        0.0,
+        0.25,
+        0.5
+      ]
+    },
+    "flare": {
+      "src": "flare_01.png",
+      "uv": [
+        0.25,
+        0.0,
+        0.5,
+        0.5
+      ]
+    },
+    "muzzle": {
+      "src": "muzzle_02.png",
+      "uv": [
+        0.5,
+        0.0,
+        0.75,
+        0.5
+      ]
+    },
+    "slash1": {
+      "src": "slash_01.png",
+      "uv": [
+        0.75,
+        0.0,
+        1.0,
+        0.5
+      ]
+    },
+    "slash2": {
+      "src": "slash_03.png",
+      "uv": [
+        0.0,
+        0.5,
+        0.25,
+        1.0
+      ]
+    },
+    "smoke": {
+      "src": "smoke_04.png",
+      "uv": [
+        0.25,
+        0.5,
+        0.5,
+        1.0
+      ]
+    },
+    "ring": {
+      "src": "circle_03.png",
+      "uv": [
+        0.5,
+        0.5,
+        0.75,
+        1.0
+      ]
+    },
+    "flame": {
+      "src": "flame_02.png",
+      "uv": [
+        0.75,
+        0.5,
+        1.0,
+        1.0
+      ]
+    }
+  }
+}

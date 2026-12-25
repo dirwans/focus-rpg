@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    // Two enemy pictures live in ref/, which is not served online: use their copies in public/
+    { name: 'foes', apply: 'build', enforce: 'pre', transform: (c, id) => id.includes('/arcade-rig/') && c.includes('/ref/World-Map/Lumora/') ? c.replace(/\/ref\/World-Map\/Lumora\/(\w+)\.png/g, '/assets/stage1/foes/$1.webp') : null },
     react(),
     {
       // /vite-proxy?url=<encoded> — fetch any external URL server-side (no CORS)
@@ -38,6 +40,6 @@ export default defineConfig({
   build: {
     assetsInlineLimit: 0,
     // The game plus the Arctron city demo page (server.js serves it at /arctron-city.html)
-    rolldownOptions: { input: { main: 'index.html', 'arctron-city': 'hud-preview/city/arctron-city.html' } }
+    rolldownOptions: { input: { main: 'index.html', 'arctron-city': 'hud-preview/city/arctron-city.html', 'arctron-combat': 'hud-preview/city/arctron-combat.html' } }
   }
 })

@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { ART } from './art.js'
 import { BODY } from './bare.js'
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
-import { ink } from './gear3d.js'
+import { ink, pace } from './gear3d.js'
 import craft from './npc-craft.js'
 import guild from './npc-guild.js'
 import premium from './npc-premium.js'
@@ -47,15 +47,15 @@ const outline = (g) => { const q = g.clone(); for (const k of ['uv', 'normal']) 
 const STEEL = new THREE.MeshStandardMaterial({ color: 0x5b4c42, metalness: 0.55, roughness: 0.48 }), SOOT = new THREE.MeshBasicMaterial({ color: 0x080605 })
 const neon = {}
 /** Sawise awake dadi: tambah selang lan pasang tangan. */
-export function finish(M, id) {
+export async function finish(M, id) { let w8 // tanpa pace.rest kabeh rampung langsung, ora ana jedhane
   const def = BODY[id], w = M.bare[id]; if (!w?.slots || w.done) return; w.done = true; const steel = def.steel ? STEEL.clone() : STEEL; if (def.steel) steel.color.set(def.steel); const edge = steel.clone(); if (def.edge) edge.color.set(def.edge); const B = M.sk[id + 0].bind, joint = (n) => new THREE.Vector3().setFromMatrixPosition(B[n])
-  for (const q of def.slabs || []) for (const d of q.mid ? [''] : ['Right', 'Left']) { const bone = q.bone.replace('*', d), [ox, oy] = q.from || [def.at.C, def.at.N], a = joint(q.a ? q.a.replace('*', d) : 'Neck'), k = def.scale, holder = new THREE.Group(); holder.applyMatrix4(B[bone].clone().invert())
+  for (const q of def.slabs || []) for (const d of q.mid ? [''] : ['Right', 'Left']) { if (w8 = pace.rest?.()) await w8; const bone = q.bone.replace('*', d), [ox, oy] = q.from || [def.at.C, def.at.N], a = joint(q.a ? q.a.replace('*', d) : 'Neck'), k = def.scale, holder = new THREE.Group(); holder.applyMatrix4(B[bone].clone().invert())
     const g = slab(q).translate(q.at[0] - ox, oy - q.at[1], q.at[2]).scale(k, k, k); if (d === 'Left') flip(g); g.translate(a.x, a.y, a.z); const m = new THREE.Mesh(g, [w.mats[{ front: 0, back: 1, side: 2 }[q.view || 'front']], q.edge ? Object.assign(edge.clone(), { color: new THREE.Color(q.edge) }) : edge]); m.castShadow = m.receiveShadow = true; m.add(new THREE.Mesh(outline(g), ink)); holder.add(m); M.bones[bone].add(holder); w.slots[q.slot || 'armor'].push(holder); holder.visible = M.cls === id }
   // wujud saka npc-solids.js: { shape, ...ukuran, bone, a, from, mat: 'art' | 'edge' | 'steel' | jeneng bahan, crease }
-  for (const q of def.solids || []) for (const d of q.mid ? [''] : ['Right', 'Left']) { const bone = q.bone.replace('*', d), [ox, oy] = q.from || [def.at.C, def.at.N], a = joint(q.a ? q.a.replace('*', d) : 'Neck'), k = def.scale, holder = new THREE.Group(), art = !q.mat || q.mat === 'art', clear = q.mat === 'glass'; holder.applyMatrix4(B[bone].clone().invert())
+  for (const q of def.solids || []) for (const d of q.mid ? [''] : ['Right', 'Left']) { if (w8 = pace.rest?.()) await w8; const bone = q.bone.replace('*', d), [ox, oy] = q.from || [def.at.C, def.at.N], a = joint(q.a ? q.a.replace('*', d) : 'Neck'), k = def.scale, holder = new THREE.Group(), art = !q.mat || q.mat === 'art', clear = q.mat === 'glass'; holder.applyMatrix4(B[bone].clone().invert())
     let g = outward(SHAPES[q.shape](q)); if (art) g = project(g, { ...def.skin, ...q.skin }); g.translate(-ox, oy, 0).scale(k, k, k); if (d === 'Left') flip(g); g.translate(a.x, a.y, a.z); g.computeVertexNormals(); if (q.crease !== 0) g = toCreasedNormals(g, q.crease ?? 0.5)
     const m = new THREE.Mesh(g, art ? w.mats : q.mat === 'edge' ? edge : q.mat === 'steel' ? steel : solidMaterial(q.mat)); m.castShadow = !clear; m.receiveShadow = !clear; if (clear) m.renderOrder = 2; if (!clear && !q.plain) m.add(new THREE.Mesh(outline(g), ink)); holder.add(m); M.bones[bone].add(holder); w.slots[q.slot || 'armor'].push(holder); holder.visible = M.cls === id }
-  for (const h of def.hoses || []) for (const d of h.mid ? [''] : ['Right', 'Left']) { const s = d === 'Left' ? -1 : 1, bone = h.bone.replace('*', d), [ox, oy] = h.from || [def.at.C, def.at.N], a = joint(h.a ? h.a.replace('*', d) : 'Neck'), at = ([x, y, z]) => new THREE.Vector3(a.x + (x - ox) * s * def.scale, a.y - (y - oy) * def.scale, a.z + z * def.scale), holder = new THREE.Group(); holder.applyMatrix4(B[bone].clone().invert())
+  for (const h of def.hoses || []) for (const d of h.mid ? [''] : ['Right', 'Left']) { if (w8 = pace.rest?.()) await w8; const s = d === 'Left' ? -1 : 1, bone = h.bone.replace('*', d), [ox, oy] = h.from || [def.at.C, def.at.N], a = joint(h.a ? h.a.replace('*', d) : 'Neck'), at = ([x, y, z]) => new THREE.Vector3(a.x + (x - ox) * s * def.scale, a.y - (y - oy) * def.scale, a.z + z * def.scale), holder = new THREE.Group(); holder.applyMatrix4(B[bone].clone().invert())
     hose(h, at).forEach((g, i) => { const m = new THREE.Mesh(g, i && h.lit ? (neon[h.lit] ||= new THREE.MeshStandardMaterial({ color: 0x160a26, emissive: h.lit, emissiveIntensity: 1.1, roughness: 0.4 })) : i && h.open !== undefined ? SOOT : steel); m.castShadow = m.receiveShadow = true; if (!i) m.add(new THREE.Mesh(g, ink)); holder.add(m) }); M.bones[bone].add(holder); w.slots[h.slot || 'armor'].push(holder); holder.visible = M.cls === id }
 }
 const paint = {}

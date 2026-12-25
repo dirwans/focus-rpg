@@ -12,13 +12,17 @@ const curve = (T) => (t) => { if (typeof T === 'number') return T; let i = 0; wh
 const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Image not found: ' + src)); i.src = src })
 const texture = (canvas, srgb = true) => { const t = new THREE.CanvasTexture(canvas); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t }
 
+/** Kutha nyicil gaweyan abot: rest() mbalekake janji yen jatah pigura iki wis entek. Kosong (bengkel, tarung) = digawe langsung kaya biyasane. */
+export const pace = { rest: null }
 /** Gambar -> { alpha, bahan }. Lampu ungu/oranye/biru sing padhang dadi murub dhewe. */
 /** tone = werna dipetengake/diganti nalika dimuat; gambar asline ora diowahi. */
 async function sheet(src, glow, tone) {
   let im = await image(src); const W = im.width, H = im.height, mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c }
-  const c = mk(), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, W, H), p = d.data, a = new Uint8Array(W * H), e = mk(), y = e.getContext('2d'), g = y.createImageData(W, H), q = g.data
-  for (let i = 0; i < a.length; i++) { const k = i * 4; a[i] = p[k + 3]; const hot = glow(p[k], p[k + 1], p[k + 2]); if (tone && p[k + 3]) { const n = tone(p[k], p[k + 1], p[k + 2], hot); p[k] = n[0]; p[k + 1] = n[1]; p[k + 2] = n[2] } q[k] = p[k] * hot; q[k + 1] = p[k + 1] * hot; q[k + 2] = p[k + 2] * hot; q[k + 3] = 255 }
-  y.putImageData(g, 0, 0); if (tone) { x.putImageData(d, 0, 0); im = c }
+  const c = mk(), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const a = new Uint8Array(W * H), e = mk(), y = e.getContext('2d'), rows = pace.rest ? 160 : H
+  for (let top = 0; top < H; top += rows) { const h = Math.min(rows, H - top), d = x.getImageData(0, top, W, h), p = d.data, g = y.createImageData(W, h), q = g.data, o = top * W
+  for (let i = 0; i < W * h; i++) { const k = i * 4; a[o + i] = p[k + 3]; const hot = glow(p[k], p[k + 1], p[k + 2]); if (tone && p[k + 3]) { const n = tone(p[k], p[k + 1], p[k + 2], hot); p[k] = n[0]; p[k + 1] = n[1]; p[k + 2] = n[2] } q[k] = p[k] * hot; q[k + 1] = p[k + 1] * hot; q[k + 2] = p[k + 2] * hot; q[k + 3] = 255 }
+  y.putImageData(g, 0, top); if (tone) x.putImageData(d, 0, top); const w = pace.rest?.(); if (w) await w }
+  if (tone) im = c
   // piksel kosong diisi werna tanggane, ben pinggir wesi ora metu garis putih/ireng
   const s = mk(), z = s.getContext('2d'); for (const r of [12, 6, 3]) for (let i = 0; i < 8; i++) z.drawImage(im, Math.cos(i * 0.785) * r, Math.sin(i * 0.785) * r); z.drawImage(im, 0, 0)
   const map = texture(s), mat = new THREE[tone ? 'MeshPhysicalMaterial' : 'MeshStandardMaterial']({ map, bumpMap: map, bumpScale: 1.1, metalness: 0.3, roughness: 0.52, emissive: 0xffffff, emissiveMap: texture(e), emissiveIntensity: 1.5 })
@@ -184,7 +188,7 @@ export async function wear(rig, id, def) {
   if (def.shade) for (const m of mats) m.color.setScalar(def.shade) // peteng-padhange dipadhakake karo gambar asline
   const out = Object.fromEntries(SLOTS.map((s) => [s, []])), hinges = [], bends = [], c = def.axis, s = def.scale
   const flip = ([x, y]) => [2 * c - x, y]
-  for (const q of def.parts) for (const side of q.mid ? [''] : q.only ? [q.only] : ['Right', 'Left']) {
+  for (const q of def.parts) for (const side of q.mid ? [''] : q.only ? [q.only] : ['Right', 'Left']) { const w8 = pace.rest?.(); if (w8) await w8
     const L = side === 'Left', sh = q.back ? back : front, name = q.bone.replace('*', side), bone = rig.bones[name], sg = L ? -1 : 1
     let geo = q.loft ? loft(sh, q.loft) : q.blade ? blade(sh, q.blade) : q.ring ? ring(sh, q.ring) : q.ball ? ball(sh, q.ball) : q.pin ? pin(sh, q.pin) : q.hull ? hull(sh, q.hull) : q.link ? link(sh, q.link) : q.shell ? shell(sh, q.shell) : q.gem ? gem(q.gem) : q.guard ? guard(sh, q.guard) : q.gorget ? gorget(sh, q.gorget) : plate(sh, { ...q.plate, face: q.back ? 1 : 0 })
     if (q.both) for (const v of geo.groups) v.materialIndex = 0 // mburine nganggo gambar ngarep uga
@@ -204,7 +208,7 @@ export async function wear(rig, id, def) {
     geo.applyMatrix4(F); geo.computeVertexNormals(); const crease = q.hull || q.link || q.guard || q.gorget ? 0.35 : q.pin ? 0.6 : q.loft?.crease; if (crease) geo = toCreasedNormals(geo, crease)
     const holder = new THREE.Group(), mesh = new THREE.Mesh(geo, q.gem ? LIT : look ? look.pick(q) : mats); mesh.castShadow = mesh.receiveShadow = true
     const plain = geo.clone(); plain.deleteAttribute('uv'); plain.deleteAttribute('normal'); plain.deleteAttribute('color'); plain.clearGroups(); const line = new THREE.Mesh((() => { const g = mergeVertices(plain, 1e-4); g.computeVertexNormals(); return g })(), ink); mesh.add(line)
-    const inv = rig.bind[name].clone().invert(); holder.applyMatrix4(inv); holder.add(mesh); holder.userData.spike = q.slot === 'gloves' && !!q.blade; bone.add(holder); (out[q.slot] ||= []).push(holder)
+    const inv = rig.bind[name].clone().invert(); holder.applyMatrix4(inv); holder.visible = !pace.rest; holder.add(mesh); holder.userData.spike = q.slot === 'gloves' && !!q.blade; bone.add(holder); (out[q.slot] ||= []).push(holder)
     if (q.bend !== undefined) { const v = rig.joint(name); mesh.geometry.translate(-v.x, -v.y, -v.z); line.geometry.translate(-v.x, -v.y, -v.z); mesh.position.copy(v); const rot = (n) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(rig.bind[n])).invert(), up = side + 'UpLeg'; bends.push({ mesh, k: q.bend, leg: bone, up: rig.bones[up], legB: rot(name), upB: rot(up) }) }
     if (q.swing) { const piv = q.swing.follow ? rig.joint(side + 'UpLeg') : q.hinge ? o.clone().add(new THREE.Vector3(...q.hinge)) : o.clone(); mesh.geometry.translate(-piv.x, -piv.y, -piv.z); line.geometry.translate(-piv.x, -piv.y, -piv.z); mesh.position.copy(piv); hinges.push({ mesh, side, ...q.swing }) }
   }
