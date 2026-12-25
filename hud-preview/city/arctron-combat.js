@@ -47,7 +47,7 @@ try {
     const force0 = st.force; let shaken = -999; st.force = function (k, ...a) { if (/^s(Hit|Hurt)/.test(k)) { if (this.T >= shaken && this.T - shaken < 100) return; shaken = this.T } return force0.call(this, k, ...a) } // ora kejebak kena pukul terus-terusan
     const brain0 = st.brain; let back = 0
     st.brain = function () {
-      const v = brain0.call(this), t = this.tgt; if (this.mv?.fire) back = 0
+      const v = brain0.call(this), t = [...this.live].sort((a, b) => Math.abs(a.e.x - this.x) - Math.abs(b.e.x - this.x))[0]; if (this.mv?.fire) back = 0
       if (this.kind !== 'gun' || this.mv || this.ask || this.dead || this.over || !t || t.dead || !(v[0] || v[1]) || Math.abs(t.e.x - this.x) > 1100 || ++back < 10) return v
       back = 0; if (t.e.x < this.x) this.face(-this.dir); this.combine(1, Math.abs(t.e.x - this.x)); return [0, 0]
     }
