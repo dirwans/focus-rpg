@@ -20,4 +20,5 @@ function demo() {
   useGameStore.setState({ screen: 'hq', showRaceSelect: false }); useAuthStore.setState({ user: { username: NAME }, loading: false }); useGameStore.getState().fetchGearCoords()
 }
 demo(); document.documentElement.setAttribute('data-faction', 'arctron')
-createRoot(document.getElementById('root')).render(<CityApp />)
+const app = createRoot(document.getElementById('root')); app.render(<CityApp />)
+window.closeCity = () => setTimeout(() => app.unmount(), 0)

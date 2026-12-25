@@ -10,7 +10,7 @@
 - The city downloads the field in the background, so Deploy opens it sooner; the field page shows a loading percentage.
 - The field opens only when every 3D hero is ready, so the old 2D heroes no longer show first.
 - Warrior axe: back to the original two-handed fight pose and walk; the one-handed carry was rejected.
-- Phones: the first touch in the city and in the field hides the browser bars and locks landscape (not possible on iPhone).
+- Phones: the first touch in the city hides the browser bars and locks landscape; it stays full screen into the field and back (not possible on iPhone). AUTO gunners that have not fired for 2 seconds turn to the nearest enemy and shoot.
 - Gunners tilt the rifle along the laser, change place between shots at the Boss, and no longer freeze against the wall on AUTO.
 - Hero pictures are drawn lighter (combat-mecha.js, from the Combat Field session).
 - Deploy panel: Team (3 mechas) or Solo (the chosen class alone, with more HP and attack). Solo on AUTO: won 10 of 10 as Ranger, 4 of 4 as Technician, 2 of 2 as Warrior (Warrior before the last tuning).

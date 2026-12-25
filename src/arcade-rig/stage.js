@@ -417,6 +417,10 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
       if (this.over || this.dead) return [0, 0]; if (this.ask) return this.lone ? [0, 0] : this.march();
       const gun = this.kind === 'gun', m = this.marks.find((q) => q.t > 12 && Math.hypot(this.wx - q.x, this.z - q.z) < q.r + 50);
       if (m) { const k = 'dg' + this.me.i; m[k] ??= Math.random() < 0.62; if (m[k] && !this.mv) { const a = this.wx - m.x || -1, b = this.z - m.z; return [Math.sign(a) || -1, Math.abs(b) > 40 ? Math.sign(b) * 0.6 : 0]; } }
+      if (gun && this.wide) { // AUTO ora oleh suwe tanpa nembak: 2 detik tanpa tembakan = ngadhep mungsuh sing paling cedhak lan nembak, ing ngendi wae ngadege
+        const h = this.me; h.dry = this.mv?.fire ? 0 : (h.dry || 0) + 1;
+        if (h.dry > 120 && !this.mv) { const q = this.live.sort((a, b) => Math.abs(a.e.x - this.x) - Math.abs(b.e.x - this.x))[0], ax = q && Math.abs(q.e.x - this.x); if (q && ax < 1700) { h.dry = 0; this.aimAt(q); if (q.e.x < this.x) this.face(-this.dir); this.combine(1, ax); return [0, 0]; } }
+      }
       if (gun && this.wide && !this.mv) { // Boss: juru bedhil ora ngadeg ing siji titik; sawise nembak pindhah papan, ngadoh utawa nyedhak
         const h = this.me, bo = this.foes.find((q) => q.d.boss && !q.dead && !q.asleep); if (bo && h.shot && !(h.rove > 0)) { h.shot = 0; if (Math.random() < 0.65) { const way = this.fx2w(bo.e.x) < this.wx ? 1 : -1; h.rove = 34 + Math.random() * 40 | 0; h.rx = clamp(this.fx2w(bo.e.x) + way * rnd(760, 1300), this.lim[0] + 60, this.lim[1] - 60); h.rz = rnd(this.hz0 + 20, this.zlim[1] - 20); } }
         if (bo && h.rove > 0) { h.rove--; const dx = h.rx - this.wx, dz = h.rz - this.z; if (Math.abs(dx) > 40 || Math.abs(dz) > 30) return [clamp(dx / 90, -1, 1) * this.dir, clamp(dz / 70, -1, 1)]; h.rove = 0; }

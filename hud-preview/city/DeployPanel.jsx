@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './deploy.css'
+import { leave } from './full.js'
 import { useGameStore } from '../../src/store/gameStore'
 
 /* War Gate: class kudu dipilih dhisik, lagi iso budhal menyang field. Jagoan loro liyane melu AUTO. */
@@ -11,7 +12,7 @@ const CLASSES = [
 
 export default function DeployPanel({ onClose }) {
   const [cls, setCls] = useState(null), [solo, setSolo] = useState(false), [going, setGoing] = useState(false), name = CLASSES.find((c) => c[0] === cls)?.[1]
-  const deploy = () => { if (!cls || going) return; setGoing(true); useGameStore.setState((s) => ({ player: { ...s.player, job: cls } })); location.href = './arctron-combat.html?class=' + cls + (solo ? '&mode=solo' : '') }
+  const deploy = () => { if (!cls || going) return; setGoing(true); useGameStore.setState((s) => ({ player: { ...s.player, job: cls } })); leave('./arctron-combat.html?class=' + cls + (solo ? '&mode=solo' : ''), window.closeCity) }
   return <div className="dp">
     <div className="dp-head"><div><h2>Choose your class</h2><p>{solo ? 'You fight alone, with more HP and attack power.' : 'You lead one mecha. The other two fight beside you on AUTO.'}</p></div><div className="dp-field"><b>Lumora Fields</b><span>Stage 1 · 4 fields + Boss</span></div></div>
     <div className="dp-cards" role="radiogroup" aria-label="Class">{CLASSES.map(([id, n, text, hp, ...bars]) => <button key={id} role="radio" aria-checked={cls === id} className={'dp-card ' + id} disabled={going} onClick={() => setCls(id)}>
