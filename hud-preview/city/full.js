@@ -4,7 +4,7 @@
 const T = (() => { try { return window.top.location.origin === location.origin ? window.top : window } catch { return window } })()
 const D = T.document, page = D.documentElement, ask = page.requestFullscreen || page.webkitRequestFullscreen
 const on = () => D.fullscreenElement || D.webkitFullscreenElement, touch = matchMedia('(pointer:coarse)').matches
-if (ask && touch) {
+if (ask && touch && !/RisingFantasyApp/.test(navigator.userAgent)) { // APK: jendhelane wis kebak saka Android dhewe
   const mark = () => document.documentElement.classList.toggle('can-full', !on())
   let busy = false
   const go = async () => {

@@ -55,7 +55,11 @@
 - Checks: old page without the switch keeps `wide=false`, `zlim=[60,860]`, `hz0=230`, `camh=1280`, `horBase=0.71`; city demo opens normally; AUTO `?wide=1` from 1-1 through Boss won 5 of 5 runs; landscape phone 844x390 keeps hero feet clear of the skill buttons.
 - Known temporary issue: `hud-preview/city/combat-mecha.js:504` still clamps the hero foot shadow to 60..860, so the shadow can sit wrong when the hero is deep in the far half. During the Boss fight the camera depth stays near 0, so heroes at the very back look small (same as the old Boss back view).
 
-## 2026-12-25 - [PENDING DEPLOYMENT] Warrior walks with the axe in the standing fight pose
+## 2026-12-25 - Android APK 1.1.0: new city and combat only
+- `rising-fantasy-1.1.0.apk` (4 MB, versionCode 4, gitignored) opens `/arctron-city.html` on the server; the old app screens and Google login are out of it. Android itself hides both bars, locks landscape and keeps the screen on. Shows `android-shell/offline.html` without a connection. Same debug key as 1.0.2, so it installs over it. Not tested on a phone yet.
+- `full.js` does nothing inside the app (user agent `RisingFantasyApp`).
+
+## 2026-12-25 - [DEPLOYED] Warrior walks with the axe in the standing fight pose
 - `hud-preview/motion-lab/hero-turn.js` (`CARRY.axe.guard` / `step`) and `combat-pose.js` (`B.top`, `B.dip`): with the axe the upper body keeps the two-handed fight pose, blade up at the rear shoulder, chest to the camera; only the legs walk, wide and low. Walking straight away from the camera still shows the back.
 - Checked: all directions, start, stop, turns and an attack out of the walk, sets 42 and 55. Axe attacks, sword, shield, Ranger and Technician are identical to the version before (bone positions compared).
 
