@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import '../../src/index.css'
 import './rig.js'
+import './full.js'
 import gears from '../../src/data/arctron_gears.json'
 import { useGameStore } from '../../src/store/gameStore'
 import { useAuthStore } from '../../src/store/authStore'

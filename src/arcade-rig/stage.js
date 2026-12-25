@@ -339,9 +339,8 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
       this.hp -= n; this.calm = 0;
       if (this.hp <= 0) { this.hp = 0; this.dead = DOWN; this.force('sFall'); if (this.up.length) this.say(this.me.nick + ' DOWN', 'Back on their feet soon'); else { this.marks = []; this.wipe = 1; this.say('PARTY DOWN', 'Restarting this area'); } this.ui.sync?.(); } else if (!g && (big || !this.mv)) this.force('sHurt');
     }
-    shoot(mv) {
-      if (!this.wide) return super.shoot(mv);
-      const f = this.tgt && !this.tgt.dead ? this.tgt : null, n0 = this.fx.length; super.shoot(mv); if (!f) return;
+    /** Titik sing dibidik, ing ukurane jagoan dhewe: awak mungsuh, utawa inti dhadha Boss. Laras lan sinar padha-padha nganggo titik iki. m = pucuk laras; mundhake paling dhuwur 34 drajat, yen cedhak banget sing kena awak ngisore. */
+    bead(f, m) {
       const e = f.e, zt = f.z, boss = !!f.d.boss, Xw = this.fx2w(e.x - (boss ? 0 : 60)) - (f.way || -1) * (f.d.off || 0), [nxT, nyT] = this.ground(Xw, zt), kT = this.K * this.proj(zt) * f.size;
       let tx = nxT, ty = nyT + 300 * kT * ASP;
       if (boss) {
@@ -349,9 +348,25 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
         if (J?.core) { const sB = this.dir * (f.face ?? 1) < 0 ? -1 : 1; tx = nxT + sB * (J.core[0] - e.x) * kT; ty = nyT - J.core[1] * kT * ASP; }
       }
       const [nxH, nyH] = this.ground(this.wx, this.z), kH = this.K * this.proj(this.z) * this.hs, sg = this.dir < 0 ? -1 : 1;
+      const x = Math.max(m[0] + 160, this.x + (tx - nxH) / (kH * sg)), y = (nyH - ty) / (kH * ASP), dx = x - m[0];
+      return [x, clamp(y, m[1] - dx * 0.675, m[1] + dx * 0.4)];
+    }
+    /** Laras ndangak utawa ndhingkluk menyang titik kuwi sadurunge nembak, lan tetep ing kono nganti sinare entek. */
+    aimTick(mv, f) {
+      const t = this.tgt; if (!this.wide || !t || t.dead) return super.aimTick(mv, f);
+      const s = mv.fire.find((h) => h >= f), last = mv.fire[mv.fire.length - 1], hold = f <= last + 5 + (mv.beam ? 6 * mv.beam + (mv.travel || 4) : 0); let to = 0, k = 0.25;
+      if (s != null && s - f <= 9) {
+        const m = window.ArcadeRig.solve(this.poseAt(s), this.rootAt(s)), q = this.muzzle(m), b = this.barrel(m), p = this.bead(t, q), d = Math.atan2(p[1] - q[1], p[0] - q[0]) - b;
+        to = clamp(this.aimD - Math.atan2(Math.sin(d), Math.cos(d)) * 180 / Math.PI, -60, 60); k = 1 / Math.max(1, (s - f) * 0.6);
+      } else if (hold) return;
+      this.aimD = lerp(this.aimD, to, Math.min(1, k));
+    }
+    shoot(mv) {
+      if (!this.wide) return super.shoot(mv);
+      const f = this.tgt && !this.tgt.dead ? this.tgt : null, n0 = this.fx.length; super.shoot(mv); if (!f) return;
       for (let i = n0; i < this.fx.length; i++) {
         const q = this.fx[i]; if (q.k !== 'shot' && q.k !== 'beam') continue;
-        q.x1 = this.x + (tx - nxH) / (kH * sg); q.y1 = (nyH - ty) / (kH * ASP);
+        [q.x1, q.y1] = this.bead(f, [q.x, q.y]);
         const dx = q.x1 - q.x, dy = q.y1 - q.y, d = Math.hypot(dx, dy); // engine's beam tip extends 6.3*s past x1; trim it so the visible tip stops on the body
         if (d > 1) { const ext = Math.min(d * 0.4, 6.3 * (q.s || 9)); q.x1 -= dx / d * ext; q.y1 -= dy / d * ext; }
       }
@@ -402,6 +417,10 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
       if (this.over || this.dead) return [0, 0]; if (this.ask) return this.lone ? [0, 0] : this.march();
       const gun = this.kind === 'gun', m = this.marks.find((q) => q.t > 12 && Math.hypot(this.wx - q.x, this.z - q.z) < q.r + 50);
       if (m) { const k = 'dg' + this.me.i; m[k] ??= Math.random() < 0.62; if (m[k] && !this.mv) { const a = this.wx - m.x || -1, b = this.z - m.z; return [Math.sign(a) || -1, Math.abs(b) > 40 ? Math.sign(b) * 0.6 : 0]; } }
+      if (gun && this.wide && !this.mv) { // Boss: juru bedhil ora ngadeg ing siji titik; sawise nembak pindhah papan, ngadoh utawa nyedhak
+        const h = this.me, bo = this.foes.find((q) => q.d.boss && !q.dead && !q.asleep); if (bo && h.shot && !(h.rove > 0)) { h.shot = 0; if (Math.random() < 0.65) { const way = this.fx2w(bo.e.x) < this.wx ? 1 : -1; h.rove = 34 + Math.random() * 40 | 0; h.rx = clamp(this.fx2w(bo.e.x) + way * rnd(760, 1300), this.lim[0] + 60, this.lim[1] - 60); h.rz = rnd(this.hz0 + 20, this.zlim[1] - 20); } }
+        if (bo && h.rove > 0) { h.rove--; const dx = h.rx - this.wx, dz = h.rz - this.z; if (Math.abs(dx) > 40 || Math.abs(dz) > 30) return [clamp(dx / 90, -1, 1) * this.dir, clamp(dz / 70, -1, 1)]; h.rove = 0; }
+      } else if (gun && this.mv?.fire) this.me.shot = 1;
       if (this.mv || this.wait-- > 0) return [0, 0];
       const L = this.live.sort((a, b) => this.want(a) - this.want(b)), f = L[0]; if (!f && this.me !== this.lead) return this.march(); if (!f) return this.wave >= WAVES.length - 1 && this.lock ? [0, 0] : [1, clamp((this.zBase - this.z) / 200, -0.5, 0.5) * (this.foes.some((q) => q.skip && Math.abs(q.e.x - this.x) < 1500) ? 0 : 1) + (this.foes.some((q) => q.skip && Math.abs(q.e.x - this.x) < 1500) && this.z > this.hz0 - 70 ? -0.6 : 0)];
       const wz = this.wide, zGoal = wz ? clamp(f.z + this.lane(f), this.hz0 + 20, this.zlim[1] - 20) : f.z + this.lane(f);
@@ -409,7 +428,8 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
       const thr = this.foes.find((q) => q.e.clip === 'atk' && !q.d.boss && q.e.t < 14 && Math.abs(q.e.x - this.x) < q.reach + 200 && Math.abs(q.z - this.z) < (this.wide ? 260 : 170)); const sk = 'seen' + this.me.i; if (thr && !thr[sk]) { thr[sk] = 1; if (Math.random() < 0.4) { this.face(thr.e.x < this.x ? -this.dir : this.dir); this.play('sGuard'); return [0, 0]; } } else if (!thr) for (const q of this.foes) q[sk] = 0;
       const mate = !gun && !f.d.boss && this.party.find((h) => h.i < this.me.i && !h.dead && h.tgt === f && h.d.cls !== 'ranger' && (h.ox + h.dir * h.x < this.fx2w(f.e.x)) === this.wx < this.fx2w(f.e.x)); // kanca wis ngentekake sisih iki: mubeng, ngepung saka sisih liyane
       if (mate && ax < 900 && (this.me.fl = (this.me.fl || 0) + 1) < 70) return [Math.sign(dx) * this.dir, Math.abs(f.z - this.z) < (this.wide ? 300 : 190) ? (this.z >= f.z && this.z < this.zlim[1] - 20 ? 0.7 : -0.7) : 0]; if (!mate) this.me.fl = 0;
-      const back = wz && !f.d.boss && this.cls !== 'warrior' ? reach - 360 : 260;
+      const flee = -Math.sign(dx) * this.dir, stuck = wz && (flee < 0 ? this.wx < this.lim[0] + 30 : this.wx > this.lim[1] - 30); if (wz && ax < (this.me.fear || 0)) this.me.run = (this.me.run || 0) + 1; // mundur ana watese: mentok tembok utawa wis suwe = mandheg lan nyerang
+      const back = stuck || this.me.run > 45 ? 0 : wz && !f.d.boss && this.cls !== 'warrior' ? reach - 360 : 260; this.me.fear = wz && !f.d.boss && this.cls !== 'warrior' ? reach - 360 : 260;
       if (ax > reach || Math.abs(dz) > need || ax < back) return [ax > reach ? Math.sign(dx) * this.dir : ax < back ? -Math.sign(dx) * this.dir * (wz ? 0.85 : 0.4) : 0, Math.abs(dz) > need * 0.6 ? clamp(dz / 120, -1, 1) : 0];
       // Technician picks an unobstructed visible spot BEFORE firing (never slides during attack animation)
       if (!f.d.boss && this.cls === 'technician') {
@@ -426,6 +446,7 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
           }
         }
       }
+      if (wz) { this.me.run = 0; if (dx < 0 && !this.mv) this.face(-this.dir); }
       this.combine(L.filter((q) => Math.abs(q.e.x - this.x) < 1000 && Math.abs(q.z - this.z) < (this.wide ? 420 : 280)).length, ax); return [0, 0];
     }
     /** Jalur dhewe-dhewe yen ngroyok siji mungsuh (boss / Culprit), dadi awake ora tumpuk. */

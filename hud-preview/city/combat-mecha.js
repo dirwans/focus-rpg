@@ -47,6 +47,7 @@ const QP = new URLSearchParams(location.search)
 /* ?v2=1: merged hero meshes, turning in 3D, ink lines, canvas sized to what the screen shows. Without it nothing below marked V2 runs, and its files are not even loaded (the city imports this file too). */
 const V2 = QP.get('v2') === '1'
 const V2_OFF = new Set((QP.get('v2off') || '').split(',')) // for tests: v2off=lines,merge,turn,fit
+if (QP.get('lines') === '0') V2_OFF.add('lines') // &lines=0 / 1: ink lines off / on (on by default with v2)
 const v2Parts = V2 ? Promise.all([import('../mecha-lab/merge.js'), import('../mecha-lab/seams.js'), import('../motion-lab/hero-turn.js')])
   .then(async ([m, s, t]) => { await m.ready; return { ...m, ...s, ...t } }) : null
 const GFX_KEY = 'focus-rpg-gfx'
@@ -80,7 +81,7 @@ let STUDIO_H = getPresetBufH(gfxMode)
 let STUDIO_W = Math.round(STUDIO_H * BOX.w / H) // 1051 (832), 768 (608), or 566 (448)
 
 // V2: hero canvas follows the height the hero picture really has on the stage canvas. Steps of 64 px; grows at once, shrinks only after a second, never more than once in 45 ticks.
-const FIT = { high: { k: 1.15, min: 512, max: 832 }, medium: { k: 1, min: 448, max: 704 }, low: { k: 1, min: 384, max: 576 } }
+const FIT = { high: { k: 1.15, min: 512, max: 832 }, medium: { k: 1, min: 448, max: 704 }, low: { k: 0.9, min: 384, max: 512 } }
 const FIT_ON = V2 && !V2_OFF.has('fit') && !(urlBuf === 448 || urlBuf === 608 || urlBuf === 832)
 const LINE_REF = 540 // hero picture height (px) at which the ink lines have their full width; a smaller hero gets thinner lines
 const fit = { T: -1, need: 0, last: 0, small: 0, wait: 0, changes: 0 }
@@ -156,6 +157,22 @@ function updateCamProjection(cam, w, h) {
 
 const TILT = (USE_2 ? 17 : 12) * Math.PI / 180
 const CAM_DIST = V2 && !V2_OFF.has('turn') ? 7 : 14 // metres; closer for V2, so a turning hero gets real depth
+
+// V2: the line pass reads 20 to 30 points for every pixel, so it only gets the part of the canvas around this hero and the weapon.
+const _sv = new THREE.Vector3()
+function scissorHero(ctx) {
+  const { R, cam, w, h } = ctx.st, box = [1, 1, -1, -1]
+  const put = (v) => { v.project(cam); box[0] = Math.min(box[0], v.x); box[1] = Math.min(box[1], v.y); box[2] = Math.max(box[2], v.x); box[3] = Math.max(box[3], v.y) }
+  for (const k in ctx.M.bones) put(_sv.setFromMatrixPosition(ctx.M.bones[k].matrixWorld))
+  const g = ctx.P.weapon()
+  for (const k of ['a', 'b', 'muzzle', 'guard']) if (g[k]?.isVector3) put(_sv.copy(g[k]))
+  const mx = 0.45 / (BOX.w / 2), my = 0.45 / (H / 2) // 45 cm around the joints: armour, spikes, axe blade, shield
+  const x0 = Math.max(0, Math.floor((box[0] - mx + 1) / 2 * w)), x1 = Math.min(w, Math.ceil((box[2] + mx + 1) / 2 * w))
+  const y0 = Math.max(0, Math.floor((box[1] - my + 1) / 2 * h)), y1 = Math.min(h, Math.ceil((box[3] + my + 1) / 2 * h))
+  R.setScissor(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0))
+  R.setScissorTest(true)
+  ctx.cut = (x1 - x0) * (y1 - y0) / (w * h)
+}
 
 function getStudio() {
   if (studio) return studio
@@ -505,13 +522,19 @@ Object.assign(Stage.prototype, {
           ctx.seen = evId
           const isGun = this.kind === 'gun'
           const dSign = this.dir < 0 ? -1 : 1
+          // V2: the sprites sit on the real muzzle / blade, also just after a turn
+          const w = V2 ? P.weapon() : null
+          const at = (v, dx, y) => v ? [this.wx + (ctx.mirror ? -v.x : v.x) * UNIT * (this.hs || 1), (v.y * Math.cos(TILT) - v.z * Math.sin(TILT)) * UNIT * (this.hs || 1)] : [this.wx + dSign * dx, y]
+          const mz = at(w?.muzzle, 420, 400)
+          const cut = at(w?.a && w?.b ? ctx._foeVec.copy(w.a).lerp(w.b, 0.6) : null, 260, 340)
+          const tip = at(w?.b, 380, 340)
           if (isGun && mv.active && f >= mv.active[0] && f <= mv.active[1] && (f === mv.active[0] || f % 4 === 0)) {
-            spawnLowFx('muzzle', this.wx + dSign * 420, this.z, 400, 1.35, 9, 1.0, 0.88, 0.45, this.dir < 0)
-            spawnLowFx('flare', this.wx + dSign * 470, this.z, 400, 1.15, 7, 1.0, 0.96, 0.78, false)
+            spawnLowFx('muzzle', mz[0], this.z, mz[1], 1.35, 9, 1.0, 0.88, 0.45, this.dir < 0)
+            spawnLowFx('flare', mz[0] + dSign * 50, this.z, mz[1], 1.15, 7, 1.0, 0.96, 0.78, false)
           } else if (!isGun && mv.active && f === mv.active[0]) {
             const heavy = mv.name === 'heavy' || mv.impact
-            spawnLowFx(heavy ? 'slash2' : 'slash1', this.wx + dSign * 260, this.z, 340, heavy ? 2.5 : 2.0, 11, heavy ? 1.0 : 0.65, heavy ? 0.58 : 0.90, heavy ? 0.25 : 1.0, this.dir < 0)
-            spawnLowFx('spark', this.wx + dSign * 380, this.z, 340, heavy ? 1.8 : 1.2, 9, 1.0, 0.9, 0.55, false)
+            spawnLowFx(heavy ? 'slash2' : 'slash1', cut[0], this.z, cut[1], heavy ? 2.5 : 2.0, 11, heavy ? 1.0 : 0.65, heavy ? 0.58 : 0.90, heavy ? 0.25 : 1.0, this.dir < 0)
+            spawnLowFx('spark', tip[0], this.z, tip[1], heavy ? 1.8 : 1.2, 9, 1.0, 0.9, 0.55, false)
             if (heavy) spawnLowFx('ring', this.wx + dSign * 300, this.z, 90, 2.2, 14, 1.0, 0.82, 0.4, false)
           }
         } else if (!mv) {
@@ -520,7 +543,12 @@ Object.assign(Stage.prototype, {
       }
 
       inkWidth.value = clamp(0.8 / (size / H), 0.0035, 0.007)
-      if (V2) st.R.info.reset()
+      if (V2) {
+        // The hero is up to date here already (updateMatrixWorld above); three.js would walk all its parts again for every pass.
+        st.R.info.reset()
+        S.matrixWorldAutoUpdate = !USE_B
+        if (USE_B) for (const o of S.children) if (o !== P.outer) o.updateMatrixWorld()
+      }
       ctx.merged?.update()
       st.R.render(S, st.cam)
       if (ctx.lines) {
@@ -529,7 +557,9 @@ Object.assign(Stage.prototype, {
         ctx.inks.least.value = 1.2
         ctx.lines.scale = size / shown * thin
         for (const o of ctx.fxRoots) { o.userData.was = o.visible; o.visible = false }
+        scissorHero(ctx)
         ctx.lines.draw(S, st.cam)
+        st.R.setScissorTest(false)
         for (const o of ctx.fxRoots) o.visible = o.userData.was
       }
       if (frameCallsT !== this.T) {

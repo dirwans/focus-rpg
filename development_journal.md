@@ -9,7 +9,10 @@
 - New page `/arctron-combat.html?class=...`: Lumora Fields to the Behemoth, the chosen class leads, "City" and "Back to city" return. Without a class it sends the visitor to the city. No login, no `/api`, no game save. `?safe=1` shows the older Stage 1 look (not tested).
 - The city downloads the field in the background, so Deploy opens it sooner; the field page shows a loading percentage.
 - The field opens only when every 3D hero is ready, so the old 2D heroes no longer show first.
-- Warrior axe: runs with the axe trailing low behind in one hand, stands with the blade raised at the side.
+- Warrior axe: back to the original two-handed fight pose and walk; the one-handed carry was rejected.
+- Phones: the first touch in the city and in the field hides the browser bars and locks landscape (not possible on iPhone).
+- Gunners tilt the rifle along the laser, change place between shots at the Boss, and no longer freeze against the wall on AUTO.
+- Hero pictures are drawn lighter (combat-mecha.js, from the Combat Field session).
 - Deploy panel: Team (3 mechas) or Solo (the chosen class alone, with more HP and attack). Solo on AUTO: won 10 of 10 as Ranger, 4 of 4 as Technician, 2 of 2 as Warrior (Warrior before the last tuning).
 - City menu: new Credits window naming the four Sketchfab authors (CC BY 4.0) and Kenney.
 - Both pages fill the whole landscape screen; upright screens get a "turn to landscape" notice.
@@ -51,6 +54,14 @@
 - `City` (`src/arcade-rig/city.js`) is untouched and the wide flag is false for subclasses, so the city keeps its own camera and behaviour.
 - Checks: old page without the switch keeps `wide=false`, `zlim=[60,860]`, `hz0=230`, `camh=1280`, `horBase=0.71`; city demo opens normally; AUTO `?wide=1` from 1-1 through Boss won 5 of 5 runs; landscape phone 844x390 keeps hero feet clear of the skill buttons.
 - Known temporary issue: `hud-preview/city/combat-mecha.js:504` still clamps the hero foot shadow to 60..860, so the shadow can sit wrong when the hero is deep in the far half. During the Boss fight the camera depth stays near 0, so heroes at the very back look small (same as the old Boss back view).
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Stage 1 new hero look connected, behind `?v2=1`
+- **Where**: `hud-preview/city/combat-mecha.js`. Off by default; without `?v2=1` the heroes are drawn as before and the new files are not loaded. Full version: `warrior-rig-test.html?v2=1&wide=1#stage1`. It also works without `wide=1`. Backup: `hud-preview/backups/step3_before/`.
+- **What v2 does**: merged hero meshes (`merge.js`), turning and the low weapon carry (`hero-turn.js`, camera 7 m instead of 14 m), ink lines between gear pieces (`seams.js`, not around effects, thinner on small heroes), foot shadows limited by `this.zlim`, hero canvas in steps of 64 px that follows the size on screen (High 512-832, Medium 448-704, Low 384-512). On Low the lines have no soft shadow, and the gun flash and slash sit on the real weapon.
+- **Buttons, for everyone** (`src/arcade-rig/stage-ui.js`): on small screens Low / Medium / High have their own row. No overlaps at 844x390, 740x360, 390x844 and 1320x900; buttons at least 40 px on phones, the party rows 30 px when the phone is upright.
+- **Speed on this laptop, three heroes** (hero part of a frame, current -> v2): Low 11.0 -> 5.3 ms, Medium 13.7 -> 5.9, High 17.1 -> 6.2; boss Low 8.4 -> 3.8, High 15.6 -> 6.1. Draw calls in 1-1, all heroes: Low 1497 -> 64, Medium and High about 2430 -> 73 to 78. The laptop was noisy: earlier Low runs under load came out equal or up to 3 ms slower. With phone size and a 4x slower processor a Low frame went from about 105 to about 75 ms (simulated, not a real phone).
+- **Tests**: hits, HP and positions identical with and without v2 (all three heroes, 1,500 ticks each). AUTO from 1-1 through the Boss won three times with `wide=1` (High, Medium, Low) and once without, no errors. Weapon, armour, shield, hero and graphics change, death, revive, combo into turn: no errors. The city page loads none of the new files.
+- **Still wrong**: for single frames a weapon sinks 6 to 13 cm into the body (13 to 34 hero frames per full game); a hero lying on the ground is still cut by the weapon; small heroes in the Boss camera look busy with lines; the old 2D heroes show for a moment while the 3D ones load. Not tested on a real phone.
 
 ## 2026-12-25 - [PENDING DEPLOYMENT] Stage 1 heroes turn and walk in real 3D (test page, not connected to the game yet)
 - **New** `hud-preview/motion-lab/hero-turn.js`: decides how the three 3D heroes get from one pose to the next. Walking uses the Walking and Running clips in 8 directions (right and left keep a diagonal front view); turns run through the front in about 0.25-0.3 s, head first, then chest, hips and feet; the weapon changes hands in one frame while it is held in the middle of the chest; fight poses are blended in 2-8 frames, always before the first hit. If an attack starts during a turn, the attack wins.

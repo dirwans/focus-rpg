@@ -2,6 +2,7 @@
    Mesine maca saklar saka alamat nalika dimuat, dadi saklar dipasang dhisik lan alamate dibalekake sawise siap.
    ?class=warrior|ranger|technician saka War Gate ing kutha (wajib); tanpa class bali menyang kutha. ?direct=1 = layar judhul, tanpa kutha.
    ?safe=1 = tampilan Stage 1 sing lawas (cadangan). */
+import './full.js'
 import { FILES } from './combat-files.js'
 const $ = (id) => document.getElementById(id), home = location.href, q = new URLSearchParams(location.search)
 if (!q.has('safe')) for (const [k, v] of [['wide', '1'], ['v2', '1']]) if (!q.has(k)) q.set(k, v)
@@ -48,7 +49,7 @@ try {
     const brain0 = st.brain; let back = 0
     st.brain = function () {
       const v = brain0.call(this), t = [...this.live].sort((a, b) => Math.abs(a.e.x - this.x) - Math.abs(b.e.x - this.x))[0]; if (this.mv?.fire) back = 0
-      if (this.kind !== 'gun' || this.mv || this.ask || this.dead || this.over || !t || t.dead || !(v[0] || v[1]) || Math.abs(t.e.x - this.x) > 1100 || ++back < 10) return v
+      if (this.kind !== 'gun' || this.mv || this.ask || this.dead || this.over || !t || t.dead || t.d.boss || !(v[0] || v[1]) || Math.abs(t.e.x - this.x) > 1100 || ++back < 10) return v
       back = 0; if (t.e.x < this.x) this.face(-this.dir); this.combine(1, Math.abs(t.e.x - this.x)); return [0, 0]
     }
     document.querySelector('.st [aria-label="Switch hero"]').style.display = 'none'
@@ -65,7 +66,6 @@ try {
   for (let i = 0; i < 4; i++) { st.render(); await nap(40) } // tekstur munggah menyang GPU
   const begin = (auto) => {
     document.body.classList.remove('title'); $('title').hidden = true
-    if (matchMedia('(hover:none)').matches) document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {})
     st.start(); st.pick(Math.max(0, st.party.findIndex((h) => h.cls === cls))); st.auto = auto; st.ui.sync(); st.hooks && game.bar(); window.ArcadeSfx?.waiting && window.ArcadeSfx.open()
     document.querySelector('.st .at')?.setAttribute('aria-pressed', auto); document.querySelector('.st')?.classList.toggle('auto', auto)
   }

@@ -41,6 +41,9 @@
     body.deploy #title { background:#0a0d11 } body.deploy .go, body.deploy #keys { visibility:hidden }
     #bar { display:none; margin:6px 0 16px } body.deploy #bar { display:block } #bar i { display:block; height:6px; background:linear-gradient(90deg,#e9750c calc(var(--p,3) * 1%),rgba(255,255,255,.14) 0) } #bar span { display:block; margin-top:7px; font-size:14px; color:#c2d1da }
     #title[hidden] { display:none }
+    /* HP: ajakan demek layar, ilang yen wis kebak */
+    .tapfull { display:none; font-weight:600; color:#ffb27a !important } .can-full .tapfull { display:block } #rotate .tapfull { margin-top:8px; font-size:16px }
+    @media (max-height:320px) { #game .st .gfx, #game .st .pol { display:none } }
   </style>
 </head>
 <body class="title">
@@ -51,11 +54,12 @@
       <h1>Lumora Fields<span>Behemoth Hunt</span></h1>
       <div id="bar" role="progressbar" aria-label="Loading"><i></i><span>Loading the field…</span></div>
       <p id="lead">Lead three Arctron mechas through four fields, then bring down the Lumora Behemoth.</p>
+      <p class="tapfull">Tap the screen for full screen</p>
       <div class="go"><button id="play" disabled>Loading…</button><button id="watch" disabled>Watch AUTO</button></div>
       <div id="keys"><span><b>WASD</b> move</span><span><b>E</b> attack</span><span><b>1–5</b> skills</span><span><b>Space</b> guard</span><span><b>C</b> hero</span><span><b>R</b> weapon</span><span><b>Q</b> AUTO</span></div>
     </div>
   </div>
-  <div id="rotate">Turn your screen to landscape to play</div>
+  <div id="rotate"><div>Turn your screen to landscape to play<div class="tapfull">or tap here</div></div></div>
   <script type="module" src="./arctron-combat.js"></script>
 </body>
 </html>

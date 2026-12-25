@@ -127,6 +127,6 @@ export default function CityApp() {
     {near && !win && !menu && <button className="ct-act" style={{ '--h': HUE[near.hue] }} onClick={() => open(near)}><span>{ACT[near.type]}<kbd>E</kbd></span><b>{near.type === 'stall' ? near.name : near.tag}</b><small>{near.info}</small></button>}
     {load && <div className="ct-load"><i className="ct-logo" /><p>{load}</p></div>}
     {win && <Win w={win} city={city.current} close={close} />}
-    <div className="ct-turn"><i className="ct-logo" /><p>Rotate your phone to landscape</p></div>
+    <div className="ct-turn"><i className="ct-logo" /><p>Rotate your phone to landscape</p><p className="ct-tapfull">or tap here</p></div>
   </div>
 }
