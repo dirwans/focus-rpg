@@ -1,7 +1,7 @@
 /* ARCADE RIG — tampilan stage: getih, AUTO, pilihan Culprit, joystick, tombol. Mesine neng stage.js. */
 (function () {
   const { Stage, WAVES } = window.ArcadeStage;
-  const logo = `<span class="lgw"><i class="lg" style="--lg:url('${window.ARCADE_BASE || ''}/assets/arctron/arctron_logo.png')"></i></span>`; // lambang Arctron, padha karo sing neng app
+  const logo = `<span class="lgw"><i class="lg" style="--lg:url('${window.ARCADE_BASE || ''}/assets/arctron/arctron_logo.webp')"></i></span>`; // lambang Arctron, padha karo sing neng app
   const GRADE = { common: [null, [0.8, 0.88, 1], 1], B: ['#38a8ff', [0.22, 0.66, 1], 1.4], A: ['#b05cff', [0.69, 0.36, 1], 2.1], S: ['#ffb820', [1, 0.72, 0.13], 3.3], SSS: ['#ff2f7d', [1, 0.2, 0.48], 5.5] };
   /* Battle bar after RF Online Next: round weapon button with small round buttons on its arc, potion + square skill slots at the bottom.
      --u = size of one small button; everything around the weapon is placed from it. Below 640px (phone upright) the controls sit under the picture. */
@@ -214,7 +214,7 @@
     let swapN = 0, shown = '';
     function armed() {
       const h = st.lead, G = window.ArcadeGear, id = h.equip.weapon, kind = G.kindOf(id); team.forEach((q) => { q.row.setAttribute('aria-pressed', q.h === h); q.tag.classList.toggle('me', q.h === h); });
-      if (shown === h.cls + id || !id) return; shown = h.cls + id; st.take(h); const M = st.set.moves, gun = kind === 'gun', img = W.atk.firstChild, src = G.CATALOG.weapon.find((c) => c[0] === id)?.[2]; if (src) img.src = src;
+      if (shown === h.cls + id || !id) return; shown = h.cls + id; st.take(h); const M = st.set.moves, gun = kind === 'gun', img = W.atk.firstChild, src = G.CATALOG.weapon.find((c) => c[0] === id)?.[2]; if (src) img.src = window.ARCADE_WEBP?.has(src) ? src.replace(/png$/, 'webp') : src;
       for (const q of slots) { q.ic.innerHTML = kind === 'axe' && q.k === 'special' ? SKILL.axe : SKILL[q.k][+gun]; name(q.b, M[q.k]?.name || '', slots.indexOf(q) + 1); }
       W.dodge.innerHTML = (M.guard.evade ? ICON.dodge : ICON.guard) + '<span class="key">Space</span>'; name(W.dodge, M.guard.name, 'Space'); W.swap.disabled = Object.keys(h.d.arms).length < 2;
     }

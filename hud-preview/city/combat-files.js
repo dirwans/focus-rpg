@@ -1,5 +1,6 @@
 /* Isi field Lumora: diunduh meneng-meneng nalika pemain isih ing kutha, dadi Deploy langsung mlebu. */
-export const FILES = `
+const LIST = `
+arctron/arctron_logo.png
 stage1/atlas.json
 stage1/trees.webp
 stage1/plants.webp
@@ -126,6 +127,11 @@ arcade-sfx/crystal.wav
 arcade-sfx/ultcharge.wav
 arcade-sfx/beam.wav
 `.trim().split('\n').map((f) => (window.ARCADE_BASE || '') + '/assets/' + f)
+/* PNG lan WAV ing dhuwur duwe salinan cilik (WebP persis padha, MP3) saka tools/pack-field.py. gear.js maca daftar iki. */
+window.ARCADE_WEBP = new Set(LIST.filter((f) => f.endsWith('.png')))
+const low = () => { try { return (new URLSearchParams(location.search).get('gfx') || localStorage.getItem('focus-rpg-gfx')) === 'low' ? '-low' : '' } catch { return '' } }
+const SOLID = ['.geo', '.webp', '-normal.webp', '-orm.webp'].map((e) => (window.ARCADE_BASE || '') + '/assets/arctron/mecha/solid/ranger32' + low() + e)
+export const FILES = [...LIST.map((f) => f.replace(/\.png$/, '.webp').replace(/\.wav$/, '.mp3')), ...SOLID]
 
 let going = null
 export const preloadField = () => going ||= (async () => {

@@ -16,6 +16,7 @@
 - `stage-ui.js`, `arctron-combat.js`: small hooks for it; pause, double speed, restart, stage jump, hero and weapon switch are off in co-op.
 - Local: `node hud-preview/city/coop.serve.mjs` (port 4185, `--lan` for phones on the same Wi-Fi).
 - Deployed 2026-12-26 (bccb8b4) by hand in `/opt/focus-rpg`, not with `deploy.ps1`: that script commits the whole working tree and points at `~/focus-rpg`, which does not exist on Contabo. nginx got `location = /api/coop` for WebSocket (old file: `/root/nginx-backup/`). The current combat effects, enemy changes, sounds and sculpted Ranger files went with it.
+- Loading made lighter (same day): the field's PNG files have lossless WebP copies and the sounds MP3 copies (`hud-preview/city/tools/pack-field.py`, run it again after changing one of those files), the city also preloads the new Ranger and the logo, `/assets` may be reused for a week while it refreshes. First download 21.1 MB -> about 15.6 MB. The co-op camera now always keeps the player's own hero in view.
 - Tested live with three windows on one computer: in step, about 200 ms ping.
 - Tested on this computer with three separate Chrome windows of different size and graphics level: a whole Stage 1 to the dead Behemoth (38,104 steps, 58 enemies, speeded up) with equal fingerprints on all three, one dropped connection, one page reload in the middle, Play again. At normal speed: 20 seconds, one window with the full 3D heroes. Not tested: real phones, mobile data, the APK.
 

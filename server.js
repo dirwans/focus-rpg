@@ -2077,8 +2077,8 @@ for (const page of ['arctron-city.html', 'arctron-combat.html']) app.get('/' + p
 })
 
 app.use('/assets', express.static(join(__dirname, 'public', 'assets'), {
-  maxAge: '1d',
   setHeaders: (res) => {
+    res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800') // after a day the phone still opens its copy at once and refreshes it behind
     res.setHeader('Access-Control-Allow-Origin', '*')
   }
 }))

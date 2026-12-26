@@ -72,7 +72,9 @@ export function coop({ game, st, title, seat = -1, toCity, start }) {
       asLead(h, () => { st.stick = [n.x, n.z]; P.heroTick.call(st); st.stick = [0, 0] })
     },
     flow() { const was = st.ask; st.auto = !seats.some((n) => n.human && !n.auto); P.flow.call(st); st.auto = false; if (st.ask && st.ask !== was) st.askT = 600 }, // nobody answers for ten seconds: the party decides by its HP
-    camera() { if (!inside) P.camera.call(st) },
+    camera() { // the group's camera stays near the foes; a player who walks away from them must still see their own hero
+      if (inside) return; P.camera.call(st); const h = st.party[mine], X = h.ox + h.dir * h.x, half = 0.5 / (st.K * st.proj(h.z)); st.sc.x = Math.min(X + half, Math.max(X - half, st.sc.x))
+    },
     askTick() {},
     start() { if (inside || !on) return P.start.call(st); send({ t: 'again' }) },
     jump(n) { if (inside) proto.jump.call(st, n) },
