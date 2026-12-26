@@ -12,7 +12,7 @@ history.replaceState(null, '', location.pathname + '?' + q)
 const CLS = ['warrior', 'ranger', 'technician'], cls = CLS.includes(q.get('class')) ? q.get('class') : '', toCity = () => location.replace('./arctron-city.html')
 const team = q.has('coop') // ?coop=1 / ?coop=CODE: demo telung pemain (coop.js)
 if (team) steadyMath()
-if (cls && !team) document.body.classList.add('deploy'); else if (!team && !q.has('direct') && !q.has('safe')) { toCity(); await new Promise(() => {}) }
+if (cls || team) document.body.classList.add('deploy'); else if (!team && !q.has('direct') && !q.has('safe')) { toCity(); await new Promise(() => {}) }
 
 // Persentase = pira berkas field sing wis teka
 const bar = $('bar'), names = new Set(FILES.map((f) => new URL(f, location.href).pathname)), got = new Set()
@@ -59,7 +59,7 @@ try {
     document.querySelector('.st [aria-label="Switch hero"]').style.display = 'none'
     const ask0 = st.ui.ask; st.ui.ask = (f, strong, policy) => { if (f) { strong = h.hp > h.max * 0.6 && st.pots > 0; f.tip = strong } ask0(f, strong, policy) }
   }
-  const net = team && coop({ game, st, title: $('title'), start: () => { document.body.classList.remove('title'); $('title').hidden = true; game.bar() } })
+  const net = team && coop({ game, st, title: $('title'), seat: CLS.indexOf(cls), toCity, start: () => { document.body.classList.remove('title'); $('title').hidden = true; game.bar() } })
   game.pause(false)
   await game.wear('warrior', { weapon: 'axe42' }, 'SSS') // klambi gawan saben jagoan
   if (q.get('fx3d') !== '0' && !q.has('safe')) try { window.FX3D = (await import('./combat-vfx3d.js')).vfx3d(st) } catch (e) { console.warn('3D effects off', e) }

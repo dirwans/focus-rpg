@@ -19,7 +19,7 @@ export function steadyMath() {
 let step = null
 export function prepareCoop() { const proto = window.ArcadeStage.Stage.prototype, tick0 = proto.tick; proto.tick = function () { return step ? step(this, tick0) : tick0.call(this) } }
 
-export function coop({ game, st, title, lead, start }) {
+export function coop({ game, st, title, seat = -1, toCity, start }) {
   const proto = window.ArcadeStage.Stage.prototype, real = Math.random, P = {}, ui = st.ui, chain = st.tick, hooks0 = st.hooks
   for (const k of ['heroTick', 'flow', 'camera', 'press', 'potion', 'answer', 'start', 'leaf', 'leafTick', 'spark', 'dust', 'thud', 'shoot', 'jolt', 'wound']) P[k] = proto[k]
   let rng = 1, inside = false, on = false, mine = 0, held = [], round = 0, steps = 0, avail = 0, frames = new Map(), wait = true, uiQ = [], sent = '', cmds = [], fireAt = 0, quietRun = false, over = false, lost = false
@@ -138,7 +138,7 @@ export function coop({ game, st, title, lead, start }) {
   }
   const ON = {
     key(m) { keyOf = m.key; try { sessionStorage.setItem('coop-key', JSON.stringify({ code: room?.code, key: keyOf })) } catch { /* private window */ } },
-    room(m) { room = m; const me = m.players.find((p) => p.id === m.you); if (!me) return; mine = me.seat; try { sessionStorage.setItem('coop-key', JSON.stringify({ code: m.code, key: keyOf })) } catch { /* private window */ } if (ready && !me.ready) send({ t: 'ready' }); names(); lobby(); badge() },
+    room(m) { room = m; const me = m.players.find((p) => p.id === m.you); if (!me) return; mine = me.seat; if (seat >= 0 && !m.playing) { const i = seat; seat = -1; if (i !== me.seat && !m.players.some((p) => p.seat === i)) send({ t: 'seat', i }) } /* the class chosen in the city */ try { sessionStorage.setItem('coop-key', JSON.stringify({ code: m.code, key: keyOf })) } catch { /* private window */ } if (ready && !me.ready) send({ t: 'ready' }); names(); lobby(); badge() },
     start(m) {
       attach(); hereSent = false
       if (m.from === 0 || m.round !== round) { round = m.round; for (const p of [document.querySelector('.st .done')]) if (p) p.hidden = true; fresh(m.seed); start() }
@@ -165,11 +165,11 @@ export function coop({ game, st, title, lead, start }) {
     .co-box { display:grid; gap:12px; margin-top:16px } .co-box label { display:grid; gap:4px; font-size:14px; color:#c2d1da } .co-row { display:flex; gap:10px; flex-wrap:wrap; align-items:end }
     .co-box input { font:inherit; font-size:17px; height:48px; padding:0 12px; width:210px; max-width:100%; background:rgba(12,18,24,.85); color:#eaf3f7; border:1px solid rgba(200,226,240,.4); border-radius:0 } .co-box input.code { width:120px; text-transform:uppercase; letter-spacing:.16em }
     .co-box button { font:inherit; font-weight:600; font-size:16px; min-height:48px; padding:0 20px; border:1px solid rgba(200,226,240,.4); background:rgba(12,18,24,.78); color:#eaf3f7; cursor:pointer } .co-box button.main { background:#e9750c; border-color:#e9750c; color:#160b02 } .co-box button:hover:enabled { border-color:#fff } .co-box button:disabled { opacity:.55; cursor:default } .co-box :focus-visible { outline:2px solid #a9e4ff; outline-offset:2px }
-    .co-code { font:italic 900 clamp(34px,8vmin,58px)/1 Impact,'Arial Black',sans-serif; letter-spacing:.1em; color:#ffb27a } .co-seats { display:grid; gap:6px } .co-seats button { display:flex; justify-content:space-between; gap:12px; align-items:center; width:100%; text-align:left } .co-seats button.me { border-color:#e9750c } .co-seats button:disabled { opacity:1 } .co-seats i { font-style:normal; font-weight:500; font-size:14px; color:#9db0bb } .co-seats i.ok { color:#8ff0b4 } .co-err { color:#ff9c8f; min-height:1.4em; font-size:15px }
+    .co-code { font:italic 900 clamp(34px,8vmin,58px)/1 Impact,'Arial Black',sans-serif; letter-spacing:.1em; color:#ffb27a } .co-seats { display:grid; gap:6px } .co-seats button { display:flex; justify-content:space-between; gap:12px; align-items:center; width:100%; text-align:left } .co-seats button.me { border-color:#e9750c } .co-seats button:disabled { opacity:1 } .co-seats i { font-style:normal; font-weight:500; font-size:14px; color:#9db0bb } .co-seats i.ok { color:#8ff0b4 } .co-wait { font-weight:600; font-size:17px } .co-err { color:#ff9c8f; min-height:1.4em; font-size:15px }
     #co-net { position:absolute; left:50%; bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px); transform:translateX(-50%); font-size:13px; padding:3px 10px; background:rgba(12,18,24,.72); color:#c2d1da; pointer-events:none; z-index:3; white-space:nowrap } #co-net.bad { color:#ffb27a }
     .st.coop [data-n=fast], .st.coop [data-n=halt], .st.coop [data-n=again], .st.coop .way, .st.coop .pol, .st.coop [aria-label="Switch hero"], .st.coop [aria-label="Switch weapon"] { display:none !important }
     @media (max-height:430px) { .co-box { gap:7px; margin-top:8px } .co-box button, .co-box input { min-height:42px; height:42px } .co-seats { grid-template-columns:repeat(3,1fr) } .co-seats button { padding:0 10px; display:grid; gap:0; align-content:center } #title.co h1 { margin:4px 0 } #title.co .mark { display:none } }`
-  document.head.append(css); title.classList.add('co')
+  document.head.append(css); title.classList.add('co'); document.body.classList.remove('deploy') // the rooms open while the 3D heroes still load
   const box = el('div', 'co-box'), st0 = document.querySelector('.st'), net = el('div'); net.id = 'co-net'; net.hidden = true; title.firstElementChild.append(box); st0.classList.add('coop'); st0.append(net)
   const button = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b }
   let nameIn, codeIn, code0 = (new URLSearchParams(location.search).get('coop') || '').toUpperCase(); if (!/^[A-Z2-9]{4}$/.test(code0)) code0 = ''
@@ -181,12 +181,12 @@ export function coop({ game, st, title, lead, start }) {
       const go = (m) => { name = nameIn.value.trim() || 'Pilot'; code0 = codeIn.value.trim().toUpperCase(); try { localStorage.setItem('coop-name', name) } catch { /* private window */ } let old = {}; try { old = JSON.parse(sessionStorage.getItem('coop-key')) || {} } catch { /* none */ } connect({ ...m, name, code: code0, key: old.code === code0 ? old.key : undefined }) }
       nameIn = Object.assign(el('input'), { maxLength: 14, value: name, autocomplete: 'off' }); codeIn = Object.assign(el('input', 'code'), { maxLength: 4, value: code0, autocomplete: 'off', spellcheck: false }); nameIn.dataset.f = 'name'; codeIn.dataset.f = 'code'
       const a = el('label', '', 'Your name'), b = el('label', '', 'Room code'), r1 = el('div', 'co-row'), r2 = el('div', 'co-row'), join = () => codeIn.value.trim().length === 4 ? go({ t: 'join' }) : lobby('A room code has 4 letters or numbers.')
-      a.append(nameIn); b.append(codeIn); r1.append(a); r2.append(b, button('Join room', join, code0 && 'main'), button('Create room', () => go({ t: 'create' }), !code0 && 'main')); codeIn.onkeydown = (e) => e.key === 'Enter' && join(); box.append(r1, r2)
+      a.append(nameIn); b.append(codeIn); r1.append(a); r2.append(b, button('Join room', join, code0 && 'main'), button('Create room', () => go({ t: 'create' }), !code0 && 'main'), button('Back to city', toCity)); codeIn.onkeydown = (e) => e.key === 'Enter' && join(); box.append(r1, r2)
     } else {
-      const top = el('div', 'co-row'), link = location.origin + location.pathname + '?coop=' + room.code, copy = button('Copy invite link', async () => { try { await navigator.clipboard.writeText(link); copy.textContent = 'Copied' } catch { prompt('Invite link', link) } }); top.append(el('div', 'co-code', room.code), copy)
+      const top = el('div', 'co-row'), link = location.origin + location.pathname + '?coop=' + room.code, copy = button('Copy invite link', async () => { try { await navigator.clipboard.writeText(link); copy.textContent = 'Copied' } catch { prompt('Invite link', link) } }); top.append(el('div', 'co-code', room.code), copy); const n = room.players.filter((p) => p.on).length, wait = el('div', 'co-wait', n < 3 ? `Waiting for party… ${n} of 3 players` : 'Party complete, 3 of 3 players'); wait.setAttribute('role', 'status')
       const list = el('div', 'co-seats'), here = room.players.filter((p) => p.on)
       SEAT.forEach((s, i) => { const p = here.find((q) => q.seat === i), b = button('', () => send({ t: 'seat', i }), p?.id === room.you ? 'me' : ''); b.append(el('span', '', s), el('i', p?.ready ? 'ok' : '', p ? `${p.name}${p.id === room.you ? ' (you)' : ''} · ${p.ready ? 'Ready' : 'Loading'}` : 'Free · AUTO plays it')); b.disabled = !!p; list.append(b) })
-      const host = room.owner === room.you, all = here.every((p) => p.ready), go = button(host ? (all ? 'Start' : 'Waiting for loading…') : 'Waiting for the room owner', () => send({ t: 'go' }), 'main'); go.disabled = !host || !all; const r = el('div', 'co-row'); r.append(go); box.append(top, list, r)
+      const host = room.owner === room.you, all = here.every((p) => p.ready), go = button(host ? (all ? (n < 3 ? 'Start now' : 'Start') : 'Waiting for loading…') : 'Waiting for the room owner', () => send({ t: 'go' }), 'main'); go.disabled = !host || !all; const r = el('div', 'co-row'); r.append(go, button('Back to city', toCity)); box.append(top, wait, list, r)
     }
     const e = el('div', 'co-err', err); e.setAttribute('role', 'alert'); box.append(e); if (had) box.querySelector(`[data-f=${had}]`)?.focus()
   }

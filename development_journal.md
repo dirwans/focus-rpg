@@ -11,7 +11,7 @@
 - Checked in the Mecha Lab: stand from four sides, walk, run, High Kick, Triple Combo, Taunt, Low, Warrior 1 and Ranger 32 complete, single chest, gloves and boots, axe, sword, shield, rifle, launcher; field Stage 1-1 unchanged. Not checked: phone. Approved by the user on 2026-12-26.
 
 ## 2026-12-26 - [DEPLOYED] Co-op demo: three players in Lumora Fields, live
-- Rooms with a four-letter code, a name and a hero; no login, no save, no rewards. Page: `arctron-combat.html?coop=1` (invite link `?coop=CODE`). Nothing in the city or the game links to it yet.
+- Rooms with a four-letter code, a name and a hero; no login, no save, no rewards. Page: `arctron-combat.html?coop=1` (invite link `?coop=CODE`). In the city: DEPLOY, choose a class, Co-op, then the room shows "Waiting for party" (added the same day).
 - `coop-server.js` (WebSocket `/api/coop`, new package `ws`, attached in `server.js`): the server is only the clock. 20 times a second it sends everybody the same list of inputs; every phone runs the same fight from the same seed (`hud-preview/city/coop.js`). No player is the host. A player who leaves is replaced by AUTO and catches up on return.
 - `stage-ui.js`, `arctron-combat.js`: small hooks for it; pause, double speed, restart, stage jump, hero and weapon switch are off in co-op.
 - Local: `node hud-preview/city/coop.serve.mjs` (port 4185, `--lan` for phones on the same Wi-Fi).
