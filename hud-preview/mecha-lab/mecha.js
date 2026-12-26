@@ -3,7 +3,7 @@ import { ART } from './art.js'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { OPT, optUrl } from './opt-assets.js'
+import { CORE, optUrl } from './opt-assets.js'
 import { wear, SLOTS as WORN, ink } from './gear3d.js'
 import { sword42 } from './weapons/sword42.js'
 import { mechHand, HOLD } from './hand3d.js'
@@ -23,7 +23,7 @@ export const SLOTS = [...WORN, 'weapon']
 export async function mecha({ only = null, use = null, bodies = Object.keys(BODY), first = true, detail, changed = () => {} } = {}) {
   const strip = (n) => n.replace(/^mixamorig:?/, ''), SLOT_OF = (b) => /^(Head|Neck)/.test(b) ? 'helmet' : /ForeArm|Hand/.test(b) ? 'gloves' : /^Spine|Shoulder|Arm/.test(b) ? 'armor' : /^Hips|UpLeg/.test(b) ? 'pants' : 'boots'
   const HIDE = (b) => /^(Head|HeadTop_End)$|^Spine|Foot|Toe|Leg$|ForeArm|Shoulder|Arm$/.test(b) // tangan bawaan ora tau digambar, diganti hand3d.js; sing iki ketutup wutuh dening gear, ora perlu digambar
-  const city = only?.every((n) => /^(Stand|Walking|Running)$/.test(n)), core = use && !city && OPT['glb/core'], gltf = new GLTFLoader(); gltf.setMeshoptDecoder(MeshoptDecoder)
+  const city = only?.every((n) => /^(Stand|Walking|Running)$/.test(n)), core = use && !city && CORE['glb/core'], gltf = new GLTFLoader(); gltf.setMeshoptDecoder(MeshoptDecoder)
   const src = core ? (ART.startsWith('/public/') ? '/public/assets/' : '/assets/') + core : optUrl(ART + (city ? 'mecha/mecha_city.glb' : 'mecha/mecha_base.glb'))
   const g = await gltf.loadAsync(src), hero = new THREE.Group(); hero.position.y = 1; hero.add(g.scene)
   let skin; g.scene.traverse((o) => { if (o.isSkinnedMesh) skin = o }); skin.castShadow = true; skin.frustumCulled = false; skin.skeleton.pose(); g.scene.updateMatrixWorld(true)
@@ -58,7 +58,7 @@ export async function mecha({ only = null, use = null, bodies = Object.keys(BODY
   
   const mix = new THREE.AnimationMixer(g.scene), clips = Object.fromEntries(g.animations.map((a) => [a.name, a])); let hold2, shot; const guns = {}
   // klip nembak (Mixamo Firing Rifle) mung kanggo bengkel; kutha ora perlu ngundhuh
-  if (!only) { const c = await (await fetch(ART + 'mecha/weapons/clips/firing-rifle.json')).json(), node = (n) => bones[n].name; clips['Firing Rifle'] = new THREE.AnimationClip('Firing Rifle', c.duration, [...Object.entries(c.q).map(([n, v]) => new THREE.QuaternionKeyframeTrack(node(n) + '.quaternion', c.times, v)), new THREE.VectorKeyframeTrack(node('Hips') + '.position', c.times, c.hips)])
+  if (!only) { const c = await (await fetch(optUrl(ART + 'mecha/weapons/clips/firing-rifle.json'))).json(), node = (n) => bones[n].name; clips['Firing Rifle'] = new THREE.AnimationClip('Firing Rifle', c.duration, [...Object.entries(c.q).map(([n, v]) => new THREE.QuaternionKeyframeTrack(node(n) + '.quaternion', c.times, v)), new THREE.VectorKeyframeTrack(node('Hips') + '.position', c.times, c.hips)])
     const q = (n) => new THREE.Quaternion().fromArray(c.q[n]); for (const n in bones) bones[n].quaternion.copy(open[n]); hero.updateMatrixWorld(true); const chest = bones.Spine2.getWorldQuaternion(new THREE.Quaternion()), rest = Object.fromEntries(['LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand'].map((n) => [n, q(n)]))
     hold2 = async () => { const H = await import('./weapons/hold.js'); shot = H.POSE['Firing Rifle']; return H.holder({ bones, hero, hands, rest, chest }) } }
   /** Nyekel senjata saka library (weapons/library.js); false = tangan kosong. Tameng mlebu on.shield, tower mlebu on.tower, dadi ora nggusur senjata tangan tengen. */

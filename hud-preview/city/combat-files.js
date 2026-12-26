@@ -1,7 +1,7 @@
 /* Isi field Lumora: diunduh meneng-meneng nalika pemain isih ing kutha, dadi Deploy langsung mlebu. */
-import { OPT, optUrl } from '../mecha-lab/opt-assets.js'
+import { optUrl, optReady } from '../mecha-lab/opt-assets.js'
 
-const aset = (u) => u.endsWith('/arctron/mecha/mecha_base.glb') && OPT['glb/core'] ? (window.ARCADE_BASE || '') + '/assets/' + OPT['glb/core'] : optUrl(u)
+const aset = (u) => u.endsWith('/arctron/mecha/mecha_base.glb') ? optUrl((window.ARCADE_BASE || '') + '/assets/glb/core') : optUrl(u)
 const LIST = `
 arctron/arctron_logo.png
 stage1/atlas.json
@@ -134,11 +134,13 @@ arcade-sfx/beam.wav
 window.ARCADE_WEBP = new Set(LIST.filter((f) => f.endsWith('.png')))
 const low = () => { try { return (new URLSearchParams(location.search).get('gfx') || localStorage.getItem('focus-rpg-gfx')) === 'low' ? '-low' : '' } catch { return '' } }
 const SOLID = ['.geo', '.webp', '-normal.webp', '-orm.webp'].map((e) => (window.ARCADE_BASE || '') + '/assets/arctron/mecha/solid/ranger32' + low() + e)
-export const FILES = [...LIST.map((f) => aset(f.replace(/\.png$/, '.webp').replace(/\.wav$/, '.mp3'))), ...SOLID.map(optUrl)]
+let files = null
+export const filesReady = optReady.then(() => (files = [...LIST.map((f) => aset(f.replace(/\.png$/, '.webp').replace(/\.wav$/, '.mp3'))), ...SOLID.map(optUrl)]))
+export const getFiles = () => filesReady.then(() => files)
 
 let going = null
 export const preloadField = () => going ||= (async () => {
-  const todo = [...FILES], get = (u) => fetch(u, { priority: 'low' }).then((r) => r.blob()).catch(() => {})
+  const todo = [...await getFiles()], get = (u) => fetch(u, { priority: 'low' }).then((r) => r.blob()).catch(() => {})
   try { // kode tarung: jeneng berkase ana hash-e, dadi diwaca saka kaca tarunge
     const html = await (await fetch('./arctron-combat.html')).text(), main = html.match(/src="([^"]+\.js)"/)?.[1]
     if (main && !main.includes('hud-preview')) { const js = await (await fetch(main)).text(); todo.unshift(...new Set([...js.matchAll(/["'`](?:\.\/|\/?(?:demo-)?assets\/)([\w.-]+\.js)["'`]/g)].map((m) => main.replace(/[^/]+$/, m[1])))) }

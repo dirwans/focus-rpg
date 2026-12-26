@@ -169,7 +169,7 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
     }
     /** Muat kabeh gambar siji-siji sepisan, monster sing padha nganggo gambar sing padha. */
     async load() {
-      const gl = this.gl, [far, ground, trees, plants] = await Promise.all([loadImg(BASE + 'far.webp'), loadImg(BASE + 'ground.webp'), fetch(BASE + 'atlas.json').then((r) => r.json()).then(async (a) => ({ a, c: await loadImg(BASE + 'trees.webp') })), loadImg(BASE + 'plants.webp')]);
+      const gl = this.gl, [far, ground, trees, plants] = await Promise.all([loadImg(BASE + 'far.webp'), loadImg(BASE + 'ground.webp'), fetch(window.optAsset?.(BASE + 'atlas.json') ?? BASE + 'atlas.json').then((r) => r.json()).then(async (a) => ({ a, c: await loadImg(BASE + 'trees.webp') })), loadImg(BASE + 'plants.webp')]);
       this.far = far; this.trees = trees.c; this.plants = plants; this.atlas = trees.a;
       const t = this.groundTex = gl.createTexture(), ext = gl.getExtension('EXT_texture_filter_anisotropic'); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ground); gl.generateMipmap(gl.TEXTURE_2D);
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v);

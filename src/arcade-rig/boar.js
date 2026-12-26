@@ -142,7 +142,7 @@
   }
   let busy = null;
   const build = (id) => busy ||= (async () => {
-    const im = new Image(); const src = BASE + '.webp'; im.src = window.optAsset?.(src) ?? src; const [at] = await Promise.all([fetch(BASE + '.json').then((r) => r.json()), im.decode()]), cut = {};
+    const im = new Image(); const src = BASE + '.webp'; im.src = window.optAsset?.(src) ?? src; const [at] = await Promise.all([fetch(window.optAsset?.(BASE + '.json') ?? BASE + '.json').then((r) => r.json()), im.decode()]), cut = {};
     for (const k in at) { const a = at[k], c = mk(a.w, a.h); c.getContext('2d').drawImage(im, a.u, a.v, a.w, a.h, 0, 0, a.w, a.h); cut[k] = { canvas: c, x: a.x, y: a.y, w: a.w / 2, h: a.h / 2 }; }
     const h = cut.head, skin = (mode) => { // mripat & cula: mrem, utawa ngamuk (abang murub)
       const c = mk(h.canvas.width, h.canvas.height), x = c.getContext('2d'); x.drawImage(h.canvas, 0, 0); x.scale(2, 2); x.translate(-h.x, -h.y); const eye = (s) => { x.beginPath(); x.ellipse(105, 199, 8.5 * s, 6.5 * s, -0.35, 0, 6.2832); };

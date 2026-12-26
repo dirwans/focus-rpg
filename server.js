@@ -2107,8 +2107,8 @@ for (const page of ['arctron-city.html', 'arctron-combat.html']) app.get('/' + p
 
 app.use('/assets', express.static(join(__dirname, 'public', 'assets'), {
   setHeaders: (res, filePath) => {
-    const hashed = /[\\/]assets[\\/]opt[\\/]/.test(filePath)
-    res.setHeader('Cache-Control', hashed ? 'public, max-age=31536000, immutable' : 'public, max-age=86400, stale-while-revalidate=604800') // after a day the phone still opens its copy at once and refreshes it behind
+    const manifest = /[\\/]assets[\\/]opt-manifest\.json$/.test(filePath), hashed = /[\\/]assets[\\/]opt[\\/]/.test(filePath)
+    res.setHeader('Cache-Control', manifest ? 'no-cache' : hashed ? 'public, max-age=31536000, immutable' : 'public, max-age=86400, stale-while-revalidate=604800') // after a day the phone still opens its copy at once and refreshes it behind
     res.setHeader('Access-Control-Allow-Origin', '*')
   }
 }))

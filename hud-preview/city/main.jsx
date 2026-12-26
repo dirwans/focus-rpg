@@ -6,6 +6,7 @@ import gears from '../../src/data/arctron_gears.json'
 import { useGameStore } from '../../src/store/gameStore'
 import { useAuthStore } from '../../src/store/authStore'
 import CityApp from './CityApp.jsx'
+import { optReady } from '../mecha-lab/opt-assets.js'
 
 /* Pemain conto: ora ana login lan ora ana server. Simpenan browser lan /api dipisah saka game asli dening skrip ing arctron-city.html. */
 const NAME = 'CITY-DEMO'; let uid = 900100
@@ -19,6 +20,8 @@ function demo() {
   }
   useGameStore.setState({ screen: 'hq', showRaceSelect: false }); useAuthStore.setState({ user: { username: NAME }, loading: false }); useGameStore.getState().fetchGearCoords()
 }
+if (__PERF_TEST__) (await import('./perf-timing.js')).perfStart('city')
+await optReady
 demo(); document.documentElement.setAttribute('data-faction', 'arctron')
 const app = createRoot(document.getElementById('root')); app.render(<CityApp />)
 window.closeCity = () => setTimeout(() => app.unmount(), 0)

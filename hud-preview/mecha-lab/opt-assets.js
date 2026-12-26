@@ -1,5 +1,51 @@
 /* GENERATED dening scripts/optimize-assets.mjs — aja diowahi nganggo tangan. */
 export const OPT = {
+  "arcade-sfx/axeground.mp3": "opt/9f33a651/arcade-sfx/axeground.mp3",
+  "arcade-sfx/beam.mp3": "opt/d37b47e2/arcade-sfx/beam.mp3",
+  "arcade-sfx/behdie.mp3": "opt/995b0e19/arcade-sfx/behdie.mp3",
+  "arcade-sfx/behgroan.mp3": "opt/327b4260/arcade-sfx/behgroan.mp3",
+  "arcade-sfx/behhurt.mp3": "opt/7a8f9319/arcade-sfx/behhurt.mp3",
+  "arcade-sfx/behroar.mp3": "opt/a06f8f77/arcade-sfx/behroar.mp3",
+  "arcade-sfx/behstep.mp3": "opt/625c1254/arcade-sfx/behstep.mp3",
+  "arcade-sfx/block.mp3": "opt/f8e9270a/arcade-sfx/block.mp3",
+  "arcade-sfx/boar.mp3": "opt/c3ff3469/arcade-sfx/boar.mp3",
+  "arcade-sfx/boardie.mp3": "opt/a3cf0beb/arcade-sfx/boardie.mp3",
+  "arcade-sfx/boarhurt.mp3": "opt/63bd1057/arcade-sfx/boarhurt.mp3",
+  "arcade-sfx/boarroar.mp3": "opt/536ee33e/arcade-sfx/boarroar.mp3",
+  "arcade-sfx/bullet.mp3": "opt/10d3401f/arcade-sfx/bullet.mp3",
+  "arcade-sfx/charge.mp3": "opt/dc636185/arcade-sfx/charge.mp3",
+  "arcade-sfx/chop.mp3": "opt/6213251c/arcade-sfx/chop.mp3",
+  "arcade-sfx/crystal.mp3": "opt/e6de3115/arcade-sfx/crystal.mp3",
+  "arcade-sfx/cut.mp3": "opt/20d09342/arcade-sfx/cut.mp3",
+  "arcade-sfx/cutbig.mp3": "opt/762fd36a/arcade-sfx/cutbig.mp3",
+  "arcade-sfx/dodge.mp3": "opt/acf3c913/arcade-sfx/dodge.mp3",
+  "arcade-sfx/fall.mp3": "opt/8ec5ac57/arcade-sfx/fall.mp3",
+  "arcade-sfx/hop.mp3": "opt/b6700902/arcade-sfx/hop.mp3",
+  "arcade-sfx/hopdie.mp3": "opt/00801e50/arcade-sfx/hopdie.mp3",
+  "arcade-sfx/hophurt.mp3": "opt/b37811c8/arcade-sfx/hophurt.mp3",
+  "arcade-sfx/hoproar.mp3": "opt/116d7690/arcade-sfx/hoproar.mp3",
+  "arcade-sfx/hurt.mp3": "opt/8b8fc767/arcade-sfx/hurt.mp3",
+  "arcade-sfx/imp.mp3": "opt/fe4d9038/arcade-sfx/imp.mp3",
+  "arcade-sfx/impdie.mp3": "opt/8c69df73/arcade-sfx/impdie.mp3",
+  "arcade-sfx/imphurt.mp3": "opt/78732bac/arcade-sfx/imphurt.mp3",
+  "arcade-sfx/improar.mp3": "opt/d29d23fe/arcade-sfx/improar.mp3",
+  "arcade-sfx/puff.mp3": "opt/38c39afc/arcade-sfx/puff.mp3",
+  "arcade-sfx/puffdie.mp3": "opt/a2e64dd4/arcade-sfx/puffdie.mp3",
+  "arcade-sfx/puffhurt.mp3": "opt/c0462426/arcade-sfx/puffhurt.mp3",
+  "arcade-sfx/puffroar.mp3": "opt/e9302edd/arcade-sfx/puffroar.mp3",
+  "arcade-sfx/quake.mp3": "opt/3028d1d4/arcade-sfx/quake.mp3",
+  "arcade-sfx/ray.mp3": "opt/d3f2775a/arcade-sfx/ray.mp3",
+  "arcade-sfx/root.mp3": "opt/39c9834c/arcade-sfx/root.mp3",
+  "arcade-sfx/shot1.mp3": "opt/898475c2/arcade-sfx/shot1.mp3",
+  "arcade-sfx/shot2.mp3": "opt/4d2ee5aa/arcade-sfx/shot2.mp3",
+  "arcade-sfx/shotbig.mp3": "opt/78893caa/arcade-sfx/shotbig.mp3",
+  "arcade-sfx/slam.mp3": "opt/a1379726/arcade-sfx/slam.mp3",
+  "arcade-sfx/step.mp3": "opt/6765549c/arcade-sfx/step.mp3",
+  "arcade-sfx/swing1.mp3": "opt/4bd9dfe2/arcade-sfx/swing1.mp3",
+  "arcade-sfx/swing2.mp3": "opt/dafb5630/arcade-sfx/swing2.mp3",
+  "arcade-sfx/swingaxe.mp3": "opt/eced418b/arcade-sfx/swingaxe.mp3",
+  "arcade-sfx/ultcharge.mp3": "opt/06d29b40/arcade-sfx/ultcharge.mp3",
+  "arcade-sfx/whoosh.mp3": "opt/5a0a0c19/arcade-sfx/whoosh.mp3",
   "arctron/arctron_logo.png": "opt/8f1086b4/arctron/arctron_logo.webp",
   "arctron/arctron_logo.webp": "opt/8f1086b4/arctron/arctron_logo.webp",
   "arctron/arctron_panel_bg.webp": "opt/dc72f0dc/arctron/arctron_panel_bg.webp",
@@ -126,7 +172,9 @@ export const OPT = {
   "arctron/mecha/warrior_back.webp": "opt/1e29c744/arctron/mecha/warrior_back.webp",
   "arctron/mecha/warrior_front.webp": "opt/61765fc6/arctron/mecha/warrior_front.webp",
   "arctron/mecha/warrior_side.webp": "opt/7128cd5b/arctron/mecha/warrior_side.webp",
+  "arctron/mecha/weapons/axe/axe42.json": "opt/7123f8ac/arctron/mecha/weapons/axe/axe42.json",
   "arctron/mecha/weapons/axe/axe42.webp": "opt/6a23f4ab/arctron/mecha/weapons/axe/axe42.webp",
+  "arctron/mecha/weapons/clips/firing-rifle.json": "opt/dd289118/arctron/mecha/weapons/clips/firing-rifle.json",
   "arctron/mecha/weapons/rifle/gun32.webp": "opt/c4ae4d58/arctron/mecha/weapons/rifle/gun32.webp",
   "arctron/mecha/weapons/rifle/gun42.webp": "opt/494ba074/arctron/mecha/weapons/rifle/gun42.webp",
   "arctron/rig/arctron_body_34.png": "opt/938d39b8/arctron/rig/arctron_body_34.webp",
@@ -163,12 +211,16 @@ export const OPT = {
   "arctron/rig/arctron_body_side.webp": "opt/da485dc0/arctron/rig/arctron_body_side.webp",
   "glb/city": "opt/d098f7dd/glb/mecha_city.glb",
   "glb/core": "opt/22d52b9d/glb/mecha_core.glb",
+  "stage1/atlas.json": "opt/5ce4c040/stage1/atlas.json",
+  "stage1/behemoth.json": "opt/33b47e1c/stage1/behemoth.json",
   "stage1/behemoth.webp": "opt/1c8ed6e4/stage1/behemoth.webp",
+  "stage1/boar.json": "opt/b0a583fa/stage1/boar.json",
   "stage1/boar.webp": "opt/af828dc9/stage1/boar.webp",
   "stage1/far.webp": "opt/9166883c/stage1/far.webp",
   "stage1/foes/puffling.webp": "opt/4e827dd9/stage1/foes/puffling.webp",
   "stage1/foes/twig_imp.webp": "opt/93b74d52/stage1/foes/twig_imp.webp",
   "stage1/ground.webp": "opt/29312d4f/stage1/ground.webp",
+  "stage1/hopper.json": "opt/bd2af239/stage1/hopper.json",
   "stage1/hopper.webp": "opt/23bd0c01/stage1/hopper.webp",
   "stage1/plants.webp": "opt/ce49fdf7/stage1/plants.webp",
   "stage1/trees.webp": "opt/376feb4d/stage1/trees.webp",
@@ -183,12 +235,116 @@ export const OPT = {
   "weapons/defallfactionslv42gun.webp": "opt/be1c1016/weapons/defallfactionslv42gun.webp"
 }
 
-/** URL aset asli -> salinan optimasi (hash path), yen ana. */
+/** Aset sing dibundel nang APK (ora butuh jaringan; path hash-e ana ing assets/opt). */
+export const CORE = {
+  "arctron/arctron_logo.png": "opt/8f1086b4/arctron/arctron_logo.webp",
+  "arctron/arctron_logo.webp": "opt/8f1086b4/arctron/arctron_logo.webp",
+  "arctron/arctron_panel_bg.webp": "opt/dc72f0dc/arctron/arctron_panel_bg.webp",
+  "arctron/city/kit-c0.webp": "opt/77692380/arctron/city/kit-c0.webp",
+  "arctron/city/kit-c1.webp": "opt/21d2f824/arctron/city/kit-c1.webp",
+  "arctron/city/kit-c2.webp": "opt/f8ac9ff2/arctron/city/kit-c2.webp",
+  "arctron/city/kit-c3.webp": "opt/c3593bfd/arctron/city/kit-c3.webp",
+  "arctron/city/kit-c4.webp": "opt/91c13688/arctron/city/kit-c4.webp",
+  "arctron/city/kit-c5.webp": "opt/fd523bbb/arctron/city/kit-c5.webp",
+  "arctron/city/kit-n0.webp": "opt/77f244ef/arctron/city/kit-n0.webp",
+  "arctron/city/kit-n1.webp": "opt/917f15c3/arctron/city/kit-n1.webp",
+  "arctron/city/kit-n2.webp": "opt/933d512c/arctron/city/kit-n2.webp",
+  "arctron/city/kit-n3.webp": "opt/23d21f30/arctron/city/kit-n3.webp",
+  "arctron/city/kit-n4.webp": "opt/ed41f164/arctron/city/kit-n4.webp",
+  "arctron/city/kit-n5.webp": "opt/2a0f31cf/arctron/city/kit-n5.webp",
+  "arctron/def_warrior_armor_set_lv42/armor.png": "opt/f8884bb6/arctron/def_warrior_armor_set_lv42/armor.webp",
+  "arctron/def_warrior_armor_set_lv42/armor.webp": "opt/f8884bb6/arctron/def_warrior_armor_set_lv42/armor.webp",
+  "arctron/def_warrior_armor_set_lv42/boots_l.png": "opt/317ef4de/arctron/def_warrior_armor_set_lv42/boots_l.webp",
+  "arctron/def_warrior_armor_set_lv42/boots_l.webp": "opt/317ef4de/arctron/def_warrior_armor_set_lv42/boots_l.webp",
+  "arctron/def_warrior_armor_set_lv42/boots_r.png": "opt/6ea04373/arctron/def_warrior_armor_set_lv42/boots_r.webp",
+  "arctron/def_warrior_armor_set_lv42/boots_r.webp": "opt/6ea04373/arctron/def_warrior_armor_set_lv42/boots_r.webp",
+  "arctron/def_warrior_armor_set_lv42/gloves_l.png": "opt/b17f6fe2/arctron/def_warrior_armor_set_lv42/gloves_l.webp",
+  "arctron/def_warrior_armor_set_lv42/gloves_l.webp": "opt/b17f6fe2/arctron/def_warrior_armor_set_lv42/gloves_l.webp",
+  "arctron/def_warrior_armor_set_lv42/gloves_r.png": "opt/717492e3/arctron/def_warrior_armor_set_lv42/gloves_r.webp",
+  "arctron/def_warrior_armor_set_lv42/gloves_r.webp": "opt/717492e3/arctron/def_warrior_armor_set_lv42/gloves_r.webp",
+  "arctron/def_warrior_armor_set_lv42/helmet.png": "opt/f3961db9/arctron/def_warrior_armor_set_lv42/helmet.webp",
+  "arctron/def_warrior_armor_set_lv42/helmet.webp": "opt/f3961db9/arctron/def_warrior_armor_set_lv42/helmet.webp",
+  "arctron/def_warrior_armor_set_lv42/pants.png": "opt/00586ba2/arctron/def_warrior_armor_set_lv42/pants.webp",
+  "arctron/def_warrior_armor_set_lv42/pants.webp": "opt/00586ba2/arctron/def_warrior_armor_set_lv42/pants.webp",
+  "arctron/facing/lv42_back.webp": "opt/8a50bdae/arctron/facing/lv42_back.webp",
+  "arctron/facing/lv42_front.webp": "opt/791a1297/arctron/facing/lv42_front.webp",
+  "arctron/mecha/mecha_city.glb": "opt/d098f7dd/glb/mecha_city.glb",
+  "arctron/rig/arctron_body_34.png": "opt/938d39b8/arctron/rig/arctron_body_34.webp",
+  "arctron/rig/arctron_body_34.webp": "opt/938d39b8/arctron/rig/arctron_body_34.webp",
+  "arctron/rig/arctron_body_armKF.png": "opt/88a738ea/arctron/rig/arctron_body_armKF.webp",
+  "arctron/rig/arctron_body_armKF.webp": "opt/88a738ea/arctron/rig/arctron_body_armKF.webp",
+  "arctron/rig/arctron_body_armKU.png": "opt/3a927d30/arctron/rig/arctron_body_armKU.webp",
+  "arctron/rig/arctron_body_armKU.webp": "opt/3a927d30/arctron/rig/arctron_body_armKU.webp",
+  "arctron/rig/arctron_body_armPF.png": "opt/9c4d669e/arctron/rig/arctron_body_armPF.webp",
+  "arctron/rig/arctron_body_armPF.webp": "opt/9c4d669e/arctron/rig/arctron_body_armPF.webp",
+  "arctron/rig/arctron_body_armT.png": "opt/3ff8e697/arctron/rig/arctron_body_armT.webp",
+  "arctron/rig/arctron_body_armT.webp": "opt/3ff8e697/arctron/rig/arctron_body_armT.webp",
+  "arctron/rig/arctron_body_back34.png": "opt/148b898b/arctron/rig/arctron_body_back34.webp",
+  "arctron/rig/arctron_body_back34.webp": "opt/148b898b/arctron/rig/arctron_body_back34.webp",
+  "arctron/rig/arctron_body_collar34.png": "opt/b60dd8fb/arctron/rig/arctron_body_collar34.webp",
+  "arctron/rig/arctron_body_collar34.webp": "opt/b60dd8fb/arctron/rig/arctron_body_collar34.webp",
+  "arctron/rig/arctron_body_farK.png": "opt/fbf6bbff/arctron/rig/arctron_body_farK.webp",
+  "arctron/rig/arctron_body_farK.webp": "opt/fbf6bbff/arctron/rig/arctron_body_farK.webp",
+  "arctron/rig/arctron_body_fist.png": "opt/5e90161c/arctron/rig/arctron_body_fist.webp",
+  "arctron/rig/arctron_body_fist.webp": "opt/5e90161c/arctron/rig/arctron_body_fist.webp",
+  "arctron/rig/arctron_body_gripB.png": "opt/e386ac6d/arctron/rig/arctron_body_gripB.webp",
+  "arctron/rig/arctron_body_gripB.webp": "opt/e386ac6d/arctron/rig/arctron_body_gripB.webp",
+  "arctron/rig/arctron_body_gripK.png": "opt/c6335233/arctron/rig/arctron_body_gripK.webp",
+  "arctron/rig/arctron_body_gripK.webp": "opt/c6335233/arctron/rig/arctron_body_gripK.webp",
+  "arctron/rig/arctron_body_handA.png": "opt/7542ae63/arctron/rig/arctron_body_handA.webp",
+  "arctron/rig/arctron_body_handA.webp": "opt/7542ae63/arctron/rig/arctron_body_handA.webp",
+  "arctron/rig/arctron_body_handPF.png": "opt/76d33181/arctron/rig/arctron_body_handPF.webp",
+  "arctron/rig/arctron_body_handPF.webp": "opt/76d33181/arctron/rig/arctron_body_handPF.webp",
+  "arctron/rig/arctron_body_head34.png": "opt/1804b57f/arctron/rig/arctron_body_head34.webp",
+  "arctron/rig/arctron_body_head34.webp": "opt/1804b57f/arctron/rig/arctron_body_head34.webp",
+  "arctron/rig/arctron_body_nearK.png": "opt/dd88d2d5/arctron/rig/arctron_body_nearK.webp",
+  "arctron/rig/arctron_body_nearK.webp": "opt/dd88d2d5/arctron/rig/arctron_body_nearK.webp",
+  "arctron/rig/arctron_body_side.png": "opt/da485dc0/arctron/rig/arctron_body_side.webp",
+  "arctron/rig/arctron_body_side.webp": "opt/da485dc0/arctron/rig/arctron_body_side.webp",
+  "glb/city": "opt/d098f7dd/glb/mecha_city.glb",
+  "glb/core": "opt/22d52b9d/glb/mecha_core.glb"
+}
+
+export const MANIFEST_URL = '/assets/opt-manifest.json'
+const LS_KEY = 'focus-rpg-opt-manifest-v1'
+const hasWindow = typeof window !== 'undefined'
+
+function readCache() {
+  try {
+    const raw = hasWindow ? window.localStorage.getItem(LS_KEY) : null
+    const j = raw ? JSON.parse(raw) : null
+    return j && j.assets && typeof j.assets === 'object' ? j.assets : {}
+  } catch { return {} }
+}
+let remote = readCache()
+
+function refreshManifest() {
+  if (!hasWindow || typeof fetch !== 'function') return Promise.resolve()
+  const base = window.ARCADE_BASE || ''
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null
+  return fetch(base + MANIFEST_URL, { cache: 'no-cache', headers: { Accept: 'application/json' }, signal: ctrl?.signal })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      if (!j || !j.assets || typeof j.assets !== 'object') return
+      remote = j.assets
+      try { window.localStorage.setItem(LS_KEY, JSON.stringify({ version: j.version || '', assets: j.assets })) } catch { /* storage sempit */ }
+    })
+    .catch(() => {})
+    .finally(() => { if (timer) clearTimeout(timer) })
+}
+
+/** Ngenteni manifest anyar (paling suwe 1,5 dtk); yen gagal, cache lokal utawa path asli dipakai. */
+const wait = hasWindow ? new Promise((r) => setTimeout(r, 1500)) : Promise.resolve()
+export const optReady = Promise.race([refreshManifest(), wait])
+
+/** URL aset asli -> path hash (CORE dhisik, banjur manifest remote, yen ora ana tetep path asli). */
 export function optUrl(url) {
   if (!url) return url
   const i = url.indexOf('/assets/')
   if (i < 0) return url
-  const o = OPT[url.slice(i + 8)]
+  const key = url.slice(i + 8).split(/[?#]/)[0]
+  const o = CORE[key] || remote[key]
   return o ? url.slice(0, i + 8) + o : url
 }
-if (typeof window !== 'undefined') window.optAsset = optUrl
+if (hasWindow) window.optAsset = optUrl

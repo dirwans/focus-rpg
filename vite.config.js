@@ -8,6 +8,7 @@ const root = dirname(fileURLToPath(import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
+  define: { __PERF_TEST__: JSON.stringify(process.env.PERF_TEST === '1') },
   plugins: [
     // Two enemy pictures live in ref/, which is not served online: use their copies in public/
     { name: 'foes', apply: 'build', enforce: 'pre', transform: (c, id) => id.includes('/arcade-rig/') && c.includes('/ref/World-Map/Lumora/') ? c.replace(/\/ref\/World-Map\/Lumora\/(\w+)\.png/g, '/assets/stage1/foes/$1.webp') : null },

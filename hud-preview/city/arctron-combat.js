@@ -3,7 +3,7 @@
    ?class=warrior|ranger|technician saka War Gate ing kutha (wajib); tanpa class bali menyang kutha. ?direct=1 = layar judhul, tanpa kutha.
    ?safe=1 = tampilan Stage 1 sing lawas (cadangan). */
 import './full.js'
-import { FILES } from './combat-files.js'
+import { filesReady, getFiles } from './combat-files.js'
 import { coop, prepareCoop, steadyMath } from './coop.js'
 const $ = (id) => document.getElementById(id), home = location.href, q = new URLSearchParams(location.search)
 if (!q.has('safe')) for (const [k, v] of [['wide', '1'], ['v2', '1']]) if (!q.has(k)) q.set(k, v)
@@ -13,6 +13,9 @@ const CLS = ['warrior', 'ranger', 'technician'], cls = CLS.includes(q.get('class
 const team = q.has('coop') // ?coop=1 / ?coop=CODE: demo telung pemain (coop.js)
 if (team) steadyMath()
 if (cls || team) document.body.classList.add('deploy'); else if (!team && !q.has('direct') && !q.has('safe')) { toCity(); await new Promise(() => {}) }
+if (__PERF_TEST__) (await import('./perf-timing.js')).perfStart('combat')
+await filesReady
+const FILES = await getFiles()
 
 // Persentase = pira berkas field sing wis teka
 const bar = $('bar'), names = new Set(FILES.map((f) => new URL(f, location.href).pathname)), got = new Set()
@@ -79,7 +82,7 @@ try {
   const done0 = st.ui.done; st.ui.done = () => { done0(); const b = city(); b.style.marginLeft = '8px'; document.querySelector('.st .done').append(b) }
   if (net) net.loaded(); else if (cls) begin(false)
   play.onclick = () => begin(false); watch.onclick = () => begin(true)
-  play.textContent = 'Play'; play.disabled = watch.disabled = false; play.focus({ preventScroll: true })
+  play.textContent = 'Play'; play.disabled = watch.disabled = false; window.__perfPlayable?.(); play.focus({ preventScroll: true })
 } catch (e) {
   console.error(e); play.textContent = 'Could not load. Tap to retry'; play.disabled = false; document.body.classList.remove('deploy'); play.onclick = () => location.reload()
 }

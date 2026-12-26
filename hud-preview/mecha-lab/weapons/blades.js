@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { ART } from '../art.js'
+import { optUrl } from '../opt-assets.js'
 import { ink } from '../gear3d.js'
 import { folder } from './library.js'
 import { skin } from './guns.js'
@@ -14,7 +15,7 @@ const GLOW = { sword1a: green, axe32: green, axe55: fire }, POWER = { sword1d: 0
 const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer
 
 export async function makeBlade(id) {
-  const [D, { W, H, mat }] = await Promise.all([fetch(`${ART}mecha/weapons/${folder(id)}/${id}.json`).then((r) => { if (!r.ok) throw new Error('no blade mesh ' + id); return r.json() }), skin(id, false, GLOW[id] || blue)])
+  const [D, { W, H, mat }] = await Promise.all([fetch(optUrl(`${ART}mecha/weapons/${folder(id)}/${id}.json`)).then((r) => { if (!r.ok) throw new Error('no blade mesh ' + id); return r.json() }), skin(id, false, GLOW[id] || blue)])
   mat.emissiveIntensity = POWER[id] || 1.15; mat.metalness = 0.35; mat.roughness = 0.36; if (/axe/.test(id)) mat.color.setScalar(1.75); mat.side = THREE.DoubleSide
   const v = new Int16Array(bytes(D.v)), idx = new Uint16Array(bytes(D.i)), wall = new Uint16Array(bytes(D.w)), [gx, gy] = D.grip, pos = [], uv = [], n = v.length / 3
   const put = (i, s) => { pos.push(v[i * 3] / 8 - gx, gy - v[i * 3 + 1] / 8, s * v[i * 3 + 2] / 8); uv.push(v[i * 3] / 8 / W, 1 - v[i * 3 + 1] / 8 / H) }
