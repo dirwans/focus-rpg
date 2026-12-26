@@ -33,7 +33,12 @@ app.use((req, res, next) => {
 const DATA_DIR      = join(__dirname, 'data')
 const USERS_FILE    = join(DATA_DIR, 'users.json')
 const SESSIONS_FILE = join(DATA_DIR, 'sessions.json')
-const saveFile = (username) => join(DATA_DIR, `save_${username}.json`)
+// A username becomes part of a file name, so it must never contain a path
+const isSafeName = (v) => typeof v === 'string' && v.length > 0 && !/[/\\\p{Cc}]/u.test(v)
+const saveFile = (username) => {
+  if (!isSafeName(username)) throw new Error('Invalid username')
+  return join(DATA_DIR, `save_${username}.json`)
+}
 
 try { mkdirSync(DATA_DIR, { recursive: true }) } catch {}
 
@@ -103,7 +108,7 @@ function loadSave(username) {
   try { return JSON.parse(readFileSync(saveFile(username), 'utf8')) } catch { return null }
 }
 async function writeSave(username, gameState) {
-  await writeFile(saveFile(username), JSON.stringify(gameState)).catch((e) => console.error('[save] fail', e))
+  try { await writeFile(saveFile(username), JSON.stringify(gameState)) } catch (e) { console.error('[save] fail', e) }
 }
 
 // ── SSE: realtime push per user ────────────────────────────────────────────────
@@ -320,7 +325,8 @@ app.post('/api/mailbox/claim', async (req, res) => {
 // ── Auth endpoints ──────────────────────────────────────────────────────────
 app.post('/api/register', (req, res) => {
   const { username, password } = req.body ?? {}
-  if (!username || !password) return res.status(400).json({ error: 'Username and password are required' })
+  if (typeof username !== 'string' || typeof password !== 'string' || !username || !password) return res.status(400).json({ error: 'Username and password are required' })
+  if (username.length > 32 || !isSafeName(username)) return res.status(400).json({ error: 'Username contains invalid characters or is too long' })
   if (username.length < 3) return res.status(400).json({ error: 'Username must be at least 3 characters' })
   if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' })
   if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) {
@@ -399,7 +405,9 @@ app.post('/api/logout', (req, res) => {
 })
 
 app.get('/api/admin/reset-save/:username', (req, res) => {
+  if (!requireAdmin(req, res)) return
   const { username } = req.params
+  if (!isSafeName(username)) return res.status(400).json({ error: 'Invalid username' })
   const savePath = saveFile(username)
   if (fs.existsSync(savePath)) {
     fs.unlinkSync(savePath)
@@ -519,12 +527,25 @@ try { ADMIN_KEY = readFileSync(ADMIN_KEY_FILE, 'utf8').trim() } catch {}
 if (!ADMIN_KEY) {
   ADMIN_KEY = randomBytes(16).toString('hex')
   try { writeFileSync(ADMIN_KEY_FILE, ADMIN_KEY) } catch {}
-  console.log('[admin] generated key:', ADMIN_KEY)
+  console.log('[admin] generated a new key in', ADMIN_KEY_FILE)
+}
+function isAdmin(req) {
+  const given = Buffer.from(String(req.get('X-Admin-Key') ?? req.query.key ?? ''))
+  const wanted = Buffer.from(ADMIN_KEY)
+  return given.length === wanted.length && timingSafeEqual(given, wanted)
 }
 function requireAdmin(req, res) {
-  if (req.query.key !== ADMIN_KEY) { res.status(403).json({ error: 'forbidden' }); return false }
+  if (!isAdmin(req)) { res.status(403).json({ error: 'forbidden' }); return false }
   return true
 }
+
+// Every /api/audit route needs the admin key, except the read-only database that the in-game Library shows.
+// LOCAL_TOOLS=1 opens them for the dressing pages on a development computer. Never set it on the VPS.
+const LOCAL_TOOLS = process.env.LOCAL_TOOLS === '1'
+app.use('/api/audit', (req, res, next) => {
+  if (LOCAL_TOOLS || (req.method === 'GET' && req.path === '/all_data') || requireAdmin(req, res)) next()
+})
+app.get('/api/audit/check', (_req, res) => res.json({ ok: true }))
 
 // Ringkasan seluruh state server — buat debug dari cloud/HP tanpa SSH
 app.get('/api/admin/state', (req, res) => {
@@ -1166,17 +1187,26 @@ app.post('/api/archon/vote', (req, res) => {
 })
 
 app.post('/api/archon/force-end', (req, res) => {
+  if (!requireAdmin(req, res)) return
   processArchonElection()
   res.json({ success: true, newArchons: archonData.archons })
 })
+
+// The only outside hosts that the item data points at
+const PROXY_HOSTS = new Set(['img.rfdatabase.net', 'rfdb.rfdatabase.net'])
 app.get('/api/proxy-image', async (req, res) => {
   const imageUrl = req.query.url
   if (!imageUrl) return res.status(400).json({ error: 'url parameter is required' })
+  let target
+  try { target = new URL(String(imageUrl)) } catch { return res.status(400).json({ error: 'Invalid url' }) }
+  if (target.protocol !== 'https:' || target.port || !PROXY_HOSTS.has(target.hostname)) return res.status(403).json({ error: 'Host not allowed' })
   try {
-    const response = await fetch(imageUrl)
+    const response = await fetch(target)
     if (!response.ok) throw new Error(`Fetch failed with status ${response.status}`)
     const contentType = response.headers.get('content-type')
-    if (contentType) res.setHeader('Content-Type', contentType)
+    if (!/^image\/(png|jpe?g|webp|gif|avif)\b/i.test(contentType || '')) throw new Error(`Not an image: ${contentType}`)
+    res.setHeader('Content-Type', contentType)
+    res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Access-Control-Allow-Origin', '*')
     const arrayBuffer = await response.arrayBuffer()
     res.send(Buffer.from(arrayBuffer))
@@ -1190,6 +1220,8 @@ app.get('/api/proxy-image', async (req, res) => {
 const AUDIT_DRAFTS_FILE = join(DATA_DIR, 'audit_drafts.json')
 const DRAFTS_IMG_DIR = join(__dirname, 'public', 'assets', 'drafts')
 try { mkdirSync(DRAFTS_IMG_DIR, { recursive: true }) } catch {}
+
+const IMAGE_NAME = /\.(png|jpe?g|webp|gif)$/i // only pictures may be uploaded
 
 const resolveGearFile = (id) => {
   const idLower = (id || '').toLowerCase();
@@ -1307,7 +1339,7 @@ app.get('/api/audit/all_data', (req, res) => {
       races: readJson('races.json'),
       jobs: readJson('jobs.json'),
       recipes: readJson('recipes.json') || [],
-      drafts: drafts || [],
+      drafts: LOCAL_TOOLS || isAdmin(req) ? drafts || [] : [],
       gears: {
         arctron: readGear('arctron.json'),
         bionex: readGear('bionex.json'),
@@ -1408,10 +1440,9 @@ app.post('/api/audit/save_gear_coords', (req, res) => {
 })
 
 app.post('/api/audit/submit', (req, res) => {
-  const { pin, data, imageBase64, imageName } = req.body
-  if (pin !== '12345') {
-    return res.status(401).json({ error: 'Wrong PIN!' })
-  }
+  const { data, imageBase64, imageName } = req.body
+
+  if (imageBase64 && imageName && !IMAGE_NAME.test(imageName)) return res.status(400).json({ error: 'Only PNG, JPG, WebP and GIF images are allowed' })
 
   let drafts = []
   try { drafts = JSON.parse(readFileSync(AUDIT_DRAFTS_FILE, 'utf8')) } catch {}
@@ -1450,9 +1481,9 @@ app.post('/api/audit/submit', (req, res) => {
 
 // ── Master Console Direct Endpoints (No-Code GM Tools) ──────────────────────
 app.post('/api/audit/upload_asset', (req, res) => {
-  const { pin, imageBase64, imageName, subDir } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
+  const { imageBase64, imageName, subDir } = req.body
   if (!imageBase64 || !imageName) return res.status(400).json({ error: 'Invalid image!' })
+  if (!IMAGE_NAME.test(imageName)) return res.status(400).json({ error: 'Only PNG, JPG, WebP and GIF images are allowed' })
 
   try {
     const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '')
@@ -1480,8 +1511,7 @@ app.post('/api/audit/upload_asset', (req, res) => {
 })
 
 app.post('/api/audit/save_monster', (req, res) => {
-  const { pin, sectorIndex, isDungeon, isBoss, monsterData } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
+  const { sectorIndex, isDungeon, isBoss, monsterData } = req.body
 
   try {
     const enemiesPath = join(__dirname, 'src', 'data', 'enemies.json')
@@ -1514,8 +1544,7 @@ app.post('/api/audit/save_monster', (req, res) => {
 
 
 app.post('/api/audit/save_item_direct', (req, res) => {
-  const { pin, category, subCategory, itemData } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
+  const { category, subCategory, itemData } = req.body
 
   try {
     const SRC_DATA_DIR = join(__dirname, 'src', 'data')
@@ -1623,8 +1652,7 @@ app.post('/api/audit/save_item_direct', (req, res) => {
 })
 
 app.post('/api/audit/save_recipe', (req, res) => {
-  const { pin, recipeData } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
+  const { recipeData } = req.body
 
   try {
     const recipesPath = join(__dirname, 'src', 'data', 'recipes.json')
@@ -1660,8 +1688,7 @@ app.post('/api/audit/delete_recipe', (req, res) => {
 })
 
 app.post('/api/audit/publish_draft', (req, res) => {
-  const { pin, draftId } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
+  const { draftId } = req.body
 
   try {
     let drafts = JSON.parse(readFileSync(AUDIT_DRAFTS_FILE, 'utf8'))
@@ -1764,8 +1791,7 @@ app.post('/api/audit/publish_draft', (req, res) => {
 })
 
 app.post('/api/audit/delete_draft', (req, res) => {
-  const { pin, draftId } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
+  const { draftId } = req.body
 
   try {
     let drafts = JSON.parse(readFileSync(AUDIT_DRAFTS_FILE, 'utf8'))
@@ -1779,7 +1805,6 @@ app.post('/api/audit/delete_draft', (req, res) => {
 
 // ── Excel Template Download ───────────────────────────────────────────────────
 app.get('/api/audit/excel_template', (req, res) => {
-  if (req.query.pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
   try {
     const SRC_DATA_DIR = join(__dirname, 'src', 'data')
     const readJson = (f) => { try { return JSON.parse(readFileSync(join(SRC_DATA_DIR, f), 'utf8')) } catch { return null } }
@@ -1901,8 +1926,7 @@ app.get('/api/audit/excel_template', (req, res) => {
 
 // ── Excel Import ──────────────────────────────────────────────────────────────
 app.post('/api/audit/import_excel', (req, res) => {
-  const { pin, fileBase64 } = req.body
-  if (pin !== '12345') return res.status(401).json({ error: 'Wrong PIN!' })
+  const { fileBase64 } = req.body
   if (!fileBase64) return res.status(400).json({ error: 'Invalid file!' })
 
   try {

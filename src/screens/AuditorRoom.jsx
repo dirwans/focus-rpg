@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react'
 
+// The admin key lives in data/admin_key.txt on the server; it is checked there, never here
+const auditFetch = (url, opts = {}) => fetch(url, { ...opts, headers: { ...opts.headers, 'X-Admin-Key': localStorage.getItem('audit_pin') || '' } })
+
 export default function AuditorRoom() {
   const [pin, setPin] = useState(() => localStorage.getItem('audit_pin') || '')
   const [loggedIn, setLoggedIn] = useState(() => localStorage.getItem('audit_logged_in') === 'true')
@@ -7,13 +10,15 @@ export default function AuditorRoom() {
   
   useEffect(() => {
     document.title = "Audit Database"
-    const savedPin = localStorage.getItem('audit_pin')
-    const savedLoggedIn = localStorage.getItem('audit_logged_in')
-    if (savedLoggedIn === 'true' && savedPin === '12345') {
-      setPin('12345')
-      setLoggedIn(true)
-      fetchData()
-    }
+    if (localStorage.getItem('audit_logged_in') !== 'true') return
+    auditFetch('/api/audit/check').then((res) => {
+      if (res.ok) return fetchData()
+      if (res.status !== 403) return
+      localStorage.removeItem('audit_pin')
+      localStorage.removeItem('audit_logged_in')
+      setPin('')
+      setLoggedIn(false)
+    }).catch(() => {})
   }, [])
 
   // All Data
@@ -73,8 +78,18 @@ export default function AuditorRoom() {
   const [recipeCost, setRecipeCost] = useState({ crd: '', nsx: '' })
   const [xlsxStatus, setXlsxStatus] = useState(null) // null | 'loading' | {ok, report} | {error}
 
-  const handleDownloadTemplate = () => {
-    window.open(`/api/audit/excel_template?pin=12345`, '_blank')
+  const handleDownloadTemplate = async () => {
+    try {
+      const res = await auditFetch('/api/audit/excel_template')
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(await res.blob())
+      a.download = res.headers.get('Content-Disposition')?.match(/filename="?([^";]+)/)?.[1] || 'template.xlsx'
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+    } catch {
+      alert('Could not download the template!')
+    }
   }
 
   const handleImportExcel = async (e) => {
@@ -89,10 +104,10 @@ export default function AuditorRoom() {
         reader.onerror = rej
         reader.readAsDataURL(file)
       })
-      const resp = await fetch('/api/audit/import_excel', {
+      const resp = await auditFetch('/api/audit/import_excel', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: '12345', fileBase64: b64 })
+        body: JSON.stringify({ fileBase64: b64 })
       })
       const data = await resp.json()
       if (data.ok) {
@@ -232,22 +247,26 @@ export default function AuditorRoom() {
     setPin('')
   }
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault()
-    if (pin === '12345') {
-      localStorage.setItem('audit_pin', '12345')
+    const key = pin.trim()
+    try {
+      const res = await fetch('/api/audit/check', { headers: { 'X-Admin-Key': key } })
+      if (!res.ok) return alert(res.status === 403 ? 'Wrong admin key, Young Master!' : 'Server error, try again.')
+      localStorage.setItem('audit_pin', key)
       localStorage.setItem('audit_logged_in', 'true')
+      setPin(key)
       setLoggedIn(true)
       fetchData()
-    } else {
-      alert('Wrong PIN, Young Master!')
+    } catch {
+      alert('Network error!')
     }
   }
 
   const fetchData = async () => {
     setLoading(true)
     try {
-      const res = await fetch('/api/audit/all_data')
+      const res = await auditFetch('/api/audit/all_data')
       if (res.ok) {
         const data = await res.json()
         
@@ -820,7 +839,6 @@ export default function AuditorRoom() {
       })
 
       const payload = {
-        pin,
         data: {
           category: tab,
           subCategory: tab === 'gears' ? subTab : null,
@@ -836,7 +854,7 @@ export default function AuditorRoom() {
         imageName: item._imageFile ? item._imageFile.name : null
       }
 
-      const res = await fetch('/api/audit/submit', {
+      const res = await auditFetch('/api/audit/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -872,11 +890,10 @@ export default function AuditorRoom() {
         const cleanData = { ...item }
         Object.keys(cleanData).forEach(k => { if (k.startsWith('_') && k !== '_editIndex') delete cleanData[k] })
 
-        const res = await fetch('/api/audit/save_monster', {
+        const res = await auditFetch('/api/audit/save_monster', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            pin,
             sectorIndex: item._sectorIndex,
             isDungeon: item._isDungeon,
             isBoss: item._isBoss,
@@ -895,11 +912,10 @@ export default function AuditorRoom() {
         const cleanData = { ...item }
         Object.keys(cleanData).forEach(k => { if (k.startsWith('_')) delete cleanData[k] })
 
-        const res = await fetch('/api/audit/save_item_direct', {
+        const res = await auditFetch('/api/audit/save_item_direct', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            pin,
             category: tab,
             subCategory: tab === 'gears' ? subTab : null,
             itemData: cleanData
@@ -924,11 +940,10 @@ export default function AuditorRoom() {
     if (!newMonster.name) return alert('Monster name is required!')
     setLoading(true)
     try {
-      const res = await fetch('/api/audit/save_monster', {
+      const res = await auditFetch('/api/audit/save_monster', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          pin,
           sectorIndex: Number(newMonster.sectorIndex),
           isDungeon: newMonster.isDungeon,
           isBoss: newMonster.isBoss,
@@ -964,11 +979,10 @@ export default function AuditorRoom() {
     if (!uploadAssetData.preview || !uploadAssetData.imageName) return alert('Choose an image first!')
     setLoading(true)
     try {
-      const res = await fetch('/api/audit/upload_asset', {
+      const res = await auditFetch('/api/audit/upload_asset', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          pin,
           imageBase64: uploadAssetData.preview,
           imageName: uploadAssetData.imageName,
           subDir: uploadAssetData.subDir
@@ -993,10 +1007,10 @@ export default function AuditorRoom() {
     if (!confirm('Publish this draft to the live database?')) return
     setLoading(true)
     try {
-      const res = await fetch('/api/audit/publish_draft', {
+      const res = await auditFetch('/api/audit/publish_draft', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin, draftId })
+        body: JSON.stringify({ draftId })
       })
       if (res.ok) {
         alert('✅ Draft published!')
@@ -1010,10 +1024,10 @@ export default function AuditorRoom() {
     if (!confirm('Delete this draft?')) return
     setLoading(true)
     try {
-      await fetch('/api/audit/delete_draft', {
+      await auditFetch('/api/audit/delete_draft', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin, draftId })
+        body: JSON.stringify({ draftId })
       })
       fetchData()
     } catch {}
@@ -1028,7 +1042,7 @@ export default function AuditorRoom() {
           <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', width: '80%', maxWidth: '300px' }}>
             <input 
               type="password" 
-              placeholder="Enter PIN..." 
+              placeholder="Admin key..." 
               value={pin}
               onChange={(e) => setPin(e.target.value)}
               style={{ padding: '15px', fontSize: '20px', borderRadius: '8px', border: '1px solid #00e5ff', backgroundColor: 'rgba(0,229,255,0.1)', color: '#fff', marginBottom: '15px', textAlign: 'center' }}
@@ -1730,10 +1744,10 @@ export default function AuditorRoom() {
                                                       
                                                       <button onClick={async () => {
                                                           try {
-                                                              const res = await fetch('/api/audit/save_recipe', {
+                                                              const res = await auditFetch('/api/audit/save_recipe', {
                                                                   method: 'POST',
                                                                   headers: { 'Content-Type': 'application/json' },
-                                                                  body: JSON.stringify({ pin, recipeData: draft })
+                                                                  body: JSON.stringify({ recipeData: draft })
                                                               });
                                                               if (res.ok) {
                                                                   setCraftDrafts(prev => prev.filter((_, i) => i !== idx));
@@ -1781,7 +1795,7 @@ export default function AuditorRoom() {
                                                         e.stopPropagation();
                                                         if (window.confirm(`Delete the recipe "${rec.targetItem?.name || rec.targetItem?.id || rec.id}" from the Live Database?`)) {
                                                             try {
-                                                                await fetch('/api/audit/delete_recipe', {
+                                                                await auditFetch('/api/audit/delete_recipe', {
                                                                     method: 'POST',
                                                                     headers: { 'Content-Type': 'application/json' },
                                                                     body: JSON.stringify({ id: rec.id })

@@ -4,6 +4,12 @@
 
 
 
+## 2026-12-26 - [PENDING DEPLOYMENT] Server: admin key for the admin and Auditor Room routes
+- `server.js`: the Auditor Room, save reset and Archon force-end routes now need the admin key from `data/admin_key.txt` on the server, sent as `X-Admin-Key`. The fixed PIN is gone. Only the read-only database that the in-game Library uses stays open, without the drafts.
+- Usernames may not contain slashes, backslashes or control characters, and new ones are at most 32 characters. Uploads accept only PNG, JPG, WebP and GIF. The image proxy serves only images, and only from the two rfdatabase.net hosts in the item data.
+- `AuditorRoom.jsx`: log in with the admin key; the server checks it.
+- Local dressing pages that save gear coordinates: start the local server with `LOCAL_TOOLS=1`. Never set it on the VPS.
+
 ## 2026-12-26 - [PENDING DEPLOYMENT] Bare Warrior and Ranger rebuilt as sculpted bodies, new feet for the bare Technician (Mecha Lab)
 - New Flow sheets, one Arusly run each with Tripo H3.1 MV (6,245 credits left). Cut with `hud-preview/gen3d-test/tools/cut-bare.sh warrior|ranger [bake|fit]` and `bare-warrior/cut.py`, `bare-ranger/cut.py`: Warrior 49,168 triangles (Low 20,586, far 13,218), Ranger 49,024 (Low 20,420, far 13,092).
 - `solid.js` (`BARE`), `gear3d.js` (`tone`), `mecha.js`: seen with every gear slot off, and under single pieces. The Technician keeps its body; only its feet are now the Ranger's clawed foot in darker steel. `lab.js`: the right panel shows the new Flow views. The floor of the Mecha Lab no longer hides the black outline under the soles (all bodies and sets).
