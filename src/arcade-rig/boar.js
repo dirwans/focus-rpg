@@ -47,8 +47,10 @@
     };
     const bendXY = (qx, qy, dst) => {
       let x = qx, y = qy;
-      if (chA) { const w = ease((((x - CHx) * -1 + (y - CHy) * 0.1) / CH_DL + 70) / 140); if (w) { const dx = x - CHx, dy = y - CHy, a = chA * w, ca = C(a), sa = S(a); x = CHx + dx * ca - dy * sa; y = CHy + dx * sa + dy * ca; } }
-      if (ruA) { const u = ease(((x - CHx) + 70) / 140); if (u) { const dx = x - CHx, dy = y - CHy, a = ruA * u, ca = C(a), sa = S(a); x = CHx + dx * ca - dy * sa; y = CHy + dx * sa + dy * ca; } }
+      const w = chA ? ease((((qx - CHx) * -1 + (qy - CHy) * 0.1) / CH_DL + 70) / 140) : 0;
+      const u = ruA ? ease(((qx - CHx) + 70) / 140) : 0;
+      if (w) { const dx = x - CHx, dy = y - CHy, a = chA * w, ca = C(a), sa = S(a); x = CHx + dx * ca - dy * sa; y = CHy + dx * sa + dy * ca; }
+      if (u) { const dx = x - CHx, dy = y - CHy, a = ruA * u, ca = C(a), sa = S(a); x = CHx + dx * ca - dy * sa; y = CHy + dx * sa + dy * ca; }
       dst[0] = x; dst[1] = y;
     };
     const bT = (x, y, dst) => {
@@ -182,7 +184,7 @@
     for (const [id, off] of [['nf', 0], ['ff', 0.1], ['nh', 0.48], ['fh', 0.58]]) { const [x, y, r] = leg(off); Object.assign(o, feet(id, x * k, y * k, r * k)); } return o;
   }
 
-  const addFoot = (p, n, x, y, a = 0) => { p[n + 'x'] = (p[n + 'x'] || 0) + x; p[n + 'y'] = (p[n + 'y'] || 0) + y; if (a) p[n + 'a'] = (p[n + 'a'] || 0) + a; };
+  const addFoot = (p, n, x, y, a = 0) => { p[n + 'x'] = (p[n + 'x'] || 0) + x; p[n + 'y'] = (p[n + 'y'] || 0) + y; p[n + 'a'] = (p[n + 'a'] || 0) + a; };
   const _GAIT = [['nf', 0], ['fh', 0.06], ['ff', 0.5], ['nh', 0.56]];
   const _LEG_ORDER = ['fh', 'ff', 'nh', 'nf'];
   function addGallop(p, g, k) {

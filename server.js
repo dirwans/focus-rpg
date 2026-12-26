@@ -1,4 +1,5 @@
 import express from 'express'
+import { attachCoop } from './coop-server.js'
 import compression from 'compression'
 import XLSX from 'xlsx'
 import fs, { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
@@ -2107,6 +2108,7 @@ app.get('*', (req, res) => {
   res.sendFile(join(__dirname, 'dist', 'index.html'))
 })
 
-app.listen(PORT, async () => {
+const httpServer = app.listen(PORT, async () => {
   console.log(`[FocusRPG] server running on :${PORT} — ${users.length} user(s)`)
 })
+attachCoop(httpServer) // co-op demo rooms: WebSocket on /api/coop

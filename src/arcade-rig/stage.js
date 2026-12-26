@@ -6,7 +6,7 @@
   const CALM = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0.2 : 1; // sing ora kuwat layar goyang
   const { Rig, FOE, LIE } = window.ArcadeRig, EN = window.ArcadeEnemies, BASE = (window.ARCADE_BASE || '') + '/assets/stage1/';
   const S = Math.sin, C = Math.cos, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a);
-  const VIEW = 2900, ASP = 16 / 9, FOCAL = 2400, CAMH = 1280, HOR = 0.71, Z0 = 60, HZ0 = 230, Z1 = 860, FOG = [0.50, 0.66, 0.62];
+  const NONE = [0, 0], VIEW = 2900, ASP = 16 / 9, FOCAL = 2400, CAMH = 1280, HOR = 0.71, Z0 = 60, HZ0 = 230, Z1 = 860, FOG = [0.50, 0.66, 0.62];
   const DEPTH_PARAM = new URLSearchParams(location.search).get('depth');
   const DEPTH2 = DEPTH_PARAM === null || DEPTH_PARAM === 'abcd2';
   const WIDE = new URLSearchParams(location.search).get('wide') === '1';
@@ -66,9 +66,11 @@ in vec2 p; in vec2 t; in vec4 c; out vec2 v; out vec4 k; void main(){ gl_Positio
   const NOISE = `float h(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 float fb(vec2 p){ return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15; }`;
+  /* Alas luwih kalem ing mburi jagoan: calm = [suda padhang, suda werna], 0 = lumrah. */
+  const CALMF = 'uniform vec2 calm; vec3 quiet(vec3 c){ return mix(c,vec3(dot(c,vec3(.3,.59,.11))),calm.y)*(1.-calm.x); }';
   /* Lemah: saben piksel layar diitung bali menyang titik neng donya, dadi perspektife tenan, dudu gambar miring. */
   const FS_FLOOR = `#version 300 es
-precision highp float; in vec2 v; uniform sampler2D s; uniform vec4 cam; uniform vec3 fog; uniform float time, dark, farDim, cz, wide; uniform vec4 mk[12]; out vec4 o; ${NOISE}
+precision highp float; in vec2 v; uniform sampler2D s; uniform vec4 cam; uniform vec3 fog; uniform float time, dark, farDim, cz, wide; uniform vec4 mk[12]; ${CALMF} out vec4 o; ${NOISE}
 void main(){ float q=(cam.z-v.y)/cam.w; if(q<.2) discard; float zr=${FOCAL}./q-${FOCAL}., x=v.x/(q*cam.y)+cam.x, z=zr+cz; vec2 w=vec2(x,z);
  vec3 a=texture(s,w/980.).rgb, b=texture(s,vec2(w.y,-w.x)/1530.+.37).rgb; float m=fb(w/520.); vec3 c=mix(a,b,smoothstep(.38,.62,m));
  float edge=wide>.5?max(1.-smoothstep(40.,300.,z+(fb(w/260.+9.)-.5)*260.),smoothstep(2040.,2400.,z+(fb(w/260.+9.)-.5)*300.+(fb(w/90.+5.)-.5)*70.)):smoothstep(330.,640.,abs(z-440.)+(fb(w/260.+9.)-.5)*420.); float l=dot(c,vec3(.3,.5,.2));
@@ -76,12 +78,13 @@ void main(){ float q=(cam.z-v.y)/cam.w; if(q<.2) discard; float zr=${FOCAL}./q-$
  c=mix(c*vec3(1.10,1.02,.92),grass,edge*(wide>.5?.82:.72));
  float d=fb(w/vec2(420.,300.)+vec2(time*.012,0.)); c*=mix(vec3(.50,.60,.62),vec3(1.42,1.30,1.02),smoothstep(.44,.62,d));
  float f=wide>.5?smoothstep(2420.,2650.,zr):smoothstep(mix(700.,640.,farDim),mix(2700.,2080.,farDim),zr); c=mix(c,fog*mix(1.,.86,farDim),f*mix(.92,.93,farDim)); c*=mix(1.,.55,smoothstep(-150.,-620.,zr));
- for(int i=0;i<12;i++){ if(mk[i].z<=0.) continue; float r=length(w-mk[i].xy)/mk[i].z, t=mk[i].w; if(r<1.03){ float ring=smoothstep(.93,.97,r)*smoothstep(1.03,1.,r), fill=step(r,t)*.42+.16; c=mix(c,vec3(1.,.16,.08)*(1.1+.5*ring),max(ring,fill)); } }
+ c=quiet(c); for(int i=0;i<12;i++){ if(mk[i].z<=0.) continue; float r=length(w-mk[i].xy)/mk[i].z, t=mk[i].w; if(r<1.03){ float ring=smoothstep(.93,.97,r)*smoothstep(1.03,1.,r), fill=step(r,t)*.42+.16; c=mix(c,vec3(1.,.16,.08)*(1.1+.5*ring),max(ring,fill)); } }
  o=vec4(c*(1.-dark*.72),1.); }`;
-  /* Papan gambar + efek cahya. mode 0 = gambar, 1 = bunderan alus, 2 = sorot srengenge, 3 = pinggir layar peteng, 4 = werna polos */
+  /* Papan gambar + efek cahya. mode 0 = gambar, 1 = bunderan alus, 2 = sorot srengenge, 3 = pinggir layar peteng, 4 = werna polos, 5 = gambar jagoan sing dilandhepake (px = sak piksel layar) */
   const FS_BB = `#version 300 es
-precision highp float; in vec2 v; in vec4 k; uniform sampler2D s; uniform int mode; uniform vec4 fog; uniform float time; out vec4 o;
-void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,fog.rgb*c.a,fog.a); o=c*k.a; return; }
+precision highp float; in vec2 v; in vec4 k; uniform sampler2D s; uniform int mode; uniform vec4 fog; uniform float time; uniform vec3 px; ${CALMF} out vec4 o;
+void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=quiet(mix(c.rgb*k.rgb,fog.rgb*c.a,fog.a)); o=c*k.a; return; }
+ if(mode==5){ vec4 c=texture(s,v), a=texture(s,v+vec2(px.x,0.)), b=texture(s,v-vec2(px.x,0.)), d=texture(s,v+vec2(0.,px.y)), e=texture(s,v-vec2(0.,px.y)); if(min(min(a.a,b.a),min(d.a,e.a))>.9) c.rgb=clamp(c.rgb+px.z*(c.rgb-(a.rgb+b.rgb+d.rgb+e.rgb)*.25),0.,c.a); o=vec4(c.rgb*k.rgb,c.a)*k.a; return; }
  float a=k.a; if(mode==1){ float r=length(v); a*=pow(max(0.,1.-r),2.2); }
  if(mode==2){ a*=smoothstep(0.,.5,v.x)*smoothstep(1.,.5,v.x)*smoothstep(1.,.15,v.y)*(.75+.25*sin(time*.6+v.x*9.)); }
  if(mode==3){ a*=smoothstep(.55,1.5,length(v*vec2(.92,.86))); }
@@ -90,13 +93,13 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,fog.rgb*c.a
 layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec3 c; uniform vec4 cam; uniform vec2 kh; uniform vec3 at; uniform float ch, cz; out vec3 W; out vec3 N; out vec3 K;
 void main(){ vec3 w=p+at; float zr=w.z-cz, q=${FOCAL}./(${FOCAL}.+zr); gl_Position=vec4((w.x-cam.x)*q*cam.y,cam.z-(ch-w.y)*q*kh.x,(zr+700.)/4000.,1.); W=w; N=n; K=c; }`;
   const FS_3D = `#version 300 es
-precision highp float; in vec3 W; in vec3 N; in vec3 K; uniform sampler2D s; uniform vec3 fog; uniform vec4 cam; uniform float time, dark, cz, wide; out vec4 o; ${NOISE}
+precision highp float; in vec3 W; in vec3 N; in vec3 K; uniform sampler2D s; uniform vec3 fog; uniform vec4 cam; uniform float time, dark, cz, wide; ${CALMF} out vec4 o; ${NOISE}
 void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,-.42)), E=normalize(vec3((cam.x-W.x)*.5,900.,-${FOCAL}.)); float d=dot(m,L); vec3 c;
  if(K.b>.9){ float fr=pow(1.-abs(dot(m,E)),2.), g=.55+.45*sin(time*1.4+W.x*.01); c=mix(vec3(.02,.26,.13),vec3(.16,.80,.42),smoothstep(-.5,1.,d))*(.65+.5*clamp(W.y/170.,0.,1.)); if(wide>.5) c=mix(vec3(.01,.25,.09),vec3(.14,.88,.35),smoothstep(-.5,1.,d))*(.72+.52*clamp(W.y/170.,0.,1.)); c+=vec3(.25,1.,.55)*fr*.6*g+vec3(.9,1.,.92)*pow(max(dot(m,normalize(L+E)),0.),18.)*.8; }
  else { vec3 b=abs(m); b/=b.x+b.y+b.z; vec3 t=texture(s,W.yz/420.).rgb*b.x+texture(s,W.xz/420.).rgb*b.y+texture(s,W.xy/420.).rgb*b.z; float l=dot(t,vec3(.33));
   c=vec3(.50,.52,.50)*(.30+1.7*l); float ms=smoothstep(.30,.75,m.y+(fb(W.xz/70.+W.y/90.)-.5)*1.1); c=mix(c,vec3(.27,.40,.13)*(.45+1.9*l),ms*K.r);
   c*=mix(vec3(.26,.34,.40),vec3(1.40,1.30,1.08),smoothstep(-.35,.95,d))*mix(.45,1.,clamp(W.y/90.,0.,1.)); }
- o=vec4(mix(c,fog,wide>.5?smoothstep(2380.,3100.,W.z)*.55:smoothstep(700.,2700.,W.z-cz)*.85)*(1.-dark*.72),1.); }`;
+ o=vec4(quiet(mix(c,fog,wide>.5?smoothstep(2380.,3100.,W.z)*.55:smoothstep(700.,2700.,W.z-cz)*.85))*(1.-dark*.72),1.); }`;
 
   /* ---------- wujud 3D ---------- */
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], sub = (a, b) => a.map((v, i) => v - b[i]), unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
@@ -531,13 +534,19 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
     camera() {
       if (!this.on) return super.camera(); if (this.quiet) return; const c = this.sc, mv = this.mv, act = mv && mv.gap != null, t = this.tgt && !this.tgt.dead ? this.fx2w(this.tgt.e.x) : null, boss = this.foes.find((f) => f.d.boss && !f.gone), cul = this.foes.some((f) => f.culprit && !f.skip && !f.dead);
       let x = this.wx + (t != null ? clamp(t - this.wx, -1100, 1100) * 0.42 : this.dir * 330), z = act ? 1 + (Math.max(mv.zoom, 0.97) - 1) * 0.7 : 1; if (boss) { z = (boss.wide ? 0.465 : 0.51) * (act ? 1.03 : 1); x = lerp(x, this.fx2w(boss.e.x) - (boss.way || -1) * 420, 0.8); } else if (cul) z *= 0.92; const dr = this.foes.find((f) => f.drama); if (dr && !boss) { x = lerp(x, this.fx2w(dr.e.x), 0.45); z *= 1 + 0.2 * dr.drama; } if (this.up.length) { // kabeh jagoan + mungsuh sing cedhak kudu katon
-        const X = this.up.map((h) => h.ox + h.dir * h.x), m = X.reduce((a, b) => a + b, 0) / X.length, F = boss ? [] : this.live.map((f) => this.fx2w(f.e.x)).filter((v) => Math.abs(v - m) < 1500), a = Math.min(...X, ...F), b = Math.max(...X, ...F); if (!boss) { const w = clamp(VIEW / (b - a + 1080), 0.62, 1); z = Math.min(z, w) * (dr ? 1.05 : 1); x = lerp((a + b) / 2, m, 0.35) + (F.length || this.lock ? 0 : 260 * this.dir); if (dr) x = lerp(x, this.fx2w(dr.e.x), 0.35); } else x = lerp(m, this.fx2w(boss.e.x) - (boss.way || -1) * 420, 0.8);
+        const near = !boss && this.camNear || 0, X = this.up.map((h) => h.ox + h.dir * h.x), m = X.reduce((a, b) => a + b, 0) / X.length, F = boss ? [] : this.live.map((f) => this.fx2w(f.e.x)).filter((v) => near ? X.some((x) => Math.abs(v - x) < 800) : Math.abs(v - m) < 1500), a = Math.min(...X, ...F), b = Math.max(...X, ...F); if (!boss) { const w = near ? clamp(VIEW / ((b - a) * this.depths()[1] + 760), 0.8, Math.min(near, this.fitZ())) : clamp(VIEW / (b - a + 1080), 0.62, 1); z = Math.min(near ? z * near : z, w) * (dr ? 1.05 : 1); x = lerp((a + b) / 2, m, near ? 0 : 0.35) + (near && F.length ? 70 : 0) + (F.length || this.lock ? 0 : 260 * this.dir); if (dr) x = lerp(x, this.fx2w(dr.e.x), 0.35); } else x = lerp(m, this.fx2w(boss.e.x) - (boss.way || -1) * 420, 0.8);
       }
       if (this.lock && !boss) x = clamp(x, this.lock - 620, this.lock + 620);
-      c.h = lerp(c.h ?? this.horBase, boss ? -0.86 + this.camh * 2 / VIEW * ASP * c.z : this.horBase, 0.05); // boss: kamera mudhun, dadi boss-e ketok njenggarang
+      c.h = lerp(c.h ?? this.horBase, !boss && this.camNear && this.up.length ? this.nearH(c.z) : boss ? -0.86 + this.camh * 2 / VIEW * ASP * c.z : this.horBase, 0.05); // boss: kamera mudhun, dadi boss-e ketok njenggarang
       c.x = lerp(c.x, x, act ? 0.075 : 0.055); c.z = lerp(c.z, z * (this.stop && act ? 1.025 : 1), this.stop ? 0.2 : 0.05); this.roll = 0;
       if (this.wide) { const tz = boss ? clamp((boss.z ?? 700) - 700, 0, this.zlim[1] - 700) : clamp((this.z - WFSTART) * WFOLLOW, 0, this.zlim[1] - 600); this.cz = lerp(this.cz, tz, 0.06); } else this.cz = 0;
     }
+    /** Kamera cedhak: jero-cetheke (proj) kabeh jagoan lan mungsuh sing kudu katon. */
+    depths() { let lo = 9, hi = 0; const put = (z) => { const p = this.proj(z); lo = Math.min(lo, p); hi = Math.max(hi, p); }; for (const h of this.up) put(h.z); for (const f of this.live) { const v = this.fx2w(f.e.x); if (this.up.some((h) => Math.abs(v - h.ox - h.dir * h.x) < 800)) put(f.z); } return [lo, hi]; }
+    /** Zoom paling gedhe sing isih ngemot sikil paling ngarep lan sirah paling mburi. */
+    fitZ() { const [lo, hi] = this.depths(), u = 2 / VIEW * ASP; return 1.78 / (this.camh * u * (hi - lo) + 720 * u * lo); }
+    /** Dhuwure cakrawala: tlapak jagoan ing sangisore tengah layar, sing paling ngarep ora metu saka layar. */
+    nearH(z) { const U = this.up, p = U.reduce((a, h) => a + this.proj(h.z), 0) / U.length, g = this.camh * 2 / VIEW * ASP * z; return Math.max(-0.62 + g * p, -0.86 + g * this.depths()[1]); }
     proj(z) { return this.wide ? FOCAL / Math.max(300, FOCAL + z - this.cz) : FOCAL / (FOCAL + z); }
     get K() { return 2 / VIEW * this.sc.z; }
     ground(X, z) { const q = this.proj(z), a = 2 / VIEW * ASP; return [(X - this.view0) * q * this.K, this.hor - this.camh * q * this.K / (2 / VIEW) * a]; } // titik lemah -> layar (-1..1)
@@ -550,19 +559,22 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
 
     /* ---------- gambar ---------- */
     quad(x0, y0, x1, y1, uv, col) { const [a, b, c, d] = uv; this.tris([x0, y0, a, d, ...col, x1, y0, c, d, ...col, x0, y1, a, b, ...col, x1, y1, c, b, ...col], true); }
-    bb(mode, tex, fog = 0) { const gl = this.gl, P = this.Q.bb, d = 1 - this.dark * 0.72; gl.useProgram(P.p); gl.uniform1i(P.u.mode, mode); gl.uniform1f(P.u.time, this.idle / 60); gl.uniform4f(P.u.fog, FOG[0] * d, FOG[1] * d, FOG[2] * d, fog); if (tex) gl.bindTexture(gl.TEXTURE_2D, this.texture(tex)); }
+    bb(mode, tex, fog = 0) { const gl = this.gl, P = this.Q.bb, d = 1 - this.dark * 0.72; gl.useProgram(P.p); gl.uniform1i(P.u.mode, mode); gl.uniform1f(P.u.time, this.idle / 60); gl.uniform4f(P.u.fog, FOG[0] * d, FOG[1] * d, FOG[2] * d, fog); gl.uniform2f(P.u.calm, 0, 0); if (tex) gl.bindTexture(gl.TEXTURE_2D, this.texture(tex)); }
+    /** Alas kalem; amount = 1 yen barange pas ing mburi sirah jagoan (kristal ijo lan godhong gedhe). */
+    hush(P, base = 0, amount = 0) { const c = this.forest || NONE; this.gl.uniform2f(P.u.calm, c[0] && 1 - (1 - c[0] * (1 - this.dark * 0.8)) * (1 - base) * (1 - 0.55 * amount), c[1] && 1 - (1 - c[1]) * (1 - base) * (1 - 0.6 * amount)); }
+    behind(nx) { if (!this.forest) return 0; let a = 0; for (const h of this.party) if (!h.dead) a = Math.max(a, 1 - clamp((Math.abs(nx - this.ground(h.ox + h.dir * h.x, h.z)[0]) - 0.09) / 0.16, 0, 1)); return a * a * (3 - 2 * a); }
     card(q) {
       const A = q.k === 't' ? this.atlas.trees[q.i] : this.atlas.plants[q.i], [nx, ny] = this.ground(q.x, q.z), k = this.K * this.proj(q.z), h = q.h * k * ASP, w = q.h * A.ar * k / 2; if (nx + w < -1.05 || nx - w > 1.05) return;
-      const fz = this.wide ? q.z - this.cz : q.z, fog = this.wide ? clamp((q.z - 2380) / 850, 0, 0.62) : DEPTH2 ? clamp((fz - 670) / 1600, 0, fz > 900 ? 0.72 : 0.64) : clamp((fz - 800) / 2100, 0, 0.72), t = (this.wide ? (q.near ? 0.34 : 0.86 - 0.16 * clamp((q.z - 2400) / 800, 0, 1)) : (q.near ? 0.2 : fz > 1000 ? (DEPTH2 ? 0.70 : 0.88) : (DEPTH2 ? 0.76 : 0.8))) * (1 - this.dark * 0.72), [a, b, c, d] = A.uv, sink = h * (A.sink || 0.03); this.bb(0, q.k === 't' ? this.trees : this.plants, fog); const u = q.flip ? [c, b, a, d] : [a, b, c, d]; const tn = this._tint; tn[0] = t; tn[1] = t; tn[2] = t * (q.near ? 1.15 : this.wide ? 1.05 : DEPTH2 && fz > 900 ? 1.04 : 1); tn[3] = 1;
+      const fz = this.wide ? q.z - this.cz : q.z, fog = this.wide ? clamp((q.z - 2380) / 850, 0, 0.62) : DEPTH2 ? clamp((fz - 670) / 1600, 0, fz > 900 ? 0.72 : 0.64) : clamp((fz - 800) / 2100, 0, 0.72), t = (this.wide ? (q.near ? 0.34 : 0.86 - 0.16 * clamp((q.z - 2400) / 800, 0, 1)) : (q.near ? 0.2 : fz > 1000 ? (DEPTH2 ? 0.70 : 0.88) : (DEPTH2 ? 0.76 : 0.8))) * (1 - this.dark * 0.72), [a, b, c, d] = A.uv, sink = h * (A.sink || 0.03); this.bb(0, q.k === 't' ? this.trees : this.plants, fog); this.hush(this.Q.bb, 0, q.k === 't' || q.near ? 0 : 0.6 * this.behind(nx)); const u = q.flip ? [c, b, a, d] : [a, b, c, d]; const tn = this._tint; tn[0] = t; tn[1] = t; tn[2] = t * (q.near ? 1.15 : this.wide ? 1.05 : DEPTH2 && fz > 900 ? 1.04 : 1); tn[3] = 1;
       if (q.k === 't') return this.quad(nx - w, ny - sink, nx + w, ny - sink + h, u, tn); // suket: pucuke goyang keno angin
       const s = S(this.idle * 0.035 + q.x * 0.01) * w * 0.05; this.tris([nx - w, ny - sink, u[0], u[3], ...tn, nx + w, ny - sink, u[2], u[3], ...tn, nx - w + s, ny - sink + h, u[0], u[1], ...tn, nx + w + s, ny - sink + h, u[2], u[1], ...tn], true);
     }
     blob(X, z, rx, a) { const [nx, ny] = this.ground(X, z), k = this.K * this.proj(z); this.cam.x = 0; this.cam.y = 0; this.cam.z = 1; this.mir = 0; const u = VIEW / 2; this.disc(nx * u, -ny * u / ASP, rx * k * u, rx * k * u * 0.27, [0.01, 0.03, 0.04], a * (1 - this.dark * 0.6)); }
     solid3(q) {
       const [nx, ny] = this.ground(q.x, q.z), k = this.K * this.proj(q.z); if (Math.abs(nx) > 1 + 420 * k) return; const gl = this.gl, P = this.Q.solid, m = this.meshes[q.i]; this.blob(q.x + 40, q.z - 20, q.glow ? 150 : ([260, 180, 360, 110][q.i] || 160), 0.7);
-      gl.useProgram(P.p); gl.uniform4f(P.u.cam, this.view0, this.K, this.hor, 0); gl.uniform2f(P.u.kh, this.K * ASP, 0); gl.uniform3f(P.u.at, q.x, q.y || 0, q.z); gl.uniform1f(P.u.ch, this.camh); gl.uniform1f(P.u.cz, this.cz); gl.uniform3f(P.u.fog, ...FOG); gl.uniform1f(P.u.time, this.idle / 60); gl.uniform1f(P.u.dark, this.dark); gl.uniform1f(P.u.wide, this.wide ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, this.groundTex);
+      gl.useProgram(P.p); gl.uniform4f(P.u.cam, this.view0, this.K, this.hor, 0); gl.uniform2f(P.u.kh, this.K * ASP, 0); gl.uniform3f(P.u.at, q.x, q.y || 0, q.z); gl.uniform1f(P.u.ch, this.camh); gl.uniform1f(P.u.cz, this.cz); gl.uniform3f(P.u.fog, ...FOG); gl.uniform1f(P.u.time, this.idle / 60); gl.uniform1f(P.u.dark, this.dark); gl.uniform1f(P.u.wide, this.wide ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, this.groundTex); const hid = q.glow ? this.behind(nx) : 0; if (q.spike) gl.uniform2f(P.u.calm, 0, 0); else this.hush(P, q.glow ? 0.3 : 0, hid);
       gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.bindVertexArray(m.v); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-      if (q.glow) { this.bb(1); const r = 330 * k, a = 0.2 + 0.06 * S(this.idle * 0.04 + q.x); this.quad(nx - r, ny - r * 0.5, nx + r, ny + r * ASP + r * 0.6, [-1, -1, 1, 1], [0.2, 1, 0.5, a]); }
+      if (q.glow) { this.bb(1); const r = 330 * k, a = (0.2 + 0.06 * S(this.idle * 0.04 + q.x)) * (this.forest ? 0.45 * (1 - hid) : 1); this.quad(nx - r, ny - r * 0.5, nx + r, ny + r * ASP + r * 0.6, [-1, -1, 1, 1], [0.2, 1, 0.5, a]); }
     }
     /** Siji petarung: bayangan tiba neng lemah, terus awake. Digambar mung neng kothake dhewe ben entheng. */
     actor(ax, X, z, size, m, wide, high, y, draw) {
@@ -601,10 +613,10 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
       if (!this.on) return super.render(); if (!this.ready) return; const [qx, qy] = this.quakeAt, gl = this.gl, L0 = this.lead, dk = L0.dark, r = Math.max(...this.party.map((h) => h.shake * (h.stop ? 1.7 : 1))); L0.dark = Math.max(...this.party.map((h) => h.dark)); const d = 1 - this.dark * 0.72;
       this.view0 = this.sc.x + S(this.idle * 2.3) * r + qx; this.hor = (this.sc.h ?? this.horBase) + C(this.idle * 1.9) * r / VIEW * 2 + qy * this.sc.z / VIEW * 2 * ASP; gl.viewport(0, 0, this.W, this.H); gl.clearColor(...FOG, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       // 1. langit alas: alon banget obahe, dikaca ben ora ketok sambungane
-      { const h = 1.75, w = h * this.far.width / this.far.height / ASP * 1.12, p = this.view0 * 0.00006 + qx * 0.00022, i0 = Math.floor((p - 1) / (2 * w)); this.bb(0, this.far); const sc = this._skyCol; sc[0] = (DEPTH2 ? 0.82 : 1) * d; sc[1] = (DEPTH2 ? 0.87 : 1) * d; sc[2] = (DEPTH2 ? 0.89 : 1) * d; sc[3] = 1; for (let i = i0; i < i0 + 4; i++) { const x = i * 2 * w - p; this.quad(x, 1.02 - h, x + 2 * w + 0.002, 1.02, i & 1 ? this._skyUvB : this._skyUvA, sc); } }
+      { const h = 1.75, w = h * this.far.width / this.far.height / ASP * 1.12, p = this.view0 * 0.00006 + qx * 0.00022, i0 = Math.floor((p - 1) / (2 * w)); this.bb(0, this.far); this.hush(this.Q.bb); const sc = this._skyCol; sc[0] = (DEPTH2 ? 0.82 : 1) * d; sc[1] = (DEPTH2 ? 0.87 : 1) * d; sc[2] = (DEPTH2 ? 0.89 : 1) * d; sc[3] = 1; for (let i = i0; i < i0 + 4; i++) { const x = i * 2 * w - p; this.quad(x, 1.02 - h, x + 2 * w + 0.002, 1.02, i & 1 ? this._skyUvB : this._skyUvA, sc); } }
       // 2. lemah 3D
-      { const P = this.Q.floor, u = P.u; gl.useProgram(P.p); gl.uniform4f(u.cam, this.view0, this.K, this.hor, this.camh * this.K * ASP); gl.uniform3f(u.fog, ...FOG); gl.uniform1f(u.time, this.idle / 60); gl.uniform1f(u.dark, this.dark); gl.uniform1f(u.farDim, DEPTH2 ? 1 : 0); gl.uniform1f(u.cz, this.cz); gl.uniform1f(u.wide, this.wide ? 1 : 0); const a = this._mk; a.fill(0); let mi = 0; for (let m0 = 0; m0 < this.marks.length && mi < 12; m0++) { const mk = this.marks[m0]; if (mk.t > 0 && !mk.hide) { const o = mi * 4; a[o] = mk.x; a[o + 1] = mk.z; a[o + 2] = mk.r; a[o + 3] = clamp(mk.t / mk.T, 0, 1); mi++; } } gl.uniform4fv(u.mk, a); gl.bindTexture(gl.TEXTURE_2D, this.groundTex); const top = this.ground(0, this.cz + 2650)[1]; this.tris([-1, -1, -1, -1, 1, 1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, -1, top, -1, top, 1, 1, 1, 1, 1, top, 1, top, 1, 1, 1, 1], true);
-        const fr = FOG[0] * d, fg = FOG[1] * d, fb = FOG[2] * d, ft = this._fogTris; this.bb(4);
+      { const P = this.Q.floor, u = P.u; gl.useProgram(P.p); gl.uniform4f(u.cam, this.view0, this.K, this.hor, this.camh * this.K * ASP); gl.uniform3f(u.fog, ...FOG); gl.uniform1f(u.time, this.idle / 60); gl.uniform1f(u.dark, this.dark); gl.uniform1f(u.farDim, DEPTH2 ? 1 : 0); gl.uniform1f(u.cz, this.cz); gl.uniform1f(u.wide, this.wide ? 1 : 0); this.hush(P); const a = this._mk; a.fill(0); let mi = 0; for (let m0 = 0; m0 < this.marks.length && mi < 12; m0++) { const mk = this.marks[m0]; if (mk.t > 0 && !mk.hide) { const o = mi * 4; a[o] = mk.x; a[o + 1] = mk.z; a[o + 2] = mk.r; a[o + 3] = clamp(mk.t / mk.T, 0, 1); mi++; } } gl.uniform4fv(u.mk, a); gl.bindTexture(gl.TEXTURE_2D, this.groundTex); const top = this.ground(0, this.cz + 2650)[1]; this.tris([-1, -1, -1, -1, 1, 1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, -1, top, -1, top, 1, 1, 1, 1, 1, top, 1, top, 1, 1, 1, 1], true);
+        const e = d * (1 - (this.forest?.[0] || 0) * (1 - this.dark * 0.8)), fr = FOG[0] * e, fg = FOG[1] * e, fb = FOG[2] * e, ft = this._fogTris; this.bb(4);
         ft[0] = -1; ft[1] = top - 0.16; ft[2] = 0; ft[3] = 0; ft[4] = fr; ft[5] = fg; ft[6] = fb; ft[7] = 0; ft[8] = 1; ft[9] = top - 0.16; ft[10] = 0; ft[11] = 0; ft[12] = fr; ft[13] = fg; ft[14] = fb; ft[15] = 0; ft[16] = -1; ft[17] = top + 0.03; ft[18] = 0; ft[19] = 0; ft[20] = fr; ft[21] = fg; ft[22] = fb; ft[23] = 0.85; ft[24] = 1; ft[25] = top + 0.03; ft[26] = 0; ft[27] = 0; ft[28] = fr; ft[29] = fg; ft[30] = fb; ft[31] = 0.85; this.tris(ft, true);
         ft[1] = top + 0.03; ft[7] = 0.85; ft[9] = top + 0.03; ft[15] = 0.85; ft[17] = top + 0.4; ft[23] = 0; ft[25] = top + 0.4; ft[31] = 0; this.tris(ft, true); } // pedhut nutup sambungan lemah & langit
       // 3. kabeh barang diurutke saka sing paling adoh (reused render list to avoid per-frame GC)
@@ -615,9 +627,9 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
       let i = 0; const D = this.decor, reach = 2900;
       const until = (z) => { for (; i < D.length && D[i].z >= z; i++) { const q = D[i]; if (Math.abs(q.x - this.view0) > (reach + q.z * 1.4) / Math.min(1, this.sc.z) || (q.near && this.near === false)) continue; if (q.k === 'm') this.solid3(q); else { if (q.k === 't') this.blob(q.x, q.z, 420, 0.5); this.card(q); } } };
       for (const f of this.foes) if (f.roots) for (let ri = f.roots.length - 1; ri >= 0; ri--) if (++f.roots[ri].t > 44) f.roots.splice(ri, 1);
-      let ray = false; for (let li = 0; li < L.length; li++) { const a = L[li]; until(a.z); if (!ray) { ray = true; this.rays(0.5); } if (a.h) this.as(a.h, () => this.drawHero()); else if (a.r) this.solid3(a.r); else this.drawFoe(a.f); }
+      let ray = false; for (let li = 0; li < L.length; li++) { const a = L[li]; until(a.z); if (!ray) { ray = true; this.rays(this.forest ? 0.3 : 0.5); } if (a.h) this.as(a.h, () => this.drawHero()); else if (a.r) this.solid3(a.r); else this.drawFoe(a.f); }
       for (const h of this.party) this.as(h, () => { const m0 = this.dir < 0 ? 1 : 0; this.lens(this.x, this.wx, this.z, this.hs, m0); if (h.__drawn3d !== this.T) this.drawTrail(this.gradeRgb || [1, 0.7, 0.2]); if (!this.wide) return this.drawFx(false); const orig = this.fx, zs = new Map(); let plain = null; for (const q of orig) { const k = q.owner || q.z; if (k == null) { (plain ||= []).push(q); continue; } let g = zs.get(k); if (!g) zs.set(k, g = []); g.push(q); } if (!zs.size) return this.drawFx(false); if (plain) { h.fx = plain; this.drawFx(false); } for (const [k, g] of zs) { h.fx = g; if (typeof k === 'object') { const e = k.e, X = this.fx2w(e.x) - (k.way || -1) * (k.d.off || 0), sy = (k.k === 'puff' ? 540 : k.k === 'imp' ? 600 : (k.en.def.high || 760)) / 680, mF = this.dir * (k.face ?? 1) < 0 ? 1 : 0; for (const q of g) { q._x = q.x; q._y = q.y; q.x = e.x + (q.x - e.x) * sy; q.y = q.y * sy; } this.lens(e.x, X, k.z, k.size, mF); this.drawFx(false); for (const q of g) { q.x = q._x; q.y = q._y; delete q._x; delete q._y; } } else { this.lens(this.x, this.wx, k, this.hs, m0); this.drawFx(false); } } h.fx = orig; this.lens(this.x, this.wx, this.z, this.hs, m0); }); this.mir = 0; this.drawLeaves();
-      until(-1e9); this.rays(0.32);
+      until(-1e9); this.rays(this.forest ? 0.16 : 0.32);
       const maxMotes = this.gfx === 'low' ? 10 : this.gfx === 'medium' ? 24 : this.motes.length;
       const mc = this._moteCol, muv = this._moteUv;
       this.bb(1); for (let mi = 0; mi < maxMotes; mi++) { const [x, y, s, p] = this.motes[mi], t = this.idle / 60, a = (0.5 + 0.5 * S(t * 1.3 + p * 3)) * 0.5 * s, px = ((((x + 1 - this.view0 * 0.0003 * s + S(t * 0.3 + p) * 0.05) % 2.2) + 2.2) % 2.2) - 1.1, py = y + S(t * 0.5 + p) * 0.05, q = 0.012 * s; mc[0] = p > 3 ? 1 : 0.35; mc[1] = p > 3 ? 0.85 : 1; mc[2] = p > 3 ? 0.45 : 0.6; mc[3] = a; this.quad(px - q, py - q * ASP, px + q, py + q * ASP, muv, mc); }

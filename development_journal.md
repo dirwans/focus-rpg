@@ -4,6 +4,82 @@
 
 
 
+## 2026-12-26 - [PENDING DEPLOYMENT] Co-op demo: three players in Lumora Fields, live
+- Rooms with a four-letter code, a name and a hero; no login, no save, no rewards. Page: `arctron-combat.html?coop=1` (invite link `?coop=CODE`). Nothing in the city or the game links to it yet.
+- `coop-server.js` (WebSocket `/api/coop`, new package `ws`, attached in `server.js`): the server is only the clock. 20 times a second it sends everybody the same list of inputs; every phone runs the same fight from the same seed (`hud-preview/city/coop.js`). No player is the host. A player who leaves is replaced by AUTO and catches up on return.
+- `stage-ui.js`, `arctron-combat.js`: small hooks for it; pause, double speed, restart, stage jump, hero and weapon switch are off in co-op.
+- Local: `node hud-preview/city/coop.serve.mjs` (port 4185, `--lan` for phones on the same Wi-Fi).
+- Before deployment: nginx on Contabo must pass WebSocket upgrades for `/api/coop`; not checked.
+- Tested on this computer with three separate Chrome windows of different size and graphics level: a whole Stage 1 to the dead Behemoth (38,104 steps, 58 enemies, speeded up) with equal fingerprints on all three, one dropped connection, one page reload in the middle, Play again. At normal speed: 20 seconds, one window with the full 3D heroes. Not tested: real phones, mobile data, the APK.
+
+## 2026-12-26 - [PENDING DEPLOYMENT] Warrior Tyrant 55 (sculpted, whole body) in the Mecha Lab
+- Dark red and black demon armour from a new Flow sheet (head 10% smaller, broader shoulders and chest), one Arusly run with Tripo H3.5 MV (12,153 credits, 24,474 left; 1.96 million triangles). Cut with `hud-preview/gen3d-test/tools/cut-warriortyrant55.sh` and `warrior-tyrant55/`: 47,224 triangles, Low 19,625, far 12,581. H3.5 shapes the teeth, crystals, vents and skulls itself, so nothing was modelled by hand; our own paint makes the red deeper and draws the seams.
+- `solid.js`: worn as `?class=warrior&set=tyrant55` on the workshop pages only; its hip plates follow the thigh fully. The field keeps the built Set 55. Upload with it: `public/assets/arctron/mecha/solid/warriortyrant55*`.
+- Approved by the user on 2026-12-26. Checked in the Mecha Lab: stand from four sides, walk, run, High Kick, Triple Combo, Taunt, Low, Sets 1, 32, 42 and Valiant 55. Not checked: weapons, single pieces on the bare body, phone, field.
+
+## 2026-12-26 - [PENDING DEPLOYMENT] Warrior Set 55 made by Meshy is now the Set 55 of the Mecha Lab
+
+- Same three pictures as the approved Set 55, made with Meshy 7.5 (35 credits), reduced from 2,362,534 to 47,487 triangles with the carving baked into the normal map and the chrome replaced by our own paint. The user approved it on 2026-12-26 and it is the default; `?class=warrior&set=55&tripo` still opens the earlier Tripo version. Names chosen by the user: this one is "Valiant 55"; the older dark red and black built set, still worn in the field, is "Tyrant 55" and has its own button in the Mecha Lab (`?set=tyrant55`). The user chose this version over Tripo if the lamps were fixed: chest crystal, vents and round shoulder lamps are now real geometry (`warrior-55m/lamps.py`), 48,471 triangles, approved. Broken black lines between plates when zoomed in: the outline skin poked through the plates and the belly/hip cut ran across a white plate. Now the cut follows the carved grooves (`groove.py`, `snap.py`), the seams are drawn from those grooves into the picture (`paint.py`), and this set alone uses an outline that stays behind the plates (`inkFine` in `gear3d.js`, flag `fine` in `solid.js`). Build: `hud-preview/gen3d-test/tools/cut-warrior55m.sh`.
+
+## 2026-12-26 - [PENDING DEPLOYMENT] Warrior Set 55 (sculpted, whole body) in the Mecha Lab
+- White and red hero armour from the approved Flow sheet, one Arusly run (9,115 credits, 36,627 left), cut into the five gear slots with `hud-preview/gen3d-test/tools/cut-warrior55.sh`: 44,196 triangles, Low 19,196, far 13,380. The black and blood-red tyrant version is set aside. Approved by the user.
+- Chest lamps are modelled shapes now (`tools/cut-lamps55.py`): faceted crystal in a steel frame, recessed side vents with four slats, two framed shoulder lamps. The model's own lamps had rough painted edges. Lamps on the belt, back and legs are still the model's own.
+- `solid.js`: Set 55 is worn on the workshop pages only; the field keeps the built Set 55.
+- Checked in the Mecha Lab with the final build: stand from five sides, walk, run, High Kick, Triple Combo Attack, every piece alone on the bare body, Low. Checked with the build before the lamp change only: axe, sword and shield, other motions, Sets 1, 32, 42 and Ranger 55. Not checked: phone, field.
+
+## 2026-12-26 - [PENDING DEPLOYMENT] Warrior Set 42 (sculpted, whole body) in the Mecha Lab
+- Violet dragon armour from the approved Flow sheet, one Arusly run (Tripo3D H3.1 MV, 9,115 credits, 1,481,106 triangles), cut into the five gear slots with `hud-preview/gen3d-test/tools/cut-warrior42.sh`: 43,186 triangles, Low 18,276, far 12,528. The dragon head on the belt, the chest crystal and the knee crests are real shapes from the model.
+- `solid.js`: Set 42 is worn on the workshop pages only (Mecha Lab, motion viewer); the field keeps the built Set 42. `shoulderOf` gives the new set the arm joints of Set 32's width.
+- `mecha.js`: Set 42 is built after the hands exist (it brings its own hands), and the old body skin is not drawn under it.
+- Checked in the Mecha Lab: stand, walk, run, ten other motions, every piece alone on the bare body, axe, sword and shield, Low, Sets 1, 32 and 55; Chop in the motion viewer. Not checked: phone, field (it cannot be opened from the lab's server).
+
+## 2026-12-26 - [PENDING DEPLOYMENT] Warrior Set 32 (sculpted, whole body) in the Mecha Lab
+
+- `hud-preview/mecha-lab/solid.js`: Set 32 of the Warrior is now the new white armour with cyan lamps and the crossed blades, cut into helmet, armor, pants, gloves and boots. 43,581 triangles, 18,591 on Low, 12,765 far away. Only in the Mecha Lab and `motion-3d`; the field keeps the old one.
+- Upload with it: `public/assets/arctron/mecha/solid/warrior32.*`, `warrior32-normal.webp`, `warrior32-orm.webp`, `warrior32-low*`, `warrior32-far.geo`.
+- Source: Google Flow sheet, then Tripo H3.1 through Arusly (9,154 credits); cut with `hud-preview/gen3d-test/tools/cut-warrior32.sh` and `warrior-32/cut.py`. Arusly ignored the 50k limit (1.47 million triangles came back), so the cut makes it light.
+- Emblems on the chest and the waist are real raised shapes now (`hud-preview/gen3d-test/tools/cut-emblem32.py`); the generated model only had them painted. Checked standing, running, hammer swing and Low.
+- Checked in the Mecha Lab: standing, walking and running from both sides, ten other motions, axe, sword with shield, every gear piece alone on the bare body, High and Low; in `motion-3d`: Chop with the axe. Not checked: field, phone.
+
+## 2026-12-26 - [PENDING DEPLOYMENT] Warrior Set 1 (sculpted, whole body) in the Mecha Lab
+
+- `hud-preview/mecha-lab/solid.js`, `gear3d.js`: Set 1 of the Warrior is now the new silver armour with orange lamps and small cyan ones on the belt, cut into helmet, armor, pants, gloves and boots. 43,186 triangles (High), 18,225 (Low). Waist 19.7 cm wide, 25.1 cm deep. Knees have round joints inside the leg, and lamps have no ink line across them. Only the pages in `mecha-lab/` and `motion-3d/` use it; the field keeps the old Set 1. `?solid=0` shows the old one in the lab.
+- Upload with it: `public/assets/arctron/mecha/solid/warrior1*`.
+- Checked in the Mecha Lab: standing, walking, running, axe in one hand, sword with shield, High and Low; in `motion-3d/axe-motions.html`: stance and all seven motions with both hands on the axe, seen in still pictures. Ranger 1, 32, 42, 55 and Warrior 32, 42, 55 still load. Known: a dark part of the left thigh shows through the hip plate for a moment in Side cut. Not checked in the field, with the far version, or on a phone.
+- Hip fix: the small belt blocks beside the buckle were cut as part of the thighs and rose with the leg; they now belong to the belt (`warrior-1/cut.py`, `cut-warrior1.sh`).
+
+## 2026-12-26 - [PENDING DEPLOYMENT] Ranger Set 55 (sculpted, whole body) in the Mecha Lab
+
+- `hud-preview/mecha-lab/solid.js`, `lab.js`: Set 55 of the Ranger is now the new red and teal dragon armour with cyan lamps, cut into helmet, armor, pants, gloves and boots, with the standard waist of Set 32 (16.5 cm wide, 21.6 cm deep). The approved sheet is shown beside it. Its rifle sits 4 cm further out, so that the beak stays clear of it.
+- Upload with it: `public/assets/arctron/mecha/solid/ranger55*`. These files are not yet in the preload list `hud-preview/city/combat-files.js`. Keep the sculpted Ranger sets local until the owner confirms the Tripo credits were paid ones.
+- Checked in the Mecha Lab: standing, walking, running, kicking, sitting, holding Rifle 55 (High), standing and running (Low); Sets 1, 32 and 42 still load and look the same. Not checked in the field, with the far version, or on a phone.
+
+## 2026-12-26 - [PENDING DEPLOYMENT] Ranger Set 42 (sculpted, whole body) in the Mecha Lab
+
+- `hud-preview/mecha-lab/solid.js`, `lab.js`: Set 42 of the Ranger is now the new ivory armour with orange lamps, cut into helmet, armor, pants, gloves and boots, with the standard waist of Set 32 (16.7 cm wide, 21.7 cm deep). The approved sheet is shown beside it. Waist rules: `hud-preview/gen3d-test/SOP-waist-ranger.md`.
+- Upload with it: `public/assets/arctron/mecha/solid/ranger42*`. These files are not yet in the preload list `hud-preview/city/combat-files.js`. Keep the sculpted Ranger sets local until the owner confirms the Tripo credits were paid ones.
+- Checked in the Mecha Lab: standing, walking, running, kicking, holding Rifle 42, High and Low; Sets 1 and 32 unchanged. Sitting cross-legged shows a flat dark disc at the knees. Not checked in the field, with the far version, or on a phone.
+
+## 2026-12-26 - [PENDING DEPLOYMENT] Ranger Set 1 (sculpted, whole body) in the Mecha Lab
+
+- `hud-preview/mecha-lab/solid.js`, `gear3d.js`, `lab.js`: Set 1 of the Ranger is now the new silver armour with the waist and hips of Set 32, cut into helmet, armor, pants, gloves and boots; white eyes, white chest lamp, blue waist lights, amber lamps on knees and shins. The approved sheet is shown beside it.
+- Upload with it: `public/assets/arctron/mecha/solid/ranger1*`. These files are not yet in the preload list `hud-preview/city/combat-files.js`. Keep both sculpted Ranger sets local until the owner confirms the Tripo credits were paid ones.
+- Checked in the Mecha Lab: standing, walking, running, crouching, holding Rifle 1; Set 32 unchanged. Not checked in the field or on a phone.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] The Ranger holds the rifle in the field as in the Mecha Lab
+
+- The arms looked shrunken because the field lifted the elbows toward the camera. New `hud-preview/mecha-lab/lab-hold.js` takes chest, arms and hands from the lab poses (Firing Rifle for standing and shooting, Walking for walking and running); used in `hud-preview/city/combat-mecha.js`, Ranger with a rifle only. The model is unchanged. Lying, steep aiming and the middle of a turn keep the old pose.
+- Checked: Solo High, Team Medium and Low, facing both ways, no page errors. Not tested on a phone.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Ranger Set 32 (sculpted, whole body) is the default in the field
+
+- `hud-preview/mecha-lab/solid.js`: the Ranger always wears the sculpted Set 32; `?solid=0` shows the built gear from before. Default field weapon of the Ranger: Rifle 42 (`gun42`).
+- Checked in the field: Team on High, Solo on High, Medium and Low (Low uses the lighter files), no page errors. Not tested on a phone.
+- Upload with it: `public/assets/arctron/mecha/solid/ranger32*`. These files are not yet in the preload list `hud-preview/city/combat-files.js`.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Field heroes with the mecha lab look, behind ?herolight=lab
+- `hud-preview/city/combat-mecha.js`: lab light with the sun kept upper left, a little more contrast and colour, no inner seam lines on sculpted gear and thinner ones on built gear, hero picture up to 1024 px on High (832 before) with a fallback on slow machines. Without the switch the old settings are used. Backup: `hud-preview/backups/hero_light_before/`.
+
 ## 2026-12-25 - [DEPLOYED] Sponsor demo: city, class choice, Stage 1 combat online
 - City (`/arctron-city.html`): a DEPLOY button and the War Gate open a new panel (`DeployPanel.jsx`). A class (Warrior, Ranger, Technician) must be chosen before Deploy works.
 - New page `/arctron-combat.html?class=...`: Lumora Fields to the Behemoth, the chosen class leads, "City" and "Back to city" return. Without a class it sends the visitor to the city. No login, no `/api`, no game save. `?safe=1` shows the older Stage 1 look (not tested).
@@ -31,6 +107,16 @@
 - AUTO `?wide=1` from 1-1 through Boss, 5 runs, all WIN, 0 wipes: run 1 (1280x900, default gfx) 276 s, 3 hero downs (W1/R1/T1); run 2 (1280x900, default gfx, natural Boss shot) 238 s, 0 downs; runs 3-5 (960x600, Low gfx) 234 s / 210 s / 223 s, 4 downs (W2/R1/T1), 1 down (R1), 1 down (R1). Total 9 downs (W3/R4/T2).
 - Screenshots for this round in `hud-preview/arena-wide-shots/r2-*.png` (old vs wide 1-1, 1-3, Boss; city; phone).
 - Known outside this file: `hud-preview/city/combat-mecha.js:504` still clamps the hero foot shadow depth to 60..860, so deep wide heroes can have a misplaced shadow; left for the owner of that file.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Glowing helmet eyes for the three Arctron heroes
+
+- New `hud-preview/mecha-lab/eyes.js`: eyes, visors and lamps of all 12 helmets (sets 1, 32, 42, 55), outlines traced from the original art; bright core plus soft halo in the colour of the set, one draw call per helmet, no postprocessing.
+- `gear3d.js` builds them when a set has `eyes`; `mecha.js` passes them for the three heroes only, NPCs unchanged. Ranger 32 and 55 got lit round lamps on the ear discs. Works in the field (High, Medium, Low, `?look=depth` on and off) and in the city.
+- Upload `eyes.js` together with `gear3d.js` and `mecha.js`.
+
+## 2026-12-25 - [PENDING DEPLOYMENT] Combat: depth look for the three Arctron heroes (switch ?look=depth, off, waiting for the user's verdict)
+- New `hud-preview/mecha-lab/depth-look.js`: same sets and colours, calmer textures, more metal with sharp highlights, a lit and a shaded side, a rim of light, soft shadow between the plates, thin lines. Hooked into `hud-preview/city/combat-mecha.js`; `seams.js` can take another line material. Low keeps the normal look. Without the switch the file is not loaded.
+- Checked in the real field with sets 32, 42 and 55: standing, walking, attacking, facing left and right, live gear swap. Drawing the field with three heroes on a GTX 1050: High 7.66 -> 7.57 ms, Medium 7.12 -> 7.16 ms, so no measurable cost. Not tested on a phone.
 
 ## 2026-12-25 - [PENDING DEPLOYMENT] Mecha Workshop: Warrior Set 42 boots in separate plates (sample, waiting for the user's verdict)
 - New `hud-preview/mecha-lab/set42-boots.js`: ankle, instep, toe cap, heel and sole stand out from each other, so every seam gets its line. Pictures come from the set's own art. `set42.js` is unchanged; only `cel-look-test.html?boots` uses the new boots.

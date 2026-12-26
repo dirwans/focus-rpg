@@ -32,7 +32,7 @@ export default defineConfig({
     port: 5174,
     host: true,
     proxy: {
-      '/api': { target: 'http://localhost:4001', changeOrigin: true },
+      '/api': { target: 'http://localhost:4001', changeOrigin: true, ws: true },
       '/tripo-v3': { target: 'https://openapi.tripo3d.ai', changeOrigin: true, rewrite: p => p.replace(/^\/tripo-v3/, '/v3') },
       '/tripo-v2': { target: 'https://api.tripo3d.ai',    changeOrigin: true, rewrite: p => p.replace(/^\/tripo-v2/, '/v2/openapi') },
     },

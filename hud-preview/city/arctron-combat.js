@@ -4,12 +4,15 @@
    ?safe=1 = tampilan Stage 1 sing lawas (cadangan). */
 import './full.js'
 import { FILES } from './combat-files.js'
+import { coop, prepareCoop, steadyMath } from './coop.js'
 const $ = (id) => document.getElementById(id), home = location.href, q = new URLSearchParams(location.search)
 if (!q.has('safe')) for (const [k, v] of [['wide', '1'], ['v2', '1']]) if (!q.has(k)) q.set(k, v)
 history.replaceState(null, '', location.pathname + '?' + q)
 
 const CLS = ['warrior', 'ranger', 'technician'], cls = CLS.includes(q.get('class')) ? q.get('class') : '', toCity = () => location.replace('./arctron-city.html')
-if (cls) document.body.classList.add('deploy'); else if (!q.has('direct') && !q.has('safe')) { toCity(); await new Promise(() => {}) }
+const team = q.has('coop') // ?coop=1 / ?coop=CODE: demo telung pemain (coop.js)
+if (team) steadyMath()
+if (cls && !team) document.body.classList.add('deploy'); else if (!team && !q.has('direct') && !q.has('safe')) { toCity(); await new Promise(() => {}) }
 
 // Persentase = pira berkas field sing wis teka
 const bar = $('bar'), names = new Set(FILES.map((f) => new URL(f, location.href).pathname)), got = new Set()
@@ -33,12 +36,13 @@ try {
   await import('../../src/arcade-rig/behemoth.js')
   await import('../../src/arcade-rig/sfx.js')
   await import('../../src/arcade-rig/stage.js')
+  if (team) prepareCoop()
   await import('../../src/arcade-rig/stage-ui.js')
   await import('./combat-mecha.js')
 
   const game = window.STAGE = window.ArcadeStage.mount($('game')), { st } = game
   // Solo: mung class sing dipilih. Musuhe cacahe padha, dadi HP lan serangane ditambah
-  const solo = !!cls && q.get('mode') === 'solo'
+  const solo = !team && !!cls && q.get('mode') === 'solo'
   if (solo) {
     const h = st.party.find((x) => x.cls === cls), rows = document.querySelectorAll('.st .who'), tags = document.querySelectorAll('.st .tag')
     st.party.forEach((x, i) => { if (x !== h) { rows[i].style.display = 'none'; tags[i].style.display = 'none' } })
@@ -55,6 +59,7 @@ try {
     document.querySelector('.st [aria-label="Switch hero"]').style.display = 'none'
     const ask0 = st.ui.ask; st.ui.ask = (f, strong, policy) => { if (f) { strong = h.hp > h.max * 0.6 && st.pots > 0; f.tip = strong } ask0(f, strong, policy) }
   }
+  const net = team && coop({ game, st, title: $('title'), start: () => { document.body.classList.remove('title'); $('title').hidden = true; game.bar() } })
   game.pause(false)
   await game.wear('warrior', { weapon: 'axe42' }, 'SSS') // klambi gawan saben jagoan
   if (q.get('fx3d') !== '0' && !q.has('safe')) try { window.FX3D = (await import('./combat-vfx3d.js')).vfx3d(st) } catch (e) { console.warn('3D effects off', e) }
@@ -72,7 +77,7 @@ try {
   // Bali menyang kutha: saben wektu, lan sawise Boss kalah
   const city = () => { const b = document.createElement('button'); b.textContent = 'Back to city'; b.onclick = toCity; return b }, exit = city(); exit.className = 'pn exit'; exit.textContent = '‹ City'; document.querySelector('.st .left').append(exit)
   const done0 = st.ui.done; st.ui.done = () => { done0(); const b = city(); b.style.marginLeft = '8px'; document.querySelector('.st .done').append(b) }
-  if (cls) begin(false)
+  if (net) net.loaded(); else if (cls) begin(false)
   play.onclick = () => begin(false); watch.onclick = () => begin(true)
   play.textContent = 'Play'; play.disabled = watch.disabled = false; play.focus({ preventScroll: true })
 } catch (e) {

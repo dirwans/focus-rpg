@@ -91,7 +91,7 @@
     const foeTags = new Map();
     /* Pause tenanan: ora ana loop sing mlaku, dadi ora ngitung lan ora nggambar. why = '' lanjut, 'user' tombol, 'away' ditinggal, 'done' stage rampung. */
     const run = () => { cancelAnimationFrame(raf); raf = 0; window.ArcadeSfx?.hold(!off && !!stop); if (off) return; st.W = 0; st.resize(); if (st.ready && stop) { st.render(); bar(); } if (!stop) raf = requestAnimationFrame((t) => { last = t; acc = 0; loop(t); }); };
-    const halt = (why) => { if (why && stop && why !== 'done') return; const was = stop; stop = why; fire = false; N.halt.innerHTML = why ? ICON.play : ICON.pause; N.halt.title = why ? 'Continue (P)' : 'Pause (P)'; N.halt.setAttribute('aria-label', why ? 'Continue' : 'Pause'); N.halt.setAttribute('aria-pressed', !!why); N.wt.hidden = !why || why === 'done'; N.halt.hidden = why === 'done'; st.key = {}; if (was !== why) run(); };
+    const halt = (why) => { if (why && stop && why !== 'done') return; if (api.net && (why === 'user' || why === 'away')) return; /* co-op: ora ana sing oleh ngendhegake kanca */ const was = stop; stop = why; fire = false; N.halt.innerHTML = why ? ICON.play : ICON.pause; N.halt.title = why ? 'Continue (P)' : 'Pause (P)'; N.halt.setAttribute('aria-label', why ? 'Continue' : 'Pause'); N.halt.setAttribute('aria-pressed', !!why); N.wt.hidden = !why || why === 'done'; N.halt.hidden = why === 'done'; st.key = {}; if (was !== why) run(); };
     const activePops = [];
     const ui = {
       foeLabels: true,
@@ -159,7 +159,7 @@
       ask(f, strong, policy) {
         N.ask.hidden = !f; root.classList.toggle('asking', !!f); if (!f) return; N.big.classList.remove('on'); const plan = policy === 'fight' || (policy === 'strong' && strong) ? 'fight' : 'avoid it';
         N.ask.innerHTML = `<b>${f.name}</b><p>${f.lore.tip}. Rewards x4.<br>${strong ? 'Your party has enough HP to fight.' : 'Your HP is too low to be safe.'}<br><span data-n="cd">${policy ? `AUTO will ${plan}…` : 'It is asleep. What now?'}</span></p><div></div>`;
-        const b = (t, fn, c = '') => { const e = document.createElement('button'); e.textContent = t; e.className = c; e.onclick = fn; N.ask.lastChild.append(e); }; b('Fight myself', () => st.answer('fight', true), 'go2'); b('AUTO fight', () => { st.auto = true; st.answer('fight'); }); b('Avoid', () => st.answer('skip'));
+        const b = (t, fn, c = '') => { const e = document.createElement('button'); e.textContent = t; e.className = c; e.onclick = fn; N.ask.lastChild.append(e); }; b('Fight myself', () => st.answer('fight', true), 'go2'); if (!api.net) b('AUTO fight', () => { st.auto = true; st.answer('fight'); }); else N.ask.lastChild.firstChild.textContent = 'Fight'; b('Avoid', () => st.answer('skip'));
       },
       done() { N.done.hidden = false; N.done.innerHTML = `<b>Stage 1 clear</b><p>${st.kills} enemies · ${st.exp} EXP · ${st.crd} CRD</p>`; const b = document.createElement('button'); b.textContent = 'Play again'; b.onclick = () => st.start(); N.done.append(b); halt('done'); },
       reset() { halt(''); N.done.hidden = N.ask.hidden = true; root.classList.remove('asking'); ui.sync(); },
@@ -196,7 +196,7 @@
     /* Battle bar. A press reacts on pointerdown; Enter / Space on a focused button arrives as a click with detail 0. */
     const push = (host, cls, html, key, fn) => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html + (key ? `<span class="key">${key}</span>` : ''); b.onpointerdown = (e) => { if (e.button) return; e.preventDefault(); fn(e); }; b.onclick = (e) => { if (!e.detail) fn(); }; host.append(b); return b; };
     const name = (b, t, key) => { b.title = key ? `${t} (${key})` : t; b.setAttribute('aria-label', t); };
-    const auto = () => { st.auto = !st.auto; st.queue = []; ui.sync(); }, turn = () => { const n = st.party.length; for (let i = 1; i < n; i++) { const k = (st.lead.i + i) % n; if (!st.party[k].dead) return st.pick(k); } }, other = () => { const k = Object.keys(st.lead.d.arms), on = window.ArcadeGear.kindOf(st.lead.equip.weapon); if (k.length > 1) swap(k[(k.indexOf(on) + 1) % k.length]).catch((e) => console.error(e)); };
+    const auto = () => { if (api.net) return api.net.auto(); st.auto = !st.auto; st.queue = []; ui.sync(); }, turn = () => { const n = st.party.length; for (let i = 1; i < n; i++) { const k = (st.lead.i + i) % n; if (!st.party[k].dead) return st.pick(k); } }, other = () => { if (api.net) return; const k = Object.keys(st.lead.d.arms), on = window.ArcadeGear.kindOf(st.lead.equip.weapon); if (k.length > 1) swap(k[(k.indexOf(on) + 1) % k.length]).catch((e) => console.error(e)); };
     const cast = (k, b) => { if (!st.ready || stop) return; if (!st.press(k)) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } };
     const pot = push(N.slots, 'pot', ICON.potion, '', () => !stop && st.potion()); pot.insertAdjacentHTML('beforeend', '<u></u>'); name(pot, 'Potion', 'H');
     const slots = ['medium', 'back', 'diag', 'special', 'heavy'].map((k, i) => { const b = push(N.slots, 'sk' + (k === 'heavy' ? ' ult' : ''), '<b></b><u></u>', i + 1, () => cast(k, b)); return { k, b, ic: b.firstChild, u: b.children[1], c: 0 }; });
@@ -285,7 +285,7 @@
         }
       }
       if (!off && !stop) raf = requestAnimationFrame(loop); }
-    const api = { st, hold: false, bar, swap,
+    const api = { st, net: null, /* co-op: hud-preview/city/coop.js */ hold: false, bar, swap,
       pause(v) { if (off === v) return; off = v; st.key = {}; run(); }, get stopped() { return stop; }, get looping() { return !!raf; },
       async wear(cls, equip, grade) { // gear bengkel -> stage
         const g = GRADE[grade] || GRADE.common; st.power = g[2]; // klambi bengkel mung dienggo jagoan sing kelase padha, liyane set-e dhewe

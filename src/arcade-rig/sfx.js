@@ -4,7 +4,7 @@
   const DIR = (window.ARCADE_BASE || '') + '/assets/arcade-sfx/', KEY = 'arcade-sfx-off';
   // [banter, jarak minimal (ms), cacah paling akeh bareng]
   const S = {
-    swing1: [0.5, 50, 3], swing2: [0.55, 50, 3], swingaxe: [0.7, 60, 3], cut: [0.8, 45, 4], cutbig: [1, 80, 2], chop: [0.95, 50, 3], block: [0.8, 90, 2], hurt: [0.8, 120, 2], fall: [0.75, 90, 3], step: [0.35, 90, 2], dodge: [0.6, 120, 2],
+    swing1: [0.5, 50, 3], swing2: [0.55, 50, 3], swingaxe: [0.85, 60, 3], cut: [0.8, 45, 4], cutbig: [1, 80, 2], chop: [1, 50, 3], axeground: [1.1, 160, 2], block: [0.8, 90, 2], hurt: [0.8, 120, 2], fall: [0.75, 90, 3], step: [0.35, 90, 2], dodge: [0.6, 120, 2],
     shot1: [0.95, 45, 6], shot2: [1, 45, 6], shotbig: [1.25, 90, 2], charge: [0.55, 200, 1], ray: [0.85, 60, 5], bullet: [0.38, 45, 3],
     puff: [0.55, 160, 2], puffhurt: [0.5, 130, 2], puffdie: [0.7, 90, 3], puffroar: [1, 300, 1], hop: [0.5, 180, 2], hophurt: [0.5, 130, 2], hopdie: [0.7, 90, 3], hoproar: [1, 300, 1], imp: [0.55, 160, 2], imphurt: [0.55, 130, 2], impdie: [0.75, 90, 3], improar: [1, 300, 1], boar: [0.7, 180, 2], boarhurt: [0.65, 160, 2], boardie: [0.85, 90, 2], boarroar: [1, 300, 1],
     behroar: [1.1, 900, 1], behgroan: [0.7, 700, 1], behdie: [1.1, 900, 1], behhurt: [0.5, 900, 1], whoosh: [0.95, 200, 2], behstep: [0.55, 130, 2], quake: [1.35, 160, 2], slam: [0.85, 90, 3], root: [0.75, 70, 3], crystal: [0.6, 50, 4], ultcharge: [0.9, 900, 1], beam: [1, 300, 2],
@@ -35,16 +35,16 @@
   function attach(r) {
     if (r.sfx) return; r.sfx = true; city = !!window.ArcadeCity && r instanceof window.ArcadeCity.City; /* kutha mung butuh swara jangkah; liyane diundhuh pas tarung */ open(); /* swara dikemot saiki, dadi klik kapisan langsung muni */ const tick = r.tick, HS = new WeakMap(), seen = new WeakSet(), mem = new WeakMap(), pan = (f) => (f.e.x - r.x) * (r.dir || 1) / 1900, panX = (x) => (x - (r.wx ?? x)) / 1900;
     const big = (f) => f?.d?.boss || f?.k === 'boar' || f?.culprit;
-    const hooks = r.hooks || {}, hit = hooks.hit; r.hooks = { ...hooks, hit: (q) => { hit?.(q); if (q.kind === 'dmg') land(q); else if (!q.evade) play(q.kind === 'block' ? 'block' : 'hurt'); } };
+    const wrap = (h) => ({ ...h, hit: (q) => { h?.hit?.(q); if (q.kind === 'dmg') land(q); else if (!q.evade) play(q.kind === 'block' ? 'block' : 'hurt'); } }); let hooks = wrap(r.hooks); Object.defineProperty(r, 'hooks', { configurable: true, enumerable: true, get: () => hooks, set: (h) => { hooks = wrap(h); } }); // mode solo masang hooks anyar sawise iki: swara kena kudu tetep muni
     if (r.ui) { const u = r.ui.hit; r.ui.hit = (q) => { u?.(q); if (q.kind === 'hurt') play('hurt'); else if (q.kind === 'block' && !q.evade) play('block'); }; }
-    function land(q) { const f = r.cur || r.tgt, p = f ? pan(f) : 0.2; if (r.kind === 'gun') play('bullet', q.big ? 1.3 : 1, big(f) ? 0.8 : 1, p); else if (q.big) play('cutbig', 1, r.kind === 'axe' ? 0.85 : 1, p); else play(r.kind === 'axe' ? 'chop' : 'cut', 1, big(f) ? 0.85 : 1, p); }
+    function land(q) { const f = r.cur || r.tgt, p = f ? pan(f) : 0.2; if (r.kind === 'gun') play('bullet', q.big ? 1.3 : 1, big(f) ? 0.8 : 1, p); else if (q.big && r.kind !== 'axe') play('cutbig', 1, 1, p); else play(r.kind === 'axe' ? 'chop' : 'cut', 1, (big(f) ? 0.85 : 1) * (q.big ? 0.9 : 1), p); }
 
     function hero(pn = 0) {
       const H = HS.get(r.me || r) || { mv: null, f: 0, g: 0 }; HS.set(r.me || r, H); const play = (n, v = 1, q = 1, p = pn) => sound(n, v * (pn ? 0.85 : 1), q, p);
       const m = r.mv, f = r.f, p = m === H.mv && f >= H.f ? H.f : 0, at = (n) => n != null && p < n && f >= n; H.mv = m; H.f = f;
       if (m) {
         if (m.fire) { for (const s of m.fire) if (at(s)) { const l = s === m.fire[m.fire.length - 1]; if ((m.big || 1) > 2) { play('shotbig'); play('ray', 1, 0.8); } else if (m.beam && s > (m.ray || 0)) play('ray', 0.9, l ? 0.92 : 1.08); else play(l ? 'shot2' : 'shot1', 1, (m.big || 1) > 1.3 ? 0.88 : 1); } if (at(m.charge?.[0])) play('charge'); }
-        else if (m.gap != null && r.kind !== 'gun') { const w = r.kind === 'axe' ? 'swingaxe' : m.impact || m.lift ? 'swing2' : 'swing1'; m.hit.forEach((h, i) => at(Math.max(1, h - (r.kind === 'axe' ? 7 : 4))) && play(w, 1, 1 + (i % 2) * 0.12)); }
+        else if (m.gap != null && r.kind !== 'gun') { const w = r.kind === 'axe' ? 'swingaxe' : m.impact || m.lift ? 'swing2' : 'swing1'; m.hit.forEach((h, i) => at(Math.max(1, h - (r.kind === 'axe' ? 10 : 4))) && play(w, 1, 1 + (i % 2) * 0.12)); if (r.kind === 'axe' && (m.slam || m.impact) && at(m.hit[m.hit.length - 1])) play('axeground', m.slam ? 1 : 0.75, m.slam ? 1 : 1.12); } // lemah pecah: bareng karo gambare, sanajan ora ana sing kena
         if (at(2) && (m.evade || m.home || m.path && !m.gap && m.fire)) play('dodge', m.evade ? 1 : 0.6); if (at(m.thud?.[0])) play('fall'); if (at(m.land)) play('step', 1.6, 0.8);
       }
       if (r.on && r.walk > 0.3) { const g = Math.floor(r.gait * 2); if (g !== H.g) play('step', 1, 1, 0); H.g = g; }

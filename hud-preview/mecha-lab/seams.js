@@ -72,13 +72,13 @@ export function seams(M, R, merged) {
   ids.onBeforeRender = (r, s, c, g, o) => { let v = OTHER; if (o.skeleton && o.skeleton === merged?.bones) v = -1; else if (!o.isSkinnedMesh) { v = loose.get(o); if (v === undefined) { loose.set(o, v = next); set(v, width(o)); if (--next < 600) next = ROOM - 2 } } if (ids.uniforms.own.value !== v) { ids.uniforms.own.value = v; ids.uniformsNeedUpdate = true } }
   const hidden = []; function hide(o) { if (!o.visible) return; if ((o.isMesh || o.isSprite || o.isPoints || o.isLine) && (!o.isMesh || skip(o.material) || (o.parent === merged?.root && !o.receiveShadow && o.castShadow))) { if (o.children.length) { hidden.push([o, o.layers.mask]); o.layers.mask = 0 } else { hidden.push([o, -1]); o.visible = false; return } } for (const c of o.children) hide(c) }
   return {
-    get on() { return on }, set on(v) { on = v }, scale: 1, uniforms: over.uniforms, target: rt,
+    get on() { return on }, set on(v) { on = v }, scale: 1, paint: null, uniforms: over.uniforms, target: rt, // paint = another material for the last step (depth-look.js), null = the lines above
     draw(scene, cam) {
       if (!on) return; R.getDrawingBufferSize(view); if (rt.width !== view.x || rt.height !== view.y) rt.setSize(view.x, view.y)
       if (merged) { const S = merged.bones.slots; for (let i = 0; i < S.length; i++) if (S[i] && seen[i] !== S[i]) { seen[i] = S[i]; set(i, width(S[i].mesh)) } }
       const was = R.getRenderTarget(), auto = R.shadowMap.autoUpdate, clear = R.autoClear, bg = scene.background, mat = scene.overrideMaterial; hidden.length = 0; hide(scene)
       R.shadowMap.autoUpdate = false; scene.background = null; scene.overrideMaterial = ids; R.autoClear = true; R.setRenderTarget(rt); R.render(scene, cam); scene.overrideMaterial = mat; scene.background = bg; for (const [o, l] of hidden) if (l === -1) o.visible = true; else o.layers.mask = l
-      const U = over.uniforms; U.px.value.set(1 / view.x, 1 / view.y); U.scale.value = this.scale; U.near.value = cam.near; U.far.value = cam.far; R.autoClear = false; R.setRenderTarget(was); quad.render(R); R.autoClear = clear; R.shadowMap.autoUpdate = auto
+      const last = this.paint || over, U = last.uniforms; quad.material = last; U.ids.value = rt.texture; U.deep.value = rt.depthTexture; U.px.value.set(1 / view.x, 1 / view.y); U.scale.value = this.scale; U.near.value = cam.near; U.far.value = cam.far; R.autoClear = false; R.setRenderTarget(was); quad.render(R); R.autoClear = clear; R.shadowMap.autoUpdate = auto
     },
     dispose() { rt.depthTexture.dispose(); rt.dispose(); info.dispose(); ids.dispose(); over.dispose(); quad.dispose() },
   }

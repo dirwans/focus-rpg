@@ -32,6 +32,7 @@
   const jaw = (x, y, p) => { [x, y] = legs(x, y, p); const j = p('jaw'); if (!j) return [x, y]; const g = Math.exp(-(((x - MX) / 44) ** 2)); if (y < MY) return [x, y - 7 * j * g * clamp((y - 120) / 70, 0, 1)]; return [x, y + 30 * j * g * clamp((y - MY) / 5, 0, 1) * (1 - ease((y - 208) / 62))]; };
   const maw = (x, y, p) => { const j = p('jaw'); return [MX + (x - MX) * (0.62 + 0.38 * j), MY - 6 * j + (y - MY) * j]; };
 
+  const jawStatic = (pose) => !pose.jaw && !pose.uL && !pose.uR && !pose.uH;
   const rig = (im) => { const W = im.width, H = im.height, k = Math.min(540 / H, 600 / W), h = H * k; return {
     name: 'Puffling', k, W, H, origin: [Math.min(W / 2, 300 / k), H * 0.965], mid: h * 0.45, rim: [0.3, 0.32, 0.4], reach: 300, clips: 'puff', hover: 0, lift: 0, act, paint,
     bones: {
@@ -40,7 +41,7 @@
       pL: { at: [42, 220], d: [0, 1], r: 16, and: [[[70, 250], [-1, 0], 10]] }, pR: { at: [152, 218], d: [0, 1], r: 18, and: [[[106, 250], [1, 0], 11], [[190, 250], [-1, 0], 12]] }, hi: { at: [214, 200], d: [0, 1], r: 22, and: [[[194, 230], [1, 0], 14]] },
       head: { at: [W * 0.46, H * 0.62], d: [-0.6, -0.8], r: H * 0.24 }, rump: { at: [150, 262], d: [1, -0.2], r: 60 }, chest: { at: [W * 0.55, H * 0.8], d: [0, -1], r: H * 0.3 },
     },
-    layers: [{ id: 'awak', bones: ['eL', 'eR', 'cr', 't1', 't0', 'pL', 'pR', 'hi', 'head', 'rump', 'chest'], grid: [24, 26], pre: jaw, preXY: jawXY }, { id: 'maw', use: 'awak' }],
+    layers: [{ id: 'awak', bones: ['eL', 'eR', 'cr', 't1', 't0', 'pL', 'pR', 'hi', 'head', 'rump', 'chest'], grid: [24, 26], pre: jaw, preXY: jawXY, preStatic: jawStatic }, { id: 'maw', use: 'awak' }],
   }; };
 
   /* ---------- lukisan: kelopak mripat & cangkem ---------- */

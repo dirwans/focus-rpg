@@ -185,7 +185,7 @@
   };
   Object.assign(AXE_MOVES, sideways(AXE, { t: 1.45, n: ['Axe Sweep', 'Reverse Sweep', 'Diagonal Chop'], d: 1700, stop: 11, push: 48, gap: 450 }));
   /* ---------- BEDHIL: kuda-kuda B1, jurus saka 8 panel gunner Qwen (njaga jarak, mlayu, lompat, ngindar) ---------- */
-  const GUN = { ...GUARD, lean: 5, nu: -42, nf: 58, w: 88, two: 1, e: -1, gs: 0, tw: 122, ty: -28 };
+  const GUN = { ...GUARD, lean: 4, nu: 4, nf: 86, w: 88, two: 1, e: -1, gs: 0, tw: 122, ty: -28 };
   const b = (o) => ({ ...GUN, ...o });
   // B: bedhil diangkat sak pundhak, kabeh pose nembak mangkat saka kene
   const B = b({ hx: 0, hy: 104, lean: 4, yaw: 34, head: 2, nu: 16, nf: 96, w: 87 }), s = (o) => ({ ...B, ...o });

@@ -3,6 +3,8 @@
  * Titik poligon = piksel gambar ngarep, SISIH KIWA wae (tangan tengen karakter); sisih liyane dicerminake. */
 import { ART } from './art.js'
 import * as THREE from 'three'
+import { eyeMesh } from './eyes.js'
+import { again, seat, solid, wanted } from './solid.js'
 import { mergeVertices, mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp
@@ -172,7 +174,25 @@ const mirror = (g) => { const m = g.clone(); m.scale(-1, 1, 1); const i = m.inde
 export const ink = new THREE.MeshBasicMaterial({ color: 0x07060b, side: THREE.BackSide })
 export const inkWidth = { value: 0.0055 }
 ink.onBeforeCompile = (s) => { s.uniforms.uInk = inkWidth; s.vertexShader = 'uniform float uInk;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normalize(normal) * uInk;') }
+/** Outline only: this skin lies 25 mm further from the camera, so it never pokes through a plate. For sets whose seams between plates are in the picture (def.solid[slot].fine). */
+export const inkFine = ink.clone(); inkFine.onBeforeCompile = (s) => { ink.onBeforeCompile(s); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 deeper = projectionMatrix * vec4( mvPosition.xyz * ( 1.0 + 0.025 / length( mvPosition.xyz ) ), 1.0 ); gl_Position.z = deeper.z / deeper.w * gl_Position.w;') }; inkFine.customProgramCacheKey = () => 'inkFine'
 
+/** Lampu biru ing gambar gear 3D wutuh: mung cyan sing padhang, wesi biru ora melu murub. */
+/** Light of a sculpted set whose lamps are not all cyan: the picture itself, where the red channel of the shine map is bright, plus the cyan spots. */
+function lampMap(im, orm) {
+  const W = orm.width, H = orm.height, read = (i) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, W, H); return [c, x, x.getImageData(0, 0, W, H)] }, [c, x, d] = read(im), p = d.data, o = read(orm)[2].data
+  for (let k = 0; k < p.length; k += 4) { const hot = Math.max(SPARK(p[k], p[k + 1], p[k + 2]), Math.min(1, Math.max(0, o[k] - 110) / 90)); p[k] *= hot; p[k + 1] *= hot; p[k + 2] *= hot; p[k + 3] = 255 } x.putImageData(d, 0, 0); return texture(c)
+}
+const SPARK = (r, g, b) => Math.min(1, Math.max(0, Math.min(g, b) - r - 70) / 60) * Math.min(1, Math.max(0, g - 120) / 50)
+/** Hip blades that swing outward just as far as needed to let the shin of the same leg pass. clear = radius of the shin at the knee and at the ankle, metres. */
+const SA = new THREE.Vector3(), SB = new THREE.Vector3(), SP = new THREE.Vector3(), SD = new THREE.Vector3(), SQ = new THREE.Quaternion(), SW = new THREE.Quaternion(), SI = new THREE.Matrix4(), OUT = new THREE.Vector3(0, 0, 1)
+function dodge(h, rig) {
+  const m = h.mesh, body = m.parent; if (!h.dots) { const P = m.geometry.attributes.position, n = Math.max(1, Math.floor(P.count / 260)); h.dots = []; for (let i = 0; i < P.count; i += n) if (P.getY(i) < -0.08) h.dots.push(new THREE.Vector3().fromBufferAttribute(P, i)) }
+  body.updateWorldMatrix(true, false); SI.copy(body.matrixWorld).invert(); rig.bones[h.side + 'Leg'].getWorldPosition(SA).applyMatrix4(SI).sub(m.position); rig.bones[h.side + 'Foot'].getWorldPosition(SB).applyMatrix4(SI).sub(m.position); SB.sub(SA)
+  const len = SB.lengthSq(), [r0, r1] = h.clear, sign = h.side === 'Left' ? 1 : -1, base = SW.copy(m.quaternion)
+  const hits = (a) => { SQ.setFromAxisAngle(OUT, a * sign).multiply(base); for (const p of h.dots) { SP.copy(p).applyQuaternion(SQ).sub(SA); const t = Math.min(1, Math.max(0, SP.dot(SB) / len)), r = r0 + (r1 - r0) * t; if (SD.copy(SP).addScaledVector(SB, -t).lengthSq() < r * r) return true } return false }
+  if (!hits(0)) return; let a = 0, b = 1.1; for (let i = 0; i < 7; i++) { const c = (a + b) / 2; if (hits(c)) a = c; else b = c } m.quaternion.setFromAxisAngle(OUT, b * sign).multiply(SQ.copy(base))
+}
 export const SLOTS = ['helmet', 'armor', 'pants', 'gloves', 'boots']
 
 /** Pasang siji set ing mecha. rig = { bones, joint(name) -> Vector3 pose baku, root }. Asile { slot: [Object3D], update(rig) }. */
@@ -186,9 +206,9 @@ export async function wear(rig, id, def) {
   const mats = [front.mat, back.mat], sheets = [front, back]; if (side) { mats.push(side.mat); front.side = back.side = side } if (def.helmSide) { sheets.push(await sheet(ART + def.helmSide, def.glow)); mats.push(sheets[2].mat) } const look = def.look && def.look(sheets, mats) // look = bahan beda saben bagean (saiki mung Set 42)
   if (def.tone) for (const m of mats) { m.envMapIntensity = 0.9; m.metalness = 0; m.roughness = 0.45; m.specularIntensity = 0.3 } // ireng tetep ireng, ora mantul putih
   if (def.shade) for (const m of mats) m.color.setScalar(def.shade) // peteng-padhange dipadhakake karo gambar asline
-  const out = Object.fromEntries(SLOTS.map((s) => [s, []])), hinges = [], bends = [], c = def.axis, s = def.scale
+  const out = Object.fromEntries(SLOTS.map((s) => [s, []])), faces = [], gems = [], ears = [], hinges = [], bends = [], c = def.axis, s = def.scale
   const flip = ([x, y]) => [2 * c - x, y]
-  for (const q of def.parts) for (const side of q.mid ? [''] : q.only ? [q.only] : ['Right', 'Left']) { const w8 = pace.rest?.(); if (w8) await w8
+  for (const q of def.solid ? def.parts.flatMap((p) => def.solid[p.slot] ? def.solid[p.slot].keep?.(p) || [] : p) : def.parts) for (const side of q.mid ? [''] : q.only ? [q.only] : ['Right', 'Left']) { const w8 = pace.rest?.(); if (w8) await w8
     const L = side === 'Left', sh = q.back ? back : front, name = q.bone.replace('*', side), bone = rig.bones[name], sg = L ? -1 : 1
     let geo = q.loft ? loft(sh, q.loft) : q.blade ? blade(sh, q.blade) : q.ring ? ring(sh, q.ring) : q.ball ? ball(sh, q.ball) : q.pin ? pin(sh, q.pin) : q.hull ? hull(sh, q.hull) : q.link ? link(sh, q.link) : q.shell ? shell(sh, q.shell) : q.gem ? gem(q.gem) : q.guard ? guard(sh, q.guard) : q.gorget ? gorget(sh, q.gorget) : plate(sh, { ...q.plate, face: q.back ? 1 : 0 })
     if (q.both) for (const v of geo.groups) v.materialIndex = 0 // mburine nganggo gambar ngarep uga
@@ -206,18 +226,31 @@ export async function wear(rig, id, def) {
     const o = a.clone(); if (q.off) o.add(new THREE.Vector3(q.off[0] * -sg, q.off[1], q.off[2])) // off = meter, x+ = metu saka awak
     const F = new THREE.Matrix4().makeBasis(X, Y, Z).setPosition(o).multiply(new THREE.Matrix4().makeScale(s * (q.fat || 1) * (q.wide || 1), s * ky, s * (q.fat || 1)))
     geo.applyMatrix4(F); geo.computeVertexNormals(); const crease = q.hull || q.link || q.guard || q.gorget ? 0.35 : q.pin ? 0.6 : q.loft?.crease; if (crease) geo = toCreasedNormals(geo, crease)
+    if (def.eyes && q.slot === 'helmet') q.gem ? gems.push(geo) : q.pin ? ears.push(geo) : !q.back && faces.push({ geo, sheets: q.shell ? [0, 1] : [0] })
     const holder = new THREE.Group(), mesh = new THREE.Mesh(geo, q.gem ? LIT : look ? look.pick(q) : mats); mesh.castShadow = mesh.receiveShadow = true
     const plain = geo.clone(); plain.deleteAttribute('uv'); plain.deleteAttribute('normal'); plain.deleteAttribute('color'); plain.clearGroups(); const line = new THREE.Mesh((() => { const g = mergeVertices(plain, 1e-4); g.computeVertexNormals(); return g })(), ink); mesh.add(line)
     const inv = rig.bind[name].clone().invert(); holder.applyMatrix4(inv); holder.visible = !pace.rest; holder.add(mesh); holder.userData.spike = q.slot === 'gloves' && !!q.blade; bone.add(holder); (out[q.slot] ||= []).push(holder)
     if (q.bend !== undefined) { const v = rig.joint(name); mesh.geometry.translate(-v.x, -v.y, -v.z); line.geometry.translate(-v.x, -v.y, -v.z); mesh.position.copy(v); const rot = (n) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(rig.bind[n])).invert(), up = side + 'UpLeg'; bends.push({ mesh, k: q.bend, leg: bone, up: rig.bones[up], legB: rot(name), upB: rot(up) }) }
     if (q.swing) { const piv = q.swing.follow ? rig.joint(side + 'UpLeg') : q.hinge ? o.clone().add(new THREE.Vector3(...q.hinge)) : o.clone(); mesh.geometry.translate(-piv.x, -piv.y, -piv.z); line.geometry.translate(-piv.x, -piv.y, -piv.z); mesh.position.copy(piv); hinges.push({ mesh, side, ...q.swing }) }
   }
+  // wujud 3D tenanan (solid.js) ngganti bagean slot kuwi, kajaba sing ditahan `keep`
+  const swaps = [], solids = {}, skin = async (src, normal, orm, lit, tone) => { const { mat } = await (solids[src] ||= sheet(src, normal ? SPARK : def.glow)); mat.bumpScale = 0.8; if (normal && !mat.normalMap) { const [n, o] = await Promise.all([image(normal), image(orm)]); mat.bumpMap = null; mat.normalMap = texture(n, false); mat.normalScale.set(1, -1); mat.metalnessMap = mat.roughnessMap = texture(o, false); mat.metalness = mat.roughness = 1; if (lit) mat.emissiveMap = lampMap(mat.map.image, o); if (tone) mat.color.setRGB(...tone) } return mat }
+  const weld = (geo) => { const bare = geo.clone(); bare.deleteAttribute('uv'); bare.deleteAttribute('normal'); if (geo.userData.bare) { const no = new Set(geo.userData.bare), I = geo.index.array; bare.setIndex(Array.from(I).filter((_, i) => !no.has(i / 3 | 0))) } /* no ink line across lamps */ const w = mergeVertices(bare, 1e-4); w.computeVertexNormals(); return w }; let lamps; for (const slot in def.solid || {}) { const q = def.solid[slot], { pieces, front: face, src, normal, orm, lit, lamps: own } = await solid(q, rig.joint, front, def.detail?.() ?? wanted()), mat = await skin(src, normal, orm, lit, q.tone); if (face) faces.push({ geo: face, sheets: [0] }); if (own) lamps = own
+    for (const { geo, bone, at, swing, side, name, hand } of pieces) { const holder = new THREE.Group(), mesh = new THREE.Mesh(geo, mat); mesh.name = name || ''; mesh.castShadow = mesh.receiveShadow = true; mesh.add(new THREE.Mesh(weld(geo), q.fine ? inkFine : ink)); if (at) at.decompose(mesh.position, mesh.quaternion, mesh.scale); if (swing) hinges.push({ mesh, side, ...swing }); if (q.parts) swaps.push({ mesh, q })
+      if (hand) { holder.visible = !pace.rest; holder.name = side + 'HandSkin'; holder.add(mesh); seat(rig.hands()[side], hand).add(holder); out[slot].push(holder); continue }
+      holder.applyMatrix4(rig.bind[bone].clone().invert()); holder.visible = !pace.rest; holder.add(mesh); rig.bones[bone].add(holder); out[slot].push(holder) } }
+  // mripat murub: eyes.js
+  if (def.eyes) { const eyes = eyeMesh(lamps ? lamps.def : def.solid?.helmet ? { ...def.eyes, ...def.solid.helmet.glow } : def.eyes, faces, gems, lamps ? lamps.ears : ears, lamps ? lamps.sheet : front, rig.joint('Head').add(new THREE.Vector3(0, 0.1, 0))); if (eyes) { const holder = new THREE.Group(); holder.applyMatrix4(rig.bind.Head.clone().invert()); holder.visible = !pace.rest; holder.add(eyes); rig.bones.Head.add(holder); out.helmet.push(holder) } }
+  /** Sculpted sets have a light version for the graphics setting Low; def.detail (a function) asks for a fixed one. Changing it while playing loads the other files and then swaps every piece at once. */
+  const pick = () => def.detail?.() ?? wanted(); let seen = [globalThis.COMBAT3D?.gfx, def.detail?.()], have = pick(); const refit = async () => {
+    const v = pick(); if (v === have) return; have = v; try { const got = new Map(); for (const { q } of swaps) if (!got.has(q)) { const g = await again(q, v); got.set(q, { ...g, mat: await skin(g.src, g.normal, g.orm, g.lit, q.tone) }) } if (have !== v) return
+      for (const { mesh, q } of swaps) { const g = got.get(q), geo = g.geo(mesh.name), ink3 = weld(geo); mesh.geometry.dispose(); mesh.geometry = geo; mesh.material = g.mat; mesh.children[0].geometry.dispose(); mesh.children[0].geometry = ink3 } for (const h of hinges) h.dots = null } catch (e) { console.warn('light version not loaded', e) } }
   const E = new THREE.Euler(), Q = new THREE.Quaternion(), I = new THREE.Quaternion(), rest = Object.fromEntries(['Left', 'Right'].map((d) => [d, rig.joint(d + 'Leg').sub(rig.joint(d + 'UpLeg')).normalize()]))
   /** Rok & tameng pupu: engsel ing sabuk, kesurung pupu. */
-  const update = () => { const th = (n) => rig.pitch(n), l = th('LeftUpLeg'), r = th('RightUpLeg')
+  const update = () => { if (swaps.length) { const g = globalThis.COMBAT3D?.gfx, d = def.detail?.(); if (g !== seen[0] || d !== seen[1]) { seen = [g, d]; refit() } } const th = (n) => rig.pitch(n), l = th('LeftUpLeg'), r = th('RightUpLeg')
     for (const b of bends) { b.leg.getWorldQuaternion(I).multiply(b.legB).invert(); b.up.getWorldQuaternion(Q).multiply(b.upB).premultiply(I); b.mesh.quaternion.identity().slerp(Q, b.k) } I.identity()
     for (const h of hinges) {
-      if (h.follow) { const d = rig.aim(h.side + 'UpLeg'), big = clamp(d.angleTo(rest[h.side]) / 1.1, 0, 1); Q.setFromUnitVectors(rest[h.side], d); h.mesh.quaternion.copy(I).slerp(Q, lerp(h.k, 1, big)); continue } // melu pupu wutuh, uga nyamping
+      if (h.follow) { const d = rig.aim(h.side + 'UpLeg'), big = clamp(d.angleTo(rest[h.side]) / 1.1, 0, 1); Q.setFromUnitVectors(rest[h.side], d); h.mesh.quaternion.copy(I).slerp(Q, lerp(h.k, 1, big)); if (h.clear) dodge(h, rig); continue } // melu pupu wutuh, uga nyamping
       const a = h.side === 'Left' ? l : h.side === 'Right' ? r : h.push > 0 ? Math.max(l, r, 0) : Math.min(l, r, 0); const x = clamp(a * Math.abs(h.k), h.min ?? -1.2, h.max ?? 1.4); E.set(-x, 0, 0); Q.setFromEuler(E); h.mesh.quaternion.slerp(Q, h.soft || 1) } }
   return { slots: out, update, mats: look?.mats || mats }
 }

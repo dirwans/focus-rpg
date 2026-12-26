@@ -166,7 +166,7 @@
   const track = (u, K0) => { if (u <= K0[0][0]) return K0[0].slice(1); for (let i = 1; i < K0.length; i++) if (u <= K0[i][0]) { const a = K0[i - 1], b = K0[i], t = (u - a[0]) / (b[0] - a[0]), e = i === 3 || i === 2 ? t : ease(t); return [1, 2, 3].map((j) => lerp(a[j], b[j], e)); } return K0[K0.length - 1].slice(1); };
   const JIG = { aN: [-1.1, 1.5, 60], aF: [-1.2, 1.4, 60], ab: [-0.22, 0.12, 13] };
 
-    const addFoot = (p, n, x, y, a = 0) => { p[n + 'x'] = (p[n + 'x'] || 0) + x; p[n + 'y'] = (p[n + 'y'] || 0) + y; if (a) p[n + 'a'] = (p[n + 'a'] || 0) + a; };
+    const addFoot = (p, n, x, y, a = 0) => { p[n + 'x'] = (p[n + 'x'] || 0) + x; p[n + 'y'] = (p[n + 'y'] || 0) + y; p[n + 'a'] = (p[n + 'a'] || 0) + a; };
     const setArm = (p, id, g, w) => { const a = LEGS[id].a; p[id + 'b'] = w; p[id + 'x'] = lerp(p[id + 'x'] || 0, g[0] - a[0] - (id === 'f1' ? 46 : 0), w); p[id + 'y'] = lerp(p[id + 'y'] || 0, g[1] - a[1], w); p[id + 'a'] = lerp(p[id + 'a'] || 0, g[2], w); };
     const _trk = [0, 0, 0];
     const trackInto = (u, K0, out) => {

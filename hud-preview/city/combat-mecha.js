@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { mecha, SETS, WORN } from '../mecha-lab/mecha.js'
 import { WEAPONS } from '../mecha-lab/weapons/library.js'
+import { labHold } from '../mecha-lab/lab-hold.js'
 import { combatPose } from '../motion-lab/combat-pose.js'
 import { combatFx, tint } from '../motion-lab/combat-fx.js'
 import { inkWidth } from '../mecha-lab/gear3d.js'
@@ -50,6 +51,14 @@ const V2_OFF = new Set((QP.get('v2off') || '').split(',')) // for tests: v2off=l
 if (QP.get('lines') === '0') V2_OFF.add('lines') // &lines=0 / 1: ink lines off / on (on by default with v2)
 const v2Parts = V2 ? Promise.all([import('../mecha-lab/merge.js'), import('../mecha-lab/seams.js'), import('../motion-lab/hero-turn.js')])
   .then(async ([m, s, t]) => { await m.ready; return { ...m, ...s, ...t } }) : null
+/* ?look=depth: same sets and colours, with calmer textures, more metal, a lit and a shaded side, soft shadow between the plates and thin lines. Needs v2; Low keeps the normal look. Without it the file is not loaded. */
+const lookPart = V2 && QP.get('look') === 'depth' ? import('../mecha-lab/depth-look.js') : null
+/* The heroes of the field (with v2) are drawn exactly like in mecha-lab/lab.js: the same lights, surroundings, exposure and ink outline, nothing added, at exactly the pixels they cover on the stage. Change a number there = change it here. ?herolight=old = the look before.
+ * key / rim / cool = [colour, strength, x, y, z]; hull = outline in metres; shadowSize = as fine as in the lab for this larger area; size = largest hero picture (px high); guard = smaller pictures for a while when the machine is too slow. */
+const LAB = V2 && QP.get('herolight') !== 'old' ? {
+  key: [0xfff1e0, 1.7, 2.2, 4.5, 3.5], rim: [0xb8a2ff, 1.6, -3, 2, -3], cool: [0x9ab4ff, 0.8, -3, 2.5, 2.5], env: 0.55, exposure: 1.05, shadow: 1, hull: 0.0055, shadowSize: 1664,
+  size: { high: { k: 1, min: 512, max: 1280 }, medium: { k: 1, min: 448, max: 1280 }, low: { k: 1, min: 384, max: 1280 } }, guard: true, slow: 0, wait: 0, rest: 600, gap: 16, at: 0,
+} : null
 const GFX_KEY = 'focus-rpg-gfx'
 const GFX_PRESETS = {
   high:   { bufH: 832, shadows: true,  shadowSize: 1024, shaderFx: true,  lowVfx: false, fpsCap: 60 },
@@ -82,10 +91,12 @@ let STUDIO_W = Math.round(STUDIO_H * BOX.w / H) // 1051 (832), 768 (608), or 566
 
 // V2: hero canvas follows the height the hero picture really has on the stage canvas. Steps of 64 px; grows at once, shrinks only after a second, never more than once in 45 ticks.
 const FIT = { high: { k: 1.15, min: 512, max: 832 }, medium: { k: 1, min: 448, max: 704 }, low: { k: 0.9, min: 384, max: 512 } }
+const FIT_SMALL = 832
+if (LAB) Object.assign(FIT, LAB.size)
 const FIT_ON = V2 && !V2_OFF.has('fit') && !(urlBuf === 448 || urlBuf === 608 || urlBuf === 832)
 const LINE_REF = 540 // hero picture height (px) at which the ink lines have their full width; a smaller hero gets thinner lines
 const fit = { T: -1, need: 0, last: 0, small: 0, wait: 0, changes: 0 }
-const fitGoal = (need) => { const q = FIT[gfxMode]; return Math.min(q.max, Math.max(q.min, Math.ceil(need * q.k / 64) * 64)) }
+const fitGoal = (need) => { const q = FIT[gfxMode]; if (LAB) return Math.min(q.max, LAB.wait > 0 ? FIT_SMALL : 1e4, Math.max(q.min, Math.ceil(need / 96) * 96)); return Math.min(q.max, Math.max(q.min, Math.ceil(need * q.k / 64) * 64)) }
 function resizeStudio(h) {
   STUDIO_H = h
   STUDIO_W = Math.round(h * BOX.w / H)
@@ -99,10 +110,18 @@ function fitStudio(shown, T) {
   if (T !== fit.T) { // first hero of this tick: decide with the largest hero of the tick before
     fit.T = T
     if (fit.wait > 0) fit.wait--
+    if (LAB?.guard) { // three seconds of slow drawing in a visible tab: smaller pictures for a while, then it tries again
+      const now = performance.now(), gap = now - LAB.at
+      LAB.at = now
+      if (document.hidden || gap > 200) { LAB.slow = 0; LAB.gap = 16 } else { LAB.gap += (gap - LAB.gap) * 0.05; LAB.slow = LAB.gap > (gfxMode === 'low' ? 42 : 26) ? LAB.slow + 1 : 0 }
+      if (LAB.wait > 0) LAB.wait--
+      else if (LAB.slow > 180) { LAB.wait = LAB.rest; LAB.rest = Math.min(7200, LAB.rest * 2); LAB.slow = 0; fit.small = 61; fit.wait = 0 }
+    }
     if (fit.need) {
       const goal = fitGoal(fit.need)
       fit.small = goal < STUDIO_H && fit.need * FIT[gfxMode].k < STUDIO_H * 0.85 ? fit.small + 1 : 0
-      if (!fit.wait && ((goal > STUDIO_H && fit.need * FIT[gfxMode].k > STUDIO_H * 1.03) || fit.small > 60)) { resizeStudio(goal); fit.wait = 45; fit.small = 0; fit.changes++ }
+      if (LAB && goal > STUDIO_H) { resizeStudio(goal); fit.small = 0; fit.changes++ }
+      else if (!fit.wait && ((goal > STUDIO_H && fit.need * FIT[gfxMode].k > STUDIO_H * 1.03) || fit.small > 60)) { resizeStudio(goal); fit.wait = 45; fit.small = 0; fit.changes++ }
       fit.last = fit.need
     }
     fit.need = 0
@@ -174,13 +193,36 @@ function scissorHero(ctx) {
   ctx.cut = (x1 - x0) * (y1 - y0) / (w * h)
 }
 
+/** Places this hero so that one pixel of the hero canvas is one pixel of the stage canvas, feet at the exact spot. Only a hero taller than the largest canvas is drawn smaller. */
+function aimHero(st, ctx, win, k) {
+  const W = st.W, Hh = st.H, s = k * W / 2, r = Math.min(1, STUDIO_H / (H * s)), S = s * r, w = STUDIO_W / r, h = STUDIO_H / r // S = canvas pixels per metre
+  const [gx, gy] = st.ground(st.wx, st.z), X = (gx + 1) / 2 * W, Y = (1 - gy) / 2 * Hh
+  const L = Math.round(X - w / 2), T = Math.round(Y - h * BOX.up / H), ox = (ctx.mirror ? L + w - X : X - L) * r, oy = (Y - T) * r
+  win.x = L / W * 2 - 1; win.w = w / W * 2; win.y = 1 - T / Hh * 2; win.h = h / Hh * 2; win.foot = oy / STUDIO_H; win.ox = ox; win.oy = oy; win.s = S; win.r = r
+  ctx.st.cam.setViewOffset(BOX.w * S, H * S, BOX.w * S / 2 - ox, H * S / 2 - oy, STUDIO_W, STUDIO_H)
+  ctx.st.cam.updateMatrixWorld()
+}
+/** combat-vol.js expects a picture of exactly the BOX around the hero. A small copy is enough for its mask, made only when it asks for one (it reads the width first). */
+function maskHero(ctx, canvas, win) {
+  const give = window.COMBAT3D.onHero
+  if (!win) return give(ctx, canvas)
+  const m = ctx.maskCv ||= Object.assign(document.createElement('canvas'), { width: Math.round(480 * BOX.w / H), height: 480 })
+  let asked = false
+  give(ctx, { get width() { asked = true; return m.width }, height: m.height })
+  if (!asked) return
+  const x = ctx.maskPen ||= m.getContext('2d')
+  x.clearRect(0, 0, m.width, m.height)
+  x.drawImage(canvas, win.ox - BOX.w / 2 * win.s, win.oy - BOX.up * win.s, BOX.w * win.s, H * win.s, 0, 0, m.width, m.height)
+  give(ctx, m)
+}
+
 function getStudio() {
   if (studio) return studio
   const pr = GFX_PRESETS[gfxMode]
   const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true })
   R.outputColorSpace = THREE.SRGBColorSpace
   R.toneMapping = THREE.ACESFilmicToneMapping
-  R.toneMappingExposure = USE_2 ? 1.08 : USE_C ? 1.02 : 1.04
+  R.toneMappingExposure = LAB ? LAB.exposure : USE_2 ? 1.08 : USE_C ? 1.02 : 1.04
   R.setClearColor(0, 0)
   R.shadowMap.enabled = pr.shadows
   R.setPixelRatio(1)
@@ -212,9 +254,10 @@ function getStudio() {
 function applyShadowPreset(key, pr) {
   key.castShadow = pr.shadows
   if (pr.shadows && pr.shadowSize > 0) {
-    if (key.shadow.mapSize.x !== pr.shadowSize) {
+    const px = LAB && pr.shadowSize >= 1024 ? LAB.shadowSize : pr.shadowSize
+    if (key.shadow.mapSize.x !== px) {
       if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null }
-      key.shadow.mapSize.set(pr.shadowSize, pr.shadowSize)
+      key.shadow.mapSize.set(px, px)
     }
   } else if (key.shadow.map) {
     key.shadow.map.dispose()
@@ -255,10 +298,12 @@ function makeScene(env) {
   const pr = GFX_PRESETS[gfxMode]
   const S = new THREE.Scene()
   S.environment = env
-  S.environmentIntensity = USE_2 ? 0.34 : USE_C ? 0.26 : 0.58
+  S.environmentIntensity = LAB ? LAB.env : USE_2 ? 0.34 : USE_C ? 0.26 : 0.58
 
   let key, rim, cool
-  if (USE_2) {
+  if (LAB) {
+    ;[key, rim, cool] = [LAB.key, LAB.rim, LAB.cool].map(([c, n, x, y, z]) => { const l = new THREE.DirectionalLight(c, n); l.position.set(x, y, z); return l })
+  } else if (USE_2) {
     // Punchy warm sun from upper-left-front (keeps Warrior chest readable when axe is raised) + cool slate fill + forest emerald rim.
     key = new THREE.DirectionalLight(0xfff0d4, 3.65)
     key.position.set(-2.6, 4.1, 3.3)
@@ -285,8 +330,9 @@ function makeScene(env) {
   applyShadowPreset(key, pr)
   Object.assign(key.shadow.camera, { left: -2.6, right: 2.6, top: 3, bottom: -1 })
   key.shadow.bias = -0.0005
-  key.shadow.normalBias = USE_2 ? 0.025 : 0.02
-  if (USE_2) key.shadow.intensity = 0.58 // keep self-shadows sculpted without crushing purple chest black under raised axe
+  key.shadow.normalBias = USE_2 && !LAB ? 0.025 : 0.02
+  if (LAB) key.shadow.intensity = LAB.shadow
+  else if (USE_2) key.shadow.intensity = 0.58 // keep self-shadows sculpted without crushing purple chest black under raised axe
   S.add(key, rim, cool)
   return { S, key, rim, cool }
 }
@@ -297,6 +343,7 @@ function bootActor(keyName, cls, equip) {
     const st = getStudio()
     const { S, key, rim, cool } = makeScene(st.env)
     const X2 = v2Parts && await v2Parts.catch((err) => { console.error('[combat-mecha] v2 parts not loaded, using the current look:', err); return null })
+    const X3 = X2 && lookPart && await lookPart.catch((err) => { console.error('[combat-mecha] depth look not loaded, using the current look:', err); return null })
     const M = await mecha({ bodies: [cls], first: false })
     M.setBody(cls)
     const P = combatPose(M)
@@ -327,14 +374,16 @@ function bootActor(keyName, cls, equip) {
       _shTris: new Array(32),
       _lowTris: new Array(32),
       _lastFxTick: -1,
-      fxRoots, merged: null, lines: null, turn: null, mirror: false,
+      fxRoots, merged: null, lines: null, look: null, turn: null, mirror: false,
     }
+    if (cls === 'ranger') ctx.hold = labHold(M, P.outer) // the Ranger holds the rifle as in the Mecha Lab
     await syncGear(ctx, equip)
     if (X2) {
       if (!V2_OFF.has('turn')) ctx.turn = X2.heroTurn(M, P)
       if (!V2_OFF.has('merge')) { ctx.merged = X2.merge(M); ctx.merged.flush() }
       if (!V2_OFF.has('lines')) { ctx.lines = X2.seams(M, st.R, ctx.merged || undefined); ctx.lines.on = true; ctx.inks = X2.SEAMS }
     }
+    if (X3) { ctx.look = X3.depthLook(M, ctx.lights); ctx.look.on = gfxMode !== 'low' }
     FX.warm(st.R, S, st.cam)
     actors.set(keyName, ctx)
     return ctx
@@ -387,6 +436,7 @@ async function syncGear(ctx, equip = {}) {
     if (sid) await M.wield(sid)
     else M.on.shield = false
     M.dress()
+    ctx.hold?.grab()
 
     ctx.weaponId = wid || ''
     ctx.gearSig = sig
@@ -400,6 +450,7 @@ async function syncGear(ctx, equip = {}) {
 // Debug handle & graphics control API
 window.COMBAT3D = {
   get studio() { return studio },
+  heroLight: LAB,
   get actors() { return actors },
   get ready() { return actors.size > 0 },
   get buf() { return [STUDIO_W, STUDIO_H] },
@@ -414,6 +465,9 @@ window.COMBAT3D = {
 let frameCallsAcc = 0
 let frameCallsT = -1
 window.COMBAT3D.getLastDrawCalls = () => studio?.calls || 0
+
+// ?cam=far = the wide camera from before. The camera itself is in stage.js.
+if (LAB && QP.get('cam') !== 'far') Stage.prototype.camNear = 1.6
 
 Object.assign(Stage.prototype, {
   drawHero() {
@@ -440,8 +494,10 @@ Object.assign(Stage.prototype, {
     const shown = H * k * ASP / 2 * this.gl.drawingBufferHeight // height of the hero picture in pixels of the stage canvas
     if (FIT_ON && ctx.lastFrame !== this.T) fitStudio(shown, this.T)
     const size = STUDIO_H
+    const win = LAB && FIT_ON ? ctx.win ||= { x: 0, y: 0, w: 0, h: 0, foot: 0 } : null // this hero's picture on the stage canvas, in whole pixels
 
     if (ctx.lastFrame !== this.T) {
+      const ticks = ctx.lastFrame < 0 ? 9 : Math.max(1, this.T - ctx.lastFrame)
       ctx.lastFrame = this.T
       const pose = this.pose || {}
       const mv = this.mv
@@ -459,9 +515,12 @@ Object.assign(Stage.prototype, {
 
       if (ctx.turn) ctx.mirror = ctx.turn.step(this, TILT)
       else { P.apply(pose, 0, 1); ctx.mirror = this.dir < 0 }
+      { const t = ctx.turn?.info; ctx.hold?.put(this.dead ? 0 : 1 - (t ? t.k : 0), ticks, this.dead || !t ? 0 : t.k * (1 - t.centre)) }
+      if (win) aimHero(this, ctx, win, k)
 
       // Option C/C2: flip key/fill/rim X with facing direction so sun stays fixed upper-left after UV mirror
-      if (USE_C) {
+      if (LAB) for (const k of ['key', 'rim', 'cool']) ctx.lights[k].position.x = LAB[k][2] * (ctx.mirror ? -1 : 1)
+      else if (USE_C) {
         const s = ctx.mirror ? -1 : 1
         ctx.lights.key.position.x = (USE_2 ? -2.6 : -2.9) * s
         ctx.lights.rim.position.x = (USE_2 ? 2.4 : 2.6) * s
@@ -542,20 +601,28 @@ Object.assign(Stage.prototype, {
         }
       }
 
-      inkWidth.value = clamp(0.8 / (size / H), 0.0035, 0.007)
+      inkWidth.value = LAB ? LAB.hull : clamp(0.8 / (size / H), 0.0035, 0.007)
       if (V2) {
         // The hero is up to date here already (updateMatrixWorld above); three.js would walk all its parts again for every pass.
         st.R.info.reset()
         S.matrixWorldAutoUpdate = !USE_B
         if (USE_B) for (const o of S.children) if (o !== P.outer) o.updateMatrixWorld()
       }
+      if (ctx.look) {
+        ctx.look.on = gfxMode !== 'low' && window.COMBAT3D.look !== false
+        ctx.look.sun(st.cam)
+        ctx.look.update(P.outer, ctx.mirror, ctx.gearSig)
+        if (ctx.look.on) inkWidth.value *= 0.3
+      }
       ctx.merged?.update()
       st.R.render(S, st.cam)
-      if (ctx.lines) {
+      if (ctx.lines && !LAB) { // the lab has only the outline of the mesh itself
         const thin = clamp(shown / LINE_REF, 0.5, 1.15)
         ctx.inks.shade.value = gfxMode === 'low' ? 0 : 0.2 // Low: the lines only, without the soft shadow beside them
         ctx.inks.least.value = 1.2
-        ctx.lines.scale = size / shown * thin
+        ctx.lines.scale = win ? 1 : size / shown * thin
+        ctx.lines.paint = ctx.look?.paint() || null
+        if (ctx.lines.paint) ctx.lines.paint.uniforms.perMetre.value = size / H
         for (const o of ctx.fxRoots) { o.userData.was = o.visible; o.visible = false }
         scissorHero(ctx)
         ctx.lines.draw(S, st.cam)
@@ -577,6 +644,7 @@ Object.assign(Stage.prototype, {
         ctx.texMap.set(this.gl, tex)
       }
       upload(this.gl, tex, st.R.domElement)
+      window.COMBAT3D.onHero && maskHero(ctx, st.R.domElement, win) // combat-vol.js: the hero picture hides the parts of an effect that pass behind the body
     }
 
     const tex = ctx.texMap.get(this.gl)
@@ -605,6 +673,7 @@ Object.assign(Stage.prototype, {
     this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.vb)
     const [gx, gy] = this.ground(X, this.z)
     const hw = (BOX.w / 2) * k
+    const xl = win ? win.x : gx - hw, xr = win ? win.x + win.w : gx + hw, yt = win ? win.y : gy + BOX.up * k * ASP, yb = win ? win.y - win.h : gy - BOX.dn * k * ASP
     const uv = ctx._uv
     if (m) { uv[0] = 1; uv[1] = 0; uv[2] = 0; uv[3] = 1 } else { uv[0] = 0; uv[1] = 0; uv[2] = 1; uv[3] = 1 }
     // Mark hero as 3D-drawn this tick so stage.js skips the duplicate 2D slash trail
@@ -614,8 +683,8 @@ Object.assign(Stage.prototype, {
 
     // Option D / D2: slanted body silhouette shadow matching upper-left forest sun (zero extra 3D render!)
     if (USE_D) {
-      const hUp = BOX.up * k * ASP
-      const vFoot = BOX.up / H
+      const hUp = yt - gy
+      const vFoot = win ? win.foot : BOX.up / H
       const u0 = m ? 1 : 0, u1 = m ? 0 : 1
       const tr = ctx._shTris
       if (USE_2) {
@@ -629,10 +698,10 @@ Object.assign(Stage.prototype, {
         const shear = hUp * 0.58
         const aFoot = 0.60 * airFade * dk
         const aTip = 0.06 * airFade * dk
-        tr[0] = gx - hw + ox; tr[1] = gy + oy; tr[2] = u0; tr[3] = vFoot; tr[4] = 0; tr[5] = 0; tr[6] = 0; tr[7] = aFoot
-        tr[8] = gx + hw + ox; tr[9] = gy + oy; tr[10] = u1; tr[11] = vFoot; tr[12] = 0; tr[13] = 0; tr[14] = 0; tr[15] = aFoot
-        tr[16] = gx - hw + ox + shear; tr[17] = gy + oy - shH; tr[18] = u0; tr[19] = 0; tr[20] = 0; tr[21] = 0; tr[22] = 0; tr[23] = aTip
-        tr[24] = gx + hw + ox + shear; tr[25] = gy + oy - shH; tr[26] = u1; tr[27] = 0; tr[28] = 0; tr[29] = 0; tr[30] = 0; tr[31] = aTip
+        tr[0] = xl + ox; tr[1] = gy + oy; tr[2] = u0; tr[3] = vFoot; tr[4] = 0; tr[5] = 0; tr[6] = 0; tr[7] = aFoot
+        tr[8] = xr + ox; tr[9] = gy + oy; tr[10] = u1; tr[11] = vFoot; tr[12] = 0; tr[13] = 0; tr[14] = 0; tr[15] = aFoot
+        tr[16] = xl + ox + shear; tr[17] = gy + oy - shH; tr[18] = u0; tr[19] = 0; tr[20] = 0; tr[21] = 0; tr[22] = 0; tr[23] = aTip
+        tr[24] = xr + ox + shear; tr[25] = gy + oy - shH; tr[26] = u1; tr[27] = 0; tr[28] = 0; tr[29] = 0; tr[30] = 0; tr[31] = aTip
       } else {
         const shA = 0.44 * dk
         const shH = hUp * 0.28
@@ -645,7 +714,7 @@ Object.assign(Stage.prototype, {
       this.tris(tr, true)
     }
 
-    this.quad(gx - hw, gy - BOX.dn * k * ASP, gx + hw, gy + BOX.up * k * ASP, uv, ctx._colWhite)
+    this.quad(xl, yb, xr, yt, uv, ctx._colWhite)
 
     // Render Kenney CC0 WebP additive sprites on LOW mode (once per frame, right after last hero)
     if (pr.lowVfx && vfxImg && ctx._lastFxTick !== this.T && this.me?.i === 0) {

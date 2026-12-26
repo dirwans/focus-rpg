@@ -35,6 +35,8 @@ arctron/mecha/weapons/rifle/gun42.webp
 arctron/mecha/weapons/rifle/gun32.webp
 arctron/mecha/weapons/clips/firing-rifle.json
 vfx/combat3d_atlas.webp
+vfx/axe_atlas.webp
+vfx/fx_atlas.webp
 arctron/rig/arctron_body_34.png
 arctron/rig/arctron_body_collar34.png
 arctron/rig/arctron_body_back34.png
@@ -83,6 +85,7 @@ arcade-sfx/swingaxe.wav
 arcade-sfx/cut.wav
 arcade-sfx/cutbig.wav
 arcade-sfx/chop.wav
+arcade-sfx/axeground.wav
 arcade-sfx/block.wav
 arcade-sfx/hurt.wav
 arcade-sfx/fall.wav

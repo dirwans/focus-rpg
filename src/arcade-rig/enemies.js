@@ -188,8 +188,37 @@
       return { b: prepBone(B[id]), id, full };
     });
     l._bList = list;
-    l._bAng = new Float64Array(list.length);
+    l._act = [];
+    l._wCaches = new Map(); // shared across all same-type enemies & passes (mesh + shadow)
     return list;
+  }
+  function getWeightCache(l, bl, x0, y0, w, h, nx, ny) {
+    const key = `${x0}|${y0}|${w}|${h}|${nx}|${ny}`;
+    let cache = l._wCaches.get(key);
+    if (cache) return cache;
+    const nb = bl.length, nv = (nx + 1) * (ny + 1);
+    const weights = new Float64Array(nv * nb);
+    const xs = new Float64Array(nv), ys = new Float64Array(nv);
+    let idx = 0;
+    for (let j = 0; j <= ny; j++) {
+      const y = y0 + h * j / ny;
+      for (let i = 0; i <= nx; i++) {
+        const x = x0 + w * i / nx;
+        xs[idx] = x; ys[idx] = y;
+        const base = idx * nb;
+        for (let bi = 0; bi < nb; bi++) {
+          const e = bl[bi], b = e.b;
+          let wt = e.full ? 1 : sideP(x, y, b.at, b.d, b._dl, b.r, b._2r);
+          if (!e.full && b.or) { const ow = sideP(x, y, b.or[0], b.or[1], b._orL, b.or[2], b._or2r); if (ow > wt) wt = ow; }
+          if (b.and && wt) for (let ai = 0; ai < b.and.length; ai++) { const q = b.and[ai]; wt *= sideP(x, y, q[0], q[1], b._andL[ai], q[2], b._and2r[ai]); }
+          weights[base + bi] = wt;
+        }
+        idx++;
+      }
+    }
+    cache = { xs, ys, weights, nb, nv };
+    if (l._wCaches.size < 8) l._wCaches.set(key, cache);
+    return cache;
   }
   function solve(en, pose, X, Y, time) {
     if (en.def.solve) return en.def.solve(en, pose, X, Y, time);
@@ -229,43 +258,128 @@
         const wrap = (v) => Math.atan2(S(v), C(v)) / D;
         const dt = wrap(ka - Math.atan2(kn[1] - h[1], kn[0] - h[0])), ds = wrap(Math.atan2(A[1] - K[1], A[0] - K[0]) - Math.atan2(a[1] - kn[1], a[0] - kn[0])) - dt;
         const g = { t: dt, s: ds, f: p(n) - dt - ds };
-        const bl = prepLayer(l, B), active = [];
-        for (let bi = 0; bi < bl.length; bi++) { const e = bl[bi], av = (g[e.id] || 0) * D; if (av) active.push(e.b, e.full, av); }
+        const bl = prepLayer(l, B), active = l._act; active.length = 0;
+        for (let bi = 0; bi < bl.length; bi++) {
+          const e = bl[bi], av = (g[e.id] || 0) * D;
+          if (av) active.push(bi, e.b, e.full, av, e.full ? C(av) : 0, e.full ? S(av) : 0);
+        }
         const dhx = hip[0] - h[0], dhy = hip[1] - h[1], alen = active.length;
-        maps[l.id] = (x, y) => {
+        const evalCached = (x0, y0, w0, h0, nx, ny, dst, ox, oy, isShadow, nt, col) => {
+          const wc = getWeightCache(l, bl, x0, y0, w0, h0, nx, ny), ws = wc.weights, xs = wc.xs, ys = wc.ys, nb = wc.nb;
+          let o = 0, idx = 0;
+          const c0 = col ? col[0] : 0, c1 = col ? col[1] : 0, c2 = col ? col[2] : 0, c3 = col ? col[3] : 1;
+          for (let j = 0; j <= ny; j++) {
+            const tv = j / ny;
+            for (let i = 0; i <= nx; i++) {
+              let qx = xs[idx], qy = ys[idx];
+              const baseW = idx * nb;
+              for (let ai = 0; ai < alen; ai += 6) {
+                const bi = active[ai], b = active[ai + 1], wt = ws[baseW + bi];
+                if (!wt) continue;
+                const bx = b.at[0], by = b.at[1], rx = qx - bx, ry = qy - by;
+                let cw, sw;
+                if (active[ai + 2]) { cw = active[ai + 4]; sw = active[ai + 5]; }
+                else { const wa = active[ai + 3] * wt; cw = C(wa); sw = S(wa); }
+                qx = bx + rx * cw - ry * sw; qy = by + rx * sw + ry * cw;
+              }
+              outXY(qx + dhx, qy + dhy, _out);
+              if (isShadow) {
+                dst[o] = _out[0] - 7; dst[o + 1] = _out[1] + 10;
+                dst[o + 2] = (i / nx - nt[2]) / nt[0]; dst[o + 3] = (tv - nt[3]) / nt[1];
+                dst[o + 4] = dst[o + 5] = dst[o + 6] = 0; dst[o + 7] = 1;
+              } else {
+                dst[o] = _out[0]; dst[o + 1] = _out[1];
+                dst[o + 2] = i / nx; dst[o + 3] = tv;
+                dst[o + 4] = c0; dst[o + 5] = c1; dst[o + 6] = c2; dst[o + 7] = c3;
+              }
+              o += 8; idx++;
+            }
+          }
+        };
+        const fn = (x, y) => {
           let qx = x, qy = y;
-          for (let i = 0; i < alen; i += 3) {
-            const b = active[i], full = active[i + 1], av = active[i + 2];
-            let w = full ? 1 : sideP(x, y, b.at, b.d, b._dl, b.r, b._2r);
-            if (!full && b.or) { const ow = sideP(x, y, b.or[0], b.or[1], b._orL, b.or[2], b._or2r); if (ow > w) w = ow; }
-            if (b.and && w) for (let ai = 0; ai < b.and.length; ai++) { const q = b.and[ai]; w *= sideP(x, y, q[0], q[1], b._andL[ai], q[2], b._and2r[ai]); }
-            if (w) { const ox = b.at[0], oy = b.at[1], rx = qx - ox, ry = qy - oy, wa = av * w, cw = C(wa), sw = S(wa); qx = ox + rx * cw - ry * sw; qy = oy + rx * sw + ry * cw; }
+          for (let ai = 0; ai < alen; ai += 6) {
+            const b = active[ai + 1], full = active[ai + 2], av = active[ai + 3];
+            let wt = full ? 1 : sideP(x, y, b.at, b.d, b._dl, b.r, b._2r);
+            if (!full && b.or) { const ow = sideP(x, y, b.or[0], b.or[1], b._orL, b.or[2], b._or2r); if (ow > wt) wt = ow; }
+            if (b.and && wt) for (let ki = 0; ki < b.and.length; ki++) { const q = b.and[ki]; wt *= sideP(x, y, q[0], q[1], b._andL[ki], q[2], b._and2r[ki]); }
+            if (wt) {
+              const bx = b.at[0], by = b.at[1], rx = qx - bx, ry = qy - by;
+              const cw = full ? active[ai + 4] : C(av * wt), sw = full ? active[ai + 5] : S(av * wt);
+              qx = bx + rx * cw - ry * sw; qy = by + rx * sw + ry * cw;
+            }
           }
           return outXY(qx + dhx, qy + dhy, _out);
         };
+        fn.fill = (tex, nx, ny, dst, col) => evalCached(tex.x, tex.y, tex.w, tex.h, nx, ny, dst, 0, 0, false, null, col);
+        fn.fillShadow = (x0, y0, w0, h0, nt, nx, ny, dst) => evalCached(x0, y0, w0, h0, nx, ny, dst, 0, 0, true, nt, null);
+        maps[l.id] = fn;
         J[l.id] = [outXY(hip[0], hip[1], [0, 0]), outXY(K[0], K[1], [0, 0]), outXY(A[0], A[1], [0, 0])];
       } else {
-        const bl = prepLayer(l, B), active = [], jPts = new Array(bl.length);
+        const bl = prepLayer(l, B), active = l._act; active.length = 0;
+        const jPts = new Array(bl.length);
         for (let bi = 0; bi < bl.length; bi++) {
           const e = bl[bi], av = (pose[e.id] || 0) * D;
-          if (av) active.push(e.b, e.full, av);
+          if (av) active.push(bi, e.b, e.full, av, e.full ? C(av) : 0, e.full ? S(av) : 0);
         }
         const alen = active.length, sw = l.sway, pre = l.pre, preXY = l.preXY;
+        const canUseCache = !sw && (!pre || (l.preStatic ? l.preStatic(pose) : false));
         const evalPt = (x, y, dst) => {
           if (preXY) { preXY(x, y, pose, _pre); x = _pre[0]; y = _pre[1]; }
           else if (pre) { const pv = pre(x, y, p); x = pv[0]; y = pv[1]; }
           if (sw && y < sw[1]) x += S(time * 0.07 + x * 0.012) * sw[3] * ((sw[1] - y) / sw[2]) ** 1.5;
           let qx = x, qy = y;
-          for (let i = 0; i < alen; i += 3) {
-            const b = active[i], full = active[i + 1], av = active[i + 2];
-            let w = full ? 1 : sideP(x, y, b.at, b.d, b._dl, b.r, b._2r);
-            if (!full && b.or) { const ow = sideP(x, y, b.or[0], b.or[1], b._orL, b.or[2], b._or2r); if (ow > w) w = ow; }
-            if (b.and && w) for (let ai = 0; ai < b.and.length; ai++) { const q = b.and[ai]; w *= sideP(x, y, q[0], q[1], b._andL[ai], q[2], b._and2r[ai]); }
-            if (w) { const ox = b.at[0], oy = b.at[1], rx = qx - ox, ry = qy - oy, wa = av * w, cw = C(wa), sw = S(wa); qx = ox + rx * cw - ry * sw; qy = oy + rx * sw + ry * cw; }
+          for (let ai = 0; ai < alen; ai += 6) {
+            const b = active[ai + 1], full = active[ai + 2], av = active[ai + 3];
+            let wt = full ? 1 : sideP(x, y, b.at, b.d, b._dl, b.r, b._2r);
+            if (!full && b.or) { const ow = sideP(x, y, b.or[0], b.or[1], b._orL, b.or[2], b._or2r); if (ow > wt) wt = ow; }
+            if (b.and && wt) for (let ki = 0; ki < b.and.length; ki++) { const q = b.and[ki]; wt *= sideP(x, y, q[0], q[1], b._andL[ki], q[2], b._and2r[ki]); }
+            if (wt) {
+              const bx = b.at[0], by = b.at[1], rx = qx - bx, ry = qy - by;
+              const cw = full ? active[ai + 4] : C(av * wt), sw2 = full ? active[ai + 5] : S(av * wt);
+              qx = bx + rx * cw - ry * sw2; qy = by + rx * sw2 + ry * cw;
+            }
           }
           return outXY(qx, qy, dst);
         };
-        maps[l.id] = (x, y) => evalPt(x, y, _out);
+        const fn = (x, y) => evalPt(x, y, _out);
+        if (canUseCache) {
+          const evalCached = (x0, y0, w0, h0, nx, ny, dst, isShadow, nt, col) => {
+            const wc = getWeightCache(l, bl, x0, y0, w0, h0, nx, ny), ws = wc.weights, xs = wc.xs, ys = wc.ys, nb = wc.nb;
+            let o = 0, idx = 0;
+            const c0 = col ? col[0] : 0, c1 = col ? col[1] : 0, c2 = col ? col[2] : 0, c3 = col ? col[3] : 1;
+            for (let j = 0; j <= ny; j++) {
+              const tv = j / ny;
+              for (let i = 0; i <= nx; i++) {
+                let qx = xs[idx], qy = ys[idx];
+                const baseW = idx * nb;
+                for (let ai = 0; ai < alen; ai += 6) {
+                  const bi = active[ai], b = active[ai + 1], wt = ws[baseW + bi];
+                  if (!wt) continue;
+                  const bx = b.at[0], by = b.at[1], rx = qx - bx, ry = qy - by;
+                  let cw, sw2;
+                  if (active[ai + 2]) { cw = active[ai + 4]; sw2 = active[ai + 5]; }
+                  else { const wa = active[ai + 3] * wt; cw = C(wa); sw2 = S(wa); }
+                  qx = bx + rx * cw - ry * sw2; qy = by + rx * sw2 + ry * cw;
+                }
+                outXY(qx, qy, _out);
+                if (isShadow) {
+                  dst[o] = _out[0] - 7; dst[o + 1] = _out[1] + 10;
+                  dst[o + 2] = (i / nx - nt[2]) / nt[0]; dst[o + 3] = (tv - nt[3]) / nt[1];
+                  dst[o + 4] = dst[o + 5] = dst[o + 6] = 0; dst[o + 7] = 1;
+                } else {
+                  dst[o] = _out[0]; dst[o + 1] = _out[1];
+                  dst[o + 2] = i / nx; dst[o + 3] = tv;
+                  dst[o + 4] = c0; dst[o + 5] = c1; dst[o + 6] = c2; dst[o + 7] = c3;
+                }
+                o += 8; idx++;
+              }
+            }
+          };
+          fn.fill = (tex, nx, ny, dst, col) => evalCached(tex.x, tex.y, tex.w, tex.h, nx, ny, dst, false, null, col);
+          fn.fillShadow = (x0, y0, w0, h0, nt, nx, ny, dst) => evalCached(x0, y0, w0, h0, nx, ny, dst, true, nt, null);
+        }
+        maps[l.id] = fn;
         for (let bi = 0; bi < bl.length; bi++) { const q = bl[bi].b.at; jPts[bi] = evalPt(q[0], q[1], [0, 0]); }
         J[l.id] = jPts;
       }

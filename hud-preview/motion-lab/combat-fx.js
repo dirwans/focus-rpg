@@ -41,7 +41,8 @@ export function combatFx(scene) {
       float crack(float n0,float r,float a,float s){float j=(n(vec2(r*5.+s,floor(a)*7.3+s))-.5)*.55+(n(vec2(r*17.,floor(a)+s))-.5)*.16;float d=abs(fract(a)-.5+j)*r*6.283/n0,len=.45+.5*h(vec2(floor(a),s));return smoothstep(.020*(1.-r/len)+.003,.0,d)*step(r,len);}
       void main(){float r=length(p),a=atan(p.y,p.x)/6.2832+.5;if(kind<.5){float R=(1.-pow(1.-t,3.))*.86,w=.10+.16*t,q=n(p*5.+sd)*.6+n(p*13.-sd)*.4,x=(r-R-(q-.5)*.16)/w,b=exp(-x*x*(x>0.?5.:1.3))*(1.-t)*(1.-t)*smoothstep(.2,.75,q)*smoothstep(1.,.8,r);gl_FragColor=vec4(col*b*.55,b*.3);}
       else{float c=max(crack(9.,r,a*9.,sd),crack(17.,r,a*17.+.37,sd+4.)*step(.16,r)*.9),grow=smoothstep(0.,.08,t),out1=smoothstep(1.,.75,t),g=exp(-t*7.),b=c*step(r,grow)*out1,s=smoothstep(.55,.0,r)*.5*out1*grow*(.6+.4*n(p*9.+sd));vec3 l=col*b*g*2.6+vec3(1.)*b*g*g;gl_FragColor=vec4(l+col*exp(-r*5.)*g*.55,clamp(max(b*(1.-g*.8),s),0.,1.));}}` })); m.visible = false; m.position.y = 0.006 + i * 0.0012; m.renderOrder = 2; root.add(m); return m })
-  const mark = (kind, x, z, size, life, col) => { const m = marks.find((q) => !q.visible) || marks.reduce((a, b) => (a.age / a.life > b.age / b.life ? a : b)); Object.assign(m, { visible: true, age: 0, life }); m.position.x = x; m.position.z = z; m.scale.set(size, 1, size); const u = m.material.uniforms; u.kind.value = kind; u.col.value.set(...col); u.sd.value = rnd(0, 40); u.t.value = 0 }
+  const vol = () => !!window.COMBAT3D?.vol // city/combat-vol.js draws trails, shots, hits, rings and the shield; here stay the light on the hero, dust and small sparks
+  const mark = (kind, x, z, size, life, col) => { if (vol()) return; const m = marks.find((q) => !q.visible) || marks.reduce((a, b) => (a.age / a.life > b.age / b.life ? a : b)); Object.assign(m, { visible: true, age: 0, life }); m.position.x = x; m.position.z = z; m.scale.set(size, 1, size); const u = m.material.uniforms; u.kind.value = kind; u.col.value.set(...col); u.sd.value = rnd(0, 40); u.t.value = 0 }
 
   // ---- rock pieces
   const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0x4a4c5c, roughness: 0.95, flatShading: true }), 40), M4 = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(); rocks.castShadow = true; rocks.frustumCulled = false; rocks.count = 0; root.add(rocks); let stones = []
@@ -66,9 +67,9 @@ export function combatFx(scene) {
   // ---- recipes
   const sparks = (p, n, c, { dir = V(), wide = 1, speed = 0.09, g = 0.0035, size = 0.016, life = 16 } = {}) => { for (let i = 0; i < n; i++) { const v = V(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(wide).add(dir).normalize().multiplyScalar(speed * rnd(0.35, 1.25)); add({ p: p.clone(), v, g, life: life * rnd(0.6, 1.3), s: size * rnd(0.6, 1.5), c: i % 3 ? c : WHITE }) } }
   const dust = (x, z, n, dir = 0, size = 1) => { for (let i = 0; i < n; i++) add({ k: 2, p: V(x + rnd(-0.16, 0.16), 0.05, z + rnd(-0.16, 0.16)), v: V((dir || (i % 2 ? 1 : -1)) * rnd(0.008, 0.035), rnd(0.002, 0.014), rnd(-0.014, 0.014)), life: rnd(18, 34), s: rnd(0.07, 0.16) * size, grow: 1.6, c: DUST, a: 0.42, add: 0 }) }
-  const burst = (p, c, s = 1) => { blast(p, V(0.3, 0.3, 0.3).multiplyScalar(s), 8 + 9 * s, c); add({ k: 1, p: p.clone(), life: 9, s: 0.8 * s, c, a: 0.55 }); add({ k: 3, p: p.clone(), life: 5, s: 0.36 * s, c }); light(p, c, 26 * s) }
+  const burst = (p, c, s = 1) => { if (vol()) return light(p, c, 26 * s); blast(p, V(0.3, 0.3, 0.3).multiplyScalar(s), 8 + 9 * s, c); add({ k: 1, p: p.clone(), life: 9, s: 0.8 * s, c, a: 0.55 }); add({ k: 3, p: p.clone(), life: 5, s: 0.36 * s, c }); light(p, c, 26 * s) }
   /** The floor breaks: crack, two rings, rock and dust. */
-  const quake = (x, z, c, s = 1) => { mark(1, x, z, 1.25 * s, 110, c); mark(0, x, z, 1.7 * s, 22, [1, 0.92, 0.8]); mark(0, x, z, 1.05 * s, 15, c); dust(x, z, Math.round(12 * s), 0, 1.3 * s); blast(V(x, 0.2 * s, z), V(0.62, 0.42, 0.62).multiplyScalar(s), 38, c); add({ k: 1, p: V(x, 0.15, z), life: 10, s: 1 * s, c, a: 0.5 }); light(V(x, 0.5, z), c, 22 * s)
+  const quake = (x, z, c, s = 1) => { if (vol()) return light(V(x, 0.5, z), c, 22 * s); mark(1, x, z, 1.25 * s, 110, c); mark(0, x, z, 1.7 * s, 22, [1, 0.92, 0.8]); mark(0, x, z, 1.05 * s, 15, c); dust(x, z, Math.round(12 * s), 0, 1.3 * s); blast(V(x, 0.2 * s, z), V(0.62, 0.42, 0.62).multiplyScalar(s), 38, c); add({ k: 1, p: V(x, 0.15, z), life: 10, s: 1 * s, c, a: 0.5 }); light(V(x, 0.5, z), c, 22 * s)
     for (let i = 0; i < 13 * s && stones.length < 40; i++) { const a = rnd(0, 6.28), r = rnd(0.05, 0.45) * s, q = rnd(0.008, 0.03); stones.push({ p: V(x + Math.cos(a) * r, 0.03, z + Math.sin(a) * r), v: V(Math.cos(a) * q, rnd(0.035, 0.085) * Math.sqrt(s), Math.sin(a) * q), s: rnd(0.015, 0.055), r: V(rnd(0, 6), rnd(0, 6), rnd(0, 6)), w: V(rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.3, 0.3)), age: 0, life: rnd(60, 95) }) }
     sparks(V(x, 0.08, z), Math.round(12 * s), c, { dir: V(0, 1.2, 0), speed: 0.08, life: 20 }) }
 
@@ -76,6 +77,7 @@ export function combatFx(scene) {
   /** One shot from the muzzle to the target; beam = a standing ray. */
   const shoot = (mv, w, foe, c, final) => {
     const s = (mv.big || 1) * (mv.impact && !final ? 0.6 : 1), m = w.muzzle, d = w.dir, end = m.clone().addScaledVector(d, clamp((foe.x - 0.26 - m.x) / Math.max(0.25, d.x), 0.4, 6)); end.z = lerp(end.z, 0, 0.5); end.y = Math.max(0.05, end.y)
+    if (vol()) { light(m, HOT, 13 * s); add({ p: w.port.clone(), v: V(-0.012, 0.045, 0.035), g: 0.005, drag: 0.98, life: 26, s: 0.012, c: [1, 0.8, 0.4], ax: V(0.018, 0, 0) }); return }
     blast(m.clone().addScaledVector(d, 0.2 * s), V(0.24, 0.13, 0.13).multiplyScalar(s), 9, HOT, d, 0.2 * s); add({ k: 1, p: m.clone(), life: 6, s: 0.34 * s, c: HOT, a: 0.6, stick: 0.03 }); add({ k: 3, p: m.clone(), life: 4, s: 0.13 * s, c: HOT, stick: 0.03 * s }); light(m, HOT, 13 * s)
     const beam = mv.beam && !(mv.ray && w.f <= mv.ray), T = mv.travel || 4; aim = end.clone(); shots.push({ a: m.clone(), b: end, age: 0, T, life: beam ? T + 8 * mv.beam : T + 1, beam, s, c }); sparks(m, Math.round(7 * s), HOT, { dir: d.clone().multiplyScalar(2.2), speed: 0.11, life: 9, size: 0.011 })
     for (let i = 0; i < 2 * s; i++) add({ k: 2, p: m.clone(), v: d.clone().multiplyScalar(0.012).add(V(0, rnd(0.002, 0.008), rnd(-0.006, 0.006))), life: 22, s: 0.06 * s, grow: 2, c: [0.6, 0.62, 0.7], a: 0.3, add: 0 })
@@ -86,16 +88,16 @@ export function combatFx(scene) {
 
   /** Events of fight frame f of move mv. w = weapon in the world (weaponAt), foe = target on the ground, id = weapon id. */
   function events(mv, f, w, foe, id) {
-    const c = tint(id), final = f === mv.hit[mv.hit.length - 1]; w.f = f
+    axe = !!window.COMBAT3D?.axeTrail && /^axe/.test(id || ''); const c = tint(id), final = f === mv.hit[mv.hit.length - 1]; w.f = f
     if (mv.fire?.includes(f) && w.muzzle) shoot(mv, w, foe, c, f === mv.fire[mv.fire.length - 1])
-    if (mv.charge && f >= mv.charge[0] && f <= mv.charge[1] && w.muzzle) { const q = (f - mv.charge[0]) / (mv.charge[1] - mv.charge[0]); for (let i = 0; i < 2; i++) { const d = V(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).setLength(rnd(0.28, 0.55)); add({ p: w.muzzle.clone().add(d), v: d.multiplyScalar(-1 / 8), drag: 1, life: 8, s: 0.011 + 0.012 * q, c }) } if (f % 2 === 0) add({ k: 1, p: w.muzzle.clone(), life: 5, s: 0.12 + 0.36 * q, c, stick: 0.01 }); light(w.muzzle, c, 3 + 12 * q) }
+    if (vol() && mv.charge && f >= mv.charge[0] && f <= mv.charge[1] && w.muzzle) light(w.muzzle, c, 3 + 12 * (f - mv.charge[0]) / (mv.charge[1] - mv.charge[0])); else if (mv.charge && f >= mv.charge[0] && f <= mv.charge[1] && w.muzzle) { const q = (f - mv.charge[0]) / (mv.charge[1] - mv.charge[0]); for (let i = 0; i < 2; i++) { const d = V(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).setLength(rnd(0.28, 0.55)); add({ p: w.muzzle.clone().add(d), v: d.multiplyScalar(-1 / 8), drag: 1, life: 8, s: 0.011 + 0.012 * q, c }) } if (f % 2 === 0) add({ k: 1, p: w.muzzle.clone(), life: 5, s: 0.12 + 0.36 * q, c, stick: 0.01 }); light(w.muzzle, c, 3 + 12 * q) }
     if (mv.gap != null && mv.hit.includes(f) && (mv.fire ? w.muzzle : w.b)) {
       const gun = !!mv.fire, s = (mv.impact ? 1.3 : 1) * (final ? 1 : 0.7) * (gun ? 0.75 * (mv.big || 1) ** 0.5 : 1), p = gun ? (aim || V(foe.x - 0.26, 1.1, 0.1)).clone() : contact(w, foe), dir = gun ? V(-0.7, 0.3, 0.2) : w.move.clone().setLength(0.9).add(V(0.2, 0.15, 0.25))
-      burst(p, gun ? HOT : c, s); sparks(p, Math.round((gun ? 20 : 34) * s), gun ? HOT : c, { dir, speed: 0.12 * s, size: 0.017 }); sparks(p, Math.round(8 * s), HOT, { dir, speed: 0.07, life: 24, size: 0.012 })
+      if (gun && vol()) return; if (axe) light(p, c, 20 * s); else burst(p, gun ? HOT : c, s); sparks(p, Math.round((gun ? 20 : 34) * s), gun ? HOT : c, { dir, speed: 0.12 * s, size: 0.017 }); sparks(p, Math.round(8 * s), HOT, { dir, speed: 0.07, life: 24, size: 0.012 })
       if (mv.lift) for (let i = 0; i < 9; i++) add({ p: V(foe.x + rnd(-0.3, 0.3), rnd(0.1, 0.9), rnd(-0.2, 0.3)), v: V(0, rnd(0.06, 0.13), 0), life: rnd(9, 16), s: 0.012, c })
-      if (final && mv.slam) quake(foe.x - 0.2, 0.1, c, 1.35); else if (final && mv.impact) { mark(0, foe.x, 0, 1.6, 20, c); dust(foe.x, 0, 8, 1, 1.2) }
+      if (final && mv.slam && !axe) quake(foe.x - 0.2, 0.1, c, 1.35); else if (final && mv.impact && !axe) { mark(0, foe.x, 0, 1.6, 20, c); dust(foe.x, 0, 8, 1, 1.2) }
     }
-    if (mv.enemyHits === 'block' && !mv.evade && f === mv.hit[0]) { dome.visible = true; dome.age = 0; dome.position.set(w.guard.x - 0.55, w.guard.y, w.guard.z); dome.material.uniforms.col.value.set(...c); const p = w.guard.clone().add(V(0.3, 0, 0.1)); burst(p, [1, 0.85, 0.5], 0.8); sparks(p, 24, HOT, { dir: V(-0.3, 0.5, 0.4), speed: 0.1 }); dust(w.x - 0.4, 0, 6, -1) }
+    if (mv.enemyHits === 'block' && !mv.evade && f === mv.hit[0] && !vol()) { dome.visible = true; dome.age = 0; dome.position.set(w.guard.x - 0.55, w.guard.y, w.guard.z); dome.material.uniforms.col.value.set(...c); const p = w.guard.clone().add(V(0.3, 0, 0.1)); burst(p, [1, 0.85, 0.5], 0.8); sparks(p, 24, HOT, { dir: V(-0.3, 0.5, 0.4), speed: 0.1 }); dust(w.x - 0.4, 0, 6, -1) }
     if (mv.enemyHits === 'hurt' && f === mv.hit[0]) { burst(w.chest.clone().add(V(0.2, 0, 0.2)), [1, 0.3, 0.15], 0.9); sparks(w.chest, 22, HOT, { dir: V(-1, 0.4, 0.4), speed: 0.1 }) }
     if (mv.thud) { const i = mv.thud.indexOf(f); if (i === 0) { mark(0, w.chest.x, 0, 1.3, 20, [0.85, 0.82, 0.78]); dust(w.chest.x, 0, 14, 0, 1.3); mark(1, w.chest.x, 0, 0.8, 90, [0.8, 0.5, 0.25]) } else if (i > 0) dust(w.chest.x, 0, 8) }
     if (mv.slide && f >= mv.slide[0] && f <= mv.slide[1]) { if (f % 2) dust(w.foot.x, w.foot.z, 1, w.vx < 0 ? 1 : -1); if (mv.sparks && f >= mv.sparks[0]) sparks(V(w.foot.x, 0.03, w.foot.z), 2, HOT, { dir: V(1.6, 0.6, 0), speed: 0.07, life: 10, size: 0.01 }) }
@@ -106,7 +108,8 @@ export function combatFx(scene) {
   }
 
   /** Remember where the blade is; draw() lays a smooth curve through these places. */
-  function cut(w, thrust) { if (!last) for (const b of blade) b.end = true; blade.unshift({ a: w.b.clone().lerp(w.a, thrust ? 0.5 : 1), b: w.b.clone(), age: 0 }); last = w; if (w.move.length() > 0.12) for (let i = 0; i < 2; i++) add({ p: w.b.clone().lerp(w.a, rnd(0, 0.5)), v: w.move.clone().multiplyScalar(rnd(0.05, 0.22)).add(V(rnd(-0.01, 0.01), rnd(-0.004, 0.016), rnd(-0.01, 0.01))), g: 0.0022, life: rnd(10, 22), s: rnd(0.005, 0.011), c: w.tint }) }
+  let axe = false // an axe in the field: city/combat-vfx3d.js draws its trail and the broken ground, here only the sparks stay
+  function cut(w, thrust) { if (axe || vol()) { last = null; blade = [] } else { if (!last) for (const b of blade) b.end = true; blade.unshift({ a: w.b.clone().lerp(w.a, thrust ? 0.5 : 1), b: w.b.clone(), age: 0 }); last = w } if (w.move.length() > 0.12) for (let i = 0; i < 2; i++) add({ p: w.b.clone().lerp(w.a, rnd(0, 0.5)), v: w.move.clone().multiplyScalar(rnd(0.05, 0.22)).add(V(rnd(-0.01, 0.01), rnd(-0.004, 0.016), rnd(-0.01, 0.01))), g: 0.0022, life: rnd(10, 22), s: rnd(0.005, 0.011), c: w.tint }) }
 
   /** One step. dt = frames of effect time (less than 1 during a hitstop). */
   function tick(dt, w) {

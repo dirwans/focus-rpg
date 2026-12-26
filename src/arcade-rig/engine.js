@@ -745,7 +745,12 @@ void main(){ vec3 c=k.rgb; float a=k.a;
     mesh(tex, map, nx, ny, col, cull = false, lit = 0, shade = null) {
       const gl = this.gl, U = this.P.tex.u, G = GRID, sh = shade && this.opt.volume;
       gl.uniform1f(U.sh, 0); gl.uniform1f(U.lit, this.opt.volume ? lit : 0); if (lit) this.bindForm(tex);
-      let o = 0; for (let j = 0; j <= ny; j++) { const y = tex.y + tex.h * j / ny; for (let i = 0; i <= nx; i++) { const x = tex.x + tex.w * i / nx, q = map(x, y), k = sh ? shade(x, y) : 1; G[o] = q[0]; G[o + 1] = q[1]; G[o + 2] = i / nx; G[o + 3] = j / ny; G[o + 4] = col[0] * k; G[o + 5] = col[1] * k; G[o + 6] = col[2] * k; G[o + 7] = col[3]; o += 8; } } // saben titik diitung sepisan
+      const gridFn = !sh && map.fill;
+      if (gridFn) {
+        gridFn(tex, nx, ny, G, col);
+      } else {
+        let o = 0; for (let j = 0; j <= ny; j++) { const y = tex.y + tex.h * j / ny; for (let i = 0; i <= nx; i++) { const x = tex.x + tex.w * i / nx, q = map(x, y), k = sh ? shade(x, y) : 1; G[o] = q[0]; G[o + 1] = q[1]; G[o + 2] = i / nx; G[o + 3] = j / ny; G[o + 4] = col[0] * k; G[o + 5] = col[1] * k; G[o + 6] = col[2] * k; G[o + 7] = col[3]; o += 8; } } // saben titik diitung sepisan
+      }
       gl.bindTexture(gl.TEXTURE_2D, this.texture(tex.canvas)); this.grid(nx, ny, cull);
     }
     /** Jala GRID -> segitelu, dikirim sepisan. cull = sisih sing wis mburi ora digambar. */
@@ -764,8 +769,13 @@ void main(){ vec3 c=k.rgb; float a=k.a;
     }
     /** Bayangan alus sing mung tiba neng part sing wis kegambar neng ngisore. */
     shadow(tex, map, nx, ny, a) {
-      const gl = this.gl, U = this.P.tex.u, f = this.bindForm(tex), G = GRID, X = tex.x - tex.w * f.px, Y = tex.y - tex.h * f.py, W = tex.w * (1 + 2 * f.px), H = tex.h * (1 + 2 * f.py); let o = 0;
-      for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const q = map(X + W * i / nx, Y + H * j / ny); G[o] = q[0] - 7; G[o + 1] = q[1] + 10; G[o + 2] = (i / nx - f.nt[2]) / f.nt[0]; G[o + 3] = (j / ny - f.nt[3]) / f.nt[1]; G[o + 4] = G[o + 5] = G[o + 6] = 0; G[o + 7] = 1; o += 8; }
+      const gl = this.gl, U = this.P.tex.u, f = this.bindForm(tex), G = GRID, X = tex.x - tex.w * f.px, Y = tex.y - tex.h * f.py, W = tex.w * (1 + 2 * f.px), H = tex.h * (1 + 2 * f.py);
+      if (map.fillShadow) {
+        map.fillShadow(X, Y, W, H, f.nt, nx, ny, G);
+      } else {
+        let o = 0;
+        for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const q = map(X + W * i / nx, Y + H * j / ny); G[o] = q[0] - 7; G[o + 1] = q[1] + 10; G[o + 2] = (i / nx - f.nt[2]) / f.nt[0]; G[o + 3] = (j / ny - f.nt[3]) / f.nt[1]; G[o + 4] = G[o + 5] = G[o + 6] = 0; G[o + 7] = 1; o += 8; }
+      }
       gl.bindTexture(gl.TEXTURE_2D, this.texture(f.canvas)); // unit 0 ojo nganti isih nyekel tekstur FBO sing lagi digambari
       gl.uniform1f(U.sh, a); gl.blendFunc(gl.DST_ALPHA, gl.ONE_MINUS_SRC_ALPHA); this.grid(nx, ny); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(U.sh, 0);
     }
