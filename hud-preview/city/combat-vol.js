@@ -3,8 +3,9 @@
    Koordinat = stage.js (X maju, Y munggah, Z adoh). Kabeh kolam digawe sepisan nalika dimuat; ora ana sing digawe nalika tarung.
    Lapisan lawas isih ana ing combat-vfx3d.js: ?fx=old. Tekstur: fx_atlas.webp (derau gawean dhewe + Kenney CC0, tools/make-fx-atlas.py). */
 import * as THREE from 'three'
+import { optUrl } from '../mecha-lab/opt-assets.js'
 
-const ATLAS = '/assets/vfx/fx_atlas.webp' // axe_atlas.webp susunane padha, bisa diijolke
+const ATLAS = optUrl('/assets/vfx/fx_atlas.webp') // axe_atlas.webp susunane padha, bisa diijolke
 const F = 2400, R = Math.random, rnd = (a, b) => a + (b - a) * R(), PI = Math.PI, TAU = PI * 2, UNIT = 680 / 1.93, CT = Math.cos(17 * PI / 180), ST = Math.sin(17 * PI / 180), BOX = { w: 4.8, up: 3.1, dn: 0.7 }
 const { clamp, lerp, smoothstep } = THREE.MathUtils, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const raw = (c) => new THREE.Color(c).convertLinearToSRGB() // werna metu ing layar persis kaya sing ditulis

@@ -1,0 +1,110 @@
+{
+  "label": "shot-city",
+  "url": "http://localhost:4100/arctron-city.html",
+  "mode": "city",
+  "throttled": false,
+  "cpu": 1,
+  "ready": true,
+  "readyMs": 27273,
+  "readyDetail": {
+    "t": 27268,
+    "canvas": [
+      1830,
+      1029
+    ],
+    "load": false
+  },
+  "nav": {
+    "ttfb": 180.30000000447035,
+    "domContentLoaded": 605.5,
+    "load": 607.8000000044703,
+    "transfer": 3181
+  },
+  "paint": {
+    "first-paint": 896,
+    "first-contentful-paint": 896
+  },
+  "counts": {
+    "total": 95,
+    "js": 54,
+    "img": 32,
+    "glb": 1,
+    "audio": 1
+  },
+  "bytes": {
+    "totalEncodedKB": 4219.5,
+    "totalDecodedKB": 6180.7,
+    "jsKB": 702.6,
+    "imgKB": 2954.2,
+    "glbKB": 296.3,
+    "audioKB": 2.3
+  },
+  "largest": [
+    {
+      "name": "/assets/opt/d098f7dd/glb/mecha_city.glb",
+      "encodedKB": 296.3,
+      "dur": 46
+    },
+    {
+      "name": "/assets/arctron/city/kit.bin",
+      "encodedKB": 243.2,
+      "dur": 362
+    },
+    {
+      "name": "/assets/opt/c220fd6c/arctron/mecha/people/npc-guild_stand.webp",
+      "encodedKB": 179,
+      "dur": 44
+    },
+    {
+      "name": "/assets/opt/5404e42f/arctron/mecha/people/npc-eminence_stand.webp",
+      "encodedKB": 173.1,
+      "dur": 205
+    },
+    {
+      "name": "/assets/opt/4b6cefa7/arctron/mecha/people/npc-warehouse_stand.webp",
+      "encodedKB": 169.9,
+      "dur": 43
+    },
+    {
+      "name": "/assets/opt/57595a0e/arctron/mecha/people/npc-armor_stand.webp",
+      "encodedKB": 163.5,
+      "dur": 43
+    },
+    {
+      "name": "/assets/opt/9e17ade3/arctron/mecha/people/npc-craft_stand.webp",
+      "encodedKB": 162.2,
+      "dur": 43
+    },
+    {
+      "name": "/assets/opt/fc4032de/arctron/mecha/people/npc-mining_stand.webp",
+      "encodedKB": 155.6,
+      "dur": 205
+    },
+    {
+      "name": "/assets/opt/1e73fc37/arctron/mecha/people/npc-weapon_stand.webp",
+      "encodedKB": 154.9,
+      "dur": 93
+    },
+    {
+      "name": "/assets/opt/6dfb22ed/arctron/mecha/people/npc-premium_stand.webp",
+      "encodedKB": 154.7,
+      "dur": 183
+    },
+    {
+      "name": "/assets/opt/791a1297/arctron/facing/lv42_front.webp",
+      "encodedKB": 152,
+      "dur": 202
+    },
+    {
+      "name": "/assets/opt/9b1911fc/arctron/mecha/people/npc-enchant_stand.webp",
+      "encodedKB": 145,
+      "dur": 84
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "consoleWarns": [],
+  "consoleLog": [],
+  "heapMB": 14.9,
+  "domNodes": 223
+}

@@ -1,12 +1,26 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { copyFileSync, cpSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = dirname(fileURLToPath(import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
+  define: { __PERF_TEST__: JSON.stringify(process.env.PERF_TEST === '1') },
   plugins: [
     // Two enemy pictures live in ref/, which is not served online: use their copies in public/
     { name: 'foes', apply: 'build', enforce: 'pre', transform: (c, id) => id.includes('/arcade-rig/') && c.includes('/ref/World-Map/Lumora/') ? c.replace(/\/ref\/World-Map\/Lumora\/(\w+)\.png/g, '/assets/stage1/foes/$1.webp') : null },
     react(),
+    { // public/assets (227 MB) ora disalin menyang dist; mung kaca library + lib Pixi sing perlu
+      name: 'copy-public-root',
+      apply: 'build',
+      closeBundle() {
+        copyFileSync(join(root, 'public', 'library.html'), join(root, 'dist', 'library.html'))
+        cpSync(join(root, 'public', 'lib'), join(root, 'dist', 'lib'), { recursive: true })
+      },
+    },
     {
       // /vite-proxy?url=<encoded> — fetch any external URL server-side (no CORS)
       // Used by animation-3D-lab.html to load GLBs from Tripo CDN
@@ -39,6 +53,7 @@ export default defineConfig({
   },
   build: {
     assetsInlineLimit: 0,
+    copyPublicDir: false,
     // The game plus the Arctron city demo page (server.js serves it at /arctron-city.html)
     rolldownOptions: { input: { main: 'index.html', 'arctron-city': 'hud-preview/city/arctron-city.html', 'arctron-combat': 'hud-preview/city/arctron-combat.html' } }
   }

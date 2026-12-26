@@ -164,7 +164,7 @@
         x.putImageData(d, 0, 0); ok(c);
       };
       im.onerror = () => { delete imgs[src]; no(new Error('Image not found: ' + src)); };
-      im.src = skin ? BASE + skin[0] : window.ARCADE_WEBP?.has(src) ? src.replace(/png$/, 'webp') : src; // salinan WebP sing pikselle persis padha
+      const real = skin ? BASE + skin[0] : window.ARCADE_WEBP?.has(src) ? src.replace(/png$/, 'webp') : src; im.src = window.optAsset?.(real) ?? real; // salinan WebP sing pikselle persis padha
     });
   }
 

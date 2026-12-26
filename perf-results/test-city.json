@@ -1,0 +1,109 @@
+{
+  "label": "test-city",
+  "url": "http://127.0.0.1:4001/arctron-city.html",
+  "mode": "city",
+  "throttled": false,
+  "cpu": 1,
+  "ready": true,
+  "readyMs": 6482,
+  "readyDetail": {
+    "t": 6443.39999999851,
+    "canvas": [
+      1830,
+      1029
+    ],
+    "load": false
+  },
+  "nav": {
+    "ttfb": 227.20000000298023,
+    "domContentLoaded": 776.8999999985099,
+    "load": 777.6000000014901,
+    "transfer": 3182
+  },
+  "paint": {
+    "first-paint": 968,
+    "first-contentful-paint": 968
+  },
+  "counts": {
+    "total": 96,
+    "js": 48,
+    "img": 38,
+    "glb": 1,
+    "audio": 1
+  },
+  "bytes": {
+    "totalEncodedKB": 5254.5,
+    "totalDecodedKB": 7162,
+    "jsKB": 658.5,
+    "imgKB": 4031,
+    "glbKB": 296.3,
+    "audioKB": 2.3
+  },
+  "largest": [
+    {
+      "name": "/assets/opt/d098f7dd/glb/mecha_city.glb",
+      "encodedKB": 296.3,
+      "dur": 91
+    },
+    {
+      "name": "/assets/opt/bbbd9f33/arctron/mecha/people/warrior32_walk.webp",
+      "encodedKB": 256.7,
+      "dur": 383
+    },
+    {
+      "name": "/assets/arctron/city/kit.bin",
+      "encodedKB": 243.2,
+      "dur": 86
+    },
+    {
+      "name": "/assets/opt/c2a9aaee/arctron/mecha/people/ranger32_walk.webp",
+      "encodedKB": 215.3,
+      "dur": 366
+    },
+    {
+      "name": "/assets/opt/ff50d912/arctron/mecha/people/technician32_walk.webp",
+      "encodedKB": 180.1,
+      "dur": 365
+    },
+    {
+      "name": "/assets/opt/c220fd6c/arctron/mecha/people/npc-guild_stand.webp",
+      "encodedKB": 179,
+      "dur": 39
+    },
+    {
+      "name": "/assets/opt/5404e42f/arctron/mecha/people/npc-eminence_stand.webp",
+      "encodedKB": 173.1,
+      "dur": 27
+    },
+    {
+      "name": "/assets/opt/4b6cefa7/arctron/mecha/people/npc-warehouse_stand.webp",
+      "encodedKB": 169.9,
+      "dur": 63
+    },
+    {
+      "name": "/assets/opt/608a947f/arctron/mecha/people/warrior32_stand.webp",
+      "encodedKB": 166.5,
+      "dur": 373
+    },
+    {
+      "name": "/assets/opt/57595a0e/arctron/mecha/people/npc-armor_stand.webp",
+      "encodedKB": 163.5,
+      "dur": 45
+    },
+    {
+      "name": "/assets/opt/9e17ade3/arctron/mecha/people/npc-craft_stand.webp",
+      "encodedKB": 162.2,
+      "dur": 46
+    },
+    {
+      "name": "/assets/opt/fc4032de/arctron/mecha/people/npc-mining_stand.webp",
+      "encodedKB": 155.6,
+      "dur": 25
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "consoleWarns": [],
+  "heapMB": 14.7,
+  "domNodes": 225
+}

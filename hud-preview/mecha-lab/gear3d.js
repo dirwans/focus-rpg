@@ -2,6 +2,7 @@
  * Gambare saka facing/<set>_front|back.webp: sisih ngarep lan mburi dililitake ing wujud 3D (loft) utawa dadi lempengan kandel (plate).
  * Titik poligon = piksel gambar ngarep, SISIH KIWA wae (tangan tengen karakter); sisih liyane dicerminake. */
 import { ART } from './art.js'
+import { optUrl } from './opt-assets.js'
 import * as THREE from 'three'
 import { eyeMesh } from './eyes.js'
 import { again, seat, solid, wanted } from './solid.js'
@@ -11,7 +12,7 @@ const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp
 /** Tabel [t, nilai] -> nilai alus. */
 const curve = (T) => (t) => { if (typeof T === 'number') return T; let i = 0; while (i < T.length - 2 && t > T[i + 1][0]) i++; const [a, b] = [T[i], T[i + 1]], k = clamp((t - a[0]) / (b[0] - a[0]), 0, 1); return lerp(a[1], b[1], k * k * (3 - 2 * k)) }
 
-const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Image not found: ' + src)); i.src = src })
+const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Image not found: ' + src)); i.src = optUrl(src) })
 const texture = (canvas, srgb = true) => { const t = new THREE.CanvasTexture(canvas); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t }
 
 /** Kutha nyicil gaweyan abot: rest() mbalekake janji yen jatah pigura iki wis entek. Kosong (bengkel, tarung) = digawe langsung kaya biyasane. */

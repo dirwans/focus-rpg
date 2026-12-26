@@ -137,7 +137,7 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
   }
 
   const leafArt = () => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'), g = x.createLinearGradient(0, 8, 0, 56); g.addColorStop(0, '#b9cf5a'); g.addColorStop(0.5, '#7f9a35'); g.addColorStop(1, '#43581c'); x.beginPath(); x.moveTo(4, 34); x.bezierCurveTo(30, 2, 84, 0, 124, 26); x.bezierCurveTo(92, 62, 34, 66, 4, 34); x.fillStyle = g; x.fill(); x.strokeStyle = '#20300c'; x.lineWidth = 3; x.stroke(); x.lineWidth = 2; x.beginPath(); x.moveTo(6, 34); x.quadraticCurveTo(60, 26, 120, 27); for (let i = 0; i < 5; i++) { x.moveTo(28 + i * 17, 31 - i); x.lineTo(42 + i * 17, 15 + i * 2); x.moveTo(28 + i * 17, 31 - i); x.lineTo(42 + i * 17, 47 - i * 2); } x.globalAlpha = 0.6; x.stroke(); return c; };
-  const loadImg = async (src) => { const im = new Image(); im.src = src; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; };
+  const loadImg = async (src) => { const im = new Image(); im.src = window.optAsset?.(src) ?? src; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; };
   const blank = () => ({ x: FOE, vx: 0, y: 0, vy: 0, flash: 0, clip: null, t: 0, air: 0, down: 0, spike: 0, pose: {}, from: {}, sp: {} });
 
   class Stage extends Rig {
@@ -169,7 +169,7 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
     }
     /** Muat kabeh gambar siji-siji sepisan, monster sing padha nganggo gambar sing padha. */
     async load() {
-      const gl = this.gl, [far, ground, trees, plants] = await Promise.all([loadImg(BASE + 'far.webp'), loadImg(BASE + 'ground.webp'), fetch(BASE + 'atlas.json').then((r) => r.json()).then(async (a) => ({ a, c: await loadImg(BASE + 'trees.webp') })), loadImg(BASE + 'plants.webp')]);
+      const gl = this.gl, [far, ground, trees, plants] = await Promise.all([loadImg(BASE + 'far.webp'), loadImg(BASE + 'ground.webp'), fetch(window.optAsset?.(BASE + 'atlas.json') ?? BASE + 'atlas.json').then((r) => r.json()).then(async (a) => ({ a, c: await loadImg(BASE + 'trees.webp') })), loadImg(BASE + 'plants.webp')]);
       this.far = far; this.trees = trees.c; this.plants = plants; this.atlas = trees.a;
       const t = this.groundTex = gl.createTexture(), ext = gl.getExtension('EXT_texture_filter_anisotropic'); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ground); gl.generateMipmap(gl.TEXTURE_2D);
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -537,8 +537,9 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
         const near = !boss && this.camNear || 0, X = this.up.map((h) => h.ox + h.dir * h.x), m = X.reduce((a, b) => a + b, 0) / X.length, F = boss ? [] : this.live.map((f) => this.fx2w(f.e.x)).filter((v) => near ? X.some((x) => Math.abs(v - x) < 800) : Math.abs(v - m) < 1500), a = Math.min(...X, ...F), b = Math.max(...X, ...F); if (!boss) { const w = near ? clamp(VIEW / ((b - a) * this.depths()[1] + 760), 0.8, Math.min(near, this.fitZ())) : clamp(VIEW / (b - a + 1080), 0.62, 1); z = Math.min(near ? z * near : z, w) * (dr ? 1.05 : 1); x = lerp((a + b) / 2, m, near ? 0 : 0.35) + (near && F.length ? 70 : 0) + (F.length || this.lock ? 0 : 260 * this.dir); if (dr) x = lerp(x, this.fx2w(dr.e.x), 0.35); } else x = lerp(m, this.fx2w(boss.e.x) - (boss.way || -1) * 420, 0.8);
       }
       if (this.lock && !boss) x = clamp(x, this.lock - 620, this.lock + 620);
+      const phLand = window.innerWidth > window.innerHeight && window.innerHeight < 500; if (phLand) { const q = this.proj(this.z), K = 2 / VIEW * z; if (q > 0 && K > 0) x = this.wx + 0.22 / (q * K); } // HP landscape: hero ing 40% saka kiwa
       c.h = lerp(c.h ?? this.horBase, !boss && this.camNear && this.up.length ? this.nearH(c.z) : boss ? -0.86 + this.camh * 2 / VIEW * ASP * c.z : this.horBase, 0.05); // boss: kamera mudhun, dadi boss-e ketok njenggarang
-      c.x = lerp(c.x, x, act ? 0.075 : 0.055); c.z = lerp(c.z, z * (this.stop && act ? 1.025 : 1), this.stop ? 0.2 : 0.05); this.roll = 0;
+      c.x = lerp(c.x, x, phLand ? 0.35 : act ? 0.075 : 0.055); c.z = lerp(c.z, z * (this.stop && act ? 1.025 : 1), this.stop ? 0.2 : 0.05); this.roll = 0;
       if (this.wide) { const tz = boss ? clamp((boss.z ?? 700) - 700, 0, this.zlim[1] - 700) : clamp((this.z - WFSTART) * WFOLLOW, 0, this.zlim[1] - 600); this.cz = lerp(this.cz, tz, 0.06); } else this.cz = 0;
     }
     /** Kamera cedhak: jero-cetheke (proj) kabeh jagoan lan mungsuh sing kudu katon. */

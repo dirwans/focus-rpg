@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { ART } from '../art.js'
+import { optUrl } from '../opt-assets.js'
 import { ink } from '../gear3d.js'
 import { folder } from './library.js'
 import { LAUNCHERS } from './launchers.js'
@@ -85,7 +86,7 @@ const GUNS = {
 }
 for (const k of Object.keys(GUNS)) { GUNS['gun' + k] = GUNS[k]; delete GUNS[k] } Object.assign(GUNS, LAUNCHERS)
 
-const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('no gun art ' + src)); i.src = src })
+const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('no gun art ' + src)); i.src = optUrl(src) })
 /** Gambar dadi werna lan cahya: biru utawa kuning sing padhang dadi murub. */
 export async function skin(id, warm, pick) {
   const im = await image(`${ART}mecha/weapons/${folder(id)}/${id}.webp`), [W, H] = [im.width, im.height], mk = () => Object.assign(document.createElement('canvas'), { width: W, height: H }), c = mk(), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#17181f'; x.fillRect(0, 0, W, H)

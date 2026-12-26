@@ -5,15 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <title>Arctron City</title>
   <link rel="icon" href="/assets/arctron/arctron_logo_512.webp" />
-  <link rel="preload" as="fetch" crossorigin href="/assets/arctron/mecha/mecha_city.glb" />
-  <link rel="preload" as="image" href="/assets/arctron/arctron_panel_bg.webp" />
+  <link rel="preload" as="fetch" crossorigin data-opt="glb/city" href="/assets/opt/d098f7dd/glb/mecha_city.glb" />
+  <link rel="preload" as="image" data-opt="arctron/arctron_panel_bg.webp" href="/assets/opt/dc72f0dc/arctron/arctron_panel_bg.webp" />
   <link rel="preload" as="image" href="/assets/arctron/arctron_logo_512.webp" />
-  <link rel="preload" as="image" href="/assets/arctron/facing/lv42_front.webp" />
-  <link rel="preload" as="image" href="/assets/arctron/facing/lv42_back.webp" />
-  <link rel="preload" as="image" href="/assets/arctron/def_warrior_armor_set_lv42/helmet.webp" />
+  <link rel="preload" as="image" data-opt="arctron/facing/lv42_front.webp" href="/assets/opt/791a1297/arctron/facing/lv42_front.webp" />
+  <link rel="preload" as="image" data-opt="arctron/facing/lv42_back.webp" href="/assets/opt/8a50bdae/arctron/facing/lv42_back.webp" />
+  <link rel="preload" as="image" data-opt="arctron/def_warrior_armor_set_lv42/helmet.webp" href="/assets/opt/f3961db9/arctron/def_warrior_armor_set_lv42/helmet.webp" />
+  <style>
+    html, body { margin:0; height:100%; background:#0a0d11 }
+    #boot { position:fixed; inset:0; z-index:50; display:grid; place-content:center; justify-items:center; gap:18px; background:radial-gradient(60% 80% at 50% 45%,#16202b 0%,#0a0d11 70%); color:#9db0bb; font:600 12px/1.4 Bahnschrift,'DIN Alternate','Roboto Condensed','Segoe UI',system-ui,sans-serif; letter-spacing:.18em; text-transform:uppercase }
+    #boot i { display:block; width:72px; height:72px; background:#ff5a3c; -webkit-mask:url(/assets/arctron/arctron_logo_512.webp) center/104% no-repeat; mask:url(/assets/arctron/arctron_logo_512.webp) center/104% no-repeat; animation:bootpulse 1.4s ease-in-out infinite }
+    @keyframes bootpulse { 50% { opacity:.5 } }
+    @media (prefers-reduced-motion:reduce) { #boot i { animation:none } }
+  </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root"><div id="boot" role="status" aria-label="Loading"><i></i><span>Loading city…</span></div></div>
   <script>
   /* Demo guard. This page shares its address with the real game, so before any game code loads:
      1) its browser storage gets its own prefix (never touches the real save or login token),

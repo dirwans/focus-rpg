@@ -140,7 +140,7 @@
   const cells = (part) => /^(thigh|shin|fore|upper|tasset)/.test(part) ? [8, 22] : [12, 14];
   /** Potong kabeh bagean siji set (sepisan wae). */
   const load = (set) => cache[set] ||= Promise.all(['front', 'back'].map(async (v) => {
-    const im = await window.ArcadeGear.load(`${window.ARCADE_BASE || ""}/assets/arctron/facing/${set}_${v}.webp`), A = ART[set][v], fist = A.fist && await window.ArcadeGear.load(`${window.ARCADE_BASE || ""}/assets/arctron/${v === 'back' ? `facing/${set}_back_hand.webp` : 'rig/arctron_body_fist.png'}`).catch((e) => { if (v !== 'back') throw e; console.warn('Back hand art missing, open hand shown'); });
+    const imgUrl = `${window.ARCADE_BASE || ""}/assets/arctron/facing/${set}_${v}.webp`, fistUrl = `${window.ARCADE_BASE || ""}/assets/arctron/${v === 'back' ? `facing/${set}_back_hand.webp` : 'rig/arctron_body_fist.png'}`, im = await window.ArcadeGear.load(window.optAsset?.(imgUrl) ?? imgUrl), A = ART[set][v], fist = A.fist && await window.ArcadeGear.load(window.optAsset?.(fistUrl) ?? fistUrl).catch((e) => { if (v !== 'back') throw e; console.warn('Back hand art missing, open hand shown'); });
     return [v, Object.fromEntries(Object.entries(A.P).map(([k, p]) => { const b = cut(im, p); return [k, fist && A.fist[k] ? v === 'back' ? clenchB(b, fist, set, A.fist[k].edge, k === 'foreR') : clench(b, fist, A.fist[k], A.fist.W, A.fist.tint, k === 'foreL') : b]; }))];
   })).then((r) => { done[set] = Object.fromEntries(r); }).catch((e) => { delete cache[set]; throw e; });
 

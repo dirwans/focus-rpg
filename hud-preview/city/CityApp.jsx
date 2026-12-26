@@ -1,4 +1,4 @@
-import { Component, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import './city.css'
 import { useGameStore } from '../../src/store/gameStore'
 import { useTimer } from '../../src/hooks/useTimer'
@@ -7,29 +7,12 @@ import { getJobLane } from '../../src/components/PilotSprites'
 import { handleBackButtonStack } from '../../src/lib/backButtonManager'
 import ShopPanel, { SHOPS } from './ShopPanel'
 import NpcLive from './NpcLive'
-import DeployPanel from './DeployPanel'
-import CreditsPanel from './CreditsPanel'
 import { preloadField } from './combat-files'
+import { optUrl } from '../mecha-lab/opt-assets.js'
 import '../../src/arcade-rig/city-kit.js'
 import '../../src/arcade-rig/city-dock.js'
-import MailboxModal from '../../src/components/MailboxModal'
-import EventModal from '../../src/components/EventModal'
-import LibraryModal from '../../src/components/LibraryModal'
-import SettingsModal from '../../src/components/SettingsModal'
-import SocialModal from '../../src/components/SocialModal'
-import Main from '../../src/screens/Main'
-import Unit from '../../src/screens/Unit'
-import Ranks from '../../src/screens/Ranks'
-import Cargo from '../../src/screens/Cargo'
-import Trade from '../../src/screens/Trade'
-import Battle from '../../src/screens/Battle'
-import Mine from '../../src/screens/Mine'
-import PremiumShop from '../../src/screens/PremiumShop'
-import Ascension from '../../src/screens/Ascension'
-import Inventory from '../../src/screens/Inventory'
-
-const SCREENS = { main: Main, unit: Unit, ranks: Ranks, cargo: Cargo, trade: Trade, battle: Battle, mine: Mine, premium: PremiumShop, ascension: Ascension, inventory: Inventory }
-const MODALS = { map: DeployPanel, credits: CreditsPanel, mail: MailboxModal, event: EventModal, library: LibraryModal, settings: SettingsModal, social: SocialModal }
+const SCREENS = { main: lazy(() => import('../../src/screens/Main')), unit: lazy(() => import('../../src/screens/Unit')), ranks: lazy(() => import('../../src/screens/Ranks')), cargo: lazy(() => import('../../src/screens/Cargo')), trade: lazy(() => import('../../src/screens/Trade')), battle: lazy(() => import('../../src/screens/Battle')), mine: lazy(() => import('../../src/screens/Mine')), premium: lazy(() => import('../../src/screens/PremiumShop')), ascension: lazy(() => import('../../src/screens/Ascension')), inventory: lazy(() => import('../../src/screens/Inventory')) }
+const MODALS = { map: lazy(() => import('./DeployPanel')), credits: lazy(() => import('./CreditsPanel')), mail: lazy(() => import('../../src/components/MailboxModal')), event: lazy(() => import('../../src/components/EventModal')), library: lazy(() => import('../../src/components/LibraryModal')), settings: lazy(() => import('../../src/components/SettingsModal')), social: lazy(() => import('../../src/components/SocialModal')) }
 const { City, MAP, ASP, ZOOM } = window.ArcadeCity, HUE = ['#ff6d1f', '#22d0ec', '#ff4030', '#ffc78a', '#d56cff', '#4dff8c'], ACT = { hall: 'Enter', stall: 'Talk', post: 'Open' }
 const TITLE = { trade: 'MARKET', premium: 'PREMIUM SHOP', cargo: 'CARGO', main: 'BASE', unit: 'CHAR', inventory: 'GEARS', battle: 'BATTLE', mine: 'T-MINE', ranks: 'RANKS', ascension: 'ASCENSION', settings: 'SETTINGS', social: 'SOCIAL', map: 'DEPLOY' }
 
@@ -42,7 +25,7 @@ const BODIES = [['warrior', 'Warrior'], ['ranger', 'Ranger'], ['technician', 'Te
 
 /** Ruangan lan awake saben NPC: rooms/<jeneng>.webp + rooms/<jeneng>-npc.webp. */
 const ROOMS = { arsenal_keeper: 'weapon-master', armory_keeper: 'armor-master', potion_merchant: 'potion-merchant', mining_supplier: 'mining-supplier', forge_master: 'enchantment-master', master_artisan: 'craft-master', vault_keeper: 'warehouse-keeper', trade_broker: 'auction-manager', premium_shop_mgr: 'premium-shop', guild_steward: 'guild-manager', grand_warden: 'quest-manager', eminence_qm: 'eminence-qm' }
-const roomArt = (k) => '/assets/arctron/mecha/rooms/' + k + '.webp'
+const roomArt = (k) => optUrl('/assets/arctron/mecha/rooms/' + k + '.webp')
 
 /** Toko: ruangan, NPC sing urip lan omongane, menu neng tengen. */
 function Shop({ w, room, city }) {
@@ -56,7 +39,7 @@ function Win({ w, city, close }) {
   return <div className="ct-veil" onPointerDown={(e) => e.target === e.currentTarget && close()}>
     <section className={'ct-win' + (w.npc || Modal ? ' bare' : '') + (room ? ' room' : '')} role="dialog" aria-label={w.title} style={{ '--h': HUE[w.hue ?? 0] }}>
       <header><i className="ct-logo" /><b>{w.title}</b><span>{w.info}</span><button onClick={close}>Close<kbd>Esc</kbd></button></header>
-      <div className="ct-body"><Guard key={JSON.stringify(w)}>{room ? <Shop w={w} room={room} city={city} /> : Modal ? <Modal onClose={close} /> : Screen ? <div className="ct-page"><Screen /></div> : null}</Guard></div>
+      <div className="ct-body"><Guard key={JSON.stringify(w)}><Suspense fallback={<p className="ct-page">Loading…</p>}>{room ? <Shop w={w} room={room} city={city} /> : Modal ? <Modal onClose={close} /> : Screen ? <div className="ct-page"><Screen /></div> : null}</Suspense></Guard></div>
     </section></div>
 }
 
@@ -83,7 +66,7 @@ export default function CityApp() {
   useEffect(() => { if (win?.screen && useGameStore.getState().screen !== win.screen) useGameStore.getState().setScreen(win.screen) }, [win])
 
   useEffect(() => {
-    let raf = 0, last = 0, acc = 0, slow = 0, n = 0, t0 = 0, calm = Infinity, dead = false; const st = new City(cv.current, { near: (p) => { nearRef.current = p; setNear(p); if (p?.open.npc) { const ready = () => { if (dead || nearRef.current !== p) return; if (st.speed > 0.3) return setTimeout(ready, 300); st.host?.(p.open.npc).catch(() => {}) }; setTimeout(ready, 300) } }, arrive: open, wear: (c) => { const p = useGameStore.getState().player, g = toRigGear(p); c.body = BODIES[bodyOf(p.job)][0]; if (g) return c.dress(c.party[0], g) }, ready: () => setLoad(''), full: () => { calm = performance.now() } }); city.current = st; window.__city = st; window.ArcadeSfx?.attach(st)
+    let raf = 0, last = 0, acc = 0, slow = 0, n = 0, t0 = 0, calm = Infinity, dead = false; const st = new City(cv.current, { near: (p) => { nearRef.current = p; setNear(p); if (p?.open.npc) { const ready = () => { if (dead || nearRef.current !== p) return; if (st.speed > 0.3) return setTimeout(ready, 300); st.host?.(p.open.npc).catch(() => {}) }; setTimeout(ready, 300) } }, arrive: open, wear: (c) => { const p = useGameStore.getState().player, g = toRigGear(p); c.body = BODIES[bodyOf(p.job)][0]; if (g) return c.dress(c.party[0], g) }, ready: () => { setLoad(''); window.__perfPlayable?.() }, full: () => { calm = performance.now() } }); city.current = st; window.__city = st; window.ArcadeSfx?.attach(st)
     const size = () => { const vw = box.current.clientWidth, vh = box.current.clientHeight, w = Math.max(vw, vh * ASP); Object.assign(cv.current.style, { width: w + 'px', height: w / ASP + 'px', left: (vw - w) / 2 + 'px', top: (vh - w / ASP) * 0.5 + 'px' }); st.W = 0; st.resize() }
     const loop = (t) => { if (dead) return; raf = requestAnimationFrame(loop); const dt = Math.min(100, t - last); last = t; if (winRef.current || document.hidden) { acc = 0; t0 = 0; return } acc += dt; let k = 0; while (acc >= 15.5 && k++ < 4) { st.tick(); acc = Math.max(0, acc - 16.667) } if (k > 4) acc = 0; st.render()
       n++; if (!t0) { t0 = t; n = 0 } else if (t - t0 > 1000) { const f = n * 1000 / (t - t0); st.fps = f; if (fpsEl.current) fpsEl.current.textContent = Math.round(f) + ' fps'; n = 0; t0 = t; if (performance.now() - calm > 4000 && f > 8 && f < 48) { const min = Math.max(0.76, 1 / Math.min(2, devicePixelRatio || 1)); if (++slow > 2 && (st.q || 1) > min) { st.q = Math.max(min, (st.q || 1) * 0.87); slow = 0; size() } } else slow = 0 } } // HP lawas: gambare dicilikake sithik (ora tau ngisor piksel layar, ben ora burem). Ngisor 8 fps = tab lagi disirep browser, dudu HP lemot

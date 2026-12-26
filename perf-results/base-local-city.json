@@ -1,0 +1,109 @@
+{
+  "label": "base-local-city",
+  "url": "http://localhost:4200/arctron-city.html",
+  "mode": "city",
+  "throttled": true,
+  "cpu": 4,
+  "ready": true,
+  "readyMs": 34721,
+  "readyDetail": {
+    "t": 34700.89999999851,
+    "canvas": [
+      1830,
+      1029
+    ],
+    "load": false
+  },
+  "nav": {
+    "ttfb": 466.69999999552965,
+    "domContentLoaded": 8494.5,
+    "load": 8495,
+    "transfer": 2507
+  },
+  "paint": {
+    "first-paint": 1960,
+    "first-contentful-paint": 8892
+  },
+  "counts": {
+    "total": 54,
+    "js": 26,
+    "img": 20,
+    "glb": 1,
+    "audio": 1
+  },
+  "bytes": {
+    "totalEncodedKB": 2946.5,
+    "totalDecodedKB": 5277.2,
+    "jsKB": 708.7,
+    "imgKB": 1559.5,
+    "glbKB": 410.4,
+    "audioKB": 2.3
+  },
+  "largest": [
+    {
+      "name": "/assets/arctron/mecha/mecha_city.glb",
+      "encodedKB": 410.4,
+      "dur": 10391
+    },
+    {
+      "name": "/assets/arctron/facing/lv42_front.webp",
+      "encodedKB": 254.5,
+      "dur": 10936
+    },
+    {
+      "name": "/assets/arctron/city/kit.bin",
+      "encodedKB": 243.2,
+      "dur": 1562
+    },
+    {
+      "name": "/assets/Inventory-BVUWz_pE.js",
+      "encodedKB": 235.5,
+      "dur": 7670
+    },
+    {
+      "name": "/assets/arctron/facing/lv42_back.webp",
+      "encodedKB": 234.8,
+      "dur": 10859
+    },
+    {
+      "name": "/assets/arctron/arctron_panel_bg.webp",
+      "encodedKB": 199.5,
+      "dur": 5398
+    },
+    {
+      "name": "/assets/arctron/def_warrior_armor_set_lv42/helmet.png",
+      "encodedKB": 132.5,
+      "dur": 3832
+    },
+    {
+      "name": "/assets/three.core-BXpEIaxd.js",
+      "encodedKB": 99.5,
+      "dur": 2857
+    },
+    {
+      "name": "/assets/arctron/city/kit-c1.webp",
+      "encodedKB": 98,
+      "dur": 3464
+    },
+    {
+      "name": "/assets/three.module-B_QaNAU-.js",
+      "encodedKB": 88.8,
+      "dur": 2637
+    },
+    {
+      "name": "/assets/arctron/city/kit-c2.webp",
+      "encodedKB": 82.3,
+      "dur": 3296
+    },
+    {
+      "name": "/assets/arctron/def_warrior_armor_set_lv42/helmet.webp",
+      "encodedKB": 77.7,
+      "dur": 7846
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "consoleWarns": [],
+  "heapMB": 15.1,
+  "domNodes": 200
+}

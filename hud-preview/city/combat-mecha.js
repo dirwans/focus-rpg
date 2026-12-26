@@ -344,7 +344,7 @@ function bootActor(keyName, cls, equip) {
     const { S, key, rim, cool } = makeScene(st.env)
     const X2 = v2Parts && await v2Parts.catch((err) => { console.error('[combat-mecha] v2 parts not loaded, using the current look:', err); return null })
     const X3 = X2 && lookPart && await lookPart.catch((err) => { console.error('[combat-mecha] depth look not loaded, using the current look:', err); return null })
-    const M = await mecha({ bodies: [cls], first: false })
+    const M = await mecha({ bodies: [cls], first: false, use: ['Attack', 'Walking', 'Running', 'Firing Rifle'] })
     M.setBody(cls)
     const P = combatPose(M)
     S.add(P.outer)

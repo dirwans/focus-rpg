@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { mecha, BODY, WORN } from '../mecha-lab/mecha.js'
 import { ART } from '../mecha-lab/art.js'
+import { optUrl } from '../mecha-lab/opt-assets.js'
 import { inkWidth, pace } from '../mecha-lab/gear3d.js'
 import { NPCS, register, finish, hands, clear } from '../mecha-lab/npcs.js'
 
@@ -117,7 +118,7 @@ Object.assign(City.prototype, {
   },
   /** Lembar sing wis dipotret (mecha/people/*.webp). */
   async sheet(name, nd, n) {
-    const get = () => fetch(SHEETS + name + '.webp').then((r) => { if (!r.ok) throw new Error('Missing ' + name + '.webp'); return r.blob() }), again = (n) => get().catch((e) => { if (!n) throw e; return new Promise((r) => setTimeout(r, 2000)).then(() => again(n - 1)) }), b = await again(3), k = this.lite ? 0.7 : 1; let im = await createImageBitmap(b, { premultiplyAlpha: 'premultiply' }); if (k < 1) im = await createImageBitmap(im, { resizeWidth: im.width * k | 0, resizeHeight: im.height * k | 0, resizeQuality: 'high' })
+    const get = () => fetch(optUrl(SHEETS + name + '.webp')).then((r) => { if (!r.ok) throw new Error('Missing ' + name + '.webp'); return r.blob() }), again = (n) => get().catch((e) => { if (!n) throw e; return new Promise((r) => setTimeout(r, 2000)).then(() => again(n - 1)) }), b = await again(3), k = this.lite ? 0.7 : 1; let im = await createImageBitmap(b, { premultiplyAlpha: 'premultiply' }); if (k < 1) im = await createImageBitmap(im, { resizeWidth: im.width * k | 0, resizeHeight: im.height * k | 0, resizeQuality: 'high' })
     const t = this.gl.createTexture(); upload(this.gl, t, im, true); this.params(this.gl.LINEAR_MIPMAP_LINEAR); im.close(); return { t, nd, n }
   },
   /** Potret siji sandhangan: nd arah (0 = madhep kamera .. 180 = geger, sisih liyane dicerminake) x n gambar. */

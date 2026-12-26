@@ -1,0 +1,105 @@
+{
+  "label": "test-combat",
+  "url": "http://127.0.0.1:4001/arctron-combat.html?direct=1&class=warrior&mode=solo",
+  "mode": "combat",
+  "throttled": false,
+  "cpu": 1,
+  "ready": true,
+  "readyMs": 10805,
+  "readyDetail": {
+    "t": 10802,
+    "label": "Play"
+  },
+  "nav": {
+    "ttfb": 175.39999999850988,
+    "domContentLoaded": 246.60000000149012,
+    "load": 273,
+    "transfer": 2669
+  },
+  "paint": {
+    "first-paint": 744,
+    "first-contentful-paint": 744
+  },
+  "counts": {
+    "total": 150,
+    "js": 50,
+    "img": 45,
+    "glb": 1,
+    "audio": 46
+  },
+  "bytes": {
+    "totalEncodedKB": 4601.6,
+    "totalDecodedKB": 5783.2,
+    "jsKB": 494.4,
+    "imgKB": 3214.1,
+    "glbKB": 316,
+    "audioKB": 554
+  },
+  "largest": [
+    {
+      "name": "/assets/opt/376feb4d/stage1/trees.webp",
+      "encodedKB": 649.9,
+      "dur": 130
+    },
+    {
+      "name": "/assets/opt/29312d4f/stage1/ground.webp",
+      "encodedKB": 318.8,
+      "dur": 431
+    },
+    {
+      "name": "/assets/opt/22d52b9d/glb/mecha_core.glb",
+      "encodedKB": 316,
+      "dur": 38
+    },
+    {
+      "name": "/assets/opt/1c8ed6e4/stage1/behemoth.webp",
+      "encodedKB": 249.8,
+      "dur": 80
+    },
+    {
+      "name": "/assets/opt/ce49fdf7/stage1/plants.webp",
+      "encodedKB": 159.2,
+      "dur": 422
+    },
+    {
+      "name": "/assets/opt/791a1297/arctron/facing/lv42_front.webp",
+      "encodedKB": 152,
+      "dur": 31
+    },
+    {
+      "name": "/assets/opt/791a1297/arctron/facing/lv42_front.webp",
+      "encodedKB": 152,
+      "dur": 626
+    },
+    {
+      "name": "/assets/opt/8a50bdae/arctron/facing/lv42_back.webp",
+      "encodedKB": 138.6,
+      "dur": 31
+    },
+    {
+      "name": "/assets/opt/8a50bdae/arctron/facing/lv42_back.webp",
+      "encodedKB": 138.6,
+      "dur": 646
+    },
+    {
+      "name": "/assets/opt/61765fc6/arctron/mecha/warrior_front.webp",
+      "encodedKB": 123.1,
+      "dur": 43
+    },
+    {
+      "name": "/assets/opt/af828dc9/stage1/boar.webp",
+      "encodedKB": 117.1,
+      "dur": 36
+    },
+    {
+      "name": "/assets/opt/1e29c744/arctron/mecha/warrior_back.webp",
+      "encodedKB": 108.3,
+      "dur": 43
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "consoleWarns": [],
+  "heapMB": 16.9,
+  "domNodes": 589
+}

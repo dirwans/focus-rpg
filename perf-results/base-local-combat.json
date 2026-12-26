@@ -1,0 +1,105 @@
+{
+  "label": "base-local-combat",
+  "url": "http://localhost:4200/arctron-combat.html?direct=1&class=warrior&mode=solo",
+  "mode": "combat",
+  "throttled": true,
+  "cpu": 4,
+  "ready": true,
+  "readyMs": 68947,
+  "readyDetail": {
+    "t": 68935.10000000149,
+    "label": "Play"
+  },
+  "nav": {
+    "ttfb": 366.29999999701977,
+    "domContentLoaded": 710.6000000014901,
+    "load": 1781.3999999985099,
+    "transfer": 2557
+  },
+  "paint": {
+    "first-paint": 1068,
+    "first-contentful-paint": 1068
+  },
+  "counts": {
+    "total": 146,
+    "js": 46,
+    "img": 46,
+    "glb": 1,
+    "audio": 46
+  },
+  "bytes": {
+    "totalEncodedKB": 10590.9,
+    "totalDecodedKB": 13223,
+    "jsKB": 483.4,
+    "imgKB": 7621.2,
+    "glbKB": 1911.7,
+    "audioKB": 554
+  },
+  "largest": [
+    {
+      "name": "/assets/arctron/mecha/mecha_base.glb",
+      "encodedKB": 1911.7,
+      "dur": 10111
+    },
+    {
+      "name": "/assets/stage1/trees.webp",
+      "encodedKB": 1320.9,
+      "dur": 26087
+    },
+    {
+      "name": "/assets/stage1/plants.webp",
+      "encodedKB": 548.5,
+      "dur": 24956
+    },
+    {
+      "name": "/assets/arctron/rig/arctron_body_armT.webp",
+      "encodedKB": 521.9,
+      "dur": 19089
+    },
+    {
+      "name": "/assets/stage1/behemoth.webp",
+      "encodedKB": 503.9,
+      "dur": 4827
+    },
+    {
+      "name": "/assets/stage1/ground.webp",
+      "encodedKB": 411.1,
+      "dur": 22290
+    },
+    {
+      "name": "/assets/arctron/facing/lv42_front.webp",
+      "encodedKB": 254.5,
+      "dur": 9374
+    },
+    {
+      "name": "/assets/arctron/facing/lv42_front.webp",
+      "encodedKB": 254.5,
+      "dur": 2729
+    },
+    {
+      "name": "/assets/arctron/facing/lv42_back.webp",
+      "encodedKB": 234.8,
+      "dur": 9907
+    },
+    {
+      "name": "/assets/arctron/facing/lv42_back.webp",
+      "encodedKB": 234.8,
+      "dur": 2635
+    },
+    {
+      "name": "/assets/arctron/rig/arctron_body_armPF.webp",
+      "encodedKB": 200.4,
+      "dur": 10753
+    },
+    {
+      "name": "/assets/arctron/rig/arctron_body_handPF.webp",
+      "encodedKB": 200.2,
+      "dur": 3740
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "consoleWarns": [],
+  "heapMB": 17.7,
+  "domNodes": 601
+}
