@@ -4,12 +4,19 @@
 
 
 
-## 2026-12-26 - [PENDING DEPLOYMENT] Co-op demo: three players in Lumora Fields, live
+## 2026-12-26 - [PENDING DEPLOYMENT] Bare Warrior and Ranger rebuilt as sculpted bodies, new feet for the bare Technician (Mecha Lab)
+- New Flow sheets, one Arusly run each with Tripo H3.1 MV (6,245 credits left). Cut with `hud-preview/gen3d-test/tools/cut-bare.sh warrior|ranger [bake|fit]` and `bare-warrior/cut.py`, `bare-ranger/cut.py`: Warrior 49,168 triangles (Low 20,586, far 13,218), Ranger 49,024 (Low 20,420, far 13,092).
+- `solid.js` (`BARE`), `gear3d.js` (`tone`), `mecha.js`: seen with every gear slot off, and under single pieces. The Technician keeps its body; only its feet are now the Ranger's clawed foot in darker steel. `lab.js`: the right panel shows the new Flow views. The floor of the Mecha Lab no longer hides the black outline under the soles (all bodies and sets).
+- Workshop pages only; the field and city keep the earlier bodies. Upload with it: `public/assets/arctron/mecha/solid/warrior0*`, `ranger0*`, `public/assets/arctron/arctron_*_bare_*.webp`.
+- Checked in the Mecha Lab: stand from four sides, walk, run, High Kick, Triple Combo, Taunt, Low, Warrior 1 and Ranger 32 complete, single chest, gloves and boots, axe, sword, shield, rifle, launcher; field Stage 1-1 unchanged. Not checked: phone. Approved by the user on 2026-12-26.
+
+## 2026-12-26 - [DEPLOYED] Co-op demo: three players in Lumora Fields, live
 - Rooms with a four-letter code, a name and a hero; no login, no save, no rewards. Page: `arctron-combat.html?coop=1` (invite link `?coop=CODE`). Nothing in the city or the game links to it yet.
 - `coop-server.js` (WebSocket `/api/coop`, new package `ws`, attached in `server.js`): the server is only the clock. 20 times a second it sends everybody the same list of inputs; every phone runs the same fight from the same seed (`hud-preview/city/coop.js`). No player is the host. A player who leaves is replaced by AUTO and catches up on return.
 - `stage-ui.js`, `arctron-combat.js`: small hooks for it; pause, double speed, restart, stage jump, hero and weapon switch are off in co-op.
 - Local: `node hud-preview/city/coop.serve.mjs` (port 4185, `--lan` for phones on the same Wi-Fi).
-- Before deployment: nginx on Contabo must pass WebSocket upgrades for `/api/coop`; not checked.
+- Deployed 2026-12-26 (bccb8b4) by hand in `/opt/focus-rpg`, not with `deploy.ps1`: that script commits the whole working tree and points at `~/focus-rpg`, which does not exist on Contabo. nginx got `location = /api/coop` for WebSocket (old file: `/root/nginx-backup/`). The current combat effects, enemy changes, sounds and sculpted Ranger files went with it.
+- Tested live with three windows on one computer: in step, about 200 ms ping.
 - Tested on this computer with three separate Chrome windows of different size and graphics level: a whole Stage 1 to the dead Behemoth (38,104 steps, 58 enemies, speeded up) with equal fingerprints on all three, one dropped connection, one page reload in the middle, Play again. At normal speed: 20 seconds, one window with the full 3D heroes. Not tested: real phones, mobile data, the APK.
 
 ## 2026-12-26 - [PENDING DEPLOYMENT] Warrior Tyrant 55 (sculpted, whole body) in the Mecha Lab
