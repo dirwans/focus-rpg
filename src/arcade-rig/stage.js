@@ -537,8 +537,9 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
         const near = !boss && this.camNear || 0, X = this.up.map((h) => h.ox + h.dir * h.x), m = X.reduce((a, b) => a + b, 0) / X.length, F = boss ? [] : this.live.map((f) => this.fx2w(f.e.x)).filter((v) => near ? X.some((x) => Math.abs(v - x) < 800) : Math.abs(v - m) < 1500), a = Math.min(...X, ...F), b = Math.max(...X, ...F); if (!boss) { const w = near ? clamp(VIEW / ((b - a) * this.depths()[1] + 760), 0.8, Math.min(near, this.fitZ())) : clamp(VIEW / (b - a + 1080), 0.62, 1); z = Math.min(near ? z * near : z, w) * (dr ? 1.05 : 1); x = lerp((a + b) / 2, m, near ? 0 : 0.35) + (near && F.length ? 70 : 0) + (F.length || this.lock ? 0 : 260 * this.dir); if (dr) x = lerp(x, this.fx2w(dr.e.x), 0.35); } else x = lerp(m, this.fx2w(boss.e.x) - (boss.way || -1) * 420, 0.8);
       }
       if (this.lock && !boss) x = clamp(x, this.lock - 620, this.lock + 620);
+      const phLand = window.innerWidth > window.innerHeight && window.innerHeight < 500; if (phLand) { const q = this.proj(this.z), K = 2 / VIEW * z; if (q > 0 && K > 0) x = this.wx + 0.22 / (q * K); } // HP landscape: hero ing 40% saka kiwa
       c.h = lerp(c.h ?? this.horBase, !boss && this.camNear && this.up.length ? this.nearH(c.z) : boss ? -0.86 + this.camh * 2 / VIEW * ASP * c.z : this.horBase, 0.05); // boss: kamera mudhun, dadi boss-e ketok njenggarang
-      c.x = lerp(c.x, x, act ? 0.075 : 0.055); c.z = lerp(c.z, z * (this.stop && act ? 1.025 : 1), this.stop ? 0.2 : 0.05); this.roll = 0;
+      c.x = lerp(c.x, x, phLand ? 0.35 : act ? 0.075 : 0.055); c.z = lerp(c.z, z * (this.stop && act ? 1.025 : 1), this.stop ? 0.2 : 0.05); this.roll = 0;
       if (this.wide) { const tz = boss ? clamp((boss.z ?? 700) - 700, 0, this.zlim[1] - 700) : clamp((this.z - WFSTART) * WFOLLOW, 0, this.zlim[1] - 600); this.cz = lerp(this.cz, tz, 0.06); } else this.cz = 0;
     }
     /** Kamera cedhak: jero-cetheke (proj) kabeh jagoan lan mungsuh sing kudu katon. */

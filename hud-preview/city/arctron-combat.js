@@ -79,6 +79,7 @@ try {
   }
   // Bali menyang kutha: saben wektu, lan sawise Boss kalah
   const city = () => { const b = document.createElement('button'); b.textContent = 'Back to city'; b.onclick = toCity; return b }, exit = city(); exit.className = 'pn exit'; exit.textContent = '‹ City'; document.querySelector('.st .left').append(exit)
+  const pmExtra = document.querySelector('.st .pmenu [data-n="extra"]'), pmCity = pmExtra && city(); if (pmCity) { pmCity.className = 'pn pm-city'; pmCity.textContent = 'City'; pmExtra.append(pmCity) }
   const done0 = st.ui.done; st.ui.done = () => { done0(); const b = city(); b.style.marginLeft = '8px'; document.querySelector('.st .done').append(b) }
   if (net) net.loaded(); else if (cls) begin(false)
   play.onclick = () => begin(false); watch.onclick = () => begin(true)

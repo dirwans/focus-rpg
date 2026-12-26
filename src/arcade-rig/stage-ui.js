@@ -55,7 +55,74 @@
   @container (max-width:640px) { .st canvas { margin-bottom:346px; } .st .big { top:27cqw; } .st .left { display:contents; } .st .hp { position:absolute; left:6px; top:6px; width:36cqw; } .st .who { min-height:0; padding:1px 5px; font-size:10px; } .st .who .bar2 { height:4px; margin-top:1px; } .st .hp .sub { display:none; } .st .lg { width:12px; height:12px; } .st .tag b { font-size:9px; padding:0 4px 1px; } .st .tag .bar2 { height:3px; }
     .st .top { right:6px; top:6px; } .st .top button { width:32px; height:32px; min-height:0; } .st .way { left:50%; top:calc(56.25cqw + 8px); } .st .way button { min-height:34px; min-width:48px; white-space:nowrap; } .st .tap { right:6px; top:44px; } .st .boss { top:calc(56.25cqw - 40px); width:62cqw; padding:2px 8px; font-size:11px; }
     .st .slots { left:50%; bottom:190px; } .st .joy { left:10px; bottom:26px; width:112px; } .st .wheel::before { display:none; } .st .pol { position:absolute; left:128px; right:calc(3.4*46px); bottom:18px; padding:4px; } .st .pol > span { text-align:center; margin:0 0 4px; } .st .pol div { flex-direction:column; } .st .pol button { flex:none; min-height:40px; }
-    .st .who { min-height:30px; } .st .top button { width:40px; height:40px; } .st .top .gfx { top:calc(56.25cqw + 48px); right:calc(50cqw - 6px); transform:translateX(50%); } .st .top .gfx button { width:auto; min-width:64px; height:40px; font-size:12px; } .st .way button { min-width:48px; min-height:40px; } .st .way { left:50%; } .st .boss { left:50%; top:calc(56.25cqw - 40px); } .st .tap { top:52px; } }`;
+    .st .who { min-height:30px; } .st .top button { width:40px; height:40px; } .st .top .gfx { top:calc(56.25cqw + 48px); right:calc(50cqw - 6px); transform:translateX(50%); } .st .top .gfx button { width:auto; min-width:64px; height:40px; font-size:12px; } .st .way button { min-width:48px; min-height:40px; } .st .way { left:50%; } .st .boss { left:50%; top:calc(56.25cqw - 40px); } .st .tap { top:52px; } }
+
+  /* HP landscape (tinggi < 500px): HUD klempis neng pinggir, tengah resik, teks >= 15px, safe-area dihormati. */
+  .st .waycur, .st .ctoast, .st .pmenu { display:none; }
+  .st.phone-land .waycur { display:flex !important; align-items:center; justify-content:center; gap:4px; position:absolute; left:calc(env(safe-area-inset-left,0px) + 10px); top:calc(env(safe-area-inset-top,0px) + 8px); min-height:40px !important; min-width:64px; padding:0 12px !important; font-size:15px !important; font-weight:700; letter-spacing:.02em; background:rgba(12,18,24,.8) !important; border:1px solid var(--line) !important; z-index:8; }
+  .st.phone-land .waycur::after { content:'▾'; font-size:15px; line-height:1; opacity:.8; }
+  .st.phone-land .waycur[aria-expanded=true] { border-color:var(--ice) !important; }
+  .st.phone-land .way { display:none !important; position:absolute !important; left:calc(env(safe-area-inset-left,0px) + 10px) !important; top:calc(env(safe-area-inset-top,0px) + 52px) !important; transform:none !important; gap:4px !important; padding:4px; background:rgba(12,18,24,.94); border:1px solid var(--line); border-radius:4px; z-index:10 !important; }
+  .st.phone-land .way.open { display:flex !important; }
+  .st.phone-land .way button { min-width:44px !important; min-height:40px !important; padding:0 8px !important; font-size:15px !important; white-space:nowrap; }
+  .st.phone-land .left { display:flex !important; flex-direction:column; gap:4px; left:calc(env(safe-area-inset-left,0px) + 10px) !important; top:calc(env(safe-area-inset-top,0px) + 54px) !important; width:auto !important; z-index:3; }
+  .st.phone-land .hp { width:auto !important; padding:4px; }
+  .st.phone-land .hp [data-n=team] { display:flex; gap:4px; }
+  .st.phone-land .who { display:grid; grid-template-rows:1fr 4px; align-items:center; width:40px; min-width:40px; height:44px; min-height:44px; padding:3px 3px 4px; margin:0; border:1px solid rgba(200,226,240,.28); background:rgba(12,18,24,.55); }
+  .st.phone-land .who[aria-pressed=true] { background:rgba(169,228,255,.18); border:1px solid var(--ice); border-left:1px solid var(--ice); }
+  .st.phone-land .who .row { display:flex; justify-content:center; align-items:center; gap:0; }
+  .st.phone-land .who .row > span:first-child { display:flex; }
+  .st.phone-land .who .nk, .st.phone-land .who .v { display:none !important; }
+  .st.phone-land .who .lg { width:26px; height:26px; }
+  .st.phone-land .who .bar2 { width:100%; height:4px; margin:0; }
+  .st.phone-land .hp .sub { display:flex !important; justify-content:space-between; gap:10px; padding:4px 2px 0; margin:0; font-size:15px !important; line-height:1.15; color:#d5e2ea; white-space:nowrap; }
+  .st.phone-land .pol, .st.phone-land .exit, .st.phone-land .tap, .st.phone-land .top .gfx, .st.phone-land .top [data-n=snd], .st.phone-land .top [data-n=again], .st.phone-land .key { display:none !important; }
+  .st.phone-land .top { right:calc(env(safe-area-inset-right,0px) + 10px) !important; top:calc(env(safe-area-inset-top,0px) + 8px) !important; gap:6px !important; z-index:8 !important; }
+  .st.phone-land .top [data-n=fast], .st.phone-land .top [data-n=halt] { width:44px !important; height:44px !important; min-height:44px !important; padding:0 !important; font-size:15px !important; text-align:center; }
+  .st.phone-land .top [data-n=fast] { line-height:40px; }
+  .st.phone-land .top svg { width:24px; height:24px; }
+  .st.phone-land .boss { left:50% !important; top:calc(env(safe-area-inset-top,0px) + 8px) !important; transform:translateX(-50%) !important; width:min(300px,36vw) !important; padding:4px 8px !important; font-size:15px !important; z-index:7; }
+  .st.phone-land .boss .row { font-size:15px; gap:8px; }
+  .st.phone-land .big { top:calc(env(safe-area-inset-top,0px) + 56px) !important; font-size:20px !important; -webkit-text-stroke:3px #0d1b1a; z-index:5; }
+  .st.phone-land .big small { display:none; }
+  .st.phone-land .tag, .st.phone-land .ftag { z-index:2; }
+  .st.phone-land .tag b, .st.phone-land .ftag b { font-size:15px !important; line-height:1.15; padding:2px 7px; }
+  .st.phone-land .tag .bar2, .st.phone-land .ftag .bar2 { width:64px; height:5px; }
+  .st.phone-land .tag.hit-hud, .st.phone-land .ftag.hit-hud { visibility:hidden !important; }
+  .st.phone-land .ctoast { display:flex; flex-direction:column; align-items:center; gap:4px; position:absolute; left:50%; top:calc(env(safe-area-inset-top,0px) + 8px); transform:translateX(-50%); max-width:min(360px,46vw); padding:4px 8px; background:rgba(12,18,24,.9); border:1px solid rgba(255,106,85,.8); border-radius:4px; z-index:11; box-shadow:0 2px 12px rgba(0,0,0,.35); }
+  .st.phone-land .ctoast b { font-size:15px; line-height:1.15; font-weight:700; color:#ffd9d2; white-space:nowrap; }
+  .st.phone-land .ctoast .cbtns { display:flex; gap:4px; }
+  .st.phone-land .ctoast button { min-height:40px; padding:0 10px; font-size:15px; white-space:nowrap; }
+  .st.phone-land .ctoast button[aria-pressed=true] { background:rgba(169,228,255,.24); border-color:var(--ice); color:#fff; }
+  .st.phone-land .ctoast.passive { padding:4px 10px; border-color:rgba(200,226,240,.45); }
+  .st.phone-land .ctoast.passive .cbtns { display:none; }
+  .st.phone-land .joy { left:calc(env(safe-area-inset-left,0px) + 10px) !important; bottom:calc(env(safe-area-inset-bottom,0px) + 10px) !important; width:96px !important; height:96px; opacity:.16; transition:opacity .16s; }
+  .st.phone-land .joy.touching, .st.phone-land .joy:active { opacity:.95; }
+  .st.phone-land.auto .joy { opacity:.14; }
+  .st.phone-land.auto .joy.touching { opacity:.95; }
+  .st.phone-land .joy i { background:rgba(226,242,250,.72); }
+  .st.phone-land .pad { --u:44px !important; }
+  .st.phone-land .slots { left:50% !important; bottom:calc(env(safe-area-inset-bottom,0px) + 8px) !important; gap:4px !important; transform:translateX(-50%) !important; z-index:4; }
+  .st.phone-land .slots button { width:44px; height:44px; }
+  .st.phone-land .pot { margin-right:2px; }
+  .st.phone-land .pot u { font-size:15px; min-width:22px; }
+  .st.phone-land .sk u { font-size:17px; }
+  .st.phone-land .wheel { right:calc(env(safe-area-inset-right,0px) + 2px); bottom:calc(env(safe-area-inset-bottom,0px) + 2px); }
+  .st.phone-land .wheel button, .st.phone-land .wheel .atk { font-size:15px; }
+  .st.phone-land .ask, .st.phone-land .done { font-size:15px; }
+  .st.phone-land .ask button, .st.phone-land .done button { min-height:40px; font-size:15px; }
+  .st.phone-land .pmenu { display:grid; place-items:center; position:absolute; inset:0; z-index:12; background:rgba(5,10,14,.78); padding:max(10px, env(safe-area-inset-top,0px)) max(12px, env(safe-area-inset-right,0px)) max(10px, env(safe-area-inset-bottom,0px)) max(12px, env(safe-area-inset-left,0px)); }
+  .st.phone-land .pm-card { display:flex; flex-direction:column; align-items:stretch; gap:8px; width:min(420px,86vw); max-height:100%; overflow:auto; padding:10px 12px; background:rgba(12,18,24,.95); border:1px solid var(--line); border-radius:4px; font-size:15px; }
+  .st.phone-land .pm-card > b { font-size:16px; letter-spacing:.08em; text-align:center; }
+  .st.phone-land .pm-row { display:flex; gap:6px; align-items:center; justify-content:center; flex-wrap:wrap; }
+  .st.phone-land .pm-row > span { font-size:15px; color:#b7c8d2; min-width:68px; text-align:right; }
+  .st.phone-land .pm-card button { min-height:40px; padding:0 12px; font-size:15px; }
+  .st.phone-land .gfx2 { display:flex; gap:4px; }
+  .st.phone-land .gfx2 button { min-width:64px; }
+  .st.phone-land .gfx2 button[aria-pressed=true] { background:rgba(169,228,255,.24); border-color:var(--ice); color:#fff; }
+  .st.phone-land .pm-extra { display:flex; gap:6px; justify-content:center; }
+  .st.phone-land .pm-extra:empty { display:none; }
+  .st.phone-land.coop .waycur, .st.phone-land.coop .ctoast { display:none !important; }`;
 
   /* ---------- icons (24 x 24, drawn here so nothing has to load) ---------- */
   const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, p = (d, c = '') => `<path d="${d}"${c && ` class="${c}"`}/>`;
@@ -79,20 +146,42 @@
     box.innerHTML = `<div class="st"><canvas></canvas>
       <div class="left"><div class="pn hp"><div data-n="team" role="group" aria-label="Party"></div><div class="row sub"><span data-n="exp"></span><span data-n="crd"></span></div></div>
       <div class="pn pol"><span>Culprit found</span><div data-n="pol" role="group" aria-label="What AUTO does with a Culprit"></div></div></div>
+      <button class="waycur" data-n="waycur" aria-haspopup="true" aria-expanded="false" aria-label="Stage list">1-1</button>
       <div class="way" data-n="way"></div><div class="pn boss" data-n="boss" hidden><div class="row"><span>Lumora Behemoth</span><span data-n="bpt"></span></div><div class="bar2"><i data-n="bhp"></i></div></div>
+      <div class="ctoast" data-n="ctoast" role="status" hidden><b data-n="ctext">Culprit found</b><div class="cbtns"><button type="button" data-c="fight">Fight</button><button type="button" data-c="strong">If strong</button><button type="button" data-c="skip">Avoid</button></div></div>
       <div class="top"><div class="gfx" data-n="gfx" role="group" aria-label="Graphics quality"><button data-g="low">Low</button><button data-g="medium">Medium</button><button data-g="high">High</button></div><button data-n="fast" title="Double speed" aria-label="Double speed">x2</button><button data-n="snd"></button><button data-n="halt"></button><button data-n="again" title="Restart" aria-label="Restart">${ICON.again}</button></div>
       <button class="wt" data-n="wt" hidden><b>PAUSED</b><span>Tap to continue</span></button>
+      <div class="pmenu" data-n="pmenu" hidden><div class="pm-card pn"><b>PAUSED</b><div class="pm-row"><button type="button" data-n="pcontinue">Continue</button></div><div class="pm-row"><span>Graphics</span><div class="gfx2" data-n="gfx2" role="group" aria-label="Graphics quality"><button type="button" data-g="low">Low</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="high">High</button></div></div><div class="pm-row"><button type="button" data-n="snd2">Sound: on</button><button type="button" data-n="again2">Restart</button></div><div class="pm-extra" data-n="extra"></div><div class="pm-row"><button type="button" data-n="tap2" hidden>Enable sound</button></div></div></div>
       <button class="tap" data-n="tap" hidden>Tap for sound</button>
       <div class="big" data-n="big" role="status"></div>
       <div class="joy" data-n="joy"><i></i></div>
       <div class="pad"><div class="slots" data-n="slots" role="group" aria-label="Skills"></div><div class="wheel" data-n="wheel" role="group" aria-label="Attack"></div></div>
       <div class="pn ask" data-n="ask" hidden></div><div class="pn done" data-n="done" hidden></div><div class="load" data-n="load">Loading Lumora Fields…</div></div>`;
     const N = {}; box.querySelectorAll('[data-n]').forEach((e) => N[e.dataset.n] = e); const root = box.firstChild; let tid = 0, off = true, speed = 1, busy = 0, stop = '', raf = 0, fire = false;
+    const phoneMQ = window.matchMedia ? window.matchMedia('(max-height: 500px) and (orientation: landscape)') : null;
+    const phoneLand = () => !!phoneMQ?.matches;
+    const topEl = root.querySelector('.top'), hpEl = N.team.closest('.hp');
+    const POLICY_KEY = 'focus-rpg-culprit-policy', POLICY_LABEL = { fight: 'Fight', strong: 'If strong', skip: 'Avoid' };
+    const readPolicy = () => { try { const v = localStorage.getItem(POLICY_KEY); return v === 'fight' || v === 'strong' || v === 'skip' ? v : ''; } catch { return ''; } };
+    const savePolicy = (v) => { try { localStorage.setItem(POLICY_KEY, v); } catch { /* private window */ } };
+    let savedPolicy = phoneLand() ? readPolicy() : '', culTimer = 0, pasTimer = 0, culPending = null;
     const foeLayer = document.createElement('div'); foeLayer.className = 'foe-labels'; foeLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:1;'; root.insertBefore(foeLayer, N.big);
     const foeTags = new Map();
+    const setCulpritPressed = (k) => N.ctoast.querySelectorAll('[data-c]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.c === k));
+    const hideCulprit = () => { clearTimeout(culTimer); clearTimeout(pasTimer); culTimer = pasTimer = 0; culPending = null; N.ctoast.hidden = true; N.ctoast.classList.remove('passive'); root.classList.remove('culprit-toast'); };
+    const showCulpritChoice = (policy) => { clearTimeout(pasTimer); pasTimer = 0; N.ctoast.classList.remove('passive'); N.ctext.textContent = 'Culprit found'; setCulpritPressed(policy); N.ctoast.hidden = false; root.classList.add('culprit-toast'); };
+    const showCulpritPassive = (k) => { clearTimeout(pasTimer); N.ctoast.classList.remove('passive'); N.ctoast.classList.add('passive'); N.ctext.textContent = 'Culprit found · ' + (POLICY_LABEL[k] || k); N.ctoast.hidden = false; root.classList.remove('culprit-toast'); pasTimer = setTimeout(() => { N.ctoast.hidden = true; N.ctoast.classList.remove('passive'); }, 1400); };
+    const finishCulprit = (k) => {
+      if (!culPending) return; const { strong } = culPending; culPending = null; clearTimeout(culTimer); culTimer = 0;
+      savedPolicy = k; savePolicy(k); st.policy = k; ui.sync(); hideCulprit();
+      const fight = k === 'fight' || (k === 'strong' && strong);
+      st.answer(fight ? 'fight' : 'skip', fight && !st.auto);
+    };
+    const syncPhone = () => { const ph = phoneLand(); root.classList.toggle('phone-land', ph); if (!off && stop && stop !== 'done') { N.wt.hidden = ph; N.pmenu.hidden = !ph; } if (ph && !savedPolicy) { const p0 = readPolicy(); if (p0) savedPolicy = p0; } };
+    syncPhone();
     /* Pause tenanan: ora ana loop sing mlaku, dadi ora ngitung lan ora nggambar. why = '' lanjut, 'user' tombol, 'away' ditinggal, 'done' stage rampung. */
     const run = () => { cancelAnimationFrame(raf); raf = 0; window.ArcadeSfx?.hold(!off && !!stop); if (off) return; st.W = 0; st.resize(); if (st.ready && stop) { st.render(); bar(); } if (!stop) raf = requestAnimationFrame((t) => { last = t; acc = 0; loop(t); }); };
-    const halt = (why) => { if (why && stop && why !== 'done') return; if (api.net && (why === 'user' || why === 'away')) return; /* co-op: ora ana sing oleh ngendhegake kanca */ const was = stop; stop = why; fire = false; N.halt.innerHTML = why ? ICON.play : ICON.pause; N.halt.title = why ? 'Continue (P)' : 'Pause (P)'; N.halt.setAttribute('aria-label', why ? 'Continue' : 'Pause'); N.halt.setAttribute('aria-pressed', !!why); N.wt.hidden = !why || why === 'done'; N.halt.hidden = why === 'done'; st.key = {}; if (was !== why) run(); };
+    const halt = (why) => { if (why && stop && why !== 'done') return; if (api.net && (why === 'user' || why === 'away')) return; /* co-op: ora ana sing oleh ngendhegake kanca */ const was = stop; stop = why; fire = false; N.halt.innerHTML = why ? ICON.play : ICON.pause; N.halt.title = why ? 'Continue (P)' : 'Pause (P)'; N.halt.setAttribute('aria-label', why ? 'Continue' : 'Pause'); N.halt.setAttribute('aria-pressed', !!why); N.wt.hidden = !why || why === 'done' || phoneLand(); N.pmenu.hidden = !why || why === 'done' || !phoneLand(); N.halt.hidden = why === 'done'; st.key = {}; if (was !== why) run(); };
     const activePops = [];
     const ui = {
       foeLabels: true,
@@ -158,19 +247,32 @@
         setTimeout(() => { d.remove(); busy--; }, 760); },
       say(a, b) { N.big.textContent = a; if (b) { const s = document.createElement('small'); s.textContent = b; N.big.append(s); } N.big.classList.add('on'); clearTimeout(tid); tid = setTimeout(() => N.big.classList.remove('on'), 1700); },
       ask(f, strong, policy) {
+        if (phoneLand() && !api.net) {
+          clearTimeout(culTimer); clearTimeout(pasTimer); culTimer = pasTimer = 0; culPending = null;
+          N.ask.hidden = true; root.classList.remove('asking');
+          if (!f) { hideCulprit(); return; }
+          N.big.classList.remove('on'); st.policy = savedPolicy || st.policy || 'strong'; ui.sync();
+          if (savedPolicy) { const k = savedPolicy, fight = k === 'fight' || (k === 'strong' && strong); st.answer(fight ? 'fight' : 'skip', fight && !st.auto); showCulpritPassive(k); return; }
+          culPending = { f, strong }; showCulpritChoice(policy || 'strong');
+          culTimer = setTimeout(() => finishCulprit('strong'), 2600);
+          return;
+        }
         N.ask.hidden = !f; root.classList.toggle('asking', !!f); if (!f) return; N.big.classList.remove('on'); const plan = policy === 'fight' || (policy === 'strong' && strong) ? 'fight' : 'avoid it';
         N.ask.innerHTML = `<b>${f.name}</b><p>${f.lore.tip}. Rewards x4.<br>${strong ? 'Your party has enough HP to fight.' : 'Your HP is too low to be safe.'}<br><span data-n="cd">${policy ? `AUTO will ${plan}…` : 'It is asleep. What now?'}</span></p><div></div>`;
         const b = (t, fn, c = '') => { const e = document.createElement('button'); e.textContent = t; e.className = c; e.onclick = fn; N.ask.lastChild.append(e); }; b('Fight myself', () => st.answer('fight', true), 'go2'); if (!api.net) b('AUTO fight', () => { st.auto = true; st.answer('fight'); }); else N.ask.lastChild.firstChild.textContent = 'Fight'; b('Avoid', () => st.answer('skip'));
       },
       done() { N.done.hidden = false; N.done.innerHTML = `<b>Stage 1 clear</b><p>${st.kills} enemies · ${st.exp} EXP · ${st.crd} CRD</p>`; const b = document.createElement('button'); b.textContent = 'Play again'; b.onclick = () => st.start(); N.done.append(b); halt('done'); },
-      reset() { halt(''); N.done.hidden = N.ask.hidden = true; root.classList.remove('asking'); ui.sync(); },
+      reset() { halt(''); N.done.hidden = N.ask.hidden = true; root.classList.remove('asking'); hideCulprit(); ui.sync(); },
       sync() {
         root.classList.toggle('auto', !!st.auto); W.auto.setAttribute('aria-pressed', !!st.auto); N.exp.textContent = `EXP ${(st.exp || 0).toLocaleString('en')}`; N.crd.textContent = `CRD ${(st.crd || 0).toLocaleString('en')}`; pot.lastChild.textContent = st.pots ?? 6; pot.classList.toggle('no', !st.pots); armed();
-        [...N.way.children].forEach((e, i) => { const at = WAVES[Math.min(WAVES.length - 1, st.wave + (st.lock || st.ask || st.wave < 0 ? 0 : 1))]?.sub || 1; e.classList.toggle('ok', i + 1 < at || !!st.over); e.setAttribute('aria-pressed', i + 1 === at && !st.over); });
+        const at = WAVES[Math.min(WAVES.length - 1, st.wave + (st.lock || st.ask || st.wave < 0 ? 0 : 1))]?.sub || 1;
+        N.waycur.textContent = '1-' + at; N.waycur.setAttribute('aria-label', `Stage 1-${at}. Open stage list`);
+        [...N.way.children].forEach((e, i) => { e.classList.toggle('ok', i + 1 < at || !!st.over); e.setAttribute('aria-pressed', i + 1 === at && !st.over); });
         [...N.pol.children].forEach((e) => e.setAttribute('aria-pressed', e.dataset.p === st.policy));
+        if (!N.ctoast.hidden && !N.ctoast.classList.contains('passive')) setCulpritPressed(st.policy);
       },
     };
-    const st = new Stage(root.querySelector('canvas'), ui); st.hooks = { hit: (q) => q.kind === 'dmg' && st.wound(q) }; const sfx = window.ArcadeSfx; sfx?.attach(st);
+    const st = new Stage(root.querySelector('canvas'), ui); if (savedPolicy) st.policy = savedPolicy; st.hooks = { hit: (q) => q.kind === 'dmg' && st.wound(q) }; const sfx = window.ArcadeSfx; sfx?.attach(st);
     const GFX_KEY = 'focus-rpg-gfx';
     const hasSavedGfx = (() => {
       const q = new URLSearchParams(location.search).get('gfx');
@@ -182,17 +284,22 @@
       curGfx = window.COMBAT3D?.gfx || curGfx;
       st.gfx = curGfx;
       N.gfx.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === curGfx));
+      N.gfx2.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === curGfx));
     };
     const applyGfx = (m, save = true) => {
       if (window.COMBAT3D?.setGfx) window.COMBAT3D.setGfx(m, save);
       else if (save) try { localStorage.setItem(GFX_KEY, m); } catch {}
       curGfx = m; st.gfx = m; syncGfxUi();
     };
-    N.gfx.querySelectorAll('button').forEach((b) => { b.onclick = () => { applyGfx(b.dataset.g, true); autoGfxDone = true; b.blur(); }; });
+    const bindGfx = (host) => host.querySelectorAll('button').forEach((b) => { b.onclick = () => { applyGfx(b.dataset.g, true); autoGfxDone = true; b.blur(); }; });
+    bindGfx(N.gfx); bindGfx(N.gfx2);
     let autoGfxDone = hasSavedGfx, autoSamples = [];
     syncGfxUi();
-    const snd = () => { const w = sfx.waiting; N.snd.innerHTML = sfx.off ? ICON.off : ICON.on; N.snd.title = sfx.off ? 'Sound off' : 'Sound on'; N.snd.setAttribute('aria-label', 'Sound'); N.tap.hidden = !w; N.snd.setAttribute('aria-pressed', !sfx.off); }; if (sfx) { snd(); N.snd.onclick = () => { sfx.mute(!sfx.off); snd(); }; addEventListener('arcade-sfx', snd); N.tap.onclick = () => sfx.open(); } else N.snd.hidden = N.tap.hidden = true;
-    for (let n = 1; n <= 5; n++) { const b = document.createElement('button'); b.textContent = n === 5 ? '1-5 Boss' : '1-' + n; b.onclick = () => st.ready && st.jump(n); N.way.append(b); }
+    const snd = () => { const w = sfx?.waiting; if (sfx) { N.snd.innerHTML = sfx.off ? ICON.off : ICON.on; N.snd.title = sfx.off ? 'Sound off' : 'Sound on'; N.snd.setAttribute('aria-label', 'Sound'); N.snd.setAttribute('aria-pressed', !sfx.off); N.snd2.textContent = sfx.off ? 'Sound: off' : 'Sound: on'; N.snd2.setAttribute('aria-pressed', !sfx.off); } N.tap.hidden = !w; N.tap2.hidden = !w; }; if (sfx) { snd(); const toggleSnd = () => { sfx.mute(!sfx.off); snd(); }; N.snd.onclick = toggleSnd; N.snd2.onclick = () => { toggleSnd(); N.snd2.blur(); }; addEventListener('arcade-sfx', snd); N.tap.onclick = () => sfx.open(); N.tap2.onclick = () => sfx.open(); } else N.snd.hidden = N.tap.hidden = N.snd2.hidden = N.tap2.hidden = true;
+    const setWay = (open) => { N.way.classList.toggle('open', open); N.waycur.setAttribute('aria-expanded', String(open)); };
+    for (let n = 1; n <= 5; n++) { const b = document.createElement('button'); b.textContent = n === 5 ? '1-5 Boss' : '1-' + n; b.onclick = () => { if (st.ready) st.jump(n); setWay(false); }; N.way.append(b); }
+    N.waycur.onclick = () => setWay(!N.way.classList.contains('open'));
+    N.ctoast.querySelectorAll('[data-c]').forEach((b) => { b.onpointerdown = () => { clearTimeout(culTimer); culTimer = 0; }; b.onclick = () => finishCulprit(b.dataset.c); });
     for (const [k, n] of [['fight', 'Fight'], ['strong', 'If strong'], ['skip', 'Avoid']]) { const b = document.createElement('button'); b.textContent = n; b.dataset.p = k; b.onclick = () => { st.policy = k; ui.sync(); if (st.ask && st.auto) ui.ask(st.ask, st.ask.tip, k); }; N.pol.append(b); }
     /* Battle bar. A press reacts on pointerdown; Enter / Space on a focused button arrives as a click with detail 0. */
     const push = (host, cls, html, key, fn) => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html + (key ? `<span class="key">${key}</span>` : ''); b.onpointerdown = (e) => { if (e.button) return; e.preventDefault(); fn(e); }; b.onclick = (e) => { if (!e.detail) fn(); }; host.append(b); return b; };
@@ -224,13 +331,14 @@
       Object.assign(h, { mv: null, next: null, queue: [], wait: 12, trail: [], ghosts: [], dark: 0, stay: h.x }); await st.setGear('weapon', id, h); armed();
     }
     N.fast.onclick = () => { speed = speed === 1 ? 2 : 1; N.fast.setAttribute('aria-pressed', speed === 2); }; N.halt.onclick = () => halt(stop ? '' : 'user'); N.wt.onclick = () => halt(''); N.again.onclick = () => st.ready && st.start();
+    N.pcontinue.onclick = () => halt(''); N.again2.onclick = () => { if (!st.ready) return; st.start(); halt(''); };
     // joystick jempol
-    const knob = N.joy.firstChild, move = (e) => { const r = N.joy.getBoundingClientRect(), q = r.width / 2; let x = (e.clientX - r.left - q) / q, y = (e.clientY - r.top - q) / q; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } st.stick = l < 0.15 ? [0, 0] : [x, -y]; knob.style.transform = `translate(${x * 75}%,${y * 75}%)`; }, end = () => { st.stick = [0, 0]; knob.style.transform = ''; };
-    N.joy.onpointerdown = (e) => { N.joy.setPointerCapture(e.pointerId); move(e); }; N.joy.onpointermove = (e) => N.joy.hasPointerCapture(e.pointerId) && move(e); N.joy.onpointerup = N.joy.onpointercancel = end;
+    const knob = N.joy.firstChild, move = (e) => { const r = N.joy.getBoundingClientRect(), q = r.width / 2; let x = (e.clientX - r.left - q) / q, y = (e.clientY - r.top - q) / q; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } st.stick = l < 0.15 ? [0, 0] : [x, -y]; knob.style.transform = `translate(${x * 75}%,${y * 75}%)`; }, end = () => { st.stick = [0, 0]; knob.style.transform = ''; N.joy.classList.remove('touching'); };
+    N.joy.onpointerdown = (e) => { N.joy.classList.add('touching'); N.joy.setPointerCapture(e.pointerId); move(e); }; N.joy.onpointermove = (e) => N.joy.hasPointerCapture(e.pointerId) && move(e); N.joy.onpointerup = N.joy.onpointercancel = N.joy.onlostpointercapture = end;
     const WALK = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' }, ACT = { KeyJ: 1, KeyE: 1 }, KEY = { KeyQ: auto, KeyR: other, KeyC: turn, KeyH: () => st.potion(), Space: () => st.press('guard') };
     addEventListener('keydown', (e) => { if (off || e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'KeyP' && !e.repeat && stop !== 'done') return halt(stop ? '' : 'user'); if (stop) return; const n = +(/^Digit([1-5])$/.exec(e.code)?.[1] || 0), focus = e.code === 'Space' && e.target.matches?.('button:focus-visible'); if (focus || !st.ready) return; if (WALK[e.code]) { e.preventDefault(); st.key[WALK[e.code]] = 1; } else if (n || ACT[e.code] || KEY[e.code]) { e.preventDefault(); if (e.repeat) return; if (n) cast(slots[n - 1].k, slots[n - 1].b); else if (ACT[e.code]) { st.press('attack'); fire = true; } else KEY[e.code](); } });
-    addEventListener('keyup', (e) => { if (WALK[e.code]) st.key[WALK[e.code]] = 0; if (ACT[e.code]) fire = false; }); root.addEventListener('click', (e) => { if (e.detail) e.target.closest('button')?.blur(); }); // after a mouse click the keys go to the fight again, not to the button
-    addEventListener('blur', () => { st.key = {}; end(); fire = false; if (!off && st.ready) halt('away'); }); addEventListener('resize', () => { if (off) return; if (stop) run(); else st.resize(); });
+    addEventListener('keyup', (e) => { if (WALK[e.code]) st.key[WALK[e.code]] = 0; if (ACT[e.code]) fire = false; }); root.addEventListener('click', (e) => { if (!e.target.closest('.waycur, .way')) setWay(false); if (e.detail) e.target.closest('button')?.blur(); }); // after a mouse click the keys go to the fight again, not to the button
+    addEventListener('blur', () => { st.key = {}; end(); fire = false; if (!off && st.ready) halt('away'); }); addEventListener('resize', () => { syncPhone(); if (off) return; if (stop) run(); else st.resize(); }); phoneMQ?.addEventListener?.('change', syncPhone);
     let last = 0, acc = 0; const bar = () => { const W = st.cv.clientWidth, H = st.cv.clientHeight;
       const put = []; for (const { h, row, tag, v, bars } of team) { const p = h.hp / h.max; for (const i of bars) { i.style.transform = `scaleX(${p})`; i.classList.toggle('low', p < 0.35); } v.textContent = h.dead ? 'Down ' + Math.ceil(h.dead / 60) : Math.ceil(h.hp); for (const e of [row, tag]) e.classList.toggle('down', !!h.dead);
         const [x, y] = st.head(h), px = (x + 1) / 2 * W, hi = W * 0.012 + 20; let py = Math.max(30, (1 - y) / 2 * H); for (const q of put) if (Math.abs(q[0] - px) < W * 0.07 && Math.abs(q[1] - py) < hi) py = q[1] - hi; put.push([px, py]); // label tumpuk: munggah siji larik
@@ -259,7 +367,12 @@
         entry.el.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-100%)`;
         entry.el.style.visibility = Math.abs(x) > 1.02 ? 'hidden' : '';
       }
-      for (const [f, entry] of foeTags) if (!active.has(f)) { entry.el.remove(); foeTags.delete(f); } };
+      for (const [f, entry] of foeTags) if (!active.has(f)) { entry.el.remove(); foeTags.delete(f); }
+      const ph = phoneLand(), blocks = ph ? [N.waycur, topEl, hpEl, N.ctoast, N.boss, N.way].filter((e) => e && !e.hidden && e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left - 2, t: r.top - 2, r: r.right + 2, b: r.bottom + 2 }; }) : [];
+      if (ph) { const tb = Math.max(0, ...[N.waycur, topEl, N.ctoast, N.boss].filter((e) => e && !e.hidden && e.getClientRects().length).map((e) => e.getBoundingClientRect().bottom)); if (tb) blocks.push({ l: -1e4, t: -1e4, r: 1e4, b: tb + 2 }); }
+      const collide = (el) => { if (!ph || !blocks.length) return false; const r = el.getBoundingClientRect(); return r.width > 0 && blocks.some((b) => !(b.r < r.left || b.l > r.right || b.b < r.top || b.t > r.bottom)); };
+      for (const { tag } of team) tag.classList.toggle('hit-hud', collide(tag));
+      for (const { el } of foeTags.values()) el.classList.toggle('hit-hud', collide(el)); };
     let slow = 16, bad = 0, good = 0, wait = 240, lastDraw = 0;
     function loop(t) { if (off || stop) return; const gap = t - last; if (st.ready && gap < 200) { slow = slow * 0.97 + gap * 0.03; const q = st.q || 1, set = (v) => { st.q = v; st.W = 0; st.resize(); bad = good = 0; slow = 16; }; bad = slow > 25 ? bad + 1 : 0; good = slow < 19 ? good + 1 : 0; const min = Math.max(0.76, 1 / Math.min(2, window.devicePixelRatio || 1)); if (bad > 150 && q > min) { wait = Math.min(3600, wait * 2); set(Math.max(min, q * 0.87)); } else if (good > wait && q < 1) set(Math.min(1, q / 0.87)); } // mung layar rapet (HP) sing oleh mudhun, lan ora tau ngisor piksel asline layar: PC ora tau ngeblur
       const isLow = (window.COMBAT3D?.gfx || curGfx) === 'low';
