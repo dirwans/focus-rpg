@@ -70,6 +70,7 @@ chip_war_data.json
 *.apk
 *.idsig
 android/app/build/
+android/app/src/main/assets/core/
 
 # Godot & 3D Workshop Ignores
 3Dlabs_workshop/

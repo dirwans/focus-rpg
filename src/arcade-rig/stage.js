@@ -137,7 +137,7 @@ void main(){ if(W.y<0.) discard; vec3 m=normalize(N), L=normalize(vec3(-.55,.70,
   }
 
   const leafArt = () => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'), g = x.createLinearGradient(0, 8, 0, 56); g.addColorStop(0, '#b9cf5a'); g.addColorStop(0.5, '#7f9a35'); g.addColorStop(1, '#43581c'); x.beginPath(); x.moveTo(4, 34); x.bezierCurveTo(30, 2, 84, 0, 124, 26); x.bezierCurveTo(92, 62, 34, 66, 4, 34); x.fillStyle = g; x.fill(); x.strokeStyle = '#20300c'; x.lineWidth = 3; x.stroke(); x.lineWidth = 2; x.beginPath(); x.moveTo(6, 34); x.quadraticCurveTo(60, 26, 120, 27); for (let i = 0; i < 5; i++) { x.moveTo(28 + i * 17, 31 - i); x.lineTo(42 + i * 17, 15 + i * 2); x.moveTo(28 + i * 17, 31 - i); x.lineTo(42 + i * 17, 47 - i * 2); } x.globalAlpha = 0.6; x.stroke(); return c; };
-  const loadImg = async (src) => { const im = new Image(); im.src = src; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; };
+  const loadImg = async (src) => { const im = new Image(); im.src = window.optAsset?.(src) ?? src; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; };
   const blank = () => ({ x: FOE, vx: 0, y: 0, vy: 0, flash: 0, clip: null, t: 0, air: 0, down: 0, spike: 0, pose: {}, from: {}, sp: {} });
 
   class Stage extends Rig {

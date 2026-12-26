@@ -1,4 +1,7 @@
 /* Isi field Lumora: diunduh meneng-meneng nalika pemain isih ing kutha, dadi Deploy langsung mlebu. */
+import { OPT, optUrl } from '../mecha-lab/opt-assets.js'
+
+const aset = (u) => u.endsWith('/arctron/mecha/mecha_base.glb') && OPT['glb/core'] ? (window.ARCADE_BASE || '') + '/assets/' + OPT['glb/core'] : optUrl(u)
 const LIST = `
 arctron/arctron_logo.png
 stage1/atlas.json
@@ -131,7 +134,7 @@ arcade-sfx/beam.wav
 window.ARCADE_WEBP = new Set(LIST.filter((f) => f.endsWith('.png')))
 const low = () => { try { return (new URLSearchParams(location.search).get('gfx') || localStorage.getItem('focus-rpg-gfx')) === 'low' ? '-low' : '' } catch { return '' } }
 const SOLID = ['.geo', '.webp', '-normal.webp', '-orm.webp'].map((e) => (window.ARCADE_BASE || '') + '/assets/arctron/mecha/solid/ranger32' + low() + e)
-export const FILES = [...LIST.map((f) => f.replace(/\.png$/, '.webp').replace(/\.wav$/, '.mp3')), ...SOLID]
+export const FILES = [...LIST.map((f) => aset(f.replace(/\.png$/, '.webp').replace(/\.wav$/, '.mp3'))), ...SOLID.map(optUrl)]
 
 let going = null
 export const preloadField = () => going ||= (async () => {

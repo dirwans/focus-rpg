@@ -6,7 +6,8 @@ import fs, { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
+import { brotliCompressSync, gzipSync, constants as zlibConstants } from 'node:zlib'
 import { OAuth2Client } from 'google-auth-library'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -1270,70 +1271,98 @@ const syncGearToGameGears = (gearPieceId, stats) => {
 };
 
 
-app.get('/api/audit/all_data', (req, res) => {
-  try {
-    const SRC_DATA_DIR = join(__dirname, 'src', 'data')
-    const readJson = (filename) => {
-      try { return JSON.parse(readFileSync(join(SRC_DATA_DIR, filename), 'utf8')) }
-      catch { return null }
-    }
-    const readGear = (filename) => {
-      try { return JSON.parse(readFileSync(join(SRC_DATA_DIR, 'gears', filename), 'utf8')) }
-      catch { return null }
-    }
-
-    let drafts = []
-    try { drafts = JSON.parse(readFileSync(AUDIT_DRAFTS_FILE, 'utf8')) } catch {}
-
-    const data = {
-      items: (() => {
-        const raw = readJson('items.json') || {};
-        const arctron = readJson('arctron_gears.json') || [];
-        const bionex = readJson('bionex_gears.json') || [];
-        const celestra = readJson('celestra_gears.json') || [];
-        const universal = readJson('universal_gears.json') || [];
-        return {
-          items: [
-            ...(raw.items || []),
-            ...arctron,
-            ...bionex,
-            ...celestra,
-            ...universal
-          ],
-          materials: raw.materials || []
-        };
-      })(),
-      enemies: readJson('enemies.json'),
-      races: readJson('races.json'),
-      jobs: readJson('jobs.json'),
-      recipes: readJson('recipes.json') || [],
-      drafts: drafts || [],
-      gears: {
-        arctron: readGear('arctron.json'),
-        bionex: readGear('bionex.json'),
-        celestra: readGear('celestra.json'),
-        accessories: readGear('accessories.json')
+// Read-only JSON endpoints: keep the built body in memory, invalidated when any source file changes,
+// and send a precompressed brotli/gzip copy with ETag so repeat opens are 304 or a few KB.
+function cachedJson(files, build, cacheControl = 'public, max-age=300, stale-while-revalidate=86400') {
+  let cache = null
+  return (req, res) => {
+    try {
+      const sig = files.map((f) => { try { const s = fs.statSync(f); return `${f}:${s.mtimeMs}:${s.size}` } catch { return f + ':missing' } }).join('|')
+      if (!cache || cache.sig !== sig) {
+        const raw = Buffer.from(JSON.stringify(build()))
+        cache = {
+          sig,
+          body: raw,
+          br: brotliCompressSync(raw, { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 9 } }),
+          gz: gzipSync(raw, { level: 9 }),
+          etag: '"' + createHash('sha1').update(raw).digest('hex').slice(0, 16) + '"',
+        }
       }
+      const accept = String(req.headers['accept-encoding'] || '')
+      const useBr = /\bbr\b/.test(accept), useGz = !useBr && /\bgzip\b/.test(accept)
+      const body = useBr ? cache.br : useGz ? cache.gz : cache.body
+      res.setHeader('Content-Type', 'application/json; charset=utf-8')
+      res.setHeader('Cache-Control', cacheControl)
+      res.setHeader('Vary', 'Accept-Encoding')
+      res.setHeader('ETag', cache.etag)
+      if (req.headers['if-none-match'] === cache.etag) return res.status(304).end()
+      if (useBr) res.setHeader('Content-Encoding', 'br')
+      else if (useGz) res.setHeader('Content-Encoding', 'gzip')
+      res.setHeader('Content-Length', body.length)
+      res.status(200).end(body)
+    } catch (e) {
+      res.status(500).json({ error: 'Failed to read data' })
     }
-    res.json(data)
-  } catch (e) {
-    res.status(500).json({ error: 'Failed to read data' })
   }
-})
+}
 
-app.get('/api/game/gear_coords', (req, res) => {
-  try {
-    const coordsPath = join(__dirname, 'src', 'data', 'LOCK-GEARS-CALIBRATION.json')
-    if (existsSync(coordsPath)) {
-      const data = JSON.parse(readFileSync(coordsPath, 'utf8'))
-      res.json(data)
-    } else {
-      res.json({})
-    }
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to read coords' })
+app.get('/api/audit/all_data', cachedJson([
+  'items.json', 'arctron_gears.json', 'bionex_gears.json', 'celestra_gears.json', 'universal_gears.json',
+  'enemies.json', 'races.json', 'jobs.json', 'recipes.json', 'gears/arctron.json', 'gears/bionex.json', 'gears/celestra.json', 'gears/accessories.json',
+].map((f) => join(__dirname, 'src', 'data', f)).concat(AUDIT_DRAFTS_FILE), () => {
+  const SRC_DATA_DIR = join(__dirname, 'src', 'data')
+  const readJson = (filename) => {
+    try { return JSON.parse(readFileSync(join(SRC_DATA_DIR, filename), 'utf8')) }
+    catch { return null }
   }
-})
+  const readGear = (filename) => {
+    try { return JSON.parse(readFileSync(join(SRC_DATA_DIR, 'gears', filename), 'utf8')) }
+    catch { return null }
+  }
+
+  let drafts = []
+  try { drafts = JSON.parse(readFileSync(AUDIT_DRAFTS_FILE, 'utf8')) } catch {}
+
+  return {
+    items: (() => {
+      const raw = readJson('items.json') || {};
+      const arctron = readJson('arctron_gears.json') || [];
+      const bionex = readJson('bionex_gears.json') || [];
+      const celestra = readJson('celestra_gears.json') || [];
+      const universal = readJson('universal_gears.json') || [];
+      return {
+        items: [
+          ...(raw.items || []),
+          ...arctron,
+          ...bionex,
+          ...celestra,
+          ...universal
+        ],
+        materials: raw.materials || []
+      };
+    })(),
+    enemies: readJson('enemies.json'),
+    races: readJson('races.json'),
+    jobs: readJson('jobs.json'),
+    recipes: readJson('recipes.json') || [],
+    drafts: drafts || [],
+    gears: {
+      arctron: readGear('arctron.json'),
+      bionex: readGear('bionex.json'),
+      celestra: readGear('celestra.json'),
+      accessories: readGear('accessories.json')
+    }
+  }
+}))
+
+{
+  const coordsPath = join(__dirname, 'src', 'data', 'LOCK-GEARS-CALIBRATION.json')
+  const handler = cachedJson([coordsPath], () => {
+    try { return JSON.parse(readFileSync(coordsPath, 'utf8')) } catch { return {} }
+  }, 'public, max-age=86400, stale-while-revalidate=604800')
+  app.get('/api/game/gear_coords', handler)
+}
+
 
 // Recursive listing of public/assets image files, used by animation-lab.html's
 // Asset Library panel so gear pieces can be loaded by clicking instead of going
@@ -2077,8 +2106,9 @@ for (const page of ['arctron-city.html', 'arctron-combat.html']) app.get('/' + p
 })
 
 app.use('/assets', express.static(join(__dirname, 'public', 'assets'), {
-  setHeaders: (res) => {
-    res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800') // after a day the phone still opens its copy at once and refreshes it behind
+  setHeaders: (res, filePath) => {
+    const hashed = /[\\/]assets[\\/]opt[\\/]/.test(filePath)
+    res.setHeader('Cache-Control', hashed ? 'public, max-age=31536000, immutable' : 'public, max-age=86400, stale-while-revalidate=604800') // after a day the phone still opens its copy at once and refreshes it behind
     res.setHeader('Access-Control-Allow-Origin', '*')
   }
 }))

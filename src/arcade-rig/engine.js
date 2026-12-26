@@ -493,7 +493,7 @@ void main(){ vec3 c=k.rgb; float a=k.a;
       if (f >= c.len) { e.clip = null; e.down = 0; if (c.end) { e.x = FOE; e.vx = 0; this.enemyPlay(c.end); } }
     }
     async setBg(src) {
-      const im = new Image(); im.src = src; await im.decode();
+      const im = new Image(); im.src = window.optAsset?.(src) ?? src; await im.decode();
       const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); this.bg = c;
     }
 

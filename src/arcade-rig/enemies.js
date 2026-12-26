@@ -144,7 +144,7 @@
   const SMALL = new Map();
   /** Gambar monster (kadang 2048px) dicilikake & dikethok pas awake, ben entheng neng HP. */
   const small = (src) => { if (!SMALL.has(src)) SMALL.set(src, (async () => {
-    const im = new Image(); im.src = src; await im.decode();
+    const im = new Image(); im.src = window.optAsset?.(src) ?? src; await im.decode();
     let q = Math.min(1, 900 / Math.max(im.width, im.height)), c = mk(im.width * q, im.height * q), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
     const d = x.getImageData(0, 0, c.width, c.height).data; let a = c.width, b = c.height, e = 0, f = 0;
     for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3] > 60) { if (i < a) a = i; if (i > e) e = i; if (j < b) b = j; if (j > f) f = j; }

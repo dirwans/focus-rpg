@@ -18,7 +18,7 @@ void main(){ if(W.y<-1.) discard; vec3 g=normalize(N), E=normalize(vec3(cam.x-W.
  o=vec4(mix(f,FOG,haze(z)*(1.-near)*(.7+.3*exp(-W.y/900.))),1.)*al; }`;
 
   async function load(gl) {
-    const get = async (f) => { const r = await fetch(dir() + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r; }, raw = await new Response((await get('kit.bin')).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const get = async (f) => { const u = dir() + f, r = await fetch(window.optAsset?.(u) ?? u); if (!r.ok) throw new Error(f + ' ' + r.status); return r; }, raw = await new Response((await get('kit.bin')).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const n = new DataView(raw).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, n))), D = 4 + n, item = {};
     for (const [k, q] of Object.entries(J.items)) { const g = (T, o, c) => new T(raw, D + o, c), v = q.v; item[k] = { size: q.size, i: g(Uint16Array, q.x, q.i), p: g(Int16Array, q.p, v * 3), n: g(Int8Array, q.n, v * 3), t: g(Uint16Array, q.t, v * 2), l: g(Uint8Array, q.l, v), uv: q.uv, v }; }
     const array = async (k, size, W) => {

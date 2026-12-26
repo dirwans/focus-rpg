@@ -1,0 +1,109 @@
+{
+  "label": "after-local-city",
+  "url": "http://localhost:4100/arctron-city.html",
+  "mode": "city",
+  "throttled": true,
+  "cpu": 4,
+  "ready": true,
+  "readyMs": 30580,
+  "readyDetail": {
+    "t": 30439.20000000298,
+    "canvas": [
+      1830,
+      1029
+    ],
+    "load": false
+  },
+  "nav": {
+    "ttfb": 1049.2999999970198,
+    "domContentLoaded": 6401.5,
+    "load": 7746.29999999702,
+    "transfer": 3181
+  },
+  "paint": {
+    "first-paint": 2252,
+    "first-contentful-paint": 2252
+  },
+  "counts": {
+    "total": 63,
+    "js": 36,
+    "img": 19,
+    "glb": 1,
+    "audio": 1
+  },
+  "bytes": {
+    "totalEncodedKB": 2239.1,
+    "totalDecodedKB": 4075.3,
+    "jsKB": 617.4,
+    "imgKB": 1061.4,
+    "glbKB": 296.3,
+    "audioKB": 2.3
+  },
+  "largest": [
+    {
+      "name": "/assets/opt/d098f7dd/glb/mecha_city.glb",
+      "encodedKB": 296.3,
+      "dur": 7122
+    },
+    {
+      "name": "/assets/arctron/city/kit.bin",
+      "encodedKB": 243.2,
+      "dur": 1549
+    },
+    {
+      "name": "/assets/opt/791a1297/arctron/facing/lv42_front.webp",
+      "encodedKB": 152,
+      "dur": 8129
+    },
+    {
+      "name": "/assets/opt/8a50bdae/arctron/facing/lv42_back.webp",
+      "encodedKB": 138.6,
+      "dur": 8080
+    },
+    {
+      "name": "/assets/opt/dc72f0dc/arctron/arctron_panel_bg.webp",
+      "encodedKB": 115.4,
+      "dur": 3003
+    },
+    {
+      "name": "/assets/three.core-BXpEIaxd.js",
+      "encodedKB": 99.5,
+      "dur": 4302
+    },
+    {
+      "name": "/assets/opt/21d2f824/arctron/city/kit-c1.webp",
+      "encodedKB": 93.2,
+      "dur": 2193
+    },
+    {
+      "name": "/assets/three.module-r64IvN8v.js",
+      "encodedKB": 88.2,
+      "dur": 4317
+    },
+    {
+      "name": "/assets/arctron-city-D_ZhHQ-K.js",
+      "encodedKB": 76.7,
+      "dur": 2049
+    },
+    {
+      "name": "/assets/opt/f8ac9ff2/arctron/city/kit-c2.webp",
+      "encodedKB": 73.8,
+      "dur": 2038
+    },
+    {
+      "name": "/assets/opt/77692380/arctron/city/kit-c0.webp",
+      "encodedKB": 69.2,
+      "dur": 2012
+    },
+    {
+      "name": "/assets/gameStore-BpwMHJr9.js",
+      "encodedKB": 67.4,
+      "dur": 2170
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "consoleWarns": [],
+  "heapMB": 14.6,
+  "domNodes": 223
+}

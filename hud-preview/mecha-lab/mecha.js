@@ -2,6 +2,8 @@
 import { ART } from './art.js'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { OPT, optUrl } from './opt-assets.js'
 import { wear, SLOTS as WORN, ink } from './gear3d.js'
 import { sword42 } from './weapons/sword42.js'
 import { mechHand, HOLD } from './hand3d.js'
@@ -18,10 +20,12 @@ const ROOM_SHIELD = { 1: 0.085, 32: 0.095, 42: 0.06, 55: 0.115 } // meter: tamen
 export const SLOTS = [...WORN, 'weapon']
 /** only = klip sing dienggo (kosong = kabeh), bodies = awak sing langsung digawe, first = Set 42 digawe saiki, changed = dipanggil saben ana sing ganti,
  * detail = versi gear ukiran: kosong = manut setelan grafis, '-far' = pemain liya sing adoh (bisa diganti: M.detail = '-far'). */
-export async function mecha({ only = null, bodies = Object.keys(BODY), first = true, detail, changed = () => {} } = {}) {
+export async function mecha({ only = null, use = null, bodies = Object.keys(BODY), first = true, detail, changed = () => {} } = {}) {
   const strip = (n) => n.replace(/^mixamorig:?/, ''), SLOT_OF = (b) => /^(Head|Neck)/.test(b) ? 'helmet' : /ForeArm|Hand/.test(b) ? 'gloves' : /^Spine|Shoulder|Arm/.test(b) ? 'armor' : /^Hips|UpLeg/.test(b) ? 'pants' : 'boots'
   const HIDE = (b) => /^(Head|HeadTop_End)$|^Spine|Foot|Toe|Leg$|ForeArm|Shoulder|Arm$/.test(b) // tangan bawaan ora tau digambar, diganti hand3d.js; sing iki ketutup wutuh dening gear, ora perlu digambar
-  const g = await new GLTFLoader().loadAsync(ART + (only?.every((n) => /^(Stand|Walking|Running)$/.test(n)) ? 'mecha/mecha_city.glb' : 'mecha/mecha_base.glb')), hero = new THREE.Group(); hero.position.y = 1; hero.add(g.scene)
+  const city = only?.every((n) => /^(Stand|Walking|Running)$/.test(n)), core = use && !city && OPT['glb/core'], gltf = new GLTFLoader(); gltf.setMeshoptDecoder(MeshoptDecoder)
+  const src = core ? (ART.startsWith('/public/') ? '/public/assets/' : '/assets/') + core : optUrl(ART + (city ? 'mecha/mecha_city.glb' : 'mecha/mecha_base.glb'))
+  const g = await gltf.loadAsync(src), hero = new THREE.Group(); hero.position.y = 1; hero.add(g.scene)
   let skin; g.scene.traverse((o) => { if (o.isSkinnedMesh) skin = o }); skin.castShadow = true; skin.frustumCulled = false; skin.skeleton.pose(); g.scene.updateMatrixWorld(true)
   const bones = Object.fromEntries(skin.skeleton.bones.map((b) => [strip(b.name), b]))
   // Balungan saben class dipasake karo gambare: dawane lengen lan sikil, ambane pundhak lan pinggul. wide = sendhi lengen pas zirah dienggo
@@ -81,7 +85,7 @@ export async function mecha({ only = null, bodies = Object.keys(BODY), first = t
   // saben klip: dhuwure telapak paling ngisor dicocogake karo jogan
   const lifts = {}, soleAt = {}; let lift
   for (const c in BODY) { const { bind: B, home: H0, foot } = sk[c + 0]; soleAt[c] = ['Left', 'Right'].flatMap((d) => [['Foot', 0.05, -0.08], ['Foot', -0.05, -0.08], ['ToeBase', 0, 0.1]].map(([b, x, z]) => { const p = new THREE.Vector3().setFromMatrixPosition(B[d + b]); p.x += x; p.z += z; p.y = new THREE.Vector3().setFromMatrixPosition(B[d + 'Foot']).y - foot; return [d + b, p.applyMatrix4(B[d + b].clone().invert())] })); lifts[c] = {}
-    for (const n of only || Object.keys(clips)) { const a = mix.clipAction(clips[n]); a.play(); let lo = 9; for (let i = 0; i < 16; i++) { a.time = clips[n].duration * i / 16; mix.update(0); for (const b in bones) if (b !== 'Hips') bones[b].position.copy(H0[b]); hero.updateMatrixWorld(true); lo = Math.min(lo, sole(c)) } lifts[c][n] = -lo; a.stop() } }
+    for (const n of only || use || Object.keys(clips)) { const a = mix.clipAction(clips[n]); a.play(); let lo = 9; for (let i = 0; i < 16; i++) { a.time = clips[n].duration * i / 16; mix.update(0); for (const b in bones) if (b !== 'Hips') bones[b].position.copy(H0[b]); hero.updateMatrixWorld(true); lo = Math.min(lo, sole(c)) } lifts[c][n] = -lo; a.stop() } }
   function sole(c = cls) { const v = new THREE.Vector3(); return Math.min(...soleAt[c].map(([b, p]) => v.copy(p).applyMatrix4(bones[b].matrixWorld).y)) }
   // tangan robot dipasang ing balung Hand; pedhang ing njero gegeman tengen
   const hands = {}, grip = new THREE.Group(), sword = sword42()

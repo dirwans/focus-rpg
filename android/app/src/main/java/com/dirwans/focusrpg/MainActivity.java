@@ -10,6 +10,13 @@ import com.getcapacitor.BridgeActivity;
 
 /** Full screen game window: no status or navigation bar, drawn under the camera cutout, screen stays on. */
 public class MainActivity extends BridgeActivity {
+    /** Swap the web view client as soon as the bridge exists, before the first request leaves the WebView. */
+    @Override
+    protected void load() {
+        super.load();
+        if (bridge != null) bridge.setWebViewClient(new CoreWebViewClient(bridge));
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

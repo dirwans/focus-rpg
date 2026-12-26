@@ -136,7 +136,7 @@
   function feeler() { const c = mk(304, 28), x = c.getContext('2d'); for (let i = 0; i < 300; i += 2) { const u = i / 300, r = lerp(6.2, 1.3, u ** 0.7) * (1 + 0.22 * (Math.floor(i / 11) % 2)), g = x.createLinearGradient(0, 14 - r, 0, 14 + r); g.addColorStop(0, '#a88a5e'); g.addColorStop(0.5, '#5d4526'); g.addColorStop(1, '#1d140a'); x.fillStyle = g; x.fillRect(i, 14 - r, 3, r * 2); } return c; }
   let busy = null;
   const build = (id) => busy ||= (async () => {
-    const im = new Image(); im.src = BASE + '.webp'; const [at] = await Promise.all([fetch(BASE + '.json').then((r) => r.json()), im.decode()]);
+    const im = new Image(); const src = BASE + '.webp'; im.src = window.optAsset?.(src) ?? src; const [at] = await Promise.all([fetch(BASE + '.json').then((r) => r.json()), im.decode()]);
     const cut = {}; for (const k in at) { const a = at[k], c = mk(a.w, a.h); c.getContext('2d').drawImage(im, a.u, a.v, a.w, a.h, 0, 0, a.w, a.h); cut[k] = { canvas: c, x: a.x, y: a.y, w: a.w, h: a.h }; }
     const b = cut.body, rage = mk(b.w, b.h), x = rage.getContext('2d'); x.drawImage(b.canvas, 0, 0); x.save(); x.beginPath(); x.ellipse(185 - b.x, 383 - b.y, 20, 25, 0.1, 0, 6.2832); x.clip(); x.globalCompositeOperation = 'hue'; x.fillStyle = '#ff2200'; x.fillRect(0, 0, b.w, b.h); x.globalCompositeOperation = 'color-dodge'; const g = x.createRadialGradient(183 - b.x, 380 - b.y, 1, 185 - b.x, 383 - b.y, 26); g.addColorStop(0, 'rgba(255,150,60,.85)'); g.addColorStop(1, 'rgba(150,10,0,.1)'); x.fillStyle = g; x.fillRect(0, 0, b.w, b.h); x.restore();
     const W = { canvas: wing(), x: 0, y: 0, w: 430, h: 192 }, A = { canvas: feeler(), x: 0, y: 0, w: 304, h: 28 }, open = (p) => (p.wg || 0) > 0.03, L = [];
