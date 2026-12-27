@@ -1,13 +1,16 @@
 /* Library senjata: sapa sing oleh nganggo apa. Wujude digawe pisanan dienggo. Tambah senjata anyar cukup ing kene. */
 /** Folder gambar lan mesh saben kategori: public/assets/arctron/mecha/weapons/<folder>/<id> */
 export const folder = (id) => id.replace(/\d.*$/, '').replace('gun', 'rifle')
-const gun = (lv, name) => ({ name, level: lv, kind: 'rifle', classes: ['ranger', 'technician'], make: () => import('./guns.js').then((m) => m.makeGun('gun' + lv)) })
+/** Sculpted weapons show on every page now, the field, city and live app included; the backups folder keeps the old ones (same rule as SHOP in solid.js). */
+const SCULPTED = ['axe32', 'axe42', 'axe55', 'sword1a', 'sword1b', 'sword1c', 'sword1d', 'sword32', 'gun1', 'gun32', 'gun42', 'gun55', 'launcher32', 'launcher42', 'launcher55', 'shield1', 'shield32', 'shield42'], SHOP = !/\/hud-preview\/backups\//.test(globalThis.location?.pathname || '')
+const real = (id) => SHOP && SCULPTED.includes(id), sculpted = (id) => import('./sculpted.js').then((m) => m.makeSculpted(id))
+const gun = (lv, name) => ({ name, level: lv, kind: 'rifle', classes: ['ranger', 'technician'], make: () => real('gun' + lv) ? sculpted('gun' + lv) : import('./guns.js').then((m) => m.makeGun('gun' + lv)) })
 // launcher: ing RF kabeh Accretia bisa, spesialise Gunner/Striker (jalur Ranger)
-const launcher = (lv) => ({ name: 'Launcher ' + lv, level: lv, kind: 'launcher', classes: ['ranger'], make: () => import('./guns.js').then((m) => m.makeGun('launcher' + lv)) })
+const launcher = (lv) => ({ name: 'Launcher ' + lv, level: lv, kind: 'launcher', classes: ['ranger'], make: () => real('launcher' + lv) ? sculpted('launcher' + lv) : import('./guns.js').then((m) => m.makeGun('launcher' + lv)) })
 // pedhang lan kapak: khusus Warrior
-const blade = (id, name, lv, kind) => ({ name, level: lv, kind, classes: ['warrior'], make: () => import('./blades.js').then((m) => m.makeBlade(id)) })
+const blade = (id, name, lv, kind) => ({ name, level: lv, kind, classes: ['warrior'], make: () => real(id) ? sculpted(id) : import('./blades.js').then((m) => m.makeBlade(id)) })
 // tameng: tangan kiwa Warrior, bisa bareng pedhang utawa kapak. Tower: ngadeg ing sandhinge Technician
-const shield = (lv) => ({ name: 'Shield ' + lv, level: lv, kind: 'shield', classes: ['warrior'], make: () => import('./shields.js').then((m) => m.makeShield('shield' + lv)) })
+const shield = (lv) => ({ name: 'Shield ' + lv, level: lv, kind: 'shield', classes: ['warrior'], make: () => import('./shields.js').then((m) => m.makeShield('shield' + lv, real('shield' + lv))) })
 // Lava Blade: model Diaochan sing dientengake. Blood = werna Set 55
 const lava = (id, name) => ({ name, level: 55, kind: 'sword', classes: ['warrior'], make: () => import('./lava.js').then((m) => m.makeLava(id)) })
 export const WEAPONS = {

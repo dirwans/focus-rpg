@@ -1,12 +1,12 @@
-/* Gear with a real sculpted shape (made by TRELLIS from the set's own art, lightened by hud-preview/gen3d-test). The Ranger's sets 1, 32, 42 and 55 always wear it (?solid=0 = the built gear from before); the Warrior's two pieces of Set 32 only with ?solid=1.
+/* Gear with a real sculpted shape (made by TRELLIS from the set's own art, lightened by hud-preview/gen3d-test). Every set 1, 32, 42 and 55 (Ranger, Warrior, Technician) wears it on every page (?solid=0 = the built gear from before; the backups folder keeps it too).
  * A solid piece replaces all built parts of that slot, except those that `keep` holds on to. size = metres per unit [x, y, z], top = metres above the neck joint, z = metres in front of it; eye = where the art of the eyes lies on the model: [art x at the middle, art pixels per unit, art y at height 0, art pixels per unit], glow = changes to the entry of eyes.js. */
 import { ART } from './art.js'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
 const ASK = new URLSearchParams(globalThis.location?.search || '').get('solid'), ON = (cls) => ASK !== '0' && (cls === 'ranger' || ASK !== null)
-/** Warrior Sets 1, 32, 42 and 55 are sculpted bodies too: on every page under hud-preview/, new folders included. Only the field and city (city/), the old motion-lab/ and the live app keep the built Warrior until the owner approves it there. Never copy this file: import it, so that every page follows the Mecha Lab. */
-const SHOP = /\/hud-preview\/(?!(city|motion-lab|backups)\/)/.test(globalThis.location?.pathname || ''), HERO1 = (cls, id) => ASK !== '0' && cls === 'warrior' && ['1', '32', '42', '55', 'tyrant55'].includes(id) && SHOP
+/** Warrior and Technician Sets 1, 32, 42 and 55 are sculpted bodies too: on every page now, the field, city and live app included. The backups folder and ?solid=0 keep the built sets. Never copy this file: import it, so that every page follows the Mecha Lab. */
+const SHOP = !/\/hud-preview\/backups\//.test(globalThis.location?.pathname || ''), HERO1 = (cls, id) => ASK !== '0' && (cls === 'warrior' && ['1', '32', '42', '55', 'tyrant55'] || cls === 'technician' && ['1', '32', '42', '55'] || []).includes(id) && SHOP
 /** The armor slot also holds the trunk, the shoulder balls and the upper arms; only the collar, the chest plates, the crossed blades and the spikes of the shoulders are replaced. The trunk is made slimmer, so that it stays inside the new shell. */
 const armorKeep = (p) => !p.ring && !p.blade && (p.bone === 'Spine2' ? { ...p, fat: 0.86 } : p)
 // lamps of the helmet: outlines in millimetres of the head part seen from the front (tools/cut-eyes.py), ears = [x, y, z, radius] of the round lamps
@@ -28,6 +28,13 @@ const WARRIOR55_EYES = { tint: 0x4fb4ff, core: [60, 150, 255, 255], dim: 0.6, z:
 const WARRIOR55M_EYES = { ...WARRIOR55_EYES, z: 0.15, eyes: [{ s: 0.5, p: [[22, 61], [28, 62], [34, 65], [40, 70], [46, 76.5], [52, 87], [50, 90.5], [46, 88.5], [40, 82.5], [34, 77], [28, 72.5], [22, 67]] }, { s: 0.5, p: [[-22, 67], [-28, 72.5], [-34, 77], [-40, 82.5], [-46, 88.5], [-50, 90.5], [-52, 87], [-46, 76.5], [-40, 70], [-34, 65], [-28, 62], [-22, 61]] }] } // eyes of the Meshy version
 // Tyrant 55: two orange eyes in the skull mask
 const TYRANT55_EYES = { tint: 0xff8a2a, core: [255, 150, 50, 255], dim: 0.6, z: 0.11, eyes: [{ s: 0.5, p: [[24, 110], [31, 107], [40, 107], [46, 109], [51, 115], [50, 122], [48, 126], [42, 123], [33, 118], [26, 115]] }, { s: 0.5, p: [[-24, 110], [-26, 115], [-33, 118], [-42, 123], [-48, 126], [-50, 122], [-51, 115], [-46, 109], [-40, 107], [-31, 107]] }], ears: [] }
+// Technician Sets 1, 32, 42 and 55 (Meshy, gen3d-test/technician-*): eyes; the other lamps are marked in the shine map
+const TECH_EYES = {
+  1: { tint: 0x35e6ee, core: [60, 215, 225, 255], dim: 0.6, z: 0.11, eyes: [{ s: 0.5, p: [[52, 122], [55, 126], [63, 137], [70, 147], [76, 158], [75, 146], [70, 136], [62, 126]] }, { s: 0.5, p: [[-62, 126], [-70, 136], [-75, 146], [-76, 158], [-70, 147], [-63, 137], [-55, 126], [-52, 122]] }], ears: [] },
+  32: { tint: 0xffc93a, core: [255, 205, 70, 255], dim: 0.6, z: 0.105, eyes: [{ s: 0.5, p: [[40, 83], [41, 90], [52, 97], [62, 106], [68, 112], [66, 106], [60, 97], [51, 86]] }, { s: 0.5, p: [[-51, 86], [-60, 97], [-66, 106], [-68, 112], [-62, 106], [-52, 97], [-41, 90], [-40, 83]] }], ears: [] },
+  42: { tint: 0xff8a22, core: [255, 140, 40, 255], dim: 0.6, z: 0.09, eyes: [{ s: 0.5, p: [[22, 71], [31, 82], [42, 92], [54, 106], [66, 122], [64, 108], [56, 95], [46, 84], [34, 75]] }, { s: 0.5, p: [[-34, 75], [-46, 84], [-56, 95], [-64, 108], [-66, 122], [-54, 106], [-42, 92], [-31, 82], [-22, 71]] }], ears: [] },
+  55: { tint: 0xffb030, core: [255, 185, 60, 255], dim: 0.6, z: 0.1, eyes: [{ s: 0.5, p: [[8, 67], [8, 72], [20, 82], [34, 93], [46, 101], [56, 113], [53, 101], [46, 92], [34, 86], [20, 75]] }, { s: 0.5, p: [[-20, 75], [-34, 86], [-46, 92], [-53, 101], [-56, 113], [-46, 101], [-34, 93], [-20, 82], [-8, 72], [-8, 67]] }], ears: [] },
+}
 const whole = (file, lamps, slots, lit, fine) => Object.fromEntries(Object.entries(slots).map(([slot, list]) => [slot, { file, lit, fine, lamps: slot === 'helmet' && lamps, parts: list.flatMap(([node, bone, from, x]) => (node.endsWith('*') ? ['Right', 'Left'] : ['']).map((side) => ({ node: node.replace('*', side[0] || ''), bone: bone.replace('*', side), from: from.replace('*', side), side, ...x, ...(x?.b && { b: x.b.replace('*', side) }), ...(x?.toe && { toe: x.toe.replace('*', side) }) }))) }]))
 /** Parts of a whole body per slot, the same for every set cut that way. */
 const BODY_CUT = {
@@ -71,10 +78,11 @@ export function skinnable(h) {
 const RIFLE = { ranger: { 1: [-0.177, -0.085, 0.245], 32: [-0.177, -0.085, 0.245], 42: [-0.177, -0.085, 0.245], 55: [-0.215, -0.085, 0.245] } }
 export const rifleOf = (cls, on) => ON(cls) && RIFLE[cls]?.[on.armor] || null
 /** Place of the arm joints: the sculpted Set 42 is as wide as Set 32, not as wide as the built armor of Set 42; Set 55 is broader. */
-export const shoulderOf = (cls, id, was) => HERO1(cls, id) && { 42: 1.38, 55: 1.66, tyrant55: 1.66 }[id] || was
+export const shoulderOf = (cls, id, was) => HERO1(cls, id) && cls === 'warrior' && { 42: 1.38, 55: 1.66, tyrant55: 1.66 }[id] || was
 /** Does this set (or, without gloves, the bare body) bring its own hands? */
 export const handsOf = (cls, id) => !id ? !!bareSolid(cls)?.gloves : HERO1(cls, id) || ON(cls) && cls === 'ranger' && ['1', '32', '42', '55'].includes(id)
-export const solidOf = (cls, id) => HERO1(cls, id) && id === '32' ? WARRIOR32 : HERO1(cls, id) && id === '42' ? WARRIOR42 : HERO1(cls, id) && id === '55' ? WARRIOR55 : HERO1(cls, id) && id === 'tyrant55' ? TYRANT55 : HERO1(cls, id) || ON(cls) && !(cls === 'warrior' && id === '1') ? LIST[cls]?.[id] : undefined
+const TECH = Object.fromEntries(Object.entries(TECH_EYES).map(([id, eyes]) => [id, whole('mecha/solid/technician' + id, eyes, BODY_CUT, true, true)]))
+export const solidOf = (cls, id) => cls === 'technician' ? (HERO1(cls, id) ? TECH[id] : undefined) : HERO1(cls, id) && id === '32' ? WARRIOR32 : HERO1(cls, id) && id === '42' ? WARRIOR42 : HERO1(cls, id) && id === '55' ? WARRIOR55 : HERO1(cls, id) && id === 'tyrant55' ? TYRANT55 : HERO1(cls, id) || ON(cls) && !(cls === 'warrior' && id === '1') ? LIST[cls]?.[id] : undefined
 
 /** -> { pieces: [{ geo in body space, bone }], src of the picture, front = only for a helmet: the same surface with the UV of the set's front art, for the eyes } */
 /** Surface of the helmet with its front view (millimetres + 500) as UV, and small boxes where the round lamps sit; both in body space, for eyes.js. */

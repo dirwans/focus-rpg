@@ -1,0 +1,276 @@
+[
+  {
+    "name": "field-warrior-high",
+    "url": "http://127.0.0.1:4011/arctron-combat.html?direct=1&class=warrior&mode=solo",
+    "ready": true,
+    "ms": 19849,
+    "readyDetail": {
+      "label": "Play"
+    },
+    "extra": {
+      "gfx": "high",
+      "actors": [
+        "0:warrior"
+      ],
+      "party": [
+        {
+          "cls": "warrior",
+          "hp": 2750
+        }
+      ]
+    },
+    "solid": [
+      "warrior0-normal.webp",
+      "warrior0-orm.webp",
+      "warrior0.geo",
+      "warrior0.webp",
+      "warrior42-normal.webp",
+      "warrior42-orm.webp",
+      "warrior42.geo",
+      "warrior42.webp"
+    ],
+    "weapons": [
+      "axe/axe42.glb"
+    ],
+    "errors": [],
+    "failed": []
+  },
+  {
+    "name": "field-ranger-high",
+    "url": "http://127.0.0.1:4011/arctron-combat.html?direct=1&class=ranger&mode=solo",
+    "ready": true,
+    "ms": 18076,
+    "readyDetail": {
+      "label": "Play"
+    },
+    "extra": {
+      "gfx": "high",
+      "actors": [
+        "1:ranger"
+      ],
+      "party": [
+        {
+          "cls": "ranger",
+          "hp": 2890
+        }
+      ]
+    },
+    "solid": [
+      "ranger0-normal.webp",
+      "ranger0-orm.webp",
+      "ranger0.geo",
+      "ranger0.webp",
+      "ranger32-normal.webp",
+      "ranger32-orm.webp",
+      "ranger32.geo",
+      "ranger32.webp"
+    ],
+    "weapons": [
+      "rifle/gun42.glb"
+    ],
+    "errors": [],
+    "failed": []
+  },
+  {
+    "name": "field-technician-high",
+    "url": "http://127.0.0.1:4011/arctron-combat.html?direct=1&class=technician&mode=solo",
+    "ready": true,
+    "ms": 16505,
+    "readyDetail": {
+      "label": "Play"
+    },
+    "extra": {
+      "gfx": "high",
+      "actors": [
+        "2:technician"
+      ],
+      "party": [
+        {
+          "cls": "technician",
+          "hp": 2800
+        }
+      ]
+    },
+    "solid": [
+      "ranger0-normal.webp",
+      "ranger0-orm.webp",
+      "ranger0.geo",
+      "ranger0.webp",
+      "technician32-normal.webp",
+      "technician32-orm.webp",
+      "technician32.geo",
+      "technician32.webp"
+    ],
+    "weapons": [
+      "rifle/gun32.glb"
+    ],
+    "errors": [],
+    "failed": []
+  },
+  {
+    "name": "field-team-high",
+    "url": "http://127.0.0.1:4011/arctron-combat.html?direct=1&class=warrior",
+    "ready": true,
+    "ms": 25885,
+    "readyDetail": {
+      "label": "Play"
+    },
+    "extra": {
+      "gfx": "high",
+      "actors": [
+        "1:ranger",
+        "0:warrior",
+        "2:technician"
+      ],
+      "party": [
+        {
+          "cls": "warrior",
+          "hp": 1250
+        },
+        {
+          "cls": "ranger",
+          "hp": 850
+        },
+        {
+          "cls": "technician",
+          "hp": 1000
+        }
+      ]
+    },
+    "solid": [
+      "ranger0-normal.webp",
+      "ranger0-orm.webp",
+      "ranger0.geo",
+      "ranger0.webp",
+      "ranger32-normal.webp",
+      "ranger32-orm.webp",
+      "ranger32.geo",
+      "ranger32.webp",
+      "technician32-normal.webp",
+      "technician32-orm.webp",
+      "technician32.geo",
+      "technician32.webp",
+      "warrior0-normal.webp",
+      "warrior0-orm.webp",
+      "warrior0.geo",
+      "warrior0.webp",
+      "warrior42-normal.webp",
+      "warrior42-orm.webp",
+      "warrior42.geo",
+      "warrior42.webp"
+    ],
+    "weapons": [
+      "axe/axe42.glb",
+      "rifle/gun32.glb",
+      "rifle/gun42.glb"
+    ],
+    "errors": [],
+    "failed": []
+  },
+  {
+    "name": "field-warrior-low",
+    "url": "http://127.0.0.1:4011/arctron-combat.html?direct=1&class=warrior&mode=solo&gfx=low",
+    "ready": true,
+    "ms": 14625,
+    "readyDetail": {
+      "label": "Play"
+    },
+    "extra": {
+      "gfx": "low",
+      "actors": [
+        "0:warrior"
+      ],
+      "party": [
+        {
+          "cls": "warrior",
+          "hp": 2750
+        }
+      ]
+    },
+    "solid": [
+      "warrior0-low-normal.webp",
+      "warrior0-low-orm.webp",
+      "warrior0-low.geo",
+      "warrior0-low.webp",
+      "warrior42-low-normal.webp",
+      "warrior42-low-orm.webp",
+      "warrior42-low.geo",
+      "warrior42-low.webp"
+    ],
+    "weapons": [
+      "axe/axe42.glb"
+    ],
+    "errors": [],
+    "failed": []
+  },
+  {
+    "name": "city-high",
+    "url": "http://127.0.0.1:4011/arctron-city.html",
+    "ready": true,
+    "ms": 27396,
+    "readyDetail": {
+      "canvas": [
+        1830,
+        1029
+      ],
+      "load": false
+    },
+    "extra": {
+      "body": "warrior",
+      "hasHero3": true,
+      "heroCls": "warrior",
+      "on": {
+        "helmet": "42",
+        "armor": "42",
+        "pants": "42",
+        "gloves": "42",
+        "boots": "42",
+        "weapon": false
+      }
+    },
+    "solid": [
+      "warrior42-normal.webp",
+      "warrior42-orm.webp",
+      "warrior42.geo",
+      "warrior42.webp"
+    ],
+    "weapons": [],
+    "errors": [],
+    "failed": []
+  },
+  {
+    "name": "city-low",
+    "url": "http://127.0.0.1:4011/arctron-city.html?gfx=low",
+    "ready": true,
+    "ms": 26009,
+    "readyDetail": {
+      "canvas": [
+        1830,
+        1029
+      ],
+      "load": false
+    },
+    "extra": {
+      "body": "warrior",
+      "hasHero3": true,
+      "heroCls": "warrior",
+      "on": {
+        "helmet": "42",
+        "armor": "42",
+        "pants": "42",
+        "gloves": "42",
+        "boots": "42",
+        "weapon": false
+      }
+    },
+    "solid": [
+      "warrior42-low-normal.webp",
+      "warrior42-low-orm.webp",
+      "warrior42-low.geo",
+      "warrior42-low.webp"
+    ],
+    "weapons": [],
+    "errors": [],
+    "failed": []
+  }
+]

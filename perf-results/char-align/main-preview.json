@@ -1,0 +1,31 @@
+{
+  "ms": 25548,
+  "info": {
+    "title": "⚔️ STAGE 1 COMBAT 3D — DIRECT PREVIEW (NO LOGIN)\nMODE: 3D (CombatArena3D)\nHIT\n⚔️ Attack\n✨ Crit\n💥 Skill\n☠️ Finisher\n🛡️ Block\n💢 Hurt\n🔁 Auto: OFF\nSet Lv.1\nSet Lv.32\nSet Lv.42\nSet Lv.55\nLv.1 Sword\nLv.32 Sword\nLv.42 Sword\nLv.55 Sword\nLv.32 Axe\nLv.42 Axe\nLv.55 Axe\nNone\nShield 1\nShield 2\nShield 3\n1F Se",
+    "canvases": [
+      [
+        1278,
+        444
+      ]
+    ]
+  },
+  "solid": [
+    "warrior0-normal.webp",
+    "warrior0-orm.webp",
+    "warrior0.geo",
+    "warrior0.webp",
+    "warrior42-normal.webp",
+    "warrior42-orm.webp",
+    "warrior42.geo",
+    "warrior42.webp"
+  ],
+  "weapons": [
+    "shield/shield32-color.webp",
+    "shield/shield32-glow.webp",
+    "shield/shield32-normal.webp",
+    "shield/shield32-orm.webp",
+    "shield/shield32.glb"
+  ],
+  "errors": [],
+  "failed": []
+}

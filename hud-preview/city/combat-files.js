@@ -133,9 +133,12 @@ arcade-sfx/beam.wav
 /* PNG lan WAV ing dhuwur duwe salinan cilik (WebP persis padha, MP3) saka tools/pack-field.py. gear.js maca daftar iki. */
 window.ARCADE_WEBP = new Set(LIST.filter((f) => f.endsWith('.png')))
 const low = () => { try { return (new URLSearchParams(location.search).get('gfx') || localStorage.getItem('focus-rpg-gfx')) === 'low' ? '-low' : '' } catch { return '' } }
-const SOLID = ['.geo', '.webp', '-normal.webp', '-orm.webp'].map((e) => (window.ARCADE_BASE || '') + '/assets/arctron/mecha/solid/ranger32' + low() + e)
+const solidSet = (id) => ['.geo', '.webp', '-normal.webp', '-orm.webp'].map((e) => (window.ARCADE_BASE || '') + '/assets/arctron/mecha/solid/' + id + low() + e)
+const sculptedWeapon = (dir, id) => ['.glb', '-color.webp', '-glow.webp', '-normal.webp', '-orm.webp'].map((e) => (window.ARCADE_BASE || '') + '/assets/arctron/mecha/weapons/' + dir + '/' + id + e)
+const SOLID = (new URLSearchParams(location.search).get('solid') === '0' ? [] : ['warrior0', 'warrior42', 'ranger0', 'ranger32', 'technician32']).flatMap(solidSet)
+const DEFAULT3D = [...sculptedWeapon('axe', 'axe42'), ...sculptedWeapon('rifle', 'gun42'), ...sculptedWeapon('rifle', 'gun32')]
 let files = null
-export const filesReady = optReady.then(() => (files = [...LIST.map((f) => aset(f.replace(/\.png$/, '.webp').replace(/\.wav$/, '.mp3'))), ...SOLID.map(optUrl)]))
+export const filesReady = optReady.then(() => (files = [...LIST.map((f) => aset(f.replace(/\.png$/, '.webp').replace(/\.wav$/, '.mp3'))), ...SOLID.map(optUrl), ...DEFAULT3D.map(optUrl)]))
 export const getFiles = () => filesReady.then(() => files)
 
 let going = null
