@@ -22,7 +22,7 @@
   /** v = pengali banter, r = nada, pan = -1 kiwa .. 1 tengen */
   function play(n, v = 1, r = 1, pan = 0) {
     const s = S[n]; if (!s) return; count[n] = (count[n] || 0) + 1; if (off || !ctx || ctx.state !== 'running' || held || !buf[n] || document.hidden) return;
-    const t = performance.now(); if (t - (last[n] ?? -1e9) < s[1]) return; last[n] = t; const L = live[n] ||= []; while (L.length >= s[2]) { const o = L.shift(); o.g.gain.setTargetAtTime(0, ctx.currentTime, 0.012); o.q.stop(ctx.currentTime + 0.06); } // kebak: sing paling lawas dipotong alus, sing anyar mesthi metu
+    const t = performance.now(); if (t - (last[n] ?? -1e9) < s[1]) return; last[n] = t; if (window.sfxSwap?.(n, v, pan, ctx, out)) return; const L = live[n] ||= []; while (L.length >= s[2]) { const o = L.shift(); o.g.gain.setTargetAtTime(0, ctx.currentTime, 0.012); o.q.stop(ctx.currentTime + 0.06); } // kebak: sing paling lawas dipotong alus, sing anyar mesthi metu
     const q = ctx.createBufferSource(), g = ctx.createGain(); q.buffer = buf[n]; q.playbackRate.value = r * (0.95 + Math.random() * 0.1); g.gain.value = s[0] * v * (0.9 + Math.random() * 0.15); q.connect(g);
     let e = g; if (ctx.createStereoPanner) { e = ctx.createStereoPanner(); e.pan.value = Math.max(-0.7, Math.min(0.7, pan)); g.connect(e); } e.connect(out); const v0 = { q, g }; L.push(v0); q.onended = () => { const i = L.indexOf(v0); if (i >= 0) L.splice(i, 1); e.disconnect(); }; q.start();
   }
@@ -40,7 +40,7 @@
     function land(q) { const f = r.cur || r.tgt, p = f ? pan(f) : 0.2; if (r.kind === 'gun') play('bullet', q.big ? 1.3 : 1, big(f) ? 0.8 : 1, p); else if (q.big && r.kind !== 'axe') play('cutbig', 1, 1, p); else play(r.kind === 'axe' ? 'chop' : 'cut', 1, (big(f) ? 0.85 : 1) * (q.big ? 0.9 : 1), p); }
 
     function hero(pn = 0) {
-      const H = HS.get(r.me || r) || { mv: null, f: 0, g: 0 }; HS.set(r.me || r, H); const play = (n, v = 1, q = 1, p = pn) => sound(n, v * (pn ? 0.85 : 1), q, p);
+      window.sfxWho = r.cls; const H = HS.get(r.me || r) || { mv: null, f: 0, g: 0 }; HS.set(r.me || r, H); const play = (n, v = 1, q = 1, p = pn) => sound(n, v * (pn ? 0.85 : 1), q, p);
       const m = r.mv, f = r.f, p = m === H.mv && f >= H.f ? H.f : 0, at = (n) => n != null && p < n && f >= n; H.mv = m; H.f = f;
       if (m) {
         if (m.fire) { for (const s of m.fire) if (at(s)) { const l = s === m.fire[m.fire.length - 1]; if ((m.big || 1) > 2) { play('shotbig'); play('ray', 1, 0.8); } else if (m.beam && s > (m.ray || 0)) play('ray', 0.9, l ? 0.92 : 1.08); else play(l ? 'shot2' : 'shot1', 1, (m.big || 1) > 1.3 ? 0.88 : 1); } if (at(m.charge?.[0])) play('charge'); }

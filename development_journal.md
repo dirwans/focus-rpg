@@ -4,6 +4,12 @@
 
 
 
+## 2026-12-29 - [DEPLOYED] Celestra field: workshop basic attacks, effects and sounds
+
+- All four classes attack with the Celestra Lab Tap 1-4 and Finisher and their own effects; the lab combo files are now committed (they were untracked, so the field had no attack motions).
+- Mecha muzzle flashes, Berserker axe effects and gun/axe sounds are off for a Celestra pilot; bow, light-bolt and sword sounds instead.
+- Still Arctron: skill names, skill icons, damage timing.
+
 ## 2026-12-29 - [DEPLOYED] Sanctuary switches like the Celestra Lab
 
 - Class tabs change the hero on the spot (no reload, no "Summoning hero"). `Set 1/32/42/55` are direct buttons; the other sets of the class load in the background.

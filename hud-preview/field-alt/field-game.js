@@ -1309,6 +1309,22 @@ if (CEL) { // the HUD is the field's: give its three heroes their Celestra names
   const rename = () => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, v = n.nodeValue.replace(/\b(Warrior|Ranger|Technician)\b/g, (k) => NAMES[k]); if (v !== n.nodeValue) n.nodeValue = v } }
   setInterval(rename, 400)
 }
+/* and no gun or axe noises: bow, magic and sword instead (made here, nothing to download) */
+if (CEL) window.sfxSwap = (n, v, pan, ctx, out) => {
+  if (n === 'swingaxe') { window.ArcadeSfx.play('swing1', v, 1, pan); return true }
+  if (n === 'chop') { window.ArcadeSfx.play('cut', v, 1, pan); return true }
+  if (!/^(shot1|shot2|shotbig|ray|bullet|charge)$/.test(n)) return false
+  const t = ctx.currentTime, p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.7, Math.min(0.7, pan)); p.connect(out)
+  const env = (node, peak, len, at = t) => { const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak * v, at + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, at + len); node.connect(g); g.connect(p); node.start(at); node.stop(at + len + 0.02) }
+  const tone = (type, from, to, peak, len, at = t) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(from, at); o.frequency.exponentialRampToValueAtTime(to, at + len); env(o, peak, len, at) }
+  const air = (from, to, peak, len, at = t) => { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * (len + 0.05)), ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const q = ctx.createBufferSource(), f = ctx.createBiquadFilter(); q.buffer = b; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(from, at); f.frequency.exponentialRampToValueAtTime(to, at + len); q.connect(f); const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak * v, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + len); f.connect(g); g.connect(p); q.start(at); q.stop(at + len) }
+  const bow = window.sfxWho !== 'technician', big = n === 'shotbig' || n === 'ray'
+  if (n === 'charge') { if (bow) tone('sawtooth', 70, 140, 0.05, 0.3); else tone('sine', 300, 900, 0.14, 0.35) }
+  else if (n === 'bullet') { if (bow) { tone('triangle', 190, 60, 0.35, 0.09); air(900, 300, 0.25, 0.07) } else { tone('sine', 700, 180, 0.2, 0.14); air(2400, 600, 0.12, 0.12) } }
+  else if (bow) { tone('triangle', big ? 160 : 240, 70, big ? 0.55 : 0.4, big ? 0.3 : 0.16); tone('square', 520, 190, 0.05, 0.08); air(1200, big ? 6000 : 3600, big ? 0.5 : 0.3, big ? 0.45 : 0.2, t + 0.01) } // the string, then the arrow leaving
+  else { tone('sine', big ? 520 : 880, big ? 130 : 440, 0.22, big ? 0.5 : 0.22); tone('sine', 1320, 660, 0.09, 0.2); air(3000, 900, 0.1, 0.2) } // a bolt of light
+  return true
+}
 function celPose(dt) {
   for (const [h, s] of slots) {
     if (!s.cel) { // the first pictures show nobody until the body is in
@@ -1316,7 +1332,7 @@ function celPose(dt) {
       import(/* @vite-ignore */ new URL('/hud-preview/field-alt/field-celestra.js', location.href).href)
         .then((m) => m.body(h.cls, h === st.lead ? CEL_LEAD : null)).then((b) => { s.a.S.add(b.group); s.cel.ready = b }).catch((e) => console.error('[celestra]', e))
     }
-    for (const o of s.a.S.children) if (!o.isLight && o !== s.floor && !s.a.fxRoots.includes(o) && o !== s.cel.ready?.group) o.visible = false
+    for (const o of s.a.S.children) if (!o.isLight && o !== s.floor && o !== s.cel.ready?.group) o.visible = false // (the mecha's muzzle flashes and beams too)
     if (s.cel.ready) st.as(h, () => s.cel.ready.step(s, st.mv, st.f || 0, dt))
   }
 }
@@ -1441,7 +1457,7 @@ function draw() {
   mirrored = false
   renderer.render(scene, camera)
   renderer.shadowMap.autoUpdate = false // the shadows of the first pass are still right
-  for (const [h, s] of slots) { heroView(s); HC.layers.set(FXL); skills.paint(h, renderer, s.a.S, HC) }
+  for (const [h, s] of slots) { heroView(s); HC.layers.set(FXL); if (!CEL) skills.paint(h, renderer, s.a.S, HC) }
   renderer.shadowMap.autoUpdate = true; mirrored = false
   slashPhase = true // combat-vol.js draws right after this
 }
