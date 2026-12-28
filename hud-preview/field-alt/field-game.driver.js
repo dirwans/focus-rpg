@@ -70,6 +70,7 @@ function newFoe(k) {
 const OPEN = { puff: [60, 25], boar: [60, 10] } // widest jaw, extra head lift in degrees; the Hopper has no inside of a mouth, Twig Imp and Boss do not open theirs
 const jawAt = new THREE.Vector3()
 let step = 1 // game ticks since the last picture
+let wallT = 0, movedAt = 0
 function drawFoe(f) {
   let s = foes.get(f)
   if (!s) {
@@ -187,6 +188,13 @@ if (CEL) window.sfxSwap = (n, v, pan, ctx, out) => {
   else { tone('sine', big ? 520 : 880, big ? 130 : 440, 0.22, big ? 0.5 : 0.22); tone('sine', 1320, 660, 0.09, 0.2); air(3000, 900, 0.1, 0.2) } // a bolt of light
   return true
 }
+/* her body, sets and weapons take some seconds to load: say so instead of showing an empty field */
+let celWait = null
+function celLoading() {
+  const all = slots.size && [...slots.values()].every((s) => s.cel?.ready)
+  if (!celWait) { celWait = document.body.appendChild(document.createElement('div')); celWait.textContent = 'Summoning your heroes…'; celWait.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:#0b0818;color:#e3c4ff;font:600 20px system-ui,sans-serif' }
+  if (all || performance.now() > 60000) celWait.style.display = 'none'
+}
 function celPose(dt) {
   for (const [h, s] of slots) {
     if (!s.cel) { // the first pictures show nobody until the body is in
@@ -217,7 +225,7 @@ function hookSlashes() {
   if (!F?.gl || F.hooked) return
   F.hooked = true; F.gl.domElement.style.display = 'none'; F.gl.setSize = F.gl.clear = () => {}
   window.COMBAT3D.onHero = null // real depth hides what is behind a body, no picture masks needed
-  F.gl.render = (S) => { VC.projectionMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(FIELD); VC.projectionMatrixInverse.copy(VC.projectionMatrix).invert(); renderer.render(S, VC) }
+  F.gl.render = (S) => { if (CEL) return; /* the Arctron shots, tracers and slashes: her own effects are the workshop's */ VC.projectionMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(FIELD); VC.projectionMatrixInverse.copy(VC.projectionMatrix).invert(); renderer.render(S, VC) }
 }
 
 /* ---------- camera: one player close, more players and a wider fight further away ---------- */
@@ -306,7 +314,11 @@ function draw() {
   st.camera(); st.view0 = st.sc.x; st.hor = st.sc.h ?? st.horBase
   poseHeroes()
   skills.frame(ticks)
-  if (CEL) celPose(ticks / 60)
+  // her motions run on the clock, not the fight's ticks: a hit-stop must not freeze them
+  const wall = performance.now(); if (ticks) movedAt = wall
+  if (CEL) celLoading()
+  if (CEL) celPose(wall - movedAt > 250 ? 0 : Math.min(0.05, (wall - wallT) / 1000))
+  wallT = wall
   dressHud()
   const alive = new Set(st.foes)
   for (const [f, s] of foes) if (!alive.has(f)) { s.holder.visible = s.shadow.visible = false; spare[s.k] ||= []; spare[s.k].push(s); foes.delete(f) }

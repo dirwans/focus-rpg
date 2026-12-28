@@ -4,6 +4,11 @@
 
 
 
+## 2026-12-29 - [DEPLOYED] Celestra field: the whole workshop combo, no Arctron tracers
+
+- While fighting, each class plays the workshop Combo end to end (no cutting and restarting per move); animation runs on the clock, so hit-stop no longer freezes it.
+- Arctron shot, tracer and slash effects are off for a Celestra pilot; workshop dummy and floor grid hidden; a loading screen until all three heroes are in (about 12-15 s locally).
+
 ## 2026-12-29 - [DEPLOYED] Celestra field: workshop basic attacks, effects and sounds
 
 - All four classes attack with the Celestra Lab Tap 1-4 and Finisher and their own effects; the lab combo files are now committed (they were untracked, so the field had no attack motions).
