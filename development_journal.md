@@ -4,6 +4,12 @@
 
 
 
+## 2026-12-28 - [DEPLOYED] Phone field picture fixed, APK 1.2.1 opens at login and faction choice (c00518c)
+
+- Field 3D canvas was stretched 1.27x upwards on wide phones by the old 16:9 canvas rule; it now keeps the screen shape.
+- APK: starts at `/` (username login/register, Google hidden in the app), then faction choice; Arctron goes to `/arctron-city.html`, Celestra to `/sanctuary-3d.html`, Bionex stays in the main game. Android back returns to the main game.
+- Open: the city and sanctuary still use a sample player, not the account save.
+
 ## 2026-12-28 - [DEPLOYED] Lumora 3D field connected to Arctron city and Celestra Sanctuary (commit 3f43090)
 
 - Live on the VPS (`/opt/focus-rpg`): `/field-game.html`, `/arctron-city.html`, `/sanctuary-3d.html`. APK versionName 1.2.0 (versionCode 5).
