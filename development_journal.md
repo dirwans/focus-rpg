@@ -4,6 +4,10 @@
 
 
 
+## 2026-12-29 - [DEPLOYED] Sanctuary switches like the Celestra Lab
+
+- Class tabs change the hero on the spot (no reload, no "Summoning hero"). `Set 1/32/42/55` are direct buttons; the other sets of the class load in the background.
+
 ## 2026-12-29 - [DEPLOYED] Celestra fights in Lumora as Celestra
 
 - From the Sanctuary War Gate the field shows Sentinel, Pathfinder and Oracle (or Arcanist) with the set and weapons picked there (`field-celestra.js`).

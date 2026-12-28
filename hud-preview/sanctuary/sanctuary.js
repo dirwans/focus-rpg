@@ -14,7 +14,7 @@ import { createGuide } from './guide.js'
 import { createCrowd } from './crowd.js'
 
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search)
-const cls = CLASSES.find((c) => c.id === Q.get('class')) || CLASSES.find((c) => c.id === 'Arcanist')
+let cls = CLASSES.find((c) => c.id === Q.get('class')) || CLASSES.find((c) => c.id === 'Arcanist')
 const SET = { Sentinel: 'sentinel55', Pathfinder: 'pathfinder55', Arcanist: 'arcanist55', Oracle: 'oracle32' }
 
 const canvas = $('c'), R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }) // alpha: the crowd photographs itself through it
@@ -29,22 +29,22 @@ const heaven = sky(S, R), world = buildWorld(S)
 // ---------------------------------------------------------------- hero
 let props, crowd, M, H, G, moving = 'Stand', ready = false
 // ---------------------------------------------------------------- set and weapons, as in the Celestra Lab
-const TIERS = ['1', '32', '42', '55'], ARM = ARMS[cls.id] || [], made = {}
-const KINDS = { weapon: ['', ...ARM.filter((id) => armOf(id).kind !== 'shield')], shield: ['', ...ARM.filter((id) => armOf(id).kind === 'shield')] }
-const BOWS = ['bow1', 'bow32', 'bow42', 'bow55'], bows = {}
-if (cls.weapon === 'bow') KINDS.weapon = ['', ...BOWS]
-else if (!ARM.length && cls.weapon) KINDS.weapon = ['', 'own'] // the class's own, on or off
-const LOOK = { set: SET[cls.id], weapon: '', shield: '' }, carried = []
-try { Object.assign(LOOK, JSON.parse(localStorage.getItem('sanctuary-look-' + cls.id))) } catch {}
-for (const k in KINDS) if (!KINDS[k].includes(LOOK[k])) LOOK[k] = ''
-const nameOf = (id) => !id ? 'None' : id === 'own' ? 'On' : BOWS.includes(id) ? 'Bow ' + id.slice(3) : armOf(id).name.replace(/^\w+ /, '')
+const TIERS = ['1', '32', '42', '55'], BOWS = ['bow1', 'bow32', 'bow42', 'bow55'], made = {}, bows = {}, carried = []
+let ARM, KINDS, LOOK, SETS_OF
 let busy = false
+const nameOf = (id) => !id ? 'None' : id === 'own' ? 'On' : BOWS.includes(id) ? 'Bow ' + id.slice(3) : armOf(id).name.replace(/^\w+ /, '')
+const step = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length], pick = (list) => list[Math.floor(Math.random() * list.length)]
+const load1 = (set) => made[set] ||= gear(set, M).then((g) => (g.wear([]), g)) // made once, then a change is instant
+const tuck = () => S.traverse((o) => { if (o.isSkinnedMesh && o.geometry.attributes.ink && o.material.type === 'MeshStandardMaterial') G.tuck(o) })
 async function dress() {
-  const G2 = made[LOOK.set] ||= await gear(LOOK.set, M)
+  const G2 = await load1(LOOK.set)
   if (G && G !== G2) G.wear([])
-  G = G2; G.wear(new Set(SLOTS))
-  S.traverse((o) => { if (o.isSkinnedMesh && o.geometry.attributes.ink && o.material.type === 'MeshStandardMaterial') G.tuck(o) })
-  G.reset?.()
+  G = G2; G.wear(new Set(SLOTS)); tuck(); G.reset?.()
+}
+/** The other sets of the class load behind the player's back. */
+async function preload() {
+  const mine = cls
+  for (const set of SETS_OF) { if (cls !== mine) return; await load1(set); if (!busy) G.wear(new Set(SLOTS)) }
 }
 async function arm() {
   for (const c of carried.splice(0)) c.drop()
@@ -57,25 +57,38 @@ async function arm() {
   for (const id of [LOOK.weapon, LOOK.shield]) if (ARM.includes(id)) carried.push(await wield(id, M))
 }
 function labels() {
-  $('v-set').textContent = 'Set ' + LOOK.set.match(/\d+/)[0]
+  for (const b of $('look').querySelectorAll('[data-set]')) b.classList.toggle('on', b.dataset.set === LOOK.set)
   for (const k in KINDS) if ($('v-' + k)) $('v-' + k).textContent = nameOf(LOOK[k])
 }
-/** One change at a time: a set or a weapon takes a moment to load. */
+/** One change at a time. */
 async function change(next, parts) {
   if (!ready || busy) return
   busy = true; Object.assign(LOOK, next); labels(); $('look').classList.add('busy')
   try { if (parts.includes('set')) await dress(); if (parts.includes('arm')) await arm(); localStorage.setItem('sanctuary-look-' + cls.id, JSON.stringify(LOOK)) } finally { busy = false; $('look').classList.remove('busy') }
 }
-const step = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length], pick = (list) => list[Math.floor(Math.random() * list.length)]
-const SETS_OF = TIERS.map((t) => cls.id.toLowerCase() + t)
-for (const [key, title, list] of [['set', 'Set', SETS_OF], ['weapon', 'Weapon', KINDS.weapon], ['shield', 'Shield', KINDS.shield]]) {
-  if (list.length < 2) continue
-  const row = $('look').appendChild(document.createElement('div'))
-  row.innerHTML = `<button aria-label="Previous ${title}">‹</button><span><small>${title}</small><b id="v-${key}"></b></span><button aria-label="Next ${title}">›</button>`
-  row.querySelectorAll('button').forEach((b, i) => { b.onclick = () => change({ [key]: step(list, LOOK[key], i ? 1 : -1) }, [key === 'set' ? 'set' : 'arm']) })
+/** The choices of the class on screen, as in the Celestra Lab. */
+function controls() {
+  ARM = ARMS[cls.id] || []; SETS_OF = TIERS.map((t) => cls.id.toLowerCase() + t)
+  KINDS = { weapon: ['', ...ARM.filter((id) => armOf(id).kind !== 'shield')], shield: ['', ...ARM.filter((id) => armOf(id).kind === 'shield')] }
+  if (cls.weapon === 'bow') KINDS.weapon = ['', ...BOWS]
+  else if (!ARM.length && cls.weapon) KINDS.weapon = ['', 'own'] // the class's own, on or off
+  LOOK = { set: SET[cls.id], weapon: '', shield: '' }
+  try { Object.assign(LOOK, JSON.parse(localStorage.getItem('sanctuary-look-' + cls.id))) } catch {}
+  for (const k in KINDS) if (!KINDS[k].includes(LOOK[k])) LOOK[k] = ''
+  $('look').replaceChildren()
+  const sets = $('look').appendChild(document.createElement('div'))
+  for (const [i, set] of SETS_OF.entries()) Object.assign(sets.appendChild(document.createElement('button')), { textContent: 'Set ' + TIERS[i], onclick: () => change({ set }, ['set']) }).dataset.set = set
+  for (const [key, title] of [['weapon', 'Weapon'], ['shield', 'Shield']]) {
+    const list = KINDS[key]
+    if (list.length < 2) continue
+    const row = $('look').appendChild(document.createElement('div'))
+    row.innerHTML = `<button aria-label="Previous ${title}">‹</button><span><small>${title}</small><b id="v-${key}"></b></span><button aria-label="Next ${title}">›</button>`
+    row.querySelectorAll('button').forEach((b, i) => { b.onclick = () => change({ [key]: step(list, LOOK[key], i ? 1 : -1) }, ['arm']) })
+  }
+  Object.assign($('look').appendChild(document.createElement('button')), { className: 'dice', textContent: 'Random', onclick: () => change({ set: pick(SETS_OF), weapon: pick(KINDS.weapon.slice(KINDS.weapon.length > 1 ? 1 : 0)), shield: pick(KINDS.shield) }, ['set', 'arm']) })
+  labels()
 }
-Object.assign($('look').appendChild(document.createElement('button')), { className: 'dice', textContent: 'Random', onclick: () => change({ set: pick(SETS_OF), weapon: pick(KINDS.weapon.slice(KINDS.weapon.length > 1 ? 1 : 0)), shield: pick(KINDS.shield) }, ['set', 'arm']) })
-labels()
+controls()
 
 const hero = () => M.hero, pos = new THREE.Vector3(0, 0, 3.2), air = { speed: 0, wind: 0.5, soft: 1 }
 async function load() {
@@ -86,11 +99,11 @@ async function load() {
   guide = createGuide({ world, camera: cam, cam, pos, travel }); S.add(guide.trail)
   M = await celestra('female'); await M.face(cls.face); M.build(cls.build)
   H = hair(cls.hair, M, S, cls.color)
-  G = made[LOOK.set] = await gear(LOOK.set, M); G.wear(new Set(SLOTS))
+  G = await load1(LOOK.set); G.wear(new Set(SLOTS))
   S.traverse((o) => { if (o.isSkinnedMesh && o.geometry.attributes.ink && o.material.type === 'MeshStandardMaterial') G.tuck(o) })
   S.add(M.hero)
   for (const n of ['_Mx_Walk', '_Mx_Run', '_Stand']) M.bake(cls.id + n) // built while the body stands in the middle
-  M.hero.position.copy(pos); H.reset?.(); G.reset?.(); M.play(cls.id + '_Stand'); await arm(); ready = true
+  M.hero.position.copy(pos); H.reset?.(); G.reset?.(); M.play(cls.id + '_Stand'); await arm(); ready = true; preload()
   $('load').remove()
   await crowd.load() // the hero is in first; keepers and players follow one by one
 }
@@ -129,7 +142,22 @@ $('close').onclick = () => { $('panel').hidden = true }
 $('view').onclick = () => { overview = !overview; $('view').textContent = overview ? 'Back to hero' : 'View the isle' }
 $('where').onclick = () => { $('places').hidden = !$('places').hidden }
 for (const s of world.spots) { const b = document.createElement('button'); b.innerHTML = `<b>${s.name}</b><span>${INFO[s.id]}</span>`; b.dataset.id = s.id; b.onclick = () => travel(s); $('places').append(b) }
-for (const c of CLASSES) { const a = document.createElement('a'); a.textContent = c.id; a.href = '?class=' + c.id; if (c === cls) a.className = 'on'; $('classes').append(a) }
+/** Another class, on the spot: the same body gets her face, hair, set and weapons (as in the Lab, no reload). */
+async function become(c) {
+  if (!ready || busy || c === cls) return
+  busy = true; $('look').classList.add('busy'); for (const q of $('classes').children) q.className = q.textContent === c.id ? 'on' : ''
+  try {
+    for (const w of carried.splice(0)) w.drop()
+    G.wear([]); G = null; H.drop(); cls = c; controls()
+    history.replaceState(null, '', '?class=' + c.id)
+    await M.face(c.face); M.build(c.build)
+    H = hair(c.hair, M, S, c.color); H.reset?.()
+    await dress(); await arm()
+    moving = 'Stand'; M.play(c.id + '_Stand')
+  } finally { busy = false; $('look').classList.remove('busy') }
+  preload()
+}
+for (const c of CLASSES) { const a = document.createElement('a'); a.textContent = c.id; a.href = '?class=' + c.id; a.onclick = (e) => { e.preventDefault(); become(c) }; if (c === cls) a.className = 'on'; $('classes').append(a) }
 
 // ---------------------------------------------------------------- loop
 const look = new THREE.Vector3(0, 0.9, 1), eye = new THREE.Vector3()
@@ -167,7 +195,7 @@ function frame(now, step) {
   const dt = step ?? Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now
   world.update(now / 1000)
   if (ready) {
-    move(dt); fadeTrees(props.trees, pos, dt); M.update(dt); for (const c of carried) c.update?.(M.now, M.act.time); H.update(dt, air); G.update?.(dt, air)
+    move(dt); fadeTrees(props.trees, pos, dt); M.update(dt); for (const c of carried) c.update?.(M.now, M.act.time); H.update(dt, air); G?.update?.(dt, air)
     const found = world.spots.find((s) => Math.hypot(s.x - pos.x, s.z - pos.z) < 1.6) || null
     if (found !== near) { near = found; $('use').hidden = !near; if (near) $('use').textContent = 'Enter ' + near.name; else $('panel').hidden = true }
   }
