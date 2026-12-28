@@ -335,6 +335,14 @@ export default function App() {
     containerBg = 'radial-gradient(120% 65% at 50% -5%, #1a1642 0%, #100e2c 50%, #07061a 100%)'
   }
 
+  // APK: once per app start, a faction with a 3D town goes there (Android back returns to this game and its menu).
+  const town = Capacitor.isNativePlatform() && user && !loading && hydrated && !loadingSave && { arctron: '/arctron-city.html', celestra: '/sanctuary-3d.html' }[race]
+  useEffect(() => {
+    if (!town || sessionStorage.getItem('focus-rpg-town')) return
+    sessionStorage.setItem('focus-rpg-town', '1')
+    syncSave(getSyncState()).finally(() => window.location.assign(town)) // a new pilot's faction is on the server before the game is left
+  }, [town])
+
   // Secret Auditor Route (bisa lewat path atau subdomain)
   if (window.location.pathname === '/rahasia-auditor' || window.location.hostname.startsWith('audit')) {
     return <AuditorRoom />

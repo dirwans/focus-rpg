@@ -4,7 +4,8 @@ import PrologueModal from '../components/PrologueModal'
 import { Capacitor } from '@capacitor/core'
 import { SocialLogin } from '@capgo/capacitor-social-login'
 
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
+// The APK has username and password only for now; the web keeps Google.
+const GOOGLE_CLIENT_ID = Capacitor.isNativePlatform() ? '' : import.meta.env.VITE_GOOGLE_CLIENT_ID
 
 export default function Auth() {
   const [mode, setMode] = useState('login') // login | register
@@ -22,6 +23,8 @@ export default function Auth() {
   const clearError = useAuthStore((s) => s.clearError)
 
   useEffect(() => {
+    if (!GOOGLE_CLIENT_ID) return
+
     if (Capacitor.isNativePlatform()) {
       SocialLogin.initialize({
         google: {

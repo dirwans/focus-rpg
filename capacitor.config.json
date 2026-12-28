@@ -5,7 +5,7 @@
   "backgroundColor": "#0a0d11",
   "server": {
     "url": "https://focus.158.220.93.129.nip.io",
-    "appStartPath": "/arctron-city.html",
+    "appStartPath": "/",
     "errorPath": "offline.html"
   },
   "android": {
