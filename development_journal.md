@@ -4,6 +4,10 @@
 
 
 
+## 2026-12-28 - [DEPLOYED] Sanctuary Pathfinder holds the sculpted 3D bows
+
+- `‹ Weapon ›` for the Pathfinder: Bow 1, 32, 42, 55 (the `gen3d-test` models) instead of the wooden placeholder. The Celestra Lab itself is unchanged.
+
 ## 2026-12-28 - [DEPLOYED] Sanctuary: change set, weapon, shield and Random
 
 - `‹ Set ›`, `‹ Weapon ›`, `‹ Shield ›` (Sentinel) and `Random` on the Celestra Sanctuary, using the Celestra Lab's own modules. The server now serves `mecha-lab` and the staff models.

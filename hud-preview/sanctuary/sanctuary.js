@@ -7,6 +7,7 @@ import { CLASSES } from '../celestra-lab/poses.js'
 import { gear, SLOTS } from '../celestra-lab/gear/gear.js'
 import { ARMS, armOf, wield } from '../celestra-lab/arms.js'
 import { weapon } from '../celestra-lab/props.js'
+import { makeSculpted } from '../mecha-lab/weapons/sculpted.js'
 import { buildWorld, sky } from './world.js'
 import { buildProps, fadeTrees } from './props.js'
 import { createGuide } from './guide.js'
@@ -30,10 +31,13 @@ let props, crowd, M, H, G, moving = 'Stand', ready = false
 // ---------------------------------------------------------------- set and weapons, as in the Celestra Lab
 const TIERS = ['1', '32', '42', '55'], ARM = ARMS[cls.id] || [], made = {}
 const KINDS = { weapon: ['', ...ARM.filter((id) => armOf(id).kind !== 'shield')], shield: ['', ...ARM.filter((id) => armOf(id).kind === 'shield')] }
-if (!ARM.length && cls.weapon) KINDS.weapon = ['', 'own'] // bow and rings: the class's own, on or off
+const BOWS = ['bow1', 'bow32', 'bow42', 'bow55'], bows = {}
+if (cls.weapon === 'bow') KINDS.weapon = ['', ...BOWS]
+else if (!ARM.length && cls.weapon) KINDS.weapon = ['', 'own'] // the class's own, on or off
 const LOOK = { set: SET[cls.id], weapon: '', shield: '' }, carried = []
 try { Object.assign(LOOK, JSON.parse(localStorage.getItem('sanctuary-look-' + cls.id))) } catch {}
-const nameOf = (id) => !id ? 'None' : id === 'own' ? 'On' : armOf(id).name.replace(/^\w+ /, '')
+for (const k in KINDS) if (!KINDS[k].includes(LOOK[k])) LOOK[k] = ''
+const nameOf = (id) => !id ? 'None' : id === 'own' ? 'On' : BOWS.includes(id) ? 'Bow ' + id.slice(3) : armOf(id).name.replace(/^\w+ /, '')
 let busy = false
 async function dress() {
   const G2 = made[LOOK.set] ||= await gear(LOOK.set, M)
@@ -45,6 +49,11 @@ async function dress() {
 async function arm() {
   for (const c of carried.splice(0)) c.drop()
   if (LOOK.weapon === 'own') carried.push(weapon(cls.weapon, M, S))
+  if (BOWS.includes(LOOK.weapon)) { // the Lab's bow holds her hand; its wooden shape and string give way to the sculpted bow
+    const held = weapon('bow', M, new THREE.Group()), bow = bows[LOOK.weapon] ||= await makeSculpted(LOOK.weapon, { from: new URL('../gen3d-test/weapons/try-real/', import.meta.url).href, line: false, glow: 1.15 })
+    for (const c of held.group.children) c.visible = false
+    bow.rotation.y = -Math.PI / 2; held.group.add(bow); carried.push({ drop: () => held.drop() })
+  }
   for (const id of [LOOK.weapon, LOOK.shield]) if (ARM.includes(id)) carried.push(await wield(id, M))
 }
 function labels() {
