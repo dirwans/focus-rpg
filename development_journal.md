@@ -4,6 +4,13 @@
 
 
 
+## 2026-12-28 - [DEPLOYED] Lumora 3D field connected to Arctron city and Celestra Sanctuary (commit 3f43090)
+
+- Live on the VPS (`/opt/focus-rpg`): `/field-game.html`, `/arctron-city.html`, `/sanctuary-3d.html`. APK versionName 1.2.0 (versionCode 5).
+- The `[PENDING DEPLOYMENT]` entries of 2026-12-28 below went live with it, as far as their files are in that commit. Still not committed: enemies-lab packed outputs and other sessions' work in progress.
+- Sanctuary shows a Credits list for its CC BY models. User decided to ship the `skill-lab/lib` effect pictures although no licence was found: replace them or find the licence before a store release.
+- Not tested on a real phone. `deploy.ps1` still points to `~/focus-rpg`; the app is in `/opt/focus-rpg`.
+
 ## 2026-12-28 - [PENDING DEPLOYMENT] Field 3D tester: unified camera with Mecha Lab heroes and 3D enemies (waiting for the user's check)
 
 - Second page `hud-preview/field-alt/field-full.html` (dev server: http://localhost:5174/hud-preview/field-alt/field-full.html): the old field with all its systems (AUTO, waves, HUD, 3D heroes and enemies) and only the look changed (higher view, greener ground, more grass, rocks, crystals). `?look=old` compares. No rule or number changed.
