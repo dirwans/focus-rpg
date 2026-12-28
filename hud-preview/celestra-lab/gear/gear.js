@@ -9,12 +9,13 @@ import { blades } from './blades.js'
 import { fan } from './skirt.js'
 import { charms } from './charms.js'
 import { gate } from './gate.js'
+import { gate55 } from './gate55.js'
 import { fx, loadRing } from './arcanist55-fx.js'
 import { plates, rims, holoSkirt } from './arcanist55-skirt.js'
 
 const HERE = new URL('.', import.meta.url), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), ss = THREE.MathUtils.smoothstep
 export const SLOTS = ['helmet', 'armor', 'gloves', 'pants', 'boots']
-const SLOT = { tiara: 'helmet', chest: 'armor', belt: 'armor', dome: 'armor', lame: 'armor', guard: 'gloves', back: 'gloves', hips: 'pants', boot: 'boots', scales: 'armor', wing: 'armor', groin: 'pants', knee: 'boots', greave: 'boots', shoe: 'boots', strap: 'pants', tail: 'pants', cord: 'helmet', belt00: 'armor', visor: 'helmet', flank: 'pants', bladeF: 'pants', bladeS: 'pants', bladeB: 'pants' }
+const SLOT = { tiara: 'helmet', lining: 'armor', chest: 'armor', belt: 'armor', dome: 'armor', lame: 'armor', guard: 'gloves', back: 'gloves', hips: 'pants', boot: 'boots', scales: 'armor', wing: 'armor', shorts: 'pants', groin: 'pants', knee: 'boots', greave: 'boots', shoe: 'boots', strap: 'pants', tail: 'pants', cord: 'helmet', belt00: 'armor', visor: 'helmet', flank: 'pants', bladeF: 'pants', bladeS: 'pants', bladeB: 'pants' }
 /** The sleeve keeps the full thickness of the arm, so the muscles stay; it only sinks under the shoulder dome (top, outer side) and a little under the forearm guard. */
 const sleeve = (r) => r.arm < -0.5 ? -0.004 : 0.0016 - 0.009 * (1 - ss(r.arm, 0.22, 0.52)) * ss(r.out, 0.0, 0.7) - 0.0025 * ss(r.arm, 0.9, 1.04) * (1 - ss(r.arm, 1.26, 1.36))
 /** Sets of loose plates (S32, S42, S55): close cloth from the shoulders to the belt line, sleeves, gloves and stockings up to the knee plates, in the dark color of the set. */
@@ -51,13 +52,16 @@ const SOFT = {
     { slot: 'armor', plain: true, color: 0x121015, trim: 0x08070a, rough: 0.82, off: (r) => (r.arm < -0.5 ? 0.0014 : sleeve(r) - 0.0095 * (1 - ss(r.arm, 0.3, 0.6)) * ss(r.out, 0.0, 0.7)), glsl: 'arm < .15 ? min(p.y - 1.15, 1.592 - .35 * p.z + .07 * clamp((abs(p.x) - .062) * 60., 0., 1.) - p.y) : -1.', on: (r) => (r.arm < 0.15 ? Math.min(r.y - 1.15, 1.592 - 0.35 * r.z + 0.07 * Math.max(0, Math.min(1, (Math.abs(r.x) - 0.062) * 60)) - r.y) : -1) },
     { slot: 'armor', color: 0x121015, trim: 0x08070a, rough: 0.82, off: (r) => sleeve(r) - 0.0095 * (1 - ss(r.arm, 0.3, 0.6)) * ss(r.out, 0.0, 0.7), glsl: 'arm < -.5 ? -1. : 1.42 - arm', on: (r) => (r.arm < -0.5 ? -1 : 1.42 - r.arm) },
     { slot: 'gloves', color: 0x17110f, trim: 0x0a0807, rough: 0.7, off: 0.0014, glsl: 'min(arm - 1.4, 2.44 - arm)', on: (r) => Math.min(r.arm - 1.4, 2.44 - r.arm) }],
-  oracle32: [ // very dark green shorts and band under the chest plate (made by gen3d-test/celestra-oracle-32/tools)
-    { slot: 'pants', color: 0x0c2419, trim: 0x3fae7c, rough: 0.72, off: 0.0024, glsl: 'arm > -.5 || p.y > 1.085 ? -1. : p.y - .882', on: (r) => (r.arm > -0.5 ? -1 : Math.min(r.y - 0.882, 1.085 - r.y)) },
+  oracle32: [ // shorts cut like the other classes, over all of her sport wear; a dark green band under the chest plate (made by gen3d-test/celestra-oracle-32/tools)
+    { slot: 'pants', color: 0x0c2419, trim: 0x3fae7c, rough: 0.74, off: 0.0024, glsl: 'arm > -.5 ? -1. : min(p.y - .915, 1.178 - p.y)', on: (r) => (r.arm > -0.5 ? -1 : Math.min(r.y - 0.915, 1.178 - r.y)) },
     { slot: 'armor', color: 0x0c2419, trim: 0x8a5f4c, rough: 0.74, off: 0.0016, glsl: 'arm > -.5 ? -1. : min(p.y - 1.335, 1.45 - p.y)', on: (r) => (r.arm > -0.5 ? -1 : Math.min(r.y - 1.335, 1.45 - r.y)) }],
-  oracle42: [ // short white shorts with blue trim; midriff bare (made by gen3d-test/celestra-oracle-42/tools)
-    { slot: 'pants', color: 0xe6e8ee, trim: 0x1c3f8c, rough: 0.7, off: 0.0024, glsl: 'arm > -.5 || p.y > 1.048 ? -1. : p.y - .882', on: (r) => (r.arm > -0.5 ? -1 : Math.min(r.y - 0.882, 1.048 - r.y)) }],
-  oracle1: [ // short white shorts and a white band under the chest plate; midriff and upper arms bare (made by gen3d-test/celestra-oracle-1/tools)
-    { slot: 'pants', color: 0xe6e3dc, trim: 0x2fb8c4, rough: 0.7, off: 0.0024, glsl: 'arm > -.5 || p.y > 1.112 ? -1. : p.y - .882', on: (r) => (r.arm > -0.5 ? -1 : Math.min(r.y - 0.882, 1.112 - r.y)) },
+  oracle42: [ // shorts cut like the other classes, over all of her sport wear (made by gen3d-test/celestra-oracle-42/tools)
+    { slot: 'pants', color: 0xe6e8ee, trim: 0x1c3f8c, rough: 0.74, off: 0.0024, glsl: 'arm > -.5 ? -1. : min(p.y - .915, 1.178 - p.y)', on: (r) => (r.arm > -0.5 ? -1 : Math.min(r.y - 0.915, 1.178 - r.y)) },
+  ],
+  oracle55: [ // nothing of ours: the model is worn as Meshy made it
+  ],
+  oracle1: [ // shorts cut like the other classes, over all of her sport wear; a white band under the chest plate (made by gen3d-test/celestra-oracle-1/tools)
+    { slot: 'pants', color: 0xe6e3dc, trim: 0x2fb8c4, rough: 0.74, off: 0.0024, glsl: 'arm > -.5 ? -1. : min(p.y - .915, 1.178 - p.y)', on: (r) => (r.arm > -0.5 ? -1 : Math.min(r.y - 0.915, 1.178 - r.y)) },
     { slot: 'armor', color: 0xe6e3dc, trim: 0xc9b88f, rough: 0.72, off: 0.0016, glsl: 'arm > -.5 ? -1. : min(p.y - 1.335, 1.45 - p.y)', on: (r) => (r.arm > -0.5 ? -1 : Math.min(r.y - 1.335, 1.45 - r.y)) }],
   arcanist32: [ // very short black shorts, black body under the crimson coat, black sleeves and fingerless gloves (made by gen3d-test/celestra-arcanist-32/tools)
     { slot: 'pants', color: 0x0d0e12, trim: 0x2a1418, rough: 0.78, off: 0.0022, glsl: 'arm > -.5 ? -1. : min(p.y - .925, 1.165 - p.y)', on: (r) => (r.arm > -0.5 ? -1 : Math.min(r.y - 0.925, 1.165 - r.y)) },
@@ -93,16 +97,17 @@ const HIDE = {
   arcanist32: { helmet: () => false, armor: (r) => (r.arm > -0.5 ? r.arm < 1.41 : r.y > 1.2 && r.y < 1.572 - 0.35 * r.z + (Math.abs(r.x) > 0.08 ? 0.07 : 0)), gloves: (r) => r.arm > 1.405 && r.arm < 2.42, pants: (r) => r.arm < -0.5 && r.y > 0.93 && r.y < 1.16, boots: (r) => r.arm < -0.5 && r.y < 0.44 },
   arcanist42: { helmet: () => false, armor: (r) => (r.arm > -0.5 ? r.arm < 1.41 : r.y > 1.2 && r.y < 1.572 - 0.35 * r.z + (Math.abs(r.x) > 0.08 ? 0.07 : 0)), gloves: (r) => r.arm > 1.405 && r.arm < 2.42, pants: (r) => r.arm < -0.5 && r.y > 0.93 && r.y < 1.16, boots: (r) => r.arm < -0.5 && r.y < 0.43 },
   arcanist55: { helmet: () => false, armor: (r) => (r.arm > -0.5 ? r.arm < 1.41 : r.y > 1.2 && r.y < 1.572 - 0.35 * r.z + (Math.abs(r.x) > 0.08 ? 0.07 : 0)), gloves: (r) => r.arm > 1.405 && r.arm < 2.42, pants: (r) => r.arm < -0.5 && r.y > 0.93 && r.y < 1.16, boots: (r) => r.arm < -0.5 && r.y < rim55(r) },
-  oracle32: { helmet: () => false, armor: () => false, gloves: (r) => r.arm > 0.95 && r.arm < 1.7, pants: (r) => r.arm < -0.5 && r.y > 0.9 && r.y < 1.07, boots: (r) => r.arm < -0.5 && r.y < 0.5 },
-  oracle42: { helmet: () => false, armor: () => false, gloves: (r) => r.arm > 1.08 && r.arm < 1.75, pants: (r) => r.arm < -0.5 && r.y > 0.9 && r.y < 1.032, boots: (r) => r.arm < -0.5 && r.y < 0.5 },
-  oracle1: { helmet: () => false, armor: () => false, gloves: (r) => r.arm > 1.08 && r.arm < 1.7, pants: (r) => r.arm < -0.5 && r.y > 0.9 && r.y < 1.095, boots: (r) => r.arm < -0.5 && r.y < 0.44 },
+  oracle32: { helmet: () => false, armor: () => false, gloves: (r) => r.arm > 0.95 && r.arm < 1.7, pants: (r) => r.arm < -0.5 && r.y > 0.918 && r.y < 1.175, boots: (r) => r.arm < -0.5 && r.y < 0.5 },
+  oracle42: { helmet: () => false, armor: () => false, gloves: (r) => r.arm > 1.08 && r.arm < 1.75, pants: (r) => r.arm < -0.5 && r.y > 0.918 && r.y < 1.175, boots: (r) => r.arm < -0.5 && r.y < 0.5 },
+  oracle55: { helmet: () => false, armor: () => false, gloves: (r) => r.arm > 1.1 && r.arm < 1.7, pants: () => false, boots: () => false }, // the rest comes from its own list
+  oracle1: { helmet: () => false, armor: () => false, gloves: (r) => r.arm > 1.08 && r.arm < 1.7, pants: (r) => r.arm < -0.5 && r.y > 0.918 && r.y < 1.175, boots: (r) => r.arm < -0.5 && r.y < 0.44 },
   sentinel32: bare, sentinel42: bare, sentinel55: bare,
   sentinel1: { helmet: () => false, armor: (r) => (r.arm > -0.5 ? r.arm < 1.41 : r.y > 1.17 && (r.y < 1.545 || (r.y < 1.632 && (r.z < -0.03 || Math.abs(r.x) > 0.062)))), gloves: (r) => r.arm > 1.405, pants: (r) => r.arm < -0.5 && r.y > 0.879 && r.y < 1.16, boots: (r) => r.arm < -0.5 && r.y < 0.728 + 0.055 * Math.exp(-(((Math.atan2(Math.abs(r.x) - 0.066, r.z) - 0.1) / 0.7) ** 2)) },
 }
 /** Cloth in a deep fold (armpit with the arm across the chest) has normals that look away from the camera and flash white: these sets turn them back. */
 const FOLD = ['pathfinder42', 'pathfinder55', 'arcanist1', 'arcanist32', 'arcanist42', 'arcanist55']
 /** Files of a set: the first one also brings the bones that every piece hangs on. */
-const FILES = { pathfinder1: ['pathfinder1'], pathfinder32: ['pathfinder32', 'pathfinder32b'], pathfinder42: ['pathfinder42', 'pathfinder42b'], pathfinder55: ['pathfinder55', 'pathfinder55b'], sentinel1: ['sentinel1', 'sentinel1b'], sentinel32: ['sentinel32'], sentinel42: ['sentinel42'], sentinel55: ['sentinel55'], arcanist1: ['arcanist1'], arcanist32: ['arcanist32'], arcanist42: ['arcanist42'], arcanist55: ['arcanist55'], oracle1: ['oracle1'], oracle32: ['oracle32'], oracle42: ['oracle42'] }
+const FILES = { pathfinder1: ['pathfinder1'], pathfinder32: ['pathfinder32', 'pathfinder32b'], pathfinder42: ['pathfinder42', 'pathfinder42b'], pathfinder55: ['pathfinder55', 'pathfinder55b'], sentinel1: ['sentinel1', 'sentinel1b'], sentinel32: ['sentinel32'], sentinel42: ['sentinel42'], sentinel55: ['sentinel55'], arcanist1: ['arcanist1'], arcanist32: ['arcanist32'], arcanist42: ['arcanist42'], arcanist55: ['arcanist55'], oracle1: ['oracle1'], oracle32: ['oracle32'], oracle42: ['oracle42'], oracle55: ['oracle55'] }
 /** Sets with a closed helmet: hair under it is pressed into the shell. */
 const HELM = ['pathfinder32', 'pathfinder42', 'sentinel42']
 /** Hoods: the long elf ears and the free ends of the hair stay inside. */
@@ -143,22 +148,24 @@ const CLOTH = { pathfinder42: { tail: { rows: 9, cols: 4, top: 1.075, back: true
   arcanist42: { hips: { rows: 11, cols: 9, top: 1.085, back: false, wrap: true, stiff: 2, gap: 0.028, leg: 0.4 }, groin: { rows: 6, cols: 3, top: 1.085, back: false, stiff: 1.6, side: 0 }, strap: { rows: 9, cols: 5, top: 1.09, back: true, stiff: 1.8, gap: 0.034, side: 0 } },
   oracle32: { hips: { fan: true, cols: 16, top: 1.017, gap: 0.022 } },
   oracle1: { hips: { fan: true, cols: 16, top: 1.012, gap: 0.022 } },
-  oracle42: { hips: { fan: true, cols: 16, top: 1.042, gap: 0.022, tail: 2.4 } },
+  oracle42: { hips: { fan: true, cols: 16, top: 1.102, gap: 0.022, tail: 2.4 } },
+  oracle55: { hips: { fan: true, hold: 0.5, cols: 16, top: 1.055, gap: 0.022, tail: 2.4, soft: 5 } },
   arcanist55: { bladeF: { rigid: true, leg: 0.55 }, bladeS: { rigid: true, leg: 0.35 }, bladeB: { rigid: true, leg: 0.2 } } }
 /** Color of the light in the stones. */
-const GLOW = { sentinel42: '.06, .5, .2', pathfinder42: '.62, .16, 1.15', pathfinder55: '.02, .44, .43', arcanist1: '.55, .28, 1.1', arcanist32: '.6, .03, .07', arcanist42: '.3, .03, .03', arcanist55: '.6, .28, .01', oracle1: '.03, .5, .6', oracle32: '.09, .34, .2', oracle42: '.015, .2, .32' }
+const GLOW = { sentinel42: '.06, .5, .2', pathfinder42: '.62, .16, 1.15', pathfinder55: '.02, .44, .43', arcanist1: '.55, .28, 1.1', arcanist32: '.6, .03, .07', arcanist42: '.3, .03, .03', arcanist55: '.6, .28, .01', oracle1: '.03, .5, .6', oracle32: '.09, .34, .2', oracle42: '.015, .2, .32', oracle55: '.22, .03, .42' }
 /** Shoulder: share of the arm's swing that the dome takes (forwards, sideways turn, out, down), how far it may stay behind, how far the lower plate may turn against it (radians), share of the arm's own turn. */
 export const PAD = { fore: 1, side: 1, out: 0.62, down: 0.9, slack: 0.4, lame: 0.36, twist: 0.35 }
 /** Shoulder caps that face outwards with the arm inside the cup: they swing with the arm but never take its roll. Once the arm is up they also turn (rad), move (m) and grow a little, all in the swung frame of the left side (x out, y back along the arm); rise: share of the joint's climb; clear: how far out, per metre of that climb, to make room for the collar. Fitted by numbers to the Flow redraw of the Blast pose (gen3d-test/celestra-arcanist-1/art/blast-pose-flow-ref.png). */
-const SEAT = { oracle42: { turn: [0, 0, 0], move: [0, 0, 0], grow: 0.05, rise: 0.74, clear: 0.35 }, oracle32: { turn: [0, 0, 0], move: [0, 0, 0], grow: 0.07, rise: 0.74, clear: 0.35 }, arcanist1: { turn: [-0.18, 0.025, -0.282], move: [0.0353, -0.0013, -0.0126], grow: 0.257, rise: 0.74, clear: 0.6 }, arcanist32: { turn: [0, 0, 0], move: [0, 0, 0], grow: 0, rise: 0.74, clear: 0.35 }, arcanist42: { turn: [0, 0, 0], move: [0, 0, 0], grow: 0, rise: 0.74, clear: 0.35 }, arcanist55: { turn: [0, 0, 0], move: [0, 0, 0], grow: 0, rise: 0.74, clear: 0.35 } }
-const BARE = { oracle1: (r) => r.arm < -0.5 && r.y > 1.095 && r.y < 1.24, oracle32: (r) => r.arm < -0.5 && r.y > 1.07 && r.y < 1.24, oracle42: (r) => r.arm < -0.5 && r.y > 1.032 && r.y < 1.24 } // midriff bare down to the low belt
+const SEAT = { oracle55: { turn: [0, 0, 0], move: [0, 0, 0], grow: 0.05, rise: 0.74, clear: 0.35 }, oracle42: { turn: [0, 0, 0], move: [0, 0, 0], grow: 0.05, rise: 0.74, clear: 0.35 }, oracle32: { turn: [0, 0, 0], move: [0, 0, 0], grow: 0.07, rise: 0.74, clear: 0.35 }, arcanist1: { turn: [-0.18, 0.025, -0.282], move: [0.0353, -0.0013, -0.0126], grow: 0.257, rise: 0.74, clear: 0.6 }, arcanist32: { turn: [0, 0, 0], move: [0, 0, 0], grow: 0, rise: 0.74, clear: 0.35 }, arcanist42: { turn: [0, 0, 0], move: [0, 0, 0], grow: 0, rise: 0.74, clear: 0.35 }, arcanist55: { turn: [0, 0, 0], move: [0, 0, 0], grow: 0, rise: 0.74, clear: 0.35 } }
+const BARE = {} // no skin is painted on Oracle: her shorts cover all of the sport wear
 const COLLAR = ['arcanist1'] // sets with a big soft collar that gives way to the shoulder caps (collar.js)
 export async function gear(set, M) {
   const files = await Promise.all(FILES[set].map(async (f) => { const [J, bin, ...maps] = await Promise.all([fetch(new URL(f + '.json', HERE)).then((r) => r.json()), fetch(new URL(f + '.bin', HERE)).then((r) => r.arrayBuffer()), ...['', '-normal', '-orm'].map((n) => new THREE.TextureLoader().loadAsync(new URL(f + n + '.webp', HERE).href))])
     for (const t of maps) { t.flipY = false; t.anisotropy = 8 } maps[0].colorSpace = THREE.SRGBColorSpace; return { J, bin, maps } }))
+  const mask = files[0].J.hide; if (mask) for (const k in mask) HIDE[set][k] = (r, i) => mask[k][i] === '1' // skin behind the closed shell, listed by the tools (Oracle Set 55)
   const { bones, rest, hero, skin } = M, all = skin.skeleton.bones, own = {}, PIVOT = { Pad: ['Spine2', (m) => rest[(m > 0 ? 'Left' : 'Right') + 'Arm'].clone()], Lame: ['Spine2', (m) => rest[(m > 0 ? 'Left' : 'Right') + 'Arm'].clone()], Plate: ['Hips', (m) => V(m * 0.135, 1.115, 0)], Tail: ['Hips', (m) => V(m * 0.06, 1.115, -0.095)] }
   for (const [s, m] of [['Left', 1], ['Right', -1]]) for (const k in PIVOT) { const b = own[s + k] = Object.assign(new THREE.Bone(), { name: s + k }), at = PIVOT[k][1](m); b.position.copy(at).sub(rest[PIVOT[k][0]]); b.userData.inverse = new THREE.Matrix4().makeTranslation(-at.x, -at.y, -at.z); bones[PIVOT[k][0]].add(b) }
-  { const at = V(0, 1.118, 0.085), b = own.Front = Object.assign(new THREE.Bone(), { name: 'Front' }); b.position.copy(at).sub(rest.Hips); b.userData.inverse = new THREE.Matrix4().makeTranslation(-at.x, -at.y, -at.z); bones.Hips.add(b) }
+  { const at = set === 'oracle42' ? V(0, 1.026, 0.12) /* the gem hangs by its tip, right under the crescent */ : set === 'oracle55' ? V(0, 1.052, 0.118) : V(0, 1.118, 0.085), b = own.Front = Object.assign(new THREE.Bone(), { name: 'Front' }); b.position.copy(at).sub(rest.Hips); b.userData.inverse = new THREE.Matrix4().makeTranslation(-at.x, -at.y, -at.z); bones.Hips.add(b) }
   // ---- plates
   const parts = Object.fromEntries(SLOTS.map((k) => [k, []])), put = (slot, o) => { hero.add(o); parts[slot].push(o); return o }, loose = Object.fromEntries(files.flatMap(({ J }) => J.pieces).filter((p) => CLOTH[set]?.[p.name.slice(0, -1)]).map((p) => [p.name, { side: p.name.endsWith('L') ? 1 : -1, ...CLOTH[set][p.name.slice(0, -1)] }])), hung = []; let sway
   for (const { J, bin, maps } of files) {
@@ -182,7 +189,7 @@ export async function gear(set, M) {
   const veil = cut.length ? holoSkirt(hero, cut, sway.panels) : null; if (veil) put('pants', veil.mesh)
   const lights = set === 'arcanist55' ? fx(M, await loadRing()) : null; lights?.parts.forEach(([slot, o]) => put(slot, o)) // halo, floating blades, rings
   const trinkets = charms(set, M, put) // hip accessories made in code (Oracle Set 1)
-  const halo = gate(set, M, put) // summoning gate behind the back (Oracle Set 42)
+  const halo = gate(set, M, put) || gate55(set, M, put) // summoning gate behind the back (Oracle Set 42 and 55)
   const piece = (n) => parts.armor.find((o) => o.name === n).geometry, yieldTo = COLLAR.includes(set) && collar(piece('chest'), { Left: piece('domeL'), Right: piece('domeR') }, { Left: rest.LeftArm, Right: rest.RightArm }), capAt = { Left: new THREE.Matrix4(), Right: new THREE.Matrix4() }
 
   // ---- where every point of the skin is
@@ -205,6 +212,19 @@ export async function gear(set, M) {
   // ---- plates that swing with arm and leg
   const a0 = V(), d = V(), one = Q(), sw1 = Q(), turn = Q(), slip = V(), tw = Q(), half = Q(), mt = new THREE.Matrix4(), sc = V(), g = V(), X = V(1), Z = V(0, 0, 1)
   const v0 = V(), v1 = V(), v2 = V(), v3 = V(), vec = (q, o) => { const w = Math.min(1, Math.abs(q.w)), g = q.w < 0 ? -1 : 1, n = Math.sqrt(1 - w * w); return o.set(q.x, q.y, q.z).multiplyScalar(n < 1e-5 ? 2 * g : (g * 2 * Math.acos(w)) / n) }, rot = (u, o) => { const l = u.length(); return l < 1e-6 ? o.identity() : o.setFromAxisAngle(v0.copy(u).divideScalar(l), l) }
+  /** Oracle Set 42: the belt gem hangs by its tip and lies on whichever thigh comes up, just clear of it. */
+  const GEM = [[0, 0.004], [0.022, 0.035], [-0.022, 0.035], [0.034, 0.066], [-0.034, 0.066], [0.02, 0.1], [-0.02, 0.1], [0, 0.128]], legs = [V(), V()], tops = ['Left', 'Right'].map((s) => rest[s + 'UpLeg'].clone().sub(rest.Hips)), gemAt = own.Front.position.clone(), gp = V(), lift = { a: 0, to: 0, z: gemAt.z, zTo: gemAt.z, fresh: true }
+  /** the thigh lifts it at once, it falls back softer */
+  const settle = (dt) => { if (lift.fresh) { lift.a = lift.to; lift.z = lift.zTo; lift.fresh = false } else { const k = 1 - Math.exp(-dt * (lift.to > lift.a ? 26 : 11)); lift.a += (lift.to - lift.a) * k; lift.z += (lift.zTo - lift.z) * k } }
+  function pendant() {
+    ['Left', 'Right'].forEach((s, i) => legs[i].copy(rest[s + 'Leg']).sub(rest[s + 'UpLeg']).normalize().applyQuaternion(bones[s + 'UpLeg'].quaternion))
+    // how far a point lies inside a thigh
+    const inside = (x, y, z) => { let most = -1; for (let i = 0; i < 2; i++) { gp.set(x, y, z).sub(tops[i]); const t = Math.max(0, gp.dot(legs[i])); most = Math.max(most, THREE.MathUtils.lerp(0.094, 0.072, Math.min(1, t / 0.4)) + 0.006 - gp.addScaledVector(legs[i], -t).length()) } return most }
+    let out = 0; for (; out < 0.05 && inside(0, gemAt.y, gemAt.z + out) > 0; out += 0.002); const z0 = gemAt.z + out
+    const deep = (a) => { let most = -1; for (const [x, l] of GEM) most = Math.max(most, inside(x, gemAt.y - l * Math.cos(a), z0 + l * Math.sin(a))); return most }
+    const top = THREE.MathUtils.clamp(Math.max(...legs.map((l) => Math.atan2(l.z, Math.max(0.05, -l.y)))) + 0.12, 0, 1.5) // never steeper than the thigh it lies on
+    let a = 0, was = deep(0); while (was > 0 && a < top) { const now = deep(a + 0.08); if (now <= 0) { a += 0.08 * was / (was - now); break } a += 0.08; was = now }
+    lift.to = Math.min(a, top); lift.zTo = z0; own.Front.position.set(gemAt.x, gemAt.y, lift.z); own.Front.quaternion.setFromAxisAngle(X, -lift.a) }
   function drive() { let front = 0; for (const [s, m] of [['Left', 1], ['Right', -1]]) {
     // shoulder: dome and lower plate turn on the real joint, one after the other. The lower plate goes with the arm; the dome comes after it, less so when the arm goes out or down
     const pad = own[s + 'Pad'], lame = own[s + 'Lame']; a0.copy(rest[s + 'ForeArm']).sub(rest[s + 'Arm']).normalize(); mt.copy(bones.Spine2.matrixWorld).invert().multiply(bones[s + 'Arm'].matrixWorld).decompose(pad.position, turn, sc); lame.position.copy(pad.position); d.copy(a0).applyQuaternion(turn); sw1.setFromUnitVectors(a0, d)
@@ -217,7 +237,7 @@ export async function gear(set, M) {
     a0.copy(rest[s + 'Leg']).sub(rest[s + 'UpLeg']).normalize(); d.copy(a0).applyQuaternion(bones[s + 'UpLeg'].quaternion); own[s + 'Plate'].quaternion.copy(one).slerp(sw1.setFromUnitVectors(a0, d), 0.25 + 0.6 * ss(d.z, -0.25, 0.1))
     front = Math.max(front, Math.atan2(d.z, Math.max(0.05, -d.y))); const back = Math.atan2(-d.z, Math.max(0.05, -d.y)), out = Math.atan2(m * d.x, Math.max(0.05, -d.y)); g.set(0, -1, 0).applyQuaternion(bones.Hips.getWorldQuaternion(sw1).invert()); const hang = Math.atan2(-g.z, Math.max(0.05, -g.y))
     own[s + 'Tail'].quaternion.setFromAxisAngle(X, THREE.MathUtils.clamp(Math.max(back - 0.05, hang * 0.8, -0.12), -0.12, 1.45)).multiply(sw1.setFromAxisAngle(Z, m * THREE.MathUtils.clamp(out * 0.7, 0, 1))) }
-    own.Front.quaternion.setFromAxisAngle(X, -THREE.MathUtils.clamp(front * 1.02 - 0.06, 0, 1.5)); for (const k in own) own[k].updateMatrixWorld(true) }
+    if (set === 'oracle42') pendant(); else own.Front.quaternion.setFromAxisAngle(X, -THREE.MathUtils.clamp(front * 1.02 - 0.06, 0, 1.5)); for (const k in own) own[k].updateMatrixWorld(true) }
   const before = hero.updateMatrixWorld; hero.updateMatrixWorld = function (f) { before.call(this, f); drive() }
 
   /** Hair under a closed helmet: every point that would come through the shell goes 3 mm inside it; the free ends stay as they are. */
@@ -240,7 +260,7 @@ export async function gear(set, M) {
   const worn = new Set()
   function show() { for (const k of SLOTS) for (const o of parts[k]) o.visible = worn.has(k)
     for (const o of hero.children) if (o.isSkinnedMesh && o.geometry.attributes.color) o.visible = !(HOOD.includes(set) && worn.has('helmet')) // the long elf ears are under the hood
-    const cover = UNDER.includes(set) ? under(set, SLOTS.flatMap((k) => parts[k]).filter((o) => /^(lame|dome|guard)[LR]$/.test(o.name)), geo) : {}, gone = place.map((r, i) => [...worn].some((k) => HIDE[set][k](r) || (r.arm > 0.55 && cover[k]?.has(i)))), index = []; geo.clearGroups(); for (const q of groups) { const at = index.length; for (let i = q.start; i < q.start + q.count; i += 3) if (!(gone[full[i]] && gone[full[i + 1]] && gone[full[i + 2]])) index.push(full[i], full[i + 1], full[i + 2]); geo.addGroup(at, index.length - at, q.materialIndex) } if (BARE[set] && worn.has('pants')) bare(index); geo.setIndex(new THREE.BufferAttribute(new Uint16Array(index), 1)) }
+    const cover = UNDER.includes(set) ? under(set, SLOTS.flatMap((k) => parts[k]).filter((o) => /^(lame|dome|guard)[LR]$/.test(o.name)), geo) : {}, gone = place.map((r, i) => [...worn].some((k) => HIDE[set][k](r, i) || (r.arm > 0.55 && cover[k]?.has(i)))), index = []; geo.clearGroups(); for (const q of groups) { const at = index.length; for (let i = q.start; i < q.start + q.count; i += 3) if (!(gone[full[i]] && gone[full[i + 1]] && gone[full[i + 2]])) index.push(full[i], full[i + 1], full[i + 2]); geo.addGroup(at, index.length - at, q.materialIndex) } if (BARE[set] && worn.has('pants')) bare(index); geo.setIndex(new THREE.BufferAttribute(new Uint16Array(index), 1)) }
   show()
-  return { worn, parts, own, tuck, sway, update(dt, air) { if (sway && worn.has('pants')) sway.update(dt, air); veil?.update(performance.now() / 1000); lights?.update(dt); if (worn.has('pants')) trinkets?.update(dt, air); if (worn.has('armor')) halo?.update(dt) }, reset() { sway?.reset(); trinkets?.reset(); halo?.reset() }, wear(slots) { worn.clear(); for (const k of slots) worn.add(k); show() } }
+  return { worn, parts, own, tuck, sway, update(dt, air) { settle(dt); if (sway && worn.has('pants')) sway.update(dt, air); veil?.update(performance.now() / 1000); lights?.update(dt); if (worn.has('pants')) trinkets?.update(dt, air); if (worn.has('armor')) halo?.update(dt) }, reset() { lift.fresh = true; sway?.reset(); trinkets?.reset(); halo?.reset() }, wear(slots) { worn.clear(); for (const k of slots) worn.add(k); show() } }
 }

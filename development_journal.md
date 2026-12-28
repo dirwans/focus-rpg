@@ -4,6 +4,11 @@
 
 
 
+## 2026-12-28 - [DEPLOYED] Sanctuary: change set, weapon, shield and Random
+
+- `‹ Set ›`, `‹ Weapon ›`, `‹ Shield ›` (Sentinel) and `Random` on the Celestra Sanctuary, using the Celestra Lab's own modules. The server now serves `mecha-lab` and the staff models.
+- Shipped the lab's current gear files (all 16 sets) as they are in the checkout, including Oracle work still waiting for the owner's check.
+
 ## 2026-12-28 - [DEPLOYED] The Arctron city shows the player's own name, class and gear
 
 - The city reads the real save (read only); after Character/Gears closes, the hero is dressed again. Its CHAR/GEARS map places open the same real windows. City shops are still a demo (purchases are not saved).
