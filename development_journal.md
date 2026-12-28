@@ -4,6 +4,10 @@
 
 
 
+## 2026-12-28 - [DEPLOYED] The old 2D home is no longer shown to Arctron and Celestra
+
+- Their home (`hq`/`main`/`sanctuary` screens) now goes to the 3D town. The town buttons are `Character` / `Character & gear` and `Log out`. The other menu screens (CHAR, GEARS, RANKS, ...) are unchanged.
+
 ## 2026-12-28 - [DEPLOYED] Menu and Log out in the 3D town
 
 - Sanctuary has `Menu` and `Log out` buttons at the top; the Arctron city has `Game menu` and `Log out` inside its Menu button. They go to `/?menu=1` and `/?logout=1`.

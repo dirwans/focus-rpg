@@ -347,11 +347,18 @@ export default function App() {
     else if (asked.now === 'logout') useAuthStore.getState().signOut()
   }, [loading, user?.username])
 
-  // A faction with a 3D town goes there each time the game is opened; "back" from the town returns to this game and its menu.
-  const town = user && !loading && hydrated && !loadingSave && window.location.pathname === '/' && { arctron: '/arctron-city.html', celestra: '/sanctuary-3d.html' }[race]
+  // For a faction with a 3D town the old 2D home is never shown: the town is its home. replace() keeps "back" off it too.
+  const isHome = screen === 'hq' || screen === 'main' || screen === 'sanctuary' || !SCREENS[screen]
+  const ready = user && !loading && hydrated && !loadingSave
+  const town = ready && isHome && asked.now !== 'menu' && window.location.pathname === '/' && { arctron: '/arctron-city.html', celestra: '/sanctuary-3d.html' }[race]
+  useEffect(() => { // ?menu=1 from the town: open the character screen
+    if (!ready || asked.now !== 'menu') return
+    if (isHome) useGameStore.getState().setScreen('unit')
+    else asked.now = ''
+  }, [ready, isHome])
   useEffect(() => {
-    if (!town || asked.now || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return
-    syncSave(getSyncState()).finally(() => window.location.assign(town)) // a new pilot's faction is on the server before the game is left
+    if (!town || asked.now) return
+    syncSave(getSyncState()).finally(() => window.location.replace(town)) // a new pilot's faction is on the server before the game is left
   }, [town])
 
   // Secret Auditor Route (bisa lewat path atau subdomain)
@@ -364,7 +371,7 @@ export default function App() {
     return <CombatPreview />
   }
 
-  if (loading || !hydrated || loadingSave) {
+  if (loading || !hydrated || loadingSave || (town && !asked.now)) {
     return (
       <div className="game-root">
         <div className={`game-container ${isLandscape ? 'landscape' : ''}`} data-faction={player?.race || ''} style={{ background: containerBg }}>
