@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <script>for (const u of ["/assets/arctron/mecha/solid/warrior0.geo", "/assets/arctron/mecha/solid/warrior0.webp", "/assets/arctron/mecha/solid/warrior0-normal.webp", "/assets/arctron/mecha/solid/warrior0-orm.webp", "/assets/arctron/mecha/solid/warrior42.geo", "/assets/arctron/mecha/solid/warrior42.webp", "/assets/arctron/mecha/solid/warrior42-normal.webp", "/assets/arctron/mecha/solid/warrior42-orm.webp", "/assets/arctron/mecha/solid/ranger0.geo", "/assets/arctron/mecha/solid/ranger0.webp", "/assets/arctron/mecha/solid/ranger0-normal.webp", "/assets/arctron/mecha/solid/ranger0-orm.webp", "/assets/arctron/mecha/solid/ranger32.geo", "/assets/arctron/mecha/solid/ranger32.webp", "/assets/arctron/mecha/solid/ranger32-normal.webp", "/assets/arctron/mecha/solid/ranger32-orm.webp", "/assets/arctron/mecha/solid/technician32.geo", "/assets/arctron/mecha/solid/technician32.webp", "/assets/arctron/mecha/solid/technician32-normal.webp", "/assets/arctron/mecha/solid/technician32-orm.webp", "/assets/arctron/mecha/weapons/axe/axe42.glb", "/assets/arctron/mecha/weapons/axe/axe42-color.webp", "/assets/arctron/mecha/weapons/axe/axe42-normal.webp", "/assets/arctron/mecha/weapons/axe/axe42-orm.webp", "/assets/arctron/mecha/weapons/rifle/gun42.glb", "/assets/arctron/mecha/weapons/rifle/gun42-color.webp", "/assets/arctron/mecha/weapons/rifle/gun42-normal.webp", "/assets/arctron/mecha/weapons/rifle/gun42-orm.webp", "/assets/arctron/mecha/weapons/rifle/gun32.glb", "/assets/arctron/mecha/weapons/rifle/gun32-color.webp", "/assets/arctron/mecha/weapons/rifle/gun32-normal.webp", "/assets/arctron/mecha/weapons/rifle/gun32-orm.webp", "/assets/enemies3d/puffling/puffling_rig.glb"]) fetch(u, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => {})</script><title>Lumora Fields</title><style>.boot3d #play, .boot3d #watch { pointer-events: none; opacity: .45 }</style>
+  <link rel="icon" href="/assets/arctron/arctron_logo_512.webp" />
+  <link rel="preload" as="fetch" crossorigin data-opt="glb/core" href="/assets/opt/22d52b9d/glb/mecha_core.glb" />
+  <style>
+    * { box-sizing:border-box; margin:0 }
+    html, body { height:100%; background:#070b0f; overflow:hidden; overscroll-behavior:none; -webkit-tap-highlight-color:transparent }
+    body { display:grid; place-items:center; color:#eaf3f7; font:500 15px/1.45 Bahnschrift,'DIN Alternate','Roboto Condensed','Segoe UI',system-ui,sans-serif }
+    /* Full screen: the 16:9 picture covers the whole window, the buttons follow the window edges */
+    #game { position:fixed; inset:0; --w:max(100vw,calc(100dvh * 16 / 9)); --x:calc((100vw - var(--w)) / 2); --y:calc((100dvh - var(--w) * 9 / 16) * .92) }
+    #game .st { width:100vw; height:100dvh; max-width:none; margin:0; border:0; border-radius:0 }
+    #game .st canvas { position:absolute; left:var(--x) !important; top:var(--y) !important; width:var(--w) !important; height:calc(var(--w) * 9 / 16) !important; max-width:none; margin:0 !important }
+    #game .st .tag, #game .st .ftag, #game .st .dmg { margin-left:var(--x); margin-top:var(--y) }
+    #game .st .left { left:max(14px,env(safe-area-inset-left)) } #game .st .joy { left:max(22px,env(safe-area-inset-left)) }
+    #game .exit { justify-self:start; min-height:34px }
+    @media (max-height:430px) { #game .st .pad { --u:42px } #game .st .slots { bottom:8px; gap:4px } #game .st .joy { width:104px; bottom:10px } #game .st .left { width:150px } #game .st .big { top:22vh } }
+    #rotate { display:none; position:fixed; inset:0; z-index:30; place-items:center; background:#0a0d11; text-align:center; font-size:19px; padding:24px }
+    @media (orientation:portrait) { #rotate { display:grid } }
+    #game .dmg { position:absolute; transform:translate(-50%,-50%); font:italic 900 clamp(17px,2.5vw,34px) Impact,'Arial Black',sans-serif; color:#ffe27a; -webkit-text-stroke:clamp(3px,.4vw,5px) #1a0d05; paint-order:stroke fill; pointer-events:none; z-index:2; animation:pop .75s cubic-bezier(.1,.9,.3,1) forwards }
+    #game .dmg.big { color:#fff } #game .dmg.block { color:#8ff0ff } #game .dmg.hurt { color:#ff7486 }
+    @keyframes pop { 0%{opacity:0;transform:translate(-50%,-20%) scale(1.9)} 14%{opacity:1;transform:translate(-50%,-50%) scale(1)} 70%{opacity:1} 100%{opacity:0;transform:translate(-50%,-120%) scale(.95)} }
+    /* Title: the fight runs behind it on AUTO, without its buttons */
+    body.title #game .st > :not(canvas) { visibility:hidden !important }
+    #title { position:fixed; inset:0; z-index:20; display:flex; align-items:center; padding:24px max(6vw,28px); background:linear-gradient(90deg,rgba(5,8,11,.94) 0%,rgba(5,8,11,.78) 34%,rgba(5,8,11,.1) 72%,rgba(5,8,11,.35) 100%) }
+    #title > div { max-width:480px }
+    .mark { display:block; width:clamp(52px,10vmin,96px); aspect-ratio:1; background:#ff5a3c; -webkit-mask:url(/assets/opt/8f1086b4/arctron/arctron_logo.webp) center/104% no-repeat; mask:url(/assets/opt/8f1086b4/arctron/arctron_logo.webp) center/104% no-repeat }
+    #title h1 { font:italic 900 clamp(34px,8.2vmin,76px)/.95 Impact,'Arial Black',sans-serif; letter-spacing:.01em; margin:14px 0 10px }
+    #title h1 span { display:block; color:#ff6a3c }
+    #title p { color:#c2d1da; max-width:38ch }
+    .go { display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 18px }
+    .go button { font:inherit; font-weight:600; font-size:17px; min-height:52px; padding:0 26px; border:1px solid rgba(200,226,240,.4); background:rgba(12,18,24,.78); color:#eaf3f7; cursor:pointer; line-height:1 }
+    .go button:first-child { background:#e9750c; border-color:#e9750c; color:#160b02; min-width:150px }
+    .go button:hover:enabled { border-color:#fff } .go button:focus-visible { outline:2px solid #a9e4ff; outline-offset:3px } .go button:disabled { opacity:.55; cursor:default }
+    #keys { font-size:13px; color:#9db0bb } #keys b { color:#eaf3f7; font-weight:600 } #keys span { white-space:nowrap; margin-right:12px }
+    @media (hover:none) { #keys { display:none } }
+    @media (max-height:430px) { #title p { font-size:13px } .go { margin:12px 0 8px } #title h1 { margin:8px 0 6px } }
+    /* Saka kutha: judhul mung dadi layar tunggu */
+    body.deploy #title { background:#0a0d11 } body.deploy .go, body.deploy #keys { visibility:hidden }
+    #bar { display:none; margin:6px 0 16px } body.deploy #bar { display:block } #bar i { display:block; height:6px; background:linear-gradient(90deg,#e9750c calc(var(--p,3) * 1%),rgba(255,255,255,.14) 0) } #bar span { display:block; margin-top:7px; font-size:14px; color:#c2d1da }
+    #title[hidden] { display:none }
+    /* HP: ajakan demek layar, ilang yen wis kebak */
+    .tapfull { display:none; font-weight:600; color:#ffb27a !important } .can-full .tapfull { display:block } #rotate .tapfull { margin-top:8px; font-size:16px }
+    @media (max-height:320px) { #game .st .gfx, #game .st .pol { display:none } }
+  </style>
+</head>
+<body class="title">
+  <div id="game"></div>
+  <div id="title">
+    <div>
+      <i class="mark" role="img" aria-label="Arctron"></i>
+      <h1>Lumora Fields<span>Behemoth Hunt</span></h1>
+      <div id="bar" role="progressbar" aria-label="Loading"><i></i><span>Loading the field…</span></div>
+      <p id="lead">Lead three Arctron mechas through four fields, then bring down the Lumora Behemoth.</p>
+      <p class="tapfull">Tap the screen for full screen</p>
+      <div class="go"><button id="play" disabled>Loading…</button><button id="watch" disabled>Watch AUTO</button></div>
+      <div id="keys"><span><b>WASD</b> move</span><span><b>E</b> attack</span><span><b>1–5</b> skills</span><span><b>Space</b> guard</span><span><b>C</b> hero</span><span><b>R</b> weapon</span><span><b>Q</b> AUTO</span></div>
+    </div>
+  </div>
+  <div id="rotate"><div>Turn your screen to landscape to play<div class="tapfull">or tap here</div></div></div>
+  <script type="module" src="./field-game.js"></script>
+</body>
+</html>

@@ -2105,6 +2105,17 @@ for (const page of ['arctron-city.html', 'arctron-combat.html']) app.get('/' + p
   res.sendFile(join(__dirname, 'dist', 'hud-preview', 'city', page))
 })
 
+// Lumora 3D field (built) and Celestra Sanctuary (plain modules, served as they are)
+app.get('/field-game.html', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache')
+  res.sendFile(join(__dirname, 'dist', 'hud-preview', 'field-alt', 'field-game.html'))
+})
+app.get('/sanctuary-3d.html', (_req, res) => res.redirect('/hud-preview/sanctuary/sanctuary-3d.html'))
+app.use('/hud-preview/sanctuary', (req, res, next) => (/^\/(ref|tools|assets\/source)\//.test(req.path) ? res.sendStatus(404) : next()), express.static(join(__dirname, 'hud-preview', 'sanctuary')))
+app.use('/hud-preview/celestra-lab', express.static(join(__dirname, 'hud-preview', 'celestra-lab')))
+for (const dir of ['build', 'examples/jsm']) app.use('/node_modules/three/' + dir, express.static(join(__dirname, 'node_modules', 'three', ...dir.split('/')), { maxAge: '1d' }))
+app.use('/public/assets', express.static(join(__dirname, 'public', 'assets'), { maxAge: '1d' })) // the Celestra Lab names its files from the project root
+
 app.use('/assets', express.static(join(__dirname, 'public', 'assets'), {
   setHeaders: (res, filePath) => {
     const manifest = /[\\/]assets[\\/]opt-manifest\.json$/.test(filePath), hashed = /[\\/]assets[\\/]opt[\\/]/.test(filePath)

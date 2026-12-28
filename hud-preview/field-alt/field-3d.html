@@ -1,0 +1,2154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Field 3D Tester</title>
+<style>
+  :root {
+    --ink: #f3e9d2;
+    --muted: rgba(243, 233, 210, .66);
+    --champagne: #f2d59a;
+    --line: rgba(243, 233, 210, .2);
+    --panel: rgba(12, 17, 15, .62);
+    --danger: #ff6a45;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #16261d; color: var(--ink); }
+  body {
+    background: #101c15 url('/public/assets/stage1/far.webp') center / cover no-repeat;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-user-select: none; user-select: none;
+    touch-action: none;
+  }
+  #view { position: fixed; inset: 0; overflow: hidden; }
+  #view canvas { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; display: block; z-index: 0; }
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 4;
+    background:
+      radial-gradient(ellipse 75% 80% at 50% 47%, transparent 42%, rgba(6, 10, 9, .34) 100%),
+      linear-gradient(180deg, rgba(8, 12, 10, .2), transparent 20%, transparent 82%, rgba(6, 9, 8, .28));
+  }
+  #tags, #dmgLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 6; }
+  #loading {
+    position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%);
+    padding: 10px 18px; border: 1px solid var(--line); border-radius: 4px;
+    background: var(--panel); backdrop-filter: blur(8px);
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--champagne);
+    transition: opacity .35s ease; white-space: nowrap;
+  }
+  #loading.hide { opacity: 0; }
+  #loading.error { color: #ffb4a4; letter-spacing: .04em; text-transform: none; max-width: 80vw; white-space: normal; }
+
+  /* top ribbon */
+  #topbar {
+    position: absolute; left: calc(14px + var(--safe-l)); top: calc(12px + var(--safe-t));
+    pointer-events: none; text-shadow: 0 1px 6px rgba(0, 0, 0, .7);
+  }
+  #topbar .kicker {
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    font-size: 13px; letter-spacing: .26em; font-weight: 700; color: var(--champagne);
+  }
+  #topbar .spec { margin-top: 2px; font-size: 10px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+  #topbar .spec b { color: var(--ink); font-weight: 600; }
+  #modes {
+    position: absolute; right: calc(14px + var(--safe-r)); top: calc(12px + var(--safe-t));
+    display: flex; gap: 6px; pointer-events: auto;
+  }
+  #modes button {
+    appearance: none; border: 1px solid var(--line); border-radius: 3px;
+    background: var(--panel); color: var(--muted); font: 600 10px/1 "Segoe UI", sans-serif;
+    letter-spacing: .14em; text-transform: uppercase; padding: 7px 10px; cursor: pointer;
+    backdrop-filter: blur(6px);
+  }
+  #modes button.on { color: #17140f; background: var(--champagne); border-color: var(--champagne); }
+
+  /* enemy / boss labels: only culprit & boss */
+  .tag {
+    position: absolute; transform: translate(-50%, -100%); text-align: center; white-space: nowrap;
+    will-change: left, top; transition: opacity .15s linear;
+  }
+  .tag .name {
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    font-size: 13px; letter-spacing: .18em; font-weight: 700; text-transform: uppercase;
+    color: var(--ink); text-shadow: 0 1px 5px rgba(0, 0, 0, .9), 0 0 12px rgba(0, 0, 0, .5);
+  }
+  .tag .sub { margin-top: 1px; font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--champagne); text-shadow: 0 1px 4px rgba(0, 0, 0, .9); }
+  .tag .hp {
+    width: 116px; height: 3px; margin: 5px auto 0; background: rgba(8, 10, 9, .72);
+    border: 1px solid rgba(243, 233, 210, .28);
+  }
+  .tag .hp i { display: block; height: 100%; background: linear-gradient(90deg, #b73b25, #ff7a4d); }
+  .tag.boss .name { font-size: 15px; letter-spacing: .24em; }
+  .tag.boss .hp { width: 190px; height: 4px; }
+
+  /* merged damage numbers */
+  .dmg {
+    position: absolute; transform: translate(-50%, -50%); will-change: left, top, transform;
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif; font-weight: 700;
+    font-size: 25px; line-height: 1; color: #fff4d6;
+    text-shadow: 0 2px 0 rgba(54, 24, 10, .9), 0 0 5px rgba(0, 0, 0, .88), 0 0 14px rgba(0, 0, 0, .6);
+    letter-spacing: .02em; font-variant-numeric: tabular-nums;
+  }
+  .dmg.strong { color: #ffd784; font-size: 27px; }
+  .dmg .x { font-size: 12px; letter-spacing: .08em; color: var(--champagne); margin-left: 3px; vertical-align: 2px; }
+  .dmg.pop { animation: dmgPop .42s cubic-bezier(.16, 1.4, .3, 1) both; }
+  @keyframes dmgPop {
+    0% { opacity: 0; scale: .62; }
+    35% { opacity: 1; scale: 1.16; }
+    100% { opacity: 1; scale: 1; }
+  }
+  .dmg.out { opacity: 0; transition: opacity .28s linear; }
+
+  /* bottom-left test readout */
+  #readout {
+    position: absolute; left: calc(14px + var(--safe-l)); bottom: calc(12px + var(--safe-b));
+    display: flex; flex-direction: column; gap: 4px; pointer-events: none;
+    font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .8);
+  }
+  #readout .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  #readout .chip {
+    padding: 3px 6px; border: 1px solid var(--line); border-radius: 2px;
+    background: rgba(12, 17, 15, .55); color: var(--muted); white-space: nowrap;
+    transition: color .12s, border-color .12s, background .12s;
+  }
+  #readout .chip b { color: var(--ink); font-weight: 600; }
+  #readout .chip.hot { color: #18130c; background: var(--champagne); border-color: var(--champagne); }
+  #readout .chip.hot b { color: #18130c; }
+  #readout .live { color: var(--muted); font-size: 10px; letter-spacing: .13em; }
+  #readout .live b { color: var(--ink); font-weight: 600; }
+
+  /* action bar */
+  #actionbar {
+    position: absolute; right: calc(14px + var(--safe-r)); bottom: calc(12px + var(--safe-b));
+    display: flex; align-items: flex-end; gap: 8px; pointer-events: none;
+  }
+  #actionbar .skills { display: grid; grid-template-columns: repeat(4, 46px); gap: 6px; pointer-events: auto; }
+  .skill, .attack {
+    appearance: none; position: relative; cursor: pointer; color: var(--ink);
+    border: 1px solid rgba(243, 233, 210, .3);
+    background: linear-gradient(180deg, rgba(35, 44, 39, .88), rgba(12, 17, 15, .86));
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .08);
+    font-family: "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent;
+  }
+  .skill { height: 46px; border-radius: 3px; padding: 5px 2px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden; }
+  .skill .k { font: 700 14px/1 "Palatino Linotype", Georgia, serif; letter-spacing: .04em; color: var(--champagne); }
+  .skill .nm { font-size: 7px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .skill .cd { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(7, 10, 9, .74); height: 0%; pointer-events: none; }
+  .skill .cdt { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font: 700 13px/1 "Segoe UI", sans-serif; color: var(--ink); text-shadow: 0 1px 4px #000; }
+  .skill.cooling .cdt { display: flex; }
+  .skill.ready { border-color: rgba(242, 213, 154, .55); }
+  .skill:active, .skill.pressed { transform: translateY(1px); filter: brightness(1.22); }
+  .attack {
+    width: 68px; height: 68px; border-radius: 50%; pointer-events: auto; padding: 0;
+    border-color: rgba(242, 213, 154, .62);
+    background: radial-gradient(circle at 50% 36%, rgba(74, 61, 38, .95), rgba(18, 22, 18, .94) 68%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  }
+  .attack .lbl { font: 700 10px/1 "Segoe UI", sans-serif; letter-spacing: .15em; color: var(--champagne); }
+  .attack .pips { display: flex; gap: 3px; height: 4px; align-items: center; }
+  .attack .pips i { width: 4px; height: 4px; border-radius: 50%; background: rgba(243, 233, 210, .24); transition: background .1s, transform .1s; }
+  .attack .pips i.on { background: var(--champagne); transform: scale(1.25); }
+  .attack:active, .attack.pressed { transform: scale(.96); filter: brightness(1.18); }
+  .attack .bufring { position: absolute; inset: -5px; border-radius: 50%; border: 1px solid transparent; pointer-events: none; }
+  .attack.buffered .bufring { border-color: var(--champagne); box-shadow: 0 0 10px rgba(242, 213, 154, .35); }
+
+  @media (max-height: 440px), (max-width: 700px) {
+    #topbar .kicker { font-size: 11px; letter-spacing: .2em; }
+    #topbar .spec { font-size: 8.5px; }
+    #actionbar .skills { grid-template-columns: repeat(4, 43px); gap: 5px; }
+    .skill { height: 43px; }
+    .skill .k { font-size: 13px; }
+    .skill .nm { font-size: 6.5px; }
+    .attack { width: 60px; height: 60px; }
+    .attack .pips { gap: 2px; }
+    .attack .pips i { width: 3.5px; height: 3.5px; }
+    #readout { font-size: 9px; gap: 3px; }
+    #readout .chip { padding: 2px 5px; }
+    #readout .live { font-size: 9px; }
+    .tag .name { font-size: 11px; }
+    .tag.boss .name { font-size: 13px; }
+    .tag .sub { font-size: 8px; }
+    .tag .hp { width: 88px; }
+    .tag.boss .hp { width: 140px; }
+    .dmg { font-size: 21px; }
+    .dmg.strong { font-size: 23px; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .skill:hover, .attack:hover { border-color: var(--champagne); }
+  }
+</style>
+</head>
+<body>
+<div id="view">
+  <div id="tags"></div>
+  <div id="dmgLayer"></div>
+  <div id="vignette"></div>
+</div>
+
+<div id="topbar">
+  <div class="kicker">FIELD CAMERA TEST</div>
+  <div class="spec" id="specLine">Pitch <b>28°</b> · Facing yaw <b>34°</b> · Mirror 1:1 · Shared scene</div>
+</div>
+
+<div id="modes" aria-label="Scene mode">
+  <button data-mode="mob">Mobs</button>
+  <button data-mode="boss">Boss</button>
+  <button data-mode="arcade">Arcade</button>
+</div>
+
+<div id="readout">
+  <div class="row">
+    <span class="chip" id="cBuffer">Buffer <b>180ms</b></span>
+    <span class="chip" id="cCancel">Cancel <b>58%</b></span>
+    <span class="chip" id="cAuto">Soft auto-target <b>6.5m</b></span>
+  </div>
+  <div class="live"><b id="liveState">Loading</b> · target <b id="liveTarget">—</b> · camera follow <b id="liveCam">on</b></div>
+</div>
+
+<div id="actionbar">
+  <div class="skills">
+    <button class="skill ready" data-act="a1" title="A1 · Rift Cleave (1)"><span class="k">A1</span><span class="nm">Rift</span><span class="cd"></span><span class="cdt"></span></button>
+    <button class="skill ready" data-act="a2" title="A2 · Aegis Pulse (2)"><span class="k">A2</span><span class="nm">Aegis</span><span class="cd"></span><span class="cdt"></span></button>
+    <button class="skill ready" data-act="a3" title="A3 · Chain Hook (3)"><span class="k">A3</span><span class="nm">Chain</span><span class="cd"></span><span class="cdt"></span></button>
+    <button class="skill ready" data-act="a4" title="A4 · Starfall (4)"><span class="k">A4</span><span class="nm">Starfall</span><span class="cd"></span><span class="cdt"></span></button>
+  </div>
+  <button class="attack" data-act="attack" title="Attack · 5-tap chain (E / Space)">
+    <span class="bufring"></span>
+    <span class="lbl">ATTACK</span>
+    <span class="pips"><i></i><i></i><i></i><i></i><i></i></span>
+  </button>
+</div>
+
+<div id="loading">Loading Arctron heroes…</div>
+
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script>window.ARCADE_BASE = '/public'</script>
+<style>
+#heroPick{position:fixed;left:14px;top:52px;z-index:30;display:flex;flex-direction:column;gap:5px}
+#heroPick div{display:flex;gap:5px}
+#heroPick button{font:600 10px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;border-radius:5px;border:1px solid #ffffff30;background:#0c1612cc;color:#dfe8e0}
+#heroPick button.on{background:#f0d59a;color:#1c1a10}
+#heroPick button:disabled{opacity:.45}
+</style>
+<div id="heroPick"><div id="pickClass"></div><div id="pickSet"></div></div>
+<script src="/src/arcade-rig/enemies.js"></script>
+<script src="/src/arcade-rig/puffling.js"></script>
+<script src="/src/arcade-rig/hopper.js"></script>
+<script src="/src/arcade-rig/boar.js"></script>
+<script src="/src/arcade-rig/behemoth.js"></script>
+<script src="/src/arcade-rig/gear.js"></script>
+<script src="/src/arcade-rig/moves.js"></script>
+<script src="/src/arcade-rig/engine.js"></script>
+<script src="/src/arcade-rig/stage.js"></script>
+<script type="module">
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { mecha, WORN } from '../mecha-lab/mecha.js'
+import { labHold } from '../mecha-lab/lab-hold.js'
+import { weaponsOf } from '../mecha-lab/weapons/library.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { addFlash } from '../enemies-lab/hit-flash.js'
+import * as puffM from '../enemies-lab/puffling-motion.js'
+import * as hopM from '../enemies-lab/hopper-motion.js'
+import * as boarM from '../enemies-lab/leafboar-motion.js'
+import * as impM from '../enemies-lab/twigimp-motion.js'
+import * as bossM from '../enemies-lab/behemoth-motion.js'
+
+const QP = new URLSearchParams(location.search)
+const SHOT = QP.get('shot') || ''                       // 'mob' | 'boss' | 'arcade' | 'arcade-boss' — frozen tableau for screenshots
+const ARCADE = QP.get('style') === 'arcade' || SHOT === 'arcade' || SHOT === 'arcade-boss'
+const BOSS_MODE = SHOT === 'boss' || SHOT === 'arcade-boss' || QP.get('mode') === 'boss'
+const FROZEN = ['mob', 'boss', 'arcade', 'arcade-boss'].includes(SHOT) || QP.has('freeze')
+const DEG = Math.PI / 180
+const clamp = THREE.MathUtils.clamp
+const lerp = THREE.MathUtils.lerp
+
+/* ---------- unified camera spec ---------- */
+const CAM = {
+  fov: 36,
+  pitch: (ARCADE ? 22 : 28) * DEG,  // field 25–30° band; arcade-tight sits lower for a side-on beat-'em-up read
+  dist: ARCADE ? 10.6 : 13.6,
+  bossDist: ARCADE ? 27 : 30,
+  bossLook: ARCADE ? 1.7 : 2.15,
+  lookY: 0.58,              // aim above the ground so hero/mobs sit at ~55–60% screen height
+  heroYaw: 34 * DEG,        // 30–40° facing yaw (lane direction turned toward camera)
+  anchorPhone: 0.40,        // phone landscape anchor from left
+  anchorWide: 0.42,
+  follow: 6.5,
+}
+const BUFFER_MS = 180
+const CANCEL_AT = 0.58
+const AUTO_RANGE = 6.5
+const MERGE_WINDOW = 0.42
+
+const $ = (s) => document.querySelector(s)
+const $$ = (s) => [...document.querySelectorAll(s)]
+const loadingEl = $('#loading')
+const tagsEl = $('#tags')
+const dmgEl = $('#dmgLayer')
+const liveEl = { state: $('#liveState'), target: $('#liveTarget'), cam: $('#liveCam'), buffer: $('#cBuffer'), cancel: $('#cCancel'), auto: $('#cAuto') }
+
+/* ---------- renderer & scene ---------- */
+const view = $('#view')
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+renderer.setSize(window.innerWidth, window.innerHeight)
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = THREE.PCFShadowMap
+renderer.toneMapping = THREE.ACESFilmicToneMapping
+renderer.toneMappingExposure = 1.08
+renderer.outputColorSpace = THREE.SRGBColorSpace
+view.appendChild(renderer.domElement)
+
+const scene = new THREE.Scene()
+const FOG_COLOR = new THREE.Color(0x94a697)
+const FOG_DISPLAY = FOG_COLOR.clone().convertLinearToSRGB() // raw/display-space shaders write straight to the framebuffer
+const FOG_NEAR = BOSS_MODE ? 30 : 15.0, FOG_FAR = BOSS_MODE ? 58 : 28.0
+scene.fog = new THREE.Fog(FOG_COLOR, FOG_NEAR, FOG_FAR)
+
+const camera = new THREE.PerspectiveCamera(CAM.fov, window.innerWidth / window.innerHeight, 0.1, 120)
+const pmrem = new THREE.PMREMGenerator(renderer)
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+scene.environmentIntensity = 0.26
+
+/* key + cool fill + rim: same lighting plan for hero and billboards */
+const hemi = new THREE.HemisphereLight(0xd9e3cc, 0x33291c, 0.5)
+scene.add(hemi)
+const keyLight = new THREE.DirectionalLight(0xfff0d8, 2.6)
+keyLight.position.set(-4.6, 8.5, 6.2)
+keyLight.castShadow = true
+keyLight.shadow.mapSize.set(2048, 2048)
+keyLight.shadow.camera.left = -11
+keyLight.shadow.camera.right = 11
+keyLight.shadow.camera.top = 9
+keyLight.shadow.camera.bottom = -8
+keyLight.shadow.camera.near = 0.5
+keyLight.shadow.camera.far = 36
+keyLight.shadow.bias = -0.0004
+keyLight.shadow.normalBias = 0.025
+scene.add(keyLight)
+// cyan rim stays low (grazing) and gentle: the hero keeps a cool edge, the lit terrain never turns teal
+const rimLight = new THREE.DirectionalLight(0x63e8ff, 1.1)
+rimLight.position.set(4.8, 2.4, -6.6)
+scene.add(rimLight)
+const rimSide = new THREE.DirectionalLight(0x9af6ff, 0.4)
+rimSide.position.set(2.0, 1.6, -6.5)
+scene.add(rimSide)
+const coolLight = new THREE.DirectionalLight(0x8aa6e0, 0.16)
+coolLight.position.set(4.5, 3.2, 4.8)
+scene.add(coolLight)
+const bounceLight = new THREE.DirectionalLight(0xffb27a, 0.4)
+bounceLight.position.set(-1.5, 1.2, 6.5)
+scene.add(bounceLight)
+
+/* ---------- small utilities ---------- */
+function loadTex(url) {
+  return new Promise((resolve, reject) => {
+    new THREE.TextureLoader().load(url, (t) => { t.colorSpace = THREE.NoColorSpace; resolve(t) }, undefined, reject)
+  })
+}
+function canvasTex(canvas) {
+  const t = new THREE.CanvasTexture(canvas)
+  t.colorSpace = THREE.NoColorSpace
+  t.anisotropy = 4
+  t.needsUpdate = true
+  return t
+}
+function radialShadowTex() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62)
+  gr.addColorStop(0, 'rgba(0,0,0,.62)')
+  gr.addColorStop(0.55, 'rgba(0,0,0,.36)')
+  gr.addColorStop(1, 'rgba(0,0,0,0)')
+  g.fillStyle = gr
+  g.fillRect(0, 0, 128, 128)
+  return canvasTex(c)
+}
+const shadowTex = radialShadowTex()
+
+/* ---------- billboard material (2D sprites in the shared 3D scene) ---------- */
+function spriteMaterial(map, { rim = 0xffe2b0, rimStrength = 0.55, tint = 0xffffff, dim = 1 } = {}) {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    toneMapped: false,
+    uniforms: {
+      map: { value: map },
+      uRim: { value: new THREE.Color(rim) },
+      uRimStrength: { value: rimStrength },
+      uTint: { value: new THREE.Color(tint) },
+      uDim: { value: dim },
+      uFlash: { value: 0 },
+      uOpacity: { value: 1 },
+      uFog: { value: FOG_DISPLAY.clone() },
+      uFogNear: { value: FOG_NEAR },
+      uFogFar: { value: FOG_FAR },
+      uFogAmt: { value: 0.92 },
+    },
+    vertexShader: /* glsl */`
+      varying vec2 vUv;
+      varying float vDepth;
+      void main() {
+        vUv = uv;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vDepth = -mv.z;
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: /* glsl */`
+      precision highp float;
+      uniform sampler2D map;
+      uniform vec3 uRim;
+      uniform float uRimStrength;
+      uniform vec3 uTint;
+      uniform float uDim;
+      uniform float uFlash;
+      uniform float uOpacity;
+      uniform vec3 uFog;
+      uniform float uFogNear;
+      uniform float uFogFar;
+      uniform float uFogAmt;
+      varying vec2 vUv;
+      varying float vDepth;
+      void main() {
+        vec4 c = texture2D(map, vUv);
+        if (c.a < 0.02) discard;
+        // rim from the upper-left silhouette edge (same key side as the 3D hero)
+        float a1 = texture2D(map, vUv + vec2(-0.014, 0.016)).a;
+        float a2 = texture2D(map, vUv + vec2(-0.007, 0.008)).a;
+        float a3 = texture2D(map, vUv + vec2(-0.02, 0.0)).a;
+        float rim = clamp((c.a - min(a1, a2)) * 1.7 + (c.a - a3) * 0.55, 0.0, 1.0);
+        rim *= smoothstep(0.05, 0.45, c.a);
+        vec3 col = c.rgb * uTint * uDim;
+        col *= mix(0.84, 1.05, smoothstep(0.0, 1.0, vUv.y));
+        col += uRim * rim * uRimStrength;
+        col = mix(col, vec3(1.0), uFlash);
+        col = mix(col, uFog, smoothstep(uFogNear, uFogFar, vDepth) * uFogAmt);
+        gl_FragColor = vec4(col, c.a * uOpacity);
+      }
+    `,
+  })
+}
+
+/* ---------- environment: heightmap terrain, ground material, horizon blend, layered forest ---------- */
+const smooth01 = (t) => { const c = clamp(t, 0, 1); return c * c * (3 - 2 * c) }
+
+// Smooth mound field. The combat lane (z -1.5..1.6) only ripples ±0.1 m so hit/depth/target never move;
+// the lane shoulders, the sides past the playable x range, and the back bank rise 0.3–0.6 m.
+function terrainH(x, z) {
+  const lane =
+    Math.sin(x * 0.36 + 1.2) * Math.cos(z * 0.9 + 0.4) * 0.045 +
+    Math.sin(x * 0.19 - 0.6 + z * 0.55) * 0.032 +
+    Math.sin(z * 1.35 + x * 0.27) * 0.018
+  const outZ = Math.max(z - 1.45, -1.35 - z, 0)
+  const outX = Math.max(x - 4.9, -5.7 - x, 0)
+  const bankK = Math.max(smooth01((outZ - 0.05) / 1.55), smooth01((outX - 0.2) / 1.7))
+  const swell =
+    0.46 +
+    0.1 * Math.sin(x * 0.31 + z * 0.23 + 0.8) +
+    0.06 * Math.sin(x * 0.63 - z * 0.41 + 2.1) +
+    0.035 * Math.sin(x * 1.15 + z * 0.92)
+  const backLift = z < 0 ? 0.12 * smooth01((-z - 3.5) / 9.0) : 0
+  const bankH = swell + backLift
+  return lane * (1 - bankK * 0.8) + bankK * bankH
+}
+
+// shared height texture so decals, blobs, rings and plants sit on the same ground as the terrain mesh
+const TER = { x0: -21.5, z0: -24.5, w: 46, d: 32 }
+const TER_INV = new THREE.Vector4(TER.x0, TER.z0, 1 / TER.w, 1 / TER.d)
+const heightTex = (() => {
+  const N = 256
+  const data = new Uint8Array(N * N * 4)
+  for (let iz = 0; iz < N; iz++) for (let ix = 0; ix < N; ix++) {
+    const x = TER.x0 + ((ix + 0.5) / N) * TER.w
+    const z = TER.z0 + ((iz + 0.5) / N) * TER.d
+    const v = Math.round(clamp((terrainH(x, z) + 1) * 127.5, 0, 255))
+    const o = (iz * N + ix) * 4
+    data[o] = v; data[o + 1] = v; data[o + 2] = v; data[o + 3] = 255
+  }
+  const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.UnsignedByteType)
+  t.minFilter = t.magFilter = THREE.LinearFilter
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
+  t.needsUpdate = true
+  return t
+})()
+
+/* ground tile: calm the busy pebble texture a little; world-space blend below breaks any tiling */
+const groundTex = (() => {
+  const c = document.createElement('canvas')
+  c.width = c.height = 1024
+  const ctx = c.getContext('2d')
+  ctx.fillStyle = '#4a3a2a'
+  ctx.fillRect(0, 0, 1024, 1024)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.anisotropy = 8
+  const ready = new Promise((resolve) => {
+    const im = new Image()
+    im.onload = () => {
+      try {
+        ctx.filter = 'blur(1.1px) brightness(0.86) saturate(0.85)'
+        ctx.drawImage(im, 0, 0, 1024, 1024)
+        ctx.filter = 'none'
+      } catch { ctx.drawImage(im, 0, 0, 1024, 1024) }
+      t.needsUpdate = true
+      resolve()
+    }
+    im.onerror = resolve
+    im.src = '/public/assets/stage1/ground.webp'
+  })
+  t.userData = { ready }
+  return t
+})()
+const groundReady = groundTex.userData.ready
+
+/* procedural tileable normal map built from periodic value noise (mud clods, pebbles, leaf grain) */
+const normalTex = (() => {
+  const S = 256
+  const c = document.createElement('canvas')
+  c.width = c.height = S
+  const ctx = c.getContext('2d')
+  const img = ctx.createImageData(S, S)
+  const h = new Float32Array(S * S)
+  const hashP = (ix, iy, P, seed) => {
+    const x = ((ix % P) + P) % P, y = ((iy % P) + P) % P
+    let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 144665)
+    n = Math.imul(n ^ (n >>> 13), 1274126177)
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295
+  }
+  const octs = [[3, 0.34, 11], [6, 0.27, 23], [12, 0.19, 37], [24, 0.12, 53], [48, 0.07, 71], [96, 0.05, 89]]
+  for (let oy = 0; oy < S; oy++) for (let ox = 0; ox < S; ox++) {
+    const u = ox / S, v = oy / S
+    let sum = 0
+    for (const [P, amp, seed] of octs) {
+      const x = u * P, y = v * P
+      const ix = Math.floor(x), iy = Math.floor(y)
+      const fx = x - ix, fy = y - iy
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy)
+      const a = hashP(ix, iy, P, seed), b = hashP(ix + 1, iy, P, seed)
+      const c2 = hashP(ix, iy + 1, P, seed), d = hashP(ix + 1, iy + 1, P, seed)
+      sum += (a + (b - a) * sx + (c2 - a) * sy + (a - b - c2 + d) * sx * sy) * amp
+    }
+    h[oy * S + ox] = sum
+  }
+  const K = 34
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const xm = (x - 1 + S) % S, xp = (x + 1) % S, ym = (y - 1 + S) % S, yp = (y + 1) % S
+    const nx = -(h[y * S + xp] - h[y * S + xm]) * K
+    const ny = -(h[yp * S + x] - h[ym * S + x]) * K
+    const l = Math.hypot(nx, ny, 1)
+    const o = (y * S + x) * 4
+    img.data[o] = Math.round((nx / l * 0.5 + 0.5) * 255)
+    img.data[o + 1] = Math.round((ny / l * 0.5 + 0.5) * 255)
+    img.data[o + 2] = Math.round((1 / l * 0.5 + 0.5) * 255)
+    img.data[o + 3] = 255
+  }
+  ctx.putImageData(img, 0, 0)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.NoColorSpace
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.needsUpdate = true
+  return t
+})()
+
+const GROUND_NOISE_GLSL = /* glsl */`
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+  float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+               mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
+  }
+  float fbm2(vec2 p) { return vnoise(p) * 0.65 + vnoise(p * 2.03 + vec2(11.7, 4.3)) * 0.35; }
+  float fbm3(vec2 p) { return vnoise(p) * 0.55 + vnoise(p * 2.03 + vec2(11.7, 4.3)) * 0.30 + vnoise(p * 4.1 + vec2(5.3, 9.1)) * 0.15; }
+  vec2 rot2(vec2 p, float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c) * p; }
+`
+
+/* terrain mesh: heightfield + world-space mud/grass/dry-leaf blend (no visible tiling) + normal map */
+const ground = (() => {
+  const CX = 1.5, CZ = -8.5
+  const geo = new THREE.PlaneGeometry(46, 32, 144, 104)
+  geo.rotateX(-Math.PI / 2)
+  geo.translate(CX, 0, CZ)
+  const p = geo.attributes.position
+  for (let i = 0; i < p.count; i++) p.setY(i, terrainH(p.getX(i), p.getZ(i)))
+  geo.computeVertexNormals()
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 })
+  mat.envMapIntensity = 0.5
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, {
+      uGroundTex: { value: groundTex },
+      uNormalTex: { value: normalTex },
+      uMud: { value: new THREE.Color(0x63503a) },
+      uGrass: { value: new THREE.Color(0x526338) },
+      uMoss: { value: new THREE.Color(0x3b5233) },
+      uLeaf: { value: new THREE.Color(0x81623a) },
+      uLeafLight: { value: new THREE.Color(0x917347) },
+    })
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', /* glsl */`#include <common>
+        ${GROUND_NOISE_GLSL}
+        uniform sampler2D uGroundTex;
+        uniform sampler2D uNormalTex;
+        uniform vec3 uMud, uGrass, uMoss, uLeaf, uLeafLight;
+        varying vec3 vWPos;
+      `)
+      .replace('#include <map_fragment>', /* glsl */`
+        vec2 gxz = vWPos.xz;
+        float gn1 = fbm3(gxz * 0.11 + vec2(3.1, 7.7));
+        float gn2 = fbm3(gxz * 0.42 + vec2(1.3, 4.1));
+        vec3 gt1 = texture2D(uGroundTex, rot2(gxz, 0.17) * 0.068 + 0.13).rgb;
+        vec3 gt2 = texture2D(uGroundTex, rot2(gxz, 1.05) * 0.045 + 0.61).rgb;
+        float gLum = mix(dot(gt1, vec3(0.299, 0.587, 0.114)), dot(gt2, vec3(0.299, 0.587, 0.114)), smoothstep(0.3, 0.7, gn2));
+        float gFine = vnoise(gxz * 2.2 + vec2(4.7, 8.2));
+        float texL = clamp(0.86 + (gLum - 0.33) * 0.8 + (gFine - 0.5) * 0.3, 0.66, 1.14);
+        float grassM = smoothstep(0.36, 0.62, gn1 * 0.62 + gn2 * 0.48);
+        float mudM = smoothstep(0.44, 0.68, (1.0 - gn1) * 0.55 + (1.0 - gn2) * 0.42);
+        float worn = 1.0 - smoothstep(0.35, 1.45, abs(gxz.y - 0.05));
+        mudM = clamp(mudM + worn * 0.55, 0.0, 1.0);
+        grassM = clamp(grassM + smoothstep(0.05, 0.3, vWPos.y) * 0.3 - worn * 0.5, 0.0, 1.0);
+        vec3 gcol = mix(uMud, uGrass, grassM);
+        gcol = mix(gcol, uMoss, smoothstep(0.52, 0.8, gn1 * 0.7 + gn2 * 0.3) * 0.45);
+        float leafM = smoothstep(0.55, 0.84, vnoise(gxz * 0.55 + vec2(9.0, 2.0))) * (0.35 + 0.65 * gn2);
+        vec3 leafCol = mix(uLeaf, uLeafLight, smoothstep(0.38, 0.78, gn2));
+        gcol = mix(gcol, leafCol, clamp(leafM * 0.9, 0.0, 0.68));
+        gcol *= mix(1.0, 0.78, mudM * 0.5);
+        gcol *= texL;
+        gcol *= 0.86 + 0.24 * gn1;
+        diffuseColor.rgb = gcol;
+      `)
+      .replace('#include <normal_fragment_maps>', /* glsl */`
+        vec3 nG = normalize(cross(dFdx(vWPos), dFdy(vWPos)));
+        if (nG.y < 0.0) nG = -nG;
+        vec2 nm1 = texture2D(uNormalTex, rot2(vWPos.xz, 0.3) * 0.31).xy * 2.0 - 1.0;
+        vec2 nm2 = texture2D(uNormalTex, rot2(vWPos.xz, 1.45) * 0.135).xy * 2.0 - 1.0;
+        vec3 nW = normalize(nG + vec3(nm1.x * 0.34 + nm2.x * 0.24, 0.0, nm1.y * 0.34 + nm2.y * 0.24));
+        normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
+      `)
+  }
+  const m = new THREE.Mesh(geo, mat)
+  m.receiveShadow = true
+  return m
+})()
+scene.add(ground)
+
+/* decal materials: flat floor marks that conform to the heightmap in the shader (no clipping on bumps) */
+const DECAL_GLSL = /* glsl */`
+  uniform sampler2D uHeightTex;
+  uniform vec4 uTer;
+  uniform float uLift;
+  float groundH(vec2 xz) {
+    vec2 uv = (xz - uTer.xy) * uTer.zw;
+    return texture2D(uHeightTex, uv).r * 2.0 - 1.0;
+  }
+`
+function decalMaterial({ map = null, color = 0xffffff, opacity = 1, blending = THREE.NormalBlending, lift = 0.02 } = {}) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: true, toneMapped: false, blending,
+    uniforms: {
+      map: { value: map },
+      uHasMap: { value: map ? 1 : 0 },
+      uColor: { value: new THREE.Color(color).convertLinearToSRGB() },
+      uOpacity: { value: opacity },
+      uLift: { value: lift },
+      uHeightTex: { value: heightTex },
+      uTer: { value: TER_INV },
+    },
+    vertexShader: /* glsl */`
+      varying vec2 vUv;
+      ${DECAL_GLSL}
+      void main() {
+        vUv = uv;
+        vec4 wpos = modelMatrix * vec4(position, 1.0);
+        wpos.y = groundH(wpos.xz) + uLift;
+        gl_Position = projectionMatrix * viewMatrix * wpos;
+      }
+    `,
+    fragmentShader: /* glsl */`
+      precision highp float;
+      uniform sampler2D map;
+      uniform float uHasMap;
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      void main() {
+        if (uHasMap > 0.5) {
+          vec4 c = texture2D(map, vUv);
+          gl_FragColor = vec4(c.rgb * uColor, c.a * uOpacity);
+        } else {
+          gl_FragColor = vec4(uColor, uOpacity);
+        }
+      }
+    `,
+  })
+}
+
+/* one merged draw call for every static contact shadow (trees, plants, rocks, stones, crystals, roots) */
+const envBlobs = []
+function flushStaticBlobs() {
+  const n = envBlobs.length
+  if (!n) return
+  const SUB = 4, cols = SUB + 1, vpb = cols * cols
+  const pos = new Float32Array(n * vpb * 3), uv = new Float32Array(n * vpb * 2), shade = new Float32Array(n * vpb), idx = []
+  envBlobs.forEach((b, i) => {
+    const hw = b.w / 2, hd = b.d / 2
+    for (let gz = 0; gz < cols; gz++) for (let gx = 0; gx < cols; gx++) {
+      const fx = gx / SUB, fz = gz / SUB
+      const o = i * vpb + gz * cols + gx
+      pos[o * 3] = b.x - hw + fx * b.w; pos[o * 3 + 1] = 0; pos[o * 3 + 2] = b.z + hd - fz * b.d
+      uv[o * 2] = fx; uv[o * 2 + 1] = 1 - fz
+      shade[o] = b.shade
+    }
+    const base = i * vpb
+    for (let gz = 0; gz < SUB; gz++) for (let gx = 0; gx < SUB; gx++) {
+      const a = base + gz * cols + gx, b2 = a + 1, c = a + cols, d = c + 1
+      idx.push(a, b2, d, a, d, c)
+    }
+  })
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+  geo.setAttribute('aShade', new THREE.BufferAttribute(shade, 1))
+  geo.setIndex(idx)
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: true, toneMapped: false,
+    uniforms: {
+      map: { value: shadowTex },
+      uLift: { value: 0.014 },
+      uHeightTex: { value: heightTex },
+      uTer: { value: TER_INV },
+    },
+    vertexShader: /* glsl */`
+      attribute float aShade;
+      varying vec2 vUv;
+      varying float vShade;
+      ${DECAL_GLSL}
+      void main() {
+        vUv = uv;
+        vShade = aShade;
+        vec4 wpos = modelMatrix * vec4(position, 1.0);
+        wpos.y = groundH(wpos.xz) + uLift;
+        gl_Position = projectionMatrix * viewMatrix * wpos;
+      }
+    `,
+    fragmentShader: /* glsl */`
+      precision highp float;
+      uniform sampler2D map;
+      varying vec2 vUv;
+      varying float vShade;
+      void main() {
+        float a = texture2D(map, vUv).a * vShade;
+        gl_FragColor = vec4(0.0, 0.0, 0.0, a);
+      }
+    `,
+  })
+  const mesh = new THREE.Mesh(geo, mat)
+  mesh.frustumCulled = false
+  mesh.renderOrder = 1
+  scene.add(mesh)
+}
+
+/* far forest band: same far.webp the stage uses, fog-blended into the terrain horizon so no seam shows */
+const backdropReady = (async () => {
+  try {
+    const tex = await loadTex('/public/assets/stage1/far.webp') // raw display-space sampling like the stage
+    tex.wrapS = THREE.RepeatWrapping
+    tex.wrapT = THREE.ClampToEdgeWrapping
+    const h = 4.4, w = 70
+    const imW = tex.image.width || 1600, imH = tex.image.height || 831
+    tex.repeat.set(w / (h * (imW / imH)), 1)
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, depthTest: true, toneMapped: false,
+      uniforms: {
+        map: { value: tex },
+        uFog: { value: FOG_DISPLAY.clone() },
+        uTint: { value: new THREE.Color(0xc2d2c6) },
+      },
+      vertexShader: /* glsl */`
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+      `,
+      fragmentShader: /* glsl */`
+        precision highp float;
+        uniform sampler2D map;
+        uniform vec3 uFog;
+        uniform vec3 uTint;
+        varying vec2 vUv;
+        void main() {
+          vec4 c = texture2D(map, vUv);
+          float low = 1.0 - smoothstep(0.06, 0.56, vUv.y);   // 1 at the foot of the band
+          vec3 col = c.rgb * uTint;
+          col = mix(col, uFog, mix(0.5, 1.0, low));
+          col = mix(col, uFog, 0.16 * smoothstep(0.55, 1.0, vUv.y));
+          float a = smoothstep(0.0, 0.16, vUv.y);
+          gl_FragColor = vec4(col, a);
+        }
+      `,
+    })
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat)
+    mesh.position.set(0, h / 2 - 0.04, -13.6)
+    mesh.renderOrder = 0
+    scene.add(mesh)
+
+    // drifting mist strip laid between the back bank and the painted forest band
+    const mc = document.createElement('canvas')
+    mc.width = 512; mc.height = 128
+    const mg = mc.getContext('2d')
+    const grad = mg.createLinearGradient(0, 0, 0, 128)
+    grad.addColorStop(0, 'rgba(255,255,255,0)')
+    grad.addColorStop(0.5, 'rgba(255,255,255,0.2)')
+    grad.addColorStop(1, 'rgba(255,255,255,0.66)')
+    mg.fillStyle = grad
+    mg.fillRect(0, 0, 512, 128)
+    try {
+      mg.filter = 'blur(10px)'
+      for (let i = 0; i < 26; i++) {
+        const x = (i * 197.3) % 512, y = 62 + (i * 53) % 50
+        mg.fillStyle = `rgba(255,255,255,${0.05 + ((i * 37) % 11) / 120})`
+        mg.beginPath(); mg.ellipse(x, y, 60 + (i % 5) * 22, 10 + (i % 3) * 4, 0, 0, Math.PI * 2); mg.fill()
+      }
+      mg.filter = 'none'
+    } catch {}
+    const mistTex = canvasTex(mc)
+    mistTex.wrapS = THREE.RepeatWrapping
+    mistTex.needsUpdate = true
+    const mistMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, depthTest: true, toneMapped: false,
+      uniforms: { map: { value: mistTex }, uFog: { value: FOG_DISPLAY.clone() }, uOpacity: { value: 0.8 }, uTime: { value: 0 } },
+      vertexShader: /* glsl */`
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+      `,
+      fragmentShader: /* glsl */`
+        precision highp float;
+        uniform sampler2D map;
+        uniform vec3 uFog;
+        uniform float uOpacity;
+        uniform float uTime;
+        varying vec2 vUv;
+        void main() {
+          float a = texture2D(map, vec2(vUv.x * 1.5 + uTime * 0.006, vUv.y)).a * uOpacity;
+          gl_FragColor = vec4(uFog, a);
+        }
+      `,
+    })
+    const mist = new THREE.Mesh(new THREE.PlaneGeometry(62, 2.6), mistMat)
+    mist.position.set(2, 1.26, -11.4)
+    mist.renderOrder = 1
+    mist.frustumCulled = false
+    scene.add(mist)
+    scene.userData.mistMat = mistMat
+  } catch (e) { console.warn('far backdrop skipped', e) }
+})()
+
+/* 3D set dressing: merged low-poly boulders, stones, crystals and root arches sitting on the heightfield */
+{
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x66705f, roughness: 1, metalness: 0 })
+  const rockBase = new THREE.DodecahedronGeometry(1, 0)
+  const rockGeos = []
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eul = new THREE.Euler(), sc = new THREE.Vector3(), tr = new THREE.Vector3()
+  function addRock(x, z, s, flat = 0.7) {
+    const g = rockBase.clone()
+    eul.set(x * 0.37, z * 0.61, s * 2.1)
+    q.setFromEuler(eul)
+    sc.set(s * 1.25, s * flat, s)
+    tr.set(x, terrainH(x, z) + s * 0.36, z)
+    m4.compose(tr, q, sc)
+    g.applyMatrix4(m4)
+    rockGeos.push(g)
+    envBlobs.push({ x, z, w: s * 2.5, d: s * 1.6, shade: 0.42 })
+  }
+  const rocks = [
+    [-6.2, -3.9, 0.62], [5.3, -3.4, 0.5], [7.4, 1.2, 0.7], [-7.4, 1.9, 0.48],
+    [0.7, -6.1, 0.55], [-3.4, -6.4, 0.46], [7.6, -4.6, 0.62], [-8.4, -1.2, 0.55],
+  ]
+  for (const [x, z, s] of rocks) addRock(x, z, s)
+  // small stones along the lane shoulders and banks
+  const stones = [
+    [-4.9, 2.02, 0.2], [-3.2, -1.78, 0.16], [1.6, 1.92, 0.22], [4.4, -1.8, 0.18], [-0.6, -1.98, 0.2],
+    [2.9, -2.55, 0.26], [-6.1, -2.9, 0.3], [5.6, 2.0, 0.24], [-1.9, 2.45, 0.18], [6.8, -2.1, 0.28],
+    [-7.0, 1.5, 0.26], [0.9, 2.6, 0.15], [3.4, 2.9, 0.19], [-4.2, -3.1, 0.24],
+  ]
+  for (const [x, z, s] of stones) {
+    addRock(x, z, s, 0.72)
+    envBlobs[envBlobs.length - 1].shade = 0.36
+  }
+  const rockMesh = new THREE.Mesh(mergeGeometries(rockGeos, false), rockMat)
+  rockMesh.castShadow = true
+  rockMesh.receiveShadow = true
+  scene.add(rockMesh)
+  rockBase.dispose()
+
+  const crystalMat = new THREE.MeshStandardMaterial({ color: 0x2a8179, emissive: 0x2ec4b2, emissiveIntensity: 0.55, roughness: 0.35, metalness: 0.1 })
+  const crystalBase = new THREE.OctahedronGeometry(0.24, 0)
+  const crystalGeos = []
+  const crystals = [[-6.6, -2.4, 1.2], [-7.0, -2.0, 0.75], [-6.2, -2.8, 0.62], [5.8, -5.4, 1.0], [6.2, -5.0, 0.66], [7.4, 0.0, 0.85]]
+  for (const [x, z, s] of crystals) {
+    const g = crystalBase.clone()
+    eul.set(s * 0.4, x * 0.8, z * 0.2)
+    q.setFromEuler(eul)
+    sc.set(s * 0.72, s * 1.8, s * 0.72)
+    tr.set(x, terrainH(x, z) + s * 0.62, z)
+    m4.compose(tr, q, sc)
+    g.applyMatrix4(m4)
+    crystalGeos.push(g)
+    envBlobs.push({ x, z, w: s * 1.3, d: s * 0.9, shade: 0.3 })
+  }
+  const crystalMesh = new THREE.Mesh(mergeGeometries(crystalGeos, false), crystalMat)
+  crystalMesh.castShadow = true
+  scene.add(crystalMesh)
+  crystalBase.dispose()
+
+  // low-poly root arches spilling out of the big tree bases / boulders
+  const barkMat = new THREE.MeshStandardMaterial({ color: 0x4b3a29, roughness: 1, metalness: 0 })
+  const rootGeos = []
+  function addRoots(x, z, scale, seed) {
+    const n = 6
+    for (let k = 0; k < n; k++) {
+      const ang = (k / n) * Math.PI * 2 + seed
+      const len = scale * (1.15 + 0.5 * Math.sin(k * 2.1 + seed))
+      const pts = []
+      for (let i = 0; i <= 4; i++) {
+        const t = i / 4
+        const px = x + Math.cos(ang) * (0.25 + len * t)
+        const pz = z + Math.sin(ang) * (0.25 + len * t) * 0.72
+        const lift = Math.max(0.04, Math.sin(t * Math.PI) * (0.34 + 0.16 * Math.sin(k * 1.7 + seed))) + 0.05 * (1 - t)
+        pts.push(new THREE.Vector3(px, terrainH(px, pz) + lift, pz))
+      }
+      const r = 0.085 * scale * (0.85 + 0.3 * Math.sin(k + seed))
+      rootGeos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 6, r, 5, false))
+    }
+    envBlobs.push({ x, z, w: 2.6 * scale, d: 1.8 * scale, shade: 0.36 })
+  }
+  addRoots(-6.2, -3.9, 0.9, 0.4)
+  addRoots(5.3, -3.4, 0.82, 2.2)
+  addRoots(-9.6, -5.4, 1.45, 1.1)
+  addRoots(9.8, -5.9, 1.5, 3.3)
+  addRoots(11.6, -0.2, 1.25, 4.6)
+  const rootMesh = new THREE.Mesh(mergeGeometries(rootGeos, false), barkMat)
+  rootMesh.castShadow = true
+  rootMesh.receiveShadow = true
+  scene.add(rootMesh)
+}
+
+/* trees & undergrowth: atlas entries batched into one draw call each, billboarded in the vertex shader
+   so every depth layer parallaxes with the camera; contact shadows join the merged static blob batch. */
+const floraMats = []
+function loadImg(url) {
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url })
+}
+function makeFloraBatch(img, entries, items, { rim = 0xbfe4c8, rimStrength = 0.16, uFogAmt = 0.95, sink = -0.14 } = {}) {
+  const tex = new THREE.Texture(img)
+  tex.colorSpace = THREE.NoColorSpace
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping
+  tex.minFilter = tex.magFilter = THREE.LinearFilter
+  tex.generateMipmaps = false
+  tex.needsUpdate = true
+  const quad = new Float32Array(items.length * 4 * 3)
+  const base = new Float32Array(items.length * 4 * 3)
+  const size = new Float32Array(items.length * 4 * 2)
+  const rect = new Float32Array(items.length * 4 * 4)
+  const param = new Float32Array(items.length * 4 * 4)
+  const uv = new Float32Array(items.length * 4 * 2)
+  const idx = []
+  const corners = [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]]
+  const cuv = [[0, 0], [1, 0], [1, 1], [0, 1]]
+  let n = 0
+  items.forEach((it, i) => {
+    const e = entries[it.idx]
+    if (!e) return
+    const [u0, v0, u1, v1] = e.uv
+    const w = it.h * (e.ar || (u1 - u0) / (v1 - v0))
+    const gy = terrainH(it.x, it.z) + (it.sink ?? sink)
+    const r0 = 1 - v1, r1 = 1 - v0
+    for (let k = 0; k < 4; k++) {
+      const o = n * 4 + k
+      quad[o * 3] = corners[k][0]; quad[o * 3 + 1] = corners[k][1]; quad[o * 3 + 2] = 0
+      base[o * 3] = it.x; base[o * 3 + 1] = gy; base[o * 3 + 2] = it.z
+      size[o * 2] = w; size[o * 2 + 1] = it.h
+      rect[o * 4] = u0; rect[o * 4 + 1] = r0; rect[o * 4 + 2] = u1; rect[o * 4 + 3] = r1
+      param[o * 4] = it.dim ?? 0.8
+      param[o * 4 + 1] = it.rim ?? rimStrength
+      param[o * 4 + 2] = it.phase ?? (i * 1.73)
+      param[o * 4 + 3] = it.sway ?? 0.022
+      uv[o * 2] = cuv[k][0]; uv[o * 2 + 1] = cuv[k][1]
+    }
+    const b = n * 4
+    idx.push(b, b + 1, b + 2, b, b + 2, b + 3)
+    n++
+  })
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.BufferAttribute(quad, 3))
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+  geo.setAttribute('aBase', new THREE.BufferAttribute(base, 3))
+  geo.setAttribute('aSize', new THREE.BufferAttribute(size, 2))
+  geo.setAttribute('aRect', new THREE.BufferAttribute(rect, 4))
+  geo.setAttribute('aParam', new THREE.BufferAttribute(param, 4))
+  geo.setIndex(idx)
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: true, toneMapped: false,
+    uniforms: {
+      map: { value: tex },
+      uRim: { value: new THREE.Color(rim) },
+      uFog: { value: FOG_DISPLAY.clone() },
+      uFogNear: { value: FOG_NEAR },
+      uFogFar: { value: FOG_FAR },
+      uFogAmt: { value: uFogAmt },
+      uTime: { value: 1.3 },
+    },
+    vertexShader: /* glsl */`
+      attribute vec3 aBase;
+      attribute vec2 aSize;
+      attribute vec4 aRect;
+      attribute vec4 aParam;
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec2 vLocal;
+      varying vec4 vRect;
+      varying float vDim;
+      varying float vRim;
+      varying float vDepth;
+      void main() {
+        vec4 baseV = viewMatrix * vec4(aBase, 1.0);
+        float bend = position.y * position.y;
+        float sway = sin(uTime * 1.25 + aParam.z + aBase.x * 0.35) * aParam.w * aSize.x;
+        vec3 pV = baseV.xyz + vec3(position.x * aSize.x + sway * bend, position.y * aSize.y, 0.0);
+        vLocal = position.xy;
+        vDim = aParam.x;
+        vRim = aParam.y;
+        vRect = aRect;
+        vUv = mix(aRect.xy, aRect.zw, vec2(position.x + 0.5, position.y));
+        vDepth = -pV.z;
+        gl_Position = projectionMatrix * vec4(pV, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */`
+      precision highp float;
+      uniform sampler2D map;
+      uniform vec3 uRim;
+      uniform vec3 uFog;
+      uniform float uFogNear;
+      uniform float uFogFar;
+      uniform float uFogAmt;
+      varying vec2 vUv;
+      varying vec2 vLocal;
+      varying vec4 vRect;
+      varying float vDim;
+      varying float vRim;
+      varying float vDepth;
+      void main() {
+        vec4 c = texture2D(map, vUv);
+        if (c.a < 0.02) discard;
+        vec2 rs = vRect.zw - vRect.xy;
+        float a1 = texture2D(map, clamp(vUv + vec2(-0.014, 0.016) * rs, vRect.xy, vRect.zw)).a;
+        float a2 = texture2D(map, clamp(vUv + vec2(-0.007, 0.008) * rs, vRect.xy, vRect.zw)).a;
+        float a3 = texture2D(map, clamp(vUv + vec2(-0.02, 0.0) * rs, vRect.xy, vRect.zw)).a;
+        float rim = clamp((c.a - min(a1, a2)) * 1.7 + (c.a - a3) * 0.55, 0.0, 1.0);
+        rim *= smoothstep(0.05, 0.45, c.a);
+        vec3 col = c.rgb * vDim;
+        col *= mix(0.84, 1.05, vLocal.y);
+        col += uRim * rim * vRim;
+        col = mix(col, uFog, smoothstep(uFogNear, uFogFar, vDepth) * uFogAmt);
+        gl_FragColor = vec4(col, c.a);
+      }
+    `,
+  })
+  const mesh = new THREE.Mesh(geo, mat)
+  mesh.frustumCulled = false
+  return mesh
+}
+const trees = [] // kept for the frame loop; batch billboards orient themselves in the vertex shader
+const treeReady = (async () => {
+  try {
+    const [atlas, treesImg, plantsImg] = await Promise.all([
+      fetch('/public/assets/stage1/atlas.json').then((r) => r.json()),
+      loadImg('/public/assets/stage1/trees.webp'),
+      loadImg('/public/assets/stage1/plants.webp'),
+    ])
+    const treeDefs = [
+      // near/mid layer: trunks frame the lane and slide against the painted forest when the camera moves
+      { idx: 0, x: -9.6, z: -5.4, h: 8.2, dim: 0.62, rim: 0.4 },
+      { idx: 2, x: 9.8, z: -5.9, h: 8.8, dim: 0.62, rim: 0.4 },
+      { idx: 3, x: -12.0, z: -0.6, h: 7.8, dim: 0.58, rim: 0.36 },
+      { idx: 4, x: 11.6, z: -0.2, h: 8.2, dim: 0.58, rim: 0.36 },
+      { idx: 1, x: -6.6, z: -7.8, h: 7.0, dim: 0.58, rim: 0.32 },
+      { idx: 3, x: 7.0, z: -8.4, h: 7.2, dim: 0.58, rim: 0.32 },
+      // far layer, sinking into the haze
+      { idx: 0, x: -2.8, z: -10.0, h: 6.6, dim: 0.64, rim: 0.25, sway: 0.01 },
+      { idx: 1, x: 1.4, z: -10.9, h: 6.9, dim: 0.64, rim: 0.25, sway: 0.01 },
+      { idx: 4, x: 5.2, z: -10.4, h: 6.4, dim: 0.64, rim: 0.25, sway: 0.01 },
+      { idx: 2, x: -9.2, z: -11.0, h: 7.0, dim: 0.64, rim: 0.25, sway: 0.01 },
+      { idx: 3, x: 9.4, z: -11.4, h: 6.6, dim: 0.64, rim: 0.25, sway: 0.01 },
+      { idx: 0, x: 13.6, z: -8.8, h: 7.0, dim: 0.6, rim: 0.3 },
+      { idx: 1, x: -14.6, z: -9.0, h: 6.6, dim: 0.6, rim: 0.3 },
+    ]
+    for (const t of treeDefs) envBlobs.push({ x: t.x, z: t.z, w: t.h * 0.36, d: t.h * 0.2, shade: 0.5 })
+    const treeMesh = makeFloraBatch(treesImg, atlas.trees, treeDefs, { rimStrength: 0.4, uFogAmt: 0.96, sink: -0.16 })
+    treeMesh.renderOrder = 2
+    scene.add(treeMesh)
+    floraMats.push(treeMesh.material)
+
+    const plantDefs = [
+      // lane front shoulder (between camera and lane): frames the bottom edge
+      { idx: 0, x: -5.6, z: 2.35, h: 0.86 }, { idx: 1, x: -4.4, z: 2.75, h: 0.62, sway: 0.06 },
+      { idx: 6, x: -6.6, z: 2.1, h: 0.78 }, { idx: 1, x: -2.9, z: 2.9, h: 0.5, sway: 0.055 },
+      { idx: 1, x: 0.6, z: 2.95, h: 0.46, sway: 0.055 }, { idx: 0, x: 2.6, z: 2.85, h: 0.6 },
+      { idx: 1, x: 4.6, z: 2.4, h: 0.66, sway: 0.06 }, { idx: 2, x: 5.9, z: 2.7, h: 0.72 },
+      { idx: 7, x: 7.6, z: 2.3, h: 0.7 }, { idx: 0, x: -7.8, z: 2.6, h: 0.8 },
+      // back shoulder of the lane
+      { idx: 1, x: -5.1, z: -1.9, h: 0.5, sway: 0.05 }, { idx: 0, x: -3.9, z: -2.3, h: 0.68 },
+      { idx: 2, x: -2.6, z: -2.7, h: 0.62 }, { idx: 1, x: -1.4, z: -1.85, h: 0.44, sway: 0.045 },
+      { idx: 1, x: -0.2, z: -2.1, h: 0.52, sway: 0.05 }, { idx: 0, x: 1.1, z: -2.6, h: 0.72 },
+      { idx: 5, x: 2.3, z: -1.95, h: 0.56 }, { idx: 1, x: 3.5, z: -2.15, h: 0.5, sway: 0.05 },
+      { idx: 2, x: 4.6, z: -2.6, h: 0.66 }, { idx: 1, x: 5.5, z: -1.85, h: 0.48, sway: 0.045 },
+      { idx: 6, x: 6.4, z: -2.8, h: 0.74 },
+      // side banks
+      { idx: 3, x: -7.4, z: -3.4, h: 0.52 }, { idx: 0, x: -8.6, z: -3.9, h: 0.85 },
+      { idx: 4, x: 7.8, z: -3.6, h: 0.6 }, { idx: 0, x: 8.9, z: -4.1, h: 0.8 },
+      { idx: 3, x: 6.2, z: -4.4, h: 0.45 }, { idx: 2, x: -7.4, z: 0.8, h: 0.8 },
+      { idx: 5, x: 7.2, z: 1.4, h: 0.68 }, { idx: 7, x: -8.9, z: 0.2, h: 0.74 },
+      { idx: 6, x: 8.4, z: -0.9, h: 0.82 },
+      // deeper bank scatter
+      { idx: 0, x: -4.9, z: -4.6, h: 0.7 }, { idx: 1, x: 3.2, z: -4.9, h: 0.6, sway: 0.04 },
+      { idx: 2, x: -0.6, z: -5.4, h: 0.72 }, { idx: 1, x: 5.8, z: -5.9, h: 0.58, sway: 0.04 },
+      { idx: 3, x: -5.6, z: -3.6, h: 0.46 }, { idx: 1, x: -3.2, z: 3.6, h: 0.55, sway: 0.05 },
+      { idx: 0, x: 3.9, z: 3.9, h: 0.62 }, { idx: 2, x: 9.5, z: 2.4, h: 0.7 },
+      // low tufts along the very bottom edge of the frame
+      { idx: 1, x: -5.4, z: 3.6, h: 0.48, sway: 0.06 }, { idx: 1, x: -3.6, z: 3.5, h: 0.42, sway: 0.06 },
+      { idx: 1, x: -1.2, z: 3.8, h: 0.38, sway: 0.06 }, { idx: 0, x: 1.0, z: 3.65, h: 0.44 },
+      { idx: 1, x: 3.2, z: 3.7, h: 0.4, sway: 0.06 }, { idx: 1, x: 5.2, z: 3.4, h: 0.46, sway: 0.055 },
+      { idx: 2, x: 6.8, z: 3.2, h: 0.5 }, { idx: 1, x: -2.4, z: 3.2, h: 0.34, sway: 0.05 },
+    ]
+    const plantMesh = makeFloraBatch(plantsImg, atlas.plants, plantDefs, { rimStrength: 0.16, uFogAmt: 0.95, sink: -0.09 })
+    plantMesh.renderOrder = 3
+    scene.add(plantMesh)
+    floraMats.push(plantMesh.material)
+    for (const p of plantDefs) {
+      const e = atlas.plants[p.idx]
+      if (!e) continue
+      const w = p.h * (e.ar || 1)
+      envBlobs.push({ x: p.x, z: p.z, w: w * 0.8, d: w * 0.34, shade: p.h < 0.55 ? 0.26 : 0.32 })
+    }
+  } catch (e) { console.warn('flora atlas skipped', e) }
+  flushStaticBlobs()
+})()
+
+/* ---------- telegraph + target ring systems ---------- */
+const telegraphGroup = new THREE.Group()
+telegraphGroup.position.y = 0
+scene.add(telegraphGroup)
+
+const TELE_VERT = /* glsl */`
+  varying vec2 vUv;
+  ${DECAL_GLSL}
+  void main() {
+    vUv = uv;
+    vec4 wpos = modelMatrix * vec4(position, 1.0);
+    wpos.y = groundH(wpos.xz) + uLift;
+    gl_Position = projectionMatrix * viewMatrix * wpos;
+  }
+`
+
+function laneTelegraphMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: true, toneMapped: false,
+    uniforms: {
+      uProgress: { value: 0.6 }, uPulse: { value: 1 },
+      uColor: { value: new THREE.Color(0xff5a36) }, uColor2: { value: new THREE.Color(0xffbe6a) },
+      uHeightTex: { value: heightTex }, uTer: { value: TER_INV }, uLift: { value: 0.028 },
+    },
+    vertexShader: TELE_VERT,
+    fragmentShader: /* glsl */`
+      precision highp float;
+      uniform float uProgress;
+      uniform float uPulse;
+      uniform vec3 uColor;
+      uniform vec3 uColor2;
+      varying vec2 vUv;
+      void main() {
+        float p = clamp(uProgress, 0.0, 1.0);
+        float fill = smoothstep(p + 0.012, p - 0.012, vUv.x);
+        float tip = smoothstep(p - 0.075, p, vUv.x) * smoothstep(p + 0.015, p - 0.01, vUv.x);
+        float by = min(vUv.y, 1.0 - vUv.y);
+        float bx = min(vUv.x, 1.0 - vUv.x);
+        float border = 1.0 - smoothstep(0.0, 0.07, min(by, bx * 1.25));
+        float alpha = (0.10 + 0.30 * fill + 0.72 * border + 0.32 * tip) * uPulse;
+        vec3 col = mix(uColor, uColor2, fill * 0.62 + border * 0.7 + tip * 0.5);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+  })
+}
+
+function discTelegraphMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: true, toneMapped: false,
+    uniforms: {
+      uProgress: { value: 0.6 }, uPulse: { value: 1 },
+      uColor: { value: new THREE.Color(0xff5a36) }, uColor2: { value: new THREE.Color(0xffbe6a) },
+      uHeightTex: { value: heightTex }, uTer: { value: TER_INV }, uLift: { value: 0.026 },
+    },
+    vertexShader: TELE_VERT,
+    fragmentShader: /* glsl */`
+      precision highp float;
+      uniform float uProgress;
+      uniform float uPulse;
+      uniform vec3 uColor;
+      uniform vec3 uColor2;
+      varying vec2 vUv;
+      void main() {
+        vec2 q = vUv * 2.0 - 1.0;
+        float d = length(q);
+        if (d > 1.0) discard;
+        float p = clamp(uProgress, 0.0, 1.0);
+        float fill = smoothstep(p + 0.025, p - 0.025, d);
+        float edge = smoothstep(p - 0.075, p, d) * smoothstep(p + 0.02, p - 0.005, d);
+        float inner = smoothstep(0.0, 0.75, d) * 0.35;
+        float alpha = (0.10 + 0.28 * fill * (0.65 + inner) + 0.65 * edge) * uPulse;
+        vec3 col = mix(uColor, uColor2, fill * 0.6 + edge * 0.68);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+  })
+}
+
+const telegraphs = []
+function makeTelegraph(kind, opts = {}) {
+  const group = new THREE.Group()
+  const root = new THREE.Group()
+  group.add(root)
+  const holder = { kind, root, group, ...opts, progress: 0, visible: false }
+  if (kind === 'lane') {
+    const mat = laneTelegraphMaterial()
+    // subdivided so the lane conforms to the heightfield between its corners
+    const geo = new THREE.PlaneGeometry(1, 1, 24, 6)
+    geo.rotateX(-Math.PI / 2)
+    geo.translate(0.5, 0, 0)
+    const mesh = new THREE.Mesh(geo, mat)
+    mesh.renderOrder = 5
+    root.add(mesh)
+    holder.mesh = mesh; holder.mat = mat
+  } else {
+    const mat = discTelegraphMaterial()
+    const discGeo = new THREE.RingGeometry(0.0005, 1, 64, 16)
+    discGeo.rotateX(-Math.PI / 2)
+    const disc = new THREE.Mesh(discGeo, mat)
+    disc.renderOrder = 5
+    root.add(disc)
+    const ringMat = decalMaterial({ color: 0xffa45c, opacity: 0.82, lift: 0.034 })
+    const ringGeo = new THREE.RingGeometry(0.955, 1.0, 72)
+    ringGeo.rotateX(-Math.PI / 2)
+    const ring = new THREE.Mesh(ringGeo, ringMat)
+    ring.renderOrder = 6
+    root.add(ring)
+    holder.disc = disc; holder.ring = ring; holder.mat = mat; holder.ringMat = ringMat
+  }
+  telegraphGroup.add(group)
+  telegraphs.push(holder)
+  return holder
+}
+
+function setLane(tele, fromX, fromZ, dx, dz, length, width, progress, pulse = 1) {
+  const d = Math.hypot(dx, dz) || 1
+  const ux = dx / d, uz = dz / d
+  tele.mesh.position.set(fromX, 0, fromZ)
+  tele.mesh.scale.set(length, 1, width)
+  tele.mesh.rotation.y = Math.atan2(-uz, ux)
+  tele.mat.uniforms.uProgress.value = progress
+  tele.mat.uniforms.uPulse.value = pulse
+  tele.group.visible = true
+  tele.visible = true
+  tele.progress = progress
+  tele.root = tele.mesh
+}
+
+function setCircle(tele, cx, cz, radius, progress, pulse = 1) {
+  tele.disc.position.set(cx, 0, cz)
+  tele.disc.scale.setScalar(radius)
+  tele.ring.position.set(cx, 0, cz)
+  tele.ring.scale.setScalar(radius)
+  tele.mat.uniforms.uProgress.value = progress
+  tele.mat.uniforms.uPulse.value = pulse
+  tele.ringMat.uniforms.uOpacity.value = 0.62 + 0.28 * pulse
+  tele.group.visible = true
+  tele.visible = true
+  tele.progress = progress
+}
+
+/* thin target ring (soft auto-target) */
+const targetRing = (() => {
+  const g = new THREE.Group()
+  const ringMat = decalMaterial({ color: 0xffdf9a, opacity: 0.98, lift: 0.042 })
+  const underMat = decalMaterial({ color: 0x07100c, opacity: 0.42, lift: 0.036 })
+  const geo = new THREE.RingGeometry(0.965, 1.0, 84)
+  geo.rotateX(-Math.PI / 2)
+  const under = new THREE.Mesh(geo, underMat)
+  under.scale.setScalar(1.05)
+  under.renderOrder = 6
+  g.add(under)
+  const ring = new THREE.Mesh(geo, ringMat)
+  ring.renderOrder = 7
+  g.add(ring)
+  const tickMat = decalMaterial({ color: 0xffe4ad, opacity: 0.92, lift: 0.046 })
+  const tickGeo = new THREE.PlaneGeometry(0.022, 0.13)
+  tickGeo.rotateX(-Math.PI / 2)
+  const ticks = new THREE.Group()
+  for (let i = 0; i < 4; i++) {
+    const t = new THREE.Mesh(tickGeo, tickMat)
+    const a = i * Math.PI / 2 + Math.PI / 4
+    t.position.set(Math.cos(a) * 1.085, 0, Math.sin(a) * 1.085)
+    t.rotation.y = -a
+    t.renderOrder = 7
+    ticks.add(t)
+  }
+  g.add(ticks)
+  g.visible = false
+  scene.add(g)
+  return { group: g, ring, under, ticks, mat: ringMat, underMat, tickMat }
+})()
+
+/* momentary finisher pulse ring */
+const pulses = []
+function spawnPulse(x, z, radius = 2.2, color = 0xffd083, life = 0.45) {
+  const mat = decalMaterial({ color, opacity: 0.75, blending: THREE.AdditiveBlending, lift: 0.05 })
+  const geo = new THREE.RingGeometry(0.86, 1.0, 64)
+  geo.rotateX(-Math.PI / 2)
+  const mesh = new THREE.Mesh(geo, mat)
+  mesh.position.set(x, 0, z)
+  mesh.scale.setScalar(0.25)
+  mesh.renderOrder = 6
+  scene.add(mesh)
+  pulses.push({ mesh, mat, age: 0, life, radius })
+}
+
+/* ---------- billboard entities ---------- */
+const shadowGeo = (() => {
+  const g = new THREE.PlaneGeometry(1, 1, 6, 6)
+  g.rotateX(-Math.PI / 2)
+  return g
+})()
+function addBlob(x, z, width, depth = width * 0.72, opacity = 0.52) {
+  const mat = decalMaterial({ map: shadowTex, opacity, lift: 0.016 })
+  const m = new THREE.Mesh(shadowGeo, mat)
+  m.position.set(x, 0, z)
+  m.scale.set(width, 1, depth)
+  m.renderOrder = 1
+  scene.add(m)
+  return m
+}
+
+const enemies = []
+const enemyById = new Map()
+function createEnemy(def) {
+  const geo = new THREE.PlaneGeometry(def.width, def.height)
+  geo.translate(0, def.height / 2, 0)     // anchor at the feet, on the ground plane
+  const mat = def.material || spriteMaterial(def.tex, { rim: def.rim, rimStrength: def.rimStrength, dim: def.dim || 1 })
+  const mesh = new THREE.Mesh(geo, mat)
+  mesh.position.set(def.x, 0, def.z)
+  mesh.renderOrder = 4
+  mesh.userData.enemy = def
+  scene.add(mesh)
+  const shadow = addBlob(def.x, def.z, def.width * 0.66, def.width * 0.46, def.boss ? 0.56 : 0.46)
+  const e = {
+    ...def, mesh, mat, shadow,
+    alive: true, bobPhase: Math.random() * 6.28,
+    tele: null, teleNext: 2.2 + Math.random() * 2.2,
+    hp: def.hp ?? 1,
+  }
+  enemies.push(e)
+  enemyById.set(e.id, e)
+  return e
+}
+
+/* labels only for culprit & boss */
+const tags = []
+function addTag(enemy) {
+  const el = document.createElement('div')
+  el.className = 'tag' + (enemy.boss ? ' boss' : '')
+  el.innerHTML = `<div class="name">${enemy.name}</div><div class="sub">${enemy.boss ? 'Area slam · watch the ground' : 'Culprit · dodge the red lane'}</div><div class="hp"><i style="width:${Math.round((enemy.hp ?? 1) * 100)}%"></i></div>`
+  tagsEl.appendChild(el)
+  enemy.tagEl = el
+  tags.push({ enemy, el })
+}
+
+/* merged damage numbers, one element per target per 420 ms window */
+const dmgRows = new Map()
+function addDamage(enemy, amount, kind = 'hit') {
+  enemy.hitAt = sim.time
+  const now = sim.time
+  let row = dmgRows.get(enemy.id)
+  if (!row || now - row.last > MERGE_WINDOW || row.dead) {
+    if (row) row.el.remove()
+    const el = document.createElement('div')
+    el.className = 'dmg' + (kind === 'skill' ? ' strong' : '')
+    dmgEl.appendChild(el)
+    row = { enemy, el, sum: 0, count: 0, last: now, first: now, dead: false }
+    dmgRows.set(enemy.id, row)
+  }
+  row.sum += amount
+  row.count += 1
+  row.last = now
+  if (kind === 'skill') row.el.classList.add('strong')
+  row.el.innerHTML = `${Math.round(row.sum).toLocaleString('en-US')}${row.count > 1 ? `<span class="x">×${row.count}</span>` : ''}`
+  row.el.classList.remove('pop')
+  void row.el.offsetWidth
+  row.el.classList.add('pop')
+  row.expire = now + 0.82
+}
+
+/* ---------- telegraph schedules ---------- */
+let laneTele, circleTele, bossLaneTele, bossCircleTele
+function telegraphUpdate(dt) {
+  if (FROZEN) return
+  for (const t of telegraphs) { t.group.visible = false; t.visible = false }
+  for (const e of enemies) {
+    if (!e.alive) continue
+    if (!e.tele || e.tele.phase === 'idle') {
+      e.teleNext -= dt
+      if (e.teleNext <= 0) {
+        const dur = e.boss ? 1.7 : ARCADE ? 0.78 : e.id === 'imp' ? 1.35 : 1.15
+        // arcade-tight: mobs get a wind-up body tell; only the boss keeps floor telegraphs
+        const kind = e.boss ? 'boss' : ARCADE ? 'tell' : (e.circleOnly ? 'circle' : 'lane')
+        const tele = e.tele || (e.tele = { kind, t: 0, dur, phase: 'windup' })
+        tele.t = 0; tele.dur = dur; tele.phase = 'windup'
+        if (kind === 'lane') {
+          const dx = hero.x - e.x, dz = hero.z - e.z
+          const d = Math.hypot(dx, dz) || 1
+          tele.dx = dx / d; tele.dz = dz / d
+          tele.len = Math.min(e.boss ? 6.6 : 4.9, Math.max(2.4, d + 0.9))
+          tele.wid = e.boss ? 2.1 : 0.95
+        } else if (kind === 'circle' || kind === 'boss') {
+          tele.cx = e.circleOnly ? e.x : hero.x
+          tele.cz = e.circleOnly ? e.z : hero.z
+          tele.r = e.boss ? 2.9 : 1.7
+        }
+        tele.mesh = kind === 'lane' ? (e.boss ? bossLaneTele : laneTele) : (e.boss ? bossCircleTele : circleTele)
+      }
+    } else {
+      const tele = e.tele
+      tele.t += dt
+      const p = clamp(tele.t / tele.dur, 0, 1)
+      const pulse = 0.86 + 0.14 * Math.sin(sim.time * (10 + p * 14))
+      if (tele.phase === 'windup') {
+        if (tele.kind === 'lane') setLane(tele.mesh, e.x, e.z, tele.dx, tele.dz, tele.len, tele.wid, p, pulse)
+        else if (tele.kind === 'circle' || tele.kind === 'boss') setCircle(tele.mesh, tele.cx, tele.cz, tele.r, p, pulse)
+        if (p >= 1) {
+          tele.phase = 'strike'; tele.t = 0
+          if (tele.kind === 'tell') spawnPulse(e.x, e.z, 0.95, 0xff8b55, 0.26)
+          else spawnPulse(tele.kind === 'lane' ? e.x + tele.dx * tele.len * 0.55 : tele.cx, tele.kind === 'lane' ? e.z + tele.dz * tele.len * 0.55 : tele.cz, tele.kind === 'lane' ? 1.2 : tele.r, 0xff8b55, 0.34)
+        }
+      } else {
+        if (tele.mesh) tele.mesh.group.visible = false
+        tele.t += dt
+        if (tele.t > 0.32) { tele.phase = 'idle'; e.teleNext = (e.boss ? 3.6 : ARCADE ? 1.7 : (e.culprit ? 3.3 : 4.6)) + Math.random() * 1.2 }
+      }
+    }
+  }
+}
+
+/* ---------- target selection (soft auto-target) ---------- */
+const targetState = { id: null, locked: null }
+function enemyRadius(e) { return e.boss ? 2.3 : 0.85 }
+function selectSoftTarget() {
+  const facing = hero.facing
+  let best = null, bestScore = Infinity
+  for (const e of enemies) {
+    if (!e.alive) continue
+    const dx = e.x - hero.x, dz = e.z - hero.z
+    const d = Math.hypot(dx, dz) - enemyRadius(e)
+    if (d > AUTO_RANGE) continue
+    const ang = Math.atan2(dx * facing, Math.abs(dz) + 0.001) // 0 = straight ahead in lane
+    const off = Math.abs(ang) > 1.15 ? 4.5 : Math.abs(ang) * 0.8
+    const score = Math.max(0, d) + off + (e.culprit ? -0.35 : 0)
+    if (score < bestScore) { bestScore = score; best = e }
+  }
+  return best
+}
+function currentTarget() {
+  const e = targetState.locked ? enemyById.get(targetState.locked) : null
+  if (e && e.alive) return e
+  return selectSoftTarget()
+}
+function lockTargetForAction() {
+  const e = selectSoftTarget()
+  targetState.locked = e ? e.id : null
+  if (e) {
+    targetState.id = e.id
+    const dx = e.x - hero.x
+    if (Math.abs(dx) > 0.22 && Math.hypot(dx, e.z - hero.z) < AUTO_RANGE + 2.4) hero.facing = dx >= 0 ? 1 : -1
+  }
+  return e
+}
+
+/* ---------- hero + action state machine ---------- */
+const COMBO = [
+  { name: 'Tap 1 · Quick Cut', dur: 0.40, hit: 0.14, dmg: 84, reach: 2.45, lunge: 0.95 },
+  { name: 'Tap 2 · Return Cut', dur: 0.42, hit: 0.15, dmg: 102, reach: 2.5, lunge: 0.9 },
+  { name: 'Tap 3 · Rising Cut', dur: 0.45, hit: 0.16, dmg: 118, reach: 2.6, lunge: 1.0 },
+  { name: 'Tap 4 · Cleave', dur: 0.48, hit: 0.18, dmg: 146, reach: 2.65, lunge: 1.05 },
+  { name: 'Tap 5 · Sky Cleaver', dur: 0.68, hit: 0.25, dmg: 286, reach: 2.9, lunge: 1.2, finisher: true, radius: 2.6 },
+]
+const SKILLS = {
+  a1: { name: 'A1 · Rift Cleave', dur: 0.72, hit: 0.24, dmg: [190, 170], reach: 2.8, lunge: 1.1, radius: 2.7, cd: 3.2, hits: 2, gap: 0.09 },
+  a2: { name: 'A2 · Aegis Pulse', dur: 0.68, hit: 0.21, dmg: [270], reach: 2.7, lunge: 0.55, radius: 3.1, cd: 5.0, hits: 1 },
+  a3: { name: 'A3 · Chain Hook', dur: 0.62, hit: 0.20, dmg: [330], reach: 3.6, lunge: 1.4, radius: 2.5, cd: 6.0, hits: 1 },
+  a4: { name: 'A4 · Starfall', dur: 0.92, hit: 0.34, dmg: [210, 190, 240], reach: 3.0, lunge: 0.9, radius: 3.3, cd: 9.0, hits: 3, gap: 0.075 },
+}
+
+const hero = { x: -2.35, z: 0.55, facing: 1, moving: false, movingClip: false }
+const sim = { time: 0, active: null, queued: null, comboStep: 0, comboResetAt: 0, cds: { a1: 0, a2: 0, a3: 0, a4: 0 }, hitCounts: {}, paused: FROZEN }
+const keys = new Set()
+
+const heroRoot = new THREE.Group()
+const heroTilt = new THREE.Group()
+heroRoot.add(heroTilt)
+scene.add(heroRoot)
+const heroBlob = addBlob(hero.x, hero.z, 1.7, 1.15, 0.5)
+let M = null
+const HERO_GAIN = 1.32
+let heroHeight = 2.25 * HERO_GAIN
+let heroLoaded = false
+
+const SET_IDS = ['1', '32', '42', '55']
+const CLASSES = { warrior: 'Warrior', ranger: 'Ranger', technician: 'Technician' }
+const pick = { cls: CLASSES[QP.get('class')] ? QP.get('class') : 'warrior', set: SET_IDS.includes(QP.get('set')) ? QP.get('set') : '42' }
+let hold = null, unit = null, dressing = false
+const attackClip = () => (pick.cls === 'warrior' ? 'Attack' : 'Firing Rifle')
+
+function weaponFor(cls, set) {
+  const own = weaponsOf(cls), want = cls === 'warrior' ? ['axe' + set, 'sword' + set, 'sword1a'] : ['gun' + set, 'launcher' + set, 'gun32']
+  return want.find((id) => own.includes(id)) || own[0]
+}
+/* Body, gear and weapon exactly as the Mecha Lab builds them. */
+async function dressHero() {
+  dressing = true; markPick()
+  try {
+    M.setBody(pick.cls)
+    await M.need(pick.set, pick.cls)
+    for (const slot of WORN) M.on[slot] = pick.set
+    await M.wield(weaponFor(pick.cls, pick.set))
+    M.dress()
+    M.play('Stand'); M.mix.update(0.2); M.pose()
+    hold = pick.cls === 'ranger' ? labHold(M, unit) : null
+    hold?.grab()
+    unit.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false } })
+  } finally { dressing = false; markPick() }
+}
+function markPick() {
+  for (const el of $$('#heroPick button')) { el.classList.toggle('on', el.dataset.v === pick[el.dataset.k]); el.disabled = dressing }
+}
+function buildPick() {
+  const add = (box, k, v, label) => {
+    const el = document.createElement('button'); el.textContent = label; el.dataset.k = k; el.dataset.v = v
+    el.addEventListener('click', async () => { if (dressing) return; pick[k] = v; sim.active = null; sim.queued = null; await dressHero() })
+    $(box).appendChild(el)
+  }
+  for (const c in CLASSES) add('#pickClass', 'cls', c, CLASSES[c])
+  for (const id of SET_IDS) add('#pickSet', 'set', id, 'Set ' + id)
+}
+
+async function loadHero() {
+  M = await mecha({ first: false, use: ['Stand', 'Walking', 'Running', 'Attack', 'Firing Rifle'] })
+  unit = new THREE.Group()
+  unit.add(M.hero)
+  heroTilt.add(unit)
+  buildPick()
+  // one scale for every class, taken from the Warrior body, so their heights stay as in the Mecha Lab
+  M.setBody('warrior'); await M.need('42', 'warrior'); for (const slot of WORN) M.on[slot] = '42'; M.dress(); M.play('Stand'); M.mix.update(0.2); M.pose()
+  heroRoot.updateMatrixWorld(true)
+  const box = new THREE.Box3().setFromObject(unit)
+  const k = 2.25 / Math.max(0.1, box.max.y - box.min.y)
+  unit.scale.setScalar(k * HERO_GAIN)
+  unit.position.y = -box.min.y * k * HERO_GAIN + 0.1
+  await dressHero()
+  heroLoaded = true
+  window.__FIELD_TEST__ = { M, THREE, scene, camera, renderer, hero, sim, enemies, CAM, heroRoot, terrainH, pick }
+}
+
+function startAction(id, viaBuffer = false) {
+  let spec, step = 0, actionId = id
+  if (id === 'attack') {
+    const chaining = sim.comboStep > 0 && sim.comboStep < 5 && (sim.active ? sim.active.id === 'attack' : sim.time <= sim.comboResetAt)
+    step = chaining ? sim.comboStep + 1 : 1
+    sim.comboStep = step
+    spec = COMBO[step - 1]
+  } else {
+    spec = SKILLS[id]
+    if (!spec || sim.cds[id] > 0) return false
+    sim.cds[id] = spec.cd
+    sim.comboStep = 0
+  }
+  const target = lockTargetForAction()
+  let tx = hero.x, tz = hero.z
+  if (target) {
+    const dx = target.x - hero.x, dz = target.z - hero.z
+    const d = Math.hypot(dx, dz) - enemyRadius(target) * 0.55
+    const move = clamp(d - 1.65, 0, spec.lunge)
+    if (move > 0.02) {
+      tx = hero.x + (dx / (Math.hypot(dx, dz) || 1)) * move
+      tz = hero.z + (dz / (Math.hypot(dx, dz) || 1)) * move
+    }
+  }
+  const cancelFrac = spec.cancel ?? CANCEL_AT
+  sim.active = {
+    id: actionId, step, spec, name: spec.name,
+    start: sim.time, dur: spec.dur, hit: spec.hit,
+    cancelAt: Math.max(spec.hit + 0.02, spec.dur * cancelFrac),
+    targetId: target ? target.id : null,
+    fromX: hero.x, fromZ: hero.z, toX: tx, toZ: tz,
+    lungeEnd: spec.hit * 1.15,
+    hitDone: false, extraHits: [],
+    viaBuffer,
+  }
+  if (M && heroLoaded) M.snap(attackClip(), 0)
+  return true
+}
+
+function requestAction(id) {
+  if (!heroLoaded) return
+  if (id !== 'attack' && sim.cds[id] > 0) return
+  const a = sim.active
+  if (!a) {
+    startAction(id)
+    return
+  }
+  const elapsed = sim.time - a.start
+  if (elapsed >= a.cancelAt) {
+    sim.queued = null
+    startAction(id)
+  } else {
+    sim.queued = { id, at: sim.time }
+  }
+  flashPressed(id)
+}
+
+function flashPressed(id) {
+  const b = document.querySelector(`[data-act="${id}"]`)
+  if (!b) return
+  b.classList.add('pressed')
+  setTimeout(() => b.classList.remove('pressed'), 110)
+}
+
+function hitAction(a) {
+  const target = a.targetId ? enemyById.get(a.targetId) : null
+  const spec = a.spec
+  const list = []
+  if (target && target.alive) {
+    const d = Math.hypot(target.x - hero.x, target.z - hero.z)
+    const inReach = d <= spec.reach + enemyRadius(target) + 0.6
+    if (inReach) list.push(target)
+    if (spec.radius) {
+      for (const e of enemies) if (e.alive && e !== target && Math.hypot(e.x - hero.x, e.z - hero.z) <= spec.radius + enemyRadius(e)) list.push(e)
+    }
+  }
+  const damage = Array.isArray(spec.dmg) ? spec.dmg[0] : spec.dmg
+  for (const e of list) addDamage(e, damage, a.id === 'attack' ? 'hit' : 'skill')
+  if (spec.finisher || spec.radius) {
+    const px = target ? target.x : hero.x + hero.facing * 1.2
+    const pz = target ? target.z : hero.z
+    spawnPulse(px, pz, spec.radius || 2.4, a.id === 'attack' ? 0xffd083 : 0xffbe6a, 0.48)
+  }
+  // extra hits of multi-hit skills: merge inside MERGE_WINDOW so the player sees ONE number
+  if (spec.hits > 1 && list.length) {
+    for (let i = 1; i < spec.hits; i++) {
+      a.extraHits.push({ at: sim.time + (spec.gap || 0.08) * i, damage: spec.dmg[i] || spec.dmg[0], targets: list.map((e) => e.id), kind: 'skill' })
+    }
+  }
+}
+
+function updateAction(dt) {
+  for (const k in sim.cds) sim.cds[k] = Math.max(0, sim.cds[k] - dt)
+  const a = sim.active
+  if (sim.queued) {
+    // the 180 ms buffer starts when the cancel window opens, so an early press is never dropped before it can fire
+    const ref = sim.active ? Math.max(sim.queued.at, sim.active.start + sim.active.cancelAt) : sim.queued.at
+    if (sim.time - ref > BUFFER_MS / 1000) sim.queued = null
+  }
+  if (a) {
+    const elapsed = sim.time - a.start
+    const p = clamp(elapsed / a.dur, 0, 1)
+    // lunge toward soft target over the wind-up
+    if (elapsed <= a.lungeEnd) {
+      const k = clamp(elapsed / a.lungeEnd, 0, 1)
+      const e = 1 - (1 - k) * (1 - k)
+      hero.x = lerp(a.fromX, a.toX, e)
+      hero.z = lerp(a.fromZ, a.toZ, e)
+    }
+    // face locked target during action (soft turn, no teleport)
+    const t = a.targetId ? enemyById.get(a.targetId) : null
+    if (t && t.alive) {
+      const dx = t.x - hero.x
+      if (Math.abs(dx) > 0.25) hero.facing = dx >= 0 ? 1 : -1
+    }
+    if (!a.hitDone && elapsed >= a.hit) {
+      a.hitDone = true
+      hitAction(a)
+    }
+    for (let i = a.extraHits.length - 1; i >= 0; i--) {
+      const h = a.extraHits[i]
+      if (sim.time >= h.at) {
+        for (const id of h.targets) { const e = enemyById.get(id); if (e && e.alive) addDamage(e, h.damage, h.kind) }
+        a.extraHits.splice(i, 1)
+      }
+    }
+    if (elapsed >= a.cancelAt && sim.queued) {
+      const q = sim.queued; sim.queued = null
+      startAction(q.id, true)
+      return
+    }
+    if (elapsed >= a.dur) {
+      sim.active = null
+      targetState.locked = null
+      if (a.id === 'attack') sim.comboResetAt = sim.time + 0.62
+      else sim.comboResetAt = 0
+      if (sim.queued) { const q = sim.queued; sim.queued = null; startAction(q.id, true) }
+      else if (a.id === 'attack' && sim.comboStep >= 5) sim.comboStep = 0
+    }
+  } else if (sim.queued) {
+    const q = sim.queued; sim.queued = null
+    startAction(q.id, true)
+  }
+}
+
+function updateHero(dt) {
+  const a = sim.active
+  // movement input only when not attacking (attack lunge owns the position)
+  let mx = 0, mz = 0
+  if (!a && heroLoaded) {
+    if (keys.has('KeyA') || keys.has('ArrowLeft')) mx -= 1
+    if (keys.has('KeyD') || keys.has('ArrowRight')) mx += 1
+    if (keys.has('KeyW') || keys.has('ArrowUp')) mz -= 1
+    if (keys.has('KeyS') || keys.has('ArrowDown')) mz += 1
+  }
+  const len = Math.hypot(mx, mz)
+  if (len > 0.001) {
+    const sp = 3.4 * dt
+    hero.x = clamp(hero.x + (mx / len) * sp, ARCADE ? -5.6 : -6.4, ARCADE ? 4.8 : 5.2)
+    hero.z = clamp(hero.z + (mz / len) * sp, ARCADE ? -1.5 : -4.2, ARCADE ? 1.6 : 3.6)
+    if (Math.abs(mx) > 0.1) hero.facing = mx > 0 ? 1 : -1
+    hero.moving = true
+  } else if (!a) {
+    hero.moving = false
+  } else {
+    hero.moving = false
+  }
+
+  const yaw = hero.facing >= 0 ? Math.PI / 2 - CAM.heroYaw : -(Math.PI / 2 - CAM.heroYaw)
+  heroRoot.position.set(hero.x, terrainH(hero.x, hero.z), hero.z)
+  heroRoot.rotation.y = yaw
+  heroRoot.visible = heroLoaded
+  heroBlob.position.set(hero.x, 0, hero.z)
+
+  if (!heroLoaded || !M) return
+  if (a) {
+    const p = clamp((sim.time - a.start) / a.dur, 0, 1)
+    if (M.act) M.act.time = M.clips[attackClip()].duration * clamp(p * 0.94, 0, 0.94)
+    M.mix.update(0)
+    M.pose()
+    hold?.put(1, 1, 0)
+    // small lunge tilt, readable but not slapstick
+    const twitch = Math.sin(p * Math.PI)
+    heroTilt.rotation.z = -0.05 * twitch * hero.facing
+    heroTilt.position.y = 0.02 * twitch
+  } else {
+    heroTilt.rotation.z += (0 - heroTilt.rotation.z) * 0.2
+    heroTilt.position.y += (0 - heroTilt.position.y) * 0.2
+    const clip = hero.moving ? 'Walking' : 'Stand'
+    M.play(clip)
+    M.mix.update(dt * (hero.moving ? 1.15 : 1))
+    M.pose()
+    hold?.put(hero.moving ? 0 : 1, 1, hero.moving ? 1 : 0)
+  }
+}
+
+/* ---------- enemy scene setup ---------- */
+const E3D = '/public/assets/enemies3d/'
+/* mid = tumble pivot in art px; turn = how far the model is turned from the camera line (degrees), as in the field */
+const KINDS = {
+  puff: { name: 'Puffling', M: puffM, glb: 'puffling/puffling_rig.glb', turn: 90, mid: 240, width: 2.0, height: 1.66 },
+  hopper: { name: 'Moss Hopper', M: hopM, glb: 'hopper/hopper_rig.glb', turn: 90, mid: 235, width: 2.0, height: 1.6 },
+  boar: { name: 'Leaf Boar', M: boarM, glb: 'boar/boar_rig.glb', turn: 90, mid: 262, width: 2.3, height: 1.9 },
+  imp: { name: 'Twig Imp', M: impM, glb: 'twig_imp/twig_imp.glb', turn: 36, mid: 235, width: 1.7, height: 1.9 },
+  boss: { name: 'Lumora Behemoth', M: bossM, glb: 'lumora_behemoth/lumora_behemoth.glb', turn: 36, mid: 190, width: 15, height: 11 },
+}
+const gltfCache = {}, poseCache = new Map()
+const loadGlb = (kind) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(E3D + KINDS[kind].glb)
+
+/* One model per enemy, so each one moves on its own. */
+async function loadModel(kind) {
+  const root = (await loadGlb(kind)).scene
+  const flash = { value: 0 }, mats = new Set(), bones = []
+  root.traverse((o) => {
+    if (o.isBone) bones.push({ o, y: o.position.y, x: o.rotation.x, b0: o.position.toArray() })
+    if (!o.isMesh) return
+    o.frustumCulled = false; o.castShadow = o.receiveShadow = true
+    for (const m of [o.material].flat()) { addFlash(m, flash); mats.add(m) }
+  })
+  const g = () => new THREE.Group(), mover = g(), facing = g(), body = g(), piv = g(), inner = g(), off = g(), sq = g()
+  mover.add(facing); facing.add(body); body.add(piv); piv.add(inner); inner.add(off); off.add(sq); sq.add(root)
+  const holder = g()
+  holder.add(mover)
+  const K = KINDS[kind]
+  return { holder, actor: { mover, facing, body, piv, inner, off, sq }, mesh: { root, bones, flash, materials: [...mats] }, artK: K.M.rig({ width: 100, height: 100 }).k }
+}
+
+/* The motion modules replay tick by tick, so every frame is worked out once and kept. */
+function poseAt(kind, name, frame) {
+  const i = Math.max(0, Math.floor(frame)), key = kind + '|' + name
+  let list = poseCache.get(key)
+  if (!list) poseCache.set(key, (list = []))
+  while (list.length <= i) list.push(KINDS[kind].M.evaluate(name, list.length, { layers: true }))
+  return list[i]
+}
+
+function animateEnemy(e) {
+  const K = KINDS[e.kind], M = K.M, m = e.model
+  const moves = e.moves || (e.moves = Object.fromEntries(M.motionList().map((x) => [x.key, x])))
+  const atk = e.boss ? 'sweep' : 'atk'
+  const t = e.tele, hitAge = e.hitAt == null ? Infinity : (sim.time - e.hitAt) * 60
+  let name = 'idle', frame = ((sim.time + e.bobPhase) * 60) % 480
+  if (hitAge < moves.hit.len) { name = 'hit'; frame = hitAge }
+  else if (t && t.phase === 'windup') { name = atk; frame = clamp(t.t / t.dur, 0, 1) * (moves[atk].hit || moves[atk].len * 0.5); e.swing = sim.time }
+  else if (e.swing != null) {
+    const f = (moves[atk].hit || moves[atk].len * 0.5) + (sim.time - e.swing) * 60
+    if (f < moves[atk].len) { name = atk; frame = f } else e.swing = null
+  }
+  const pose = poseAt(e.kind, name, frame), dir = hero.x <= e.x ? -1 : 1, yaw = dir * K.turn * DEG
+  m.actor.facing.rotation.set(0, yaw, 0)
+  M.applyRoot(m.actor, pose, { axis: 'x', home: [0, 0, 0], forward: [dir, 0, 0], travel: (pose.x || 0) * (2.26 / 680), mid: K.mid * M.PX2M })
+  if (m.mesh.bones.length) M.poseBones(m.mesh, pose, m.artK * M.PX2M)
+  m.mesh.flash.value = hitAge < 6 ? (e.boss ? 0.16 : 0.5) : 0
+  e.mesh.position.set(e.x, terrainH(e.x, e.z), e.z)
+}
+
+async function placeEnemy(id, kind, extra) {
+  const K = KINDS[kind], model = await loadModel(kind)
+  // the models are in field metres, as is the hero before HERO_GAIN; 0.903 is the Behemoth's art scale
+  model.holder.scale.setScalar(HERO_GAIN * (kind === 'boss' ? 0.903 : 1))
+  model.holder.position.set(extra.x, terrainH(extra.x, extra.z), extra.z)
+  scene.add(model.holder)
+  const shadow = addBlob(extra.x, extra.z, K.width * 0.66, K.width * 0.46, extra.boss ? 0.56 : 0.46)
+  const e = { id, kind, name: K.name, width: K.width, height: K.height, hp: 1, ...extra, mesh: model.holder, model, shadow,
+    alive: true, bobPhase: Math.random() * 6.28, tele: null, teleNext: 2.2 + Math.random() * 2.2 }
+  enemies.push(e)
+  enemyById.set(e.id, e)
+  return e
+}
+
+async function buildEnemies() {
+  if (BOSS_MODE) {
+    addTag(await placeEnemy('boss', 'boss', { x: 2.9, z: -0.8, boss: true, culprit: false, hp: 0.72, circleOnly: true }))
+    await placeEnemy('puff2', 'puff', { x: ARCADE ? 3.8 : 0.9, z: ARCADE ? 1.3 : -2.9, hp: 0.8 })
+  } else {
+    addTag(await placeEnemy('puff1', 'puff', { culprit: true, x: 0.3, z: 0.2, hp: 0.58 }))
+    await placeEnemy('boar', 'boar', { x: 2.9, z: -1.6, hp: 0.76 })
+    await placeEnemy('hop', 'hopper', { x: 1.9, z: ARCADE ? 1.5 : 2.2, hp: 0.62, circleOnly: true })
+    await placeEnemy('imp', 'imp', { x: 4.2, z: 0.3, hp: 0.84 })
+  }
+  laneTele = makeTelegraph('lane')
+  circleTele = makeTelegraph('circle')
+  bossLaneTele = makeTelegraph('lane')
+  bossCircleTele = makeTelegraph('circle')
+  for (const t of telegraphs) t.group.visible = false
+}
+
+/* ---------- frozen screenshot tableaux ---------- */
+function setupShot() {
+  sim.time = 1.0
+  if (BOSS_MODE) {
+    Object.assign(hero, { x: ARCADE ? -2.3 : -2.55, z: ARCADE ? 0.55 : 0.72, facing: 1 })
+    const boss = enemyById.get('boss')
+    if (boss) {
+      targetState.id = 'boss'; targetState.locked = 'boss'
+      addDamage(boss, 286, 'skill')
+      addDamage(boss, 330, 'skill')
+      addDamage(boss, 520, 'skill')
+      // large x,z telegraph: ring under the hero + lane from boss
+      setCircle(bossCircleTele, -1.25, 0.55, 2.65, 0.66, 0.93)
+      setLane(bossLaneTele, boss.x - 1.4, boss.z + 0.15, -1.0, 0.28, 6.2, 2.35, 0.58, 0.9)
+    }
+    sim.active = { id: 'a4', step: 0, spec: SKILLS.a4, name: SKILLS.a4.name, start: sim.time - 0.36, dur: SKILLS.a4.dur, hit: SKILLS.a4.hit, cancelAt: 0.64, targetId: 'boss', fromX: hero.x, fromZ: hero.z, toX: hero.x, toZ: hero.z, lungeEnd: 0.3, hitDone: true, extraHits: [], viaBuffer: false }
+    sim.comboStep = 0
+  } else if (ARCADE) {
+    Object.assign(hero, { x: -2.2, z: 0.35, facing: 1 })
+    const t = enemyById.get('puff1')
+    if (t) {
+      targetState.id = 'puff1'; targetState.locked = 'puff1'
+      addDamage(t, 118, 'hit'); addDamage(t, 146, 'hit'); addDamage(t, 286, 'hit')
+      // no floor telegraph for mobs: culprit caught mid wind-up (leaning back, body flash) instead
+      t.tele = { kind: 'tell', t: 0.52, dur: 0.78, phase: 'windup' }
+    }
+    sim.active = { id: 'attack', step: 5, spec: COMBO[4], name: COMBO[4].name, start: sim.time - 0.30, dur: COMBO[4].dur, hit: COMBO[4].hit, cancelAt: 0.46, targetId: 'puff1', fromX: hero.x, fromZ: hero.z, toX: hero.x + 0.5, toZ: hero.z - 0.1, lungeEnd: 0.29, hitDone: true, extraHits: [], viaBuffer: false }
+    sim.comboStep = 5
+  } else {
+    Object.assign(hero, { x: -2.35, z: 0.55, facing: 1 })
+    const t = enemyById.get('puff1')
+    const imp = enemyById.get('imp')
+    const p3 = enemyById.get('puff3')
+    if (t) {
+      targetState.id = 'puff1'; targetState.locked = 'puff1'
+      addDamage(t, 118, 'hit'); addDamage(t, 146, 'hit'); addDamage(t, 286, 'hit')
+      setLane(laneTele, t.x, t.z, hero.x - t.x, hero.z - t.z, 4.4, 1.25, 0.7, 0.94)
+    }
+    if (p3) setCircle(circleTele, p3.x, p3.z, 1.75, 0.46, 0.9)
+    if (imp) imp.teleNext = 0.6
+    sim.active = { id: 'attack', step: 5, spec: COMBO[4], name: COMBO[4].name, start: sim.time - 0.30, dur: COMBO[4].dur, hit: COMBO[4].hit, cancelAt: 0.46, targetId: 'puff1', fromX: hero.x, fromZ: hero.z, toX: hero.x + 0.55, toZ: hero.z - 0.15, lungeEnd: 0.29, hitDone: true, extraHits: [], viaBuffer: false }
+    sim.comboStep = 5
+  }
+  if (M && heroLoaded) M.snap(attackClip(), 0.42)
+  // display live-state chips as if the player just buffered a follow-up
+  liveEl.state.textContent = BOSS_MODE ? 'A4 · STARFALL' : 'TAP 5 · SKY CLEAVER'
+  liveEl.target.textContent = BOSS_MODE ? 'Lumora Behemoth' : 'Puffling (culprit)'
+  liveEl.cam.textContent = 'locked 40–42%'
+}
+
+/* ---------- camera ---------- */
+const camState = { x: hero.x, z: hero.z }
+function updateCamera(dt, snap = false) {
+  const W = window.innerWidth, H = window.innerHeight
+  const k = snap ? 1 : 1 - Math.exp(-CAM.follow * dt)
+  camState.x += (hero.x - camState.x) * k
+  camState.z += (hero.z - camState.z) * k
+  const aspect = W / H
+  const phoneLandscape = H < 500 && W > H
+  const anchor = phoneLandscape ? CAM.anchorPhone : CAM.anchorWide
+  // boss encounters frame the encounter: same pitch, pull back slightly and look ahead of the hero
+  const dist = BOSS_MODE ? CAM.bossDist : CAM.dist
+  const lookAhead = BOSS_MODE ? CAM.bossLook : 0
+  const spanH = 2 * dist * Math.tan(CAM.fov * DEG / 2)
+  const spanW = spanH * aspect
+  const lookX = camState.x - (anchor - 0.5) * spanW
+  const lookZ = camState.z - lookAhead
+  camera.position.set(lookX, dist * Math.sin(CAM.pitch), lookZ + dist * Math.cos(CAM.pitch))
+  camera.lookAt(lookX, BOSS_MODE ? 3.2 : CAM.lookY, lookZ)
+  camera.aspect = aspect
+  camera.updateProjectionMatrix()
+  camera.updateMatrixWorld(true)
+}
+
+/* ---------- per-frame visual updates ---------- */
+const _v = new THREE.Vector3()
+function project(x, y, z) {
+  _v.set(x, y, z).project(camera)
+  return { x: (_v.x * 0.5 + 0.5) * window.innerWidth, y: (-_v.y * 0.5 + 0.5) * window.innerHeight, behind: _v.z > 1 }
+}
+
+function updateBillboards(dt) {
+  const tAnim = FROZEN ? 1.3 : sim.time
+  for (const m of floraMats) m.uniforms.uTime.value = tAnim
+  if (scene.userData.mistMat) scene.userData.mistMat.uniforms.uTime.value = tAnim
+  for (const tree of trees) {
+    tree.quaternion.copy(camera.quaternion)
+    if (!FROZEN) tree.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.sin(sim.time * 0.7 + tree.position.x) * 0.006))
+  }
+  for (const e of enemies) if (e.mesh.visible) animateEnemy(e)
+}
+
+function updateTargetRing() {
+  const t = currentTarget()
+  if (!t || !t.alive) { targetRing.group.visible = false; targetState.id = null; return }
+  targetState.id = t.id
+  const r = t.boss ? Math.max(3.3, t.width * 0.37) : Math.max(0.98, t.width * 0.42)
+  targetRing.group.visible = true
+  targetRing.group.position.set(t.x, 0, t.z)
+  if (!FROZEN) targetRing.ticks.rotation.y = sim.time * 0.55
+  const s = r * (1 + 0.015 * Math.sin(sim.time * 4.2))
+  targetRing.group.scale.setScalar(s)
+  targetRing.mat.uniforms.uOpacity.value = 0.9 + 0.08 * Math.sin(sim.time * 4.2)
+  targetRing.underMat.uniforms.uOpacity.value = 0.36 + 0.06 * Math.sin(sim.time * 4.2)
+}
+
+function updateTags() {
+  const modesLeft = $('#modes').getBoundingClientRect().left
+  for (const { enemy, el } of tags) {
+    if (!enemy.alive || !enemy.mesh.visible) { el.style.opacity = '0'; continue }
+    const p = project(enemy.x, terrainH(enemy.x, enemy.z) + enemy.height + (enemy.boss ? 0.5 : 0.38), enemy.z)
+    const eh = el.offsetHeight || 40
+    const topMin = eh + (enemy.boss ? 14 : 10)
+    const half = (el.offsetWidth || 160) / 2
+    const rightBound = Math.max(97, Math.min(window.innerWidth - 96, modesLeft - half - 12))
+    el.style.left = `${clamp(p.x, 96, rightBound)}px`
+    el.style.top = `${clamp(p.y, topMin, window.innerHeight - 20)}px`
+    el.style.opacity = p.behind ? '0' : '1'
+    const bar = el.querySelector('.hp i')
+    if (bar) bar.style.width = `${Math.max(0, Math.min(1, enemy.hp)) * 100}%`
+  }
+}
+
+function updateDamage(dt) {
+  for (const [id, row] of dmgRows) {
+    if (row.dead) { dmgRows.delete(id); continue }
+    if (!FROZEN && sim.time >= row.expire) {
+      row.dead = true
+      row.el.classList.add('out')
+      setTimeout(() => row.el.remove(), 300)
+      continue
+    }
+    const e = row.enemy
+    const age = FROZEN ? 0.12 : clamp((sim.time - row.first) / 0.82, 0, 1)
+    const p = project(e.x, terrainH(e.x, e.z) + e.height * (e.boss ? (ARCADE ? 0.45 : 0.6) : 0.86) + 0.25 + age * 0.75, e.z)
+    row.el.style.left = `${p.x}px`
+    row.el.style.top = `${p.y}px`
+    row.el.style.opacity = p.behind ? '0' : '1'
+  }
+}
+
+function updateDom(dt) {
+  // live combat test chips
+  const a = sim.active
+  const moving = a ? a.spec : null
+  liveEl.buffer.classList.toggle('hot', !!sim.queued)
+  liveEl.cancel.classList.toggle('hot', !!a && sim.time - a.start >= a.cancelAt)
+  liveEl.auto.classList.toggle('hot', !!targetState.locked)
+  const atkBtn = document.querySelector('.attack')
+  atkBtn.classList.toggle('buffered', !!sim.queued)
+  document.querySelectorAll('.attack .pips i').forEach((el, i) => el.classList.toggle('on', i < (sim.comboStep || 0)))
+  for (const id of ['a1', 'a2', 'a3', 'a4']) {
+    const b = document.querySelector(`[data-act="${id}"]`)
+    const cd = sim.cds[id]
+    b.classList.toggle('cooling', cd > 0)
+    b.classList.toggle('ready', cd <= 0)
+    b.querySelector('.cd').style.height = `${cd > 0 ? clamp(cd / SKILLS[id].cd, 0, 1) * 100 : 0}%`
+    b.querySelector('.cdt').textContent = cd > 0 ? (cd < 1 ? cd.toFixed(1) : Math.ceil(cd)) : ''
+  }
+  if (!FROZEN) {
+    if (a) {
+      const inCancel = sim.time - a.start >= a.cancelAt
+      liveEl.state.textContent = `${a.step ? 'TAP ' + a.step : a.id.toUpperCase()} · ${a.name.split('· ').pop().toUpperCase()}${sim.queued ? ' · BUFFERED' : inCancel ? ' · CANCEL OPEN' : ''}`
+    } else {
+      liveEl.state.textContent = hero.moving ? 'MOVE' : (sim.comboStep ? `IDLE · CHAIN ${sim.comboStep}/5` : 'IDLE')
+    }
+    const t = currentTarget()
+    liveEl.target.textContent = t ? `${t.name}${t.culprit ? ' (culprit)' : ''}` : 'none'
+    liveEl.cam.textContent = `anchor ${Math.round((window.innerHeight < 500 && window.innerWidth > window.innerHeight ? CAM.anchorPhone : CAM.anchorWide) * 100)}%`
+  }
+}
+
+/* ---------- input ---------- */
+window.addEventListener('keydown', (e) => {
+  if (FROZEN) return
+  if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+    keys.add(e.code); e.preventDefault(); return
+  }
+  if (e.repeat) return
+  if (e.code === 'KeyE' || e.code === 'Space') { requestAction('attack'); e.preventDefault() }
+  else if (e.code === 'Digit1') requestAction('a1')
+  else if (e.code === 'Digit2') requestAction('a2')
+  else if (e.code === 'Digit3') requestAction('a3')
+  else if (e.code === 'Digit4') requestAction('a4')
+})
+window.addEventListener('keyup', (e) => keys.delete(e.code))
+window.addEventListener('blur', () => keys.clear())
+for (const b of $$('[data-act]')) {
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); requestAction(b.dataset.act) })
+}
+for (const b of $$('#modes button')) {
+  b.addEventListener('click', () => {
+    const m = b.dataset.mode
+    const params = new URLSearchParams()
+    if (m === 'boss' || BOSS_MODE) params.set('mode', 'boss')
+    if (m === 'arcade' ? !ARCADE : ARCADE) params.set('style', 'arcade')
+    location.href = `${location.pathname}${params.toString() ? '?' + params.toString() : ''}`
+  })
+}
+
+/* ---------- resize ---------- */
+function onResize() {
+  const W = window.innerWidth, H = window.innerHeight
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  renderer.setSize(W, H)
+  camera.aspect = W / H
+  camera.updateProjectionMatrix()
+}
+window.addEventListener('resize', onResize)
+
+/* ---------- boot & loop ---------- */
+let lastNow = performance.now()
+function frame(now) {
+  requestAnimationFrame(frame)
+  const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000))
+  lastNow = now
+  if (!heroLoaded) return
+  const step = FROZEN ? 0 : dt
+  if (!FROZEN) {
+    sim.time += step
+    updateAction(step)
+    telegraphUpdate(step)
+    updateHero(step)
+    for (const p of pulses) {
+      p.age += step
+      const k = clamp(p.age / p.life, 0, 1)
+      p.mesh.scale.setScalar(0.25 + p.radius * (1 - (1 - k) * (1 - k)))
+      p.mat.uniforms.uOpacity.value = 0.75 * (1 - k)
+      if (k >= 1) { scene.remove(p.mesh); p.mesh.geometry.dispose(); p.mat.dispose(); p.dead = true }
+    }
+    for (let i = pulses.length - 1; i >= 0; i--) if (pulses[i].dead) pulses.splice(i, 1)
+    for (const t of telegraphs) if (t.group.visible) {
+      const m = t.mat.uniforms.uPulse
+      m.value = 0.84 + 0.16 * Math.sin(sim.time * 11)
+    }
+  } else {
+    updateHero(0)
+  }
+  updateCamera(step, FROZEN)
+  updateBillboards(step)
+  updateTargetRing()
+  updateTags()
+  updateDamage(step)
+  updateDom(step)
+  renderer.render(scene, camera)
+}
+
+async function boot() {
+  $$('#modes button').forEach((b) => {
+    const m = b.dataset.mode
+    b.classList.toggle('on', m === 'arcade' ? ARCADE : (m === 'boss') === BOSS_MODE)
+  })
+  $('#specLine').innerHTML = ARCADE
+    ? 'Arcade-Tight · Pitch <b>22°</b> · Facing yaw <b>34°</b> · Mirror 1:1 · Same scene'
+    : 'Pitch <b>28°</b> · Facing yaw <b>34°</b> · Mirror 1:1 · Shared scene'
+  try {
+    await Promise.all([loadHero(), buildEnemies(), treeReady, groundReady, backdropReady])
+    for (const e of enemies) {
+      if (e.model) animateEnemy(e)
+    }
+    if (FROZEN) setupShot()
+    else {
+      // start with a readable first telegraph a moment after loading
+      const first = enemyById.get('puff1') || enemyById.get('boss')
+      if (first) first.teleNext = 0.9
+    }
+    updateCamera(0, true)
+    loadingEl.classList.add('hide')
+    setTimeout(() => loadingEl.remove(), 500)
+    requestAnimationFrame(frame)
+  } catch (err) {
+    console.error('[field-camera-test] failed to load', err)
+    loadingEl.classList.add('error')
+    loadingEl.textContent = `Could not load the field test: ${err && err.message ? err.message : err}`
+  }
+}
+boot()
+</script>
+</body>
+</html>

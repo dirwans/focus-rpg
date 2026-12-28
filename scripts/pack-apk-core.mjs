@@ -34,6 +34,7 @@ const addDir = (srcDir, relDir) => {
 /* 1. Kaca lan bundle Vite (JS/CSS) */
 add(join(DIST, 'hud-preview/city/arctron-city.html'), 'arctron-city.html')
 add(join(DIST, 'hud-preview/city/arctron-combat.html'), 'arctron-combat.html')
+add(join(DIST, 'hud-preview/field-alt/field-game.html'), 'field-game.html')
 addDir(join(DIST, 'assets'), 'assets')
 
 /* 2. Aset inti (jarang ganti): GLB mecha, logo/UI, hero lv42, rig, kit kutha */

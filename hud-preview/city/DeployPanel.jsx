@@ -14,7 +14,7 @@ const HOW = { team: 'You lead one mecha. The other two fight beside you on AUTO.
 
 export default function DeployPanel({ onClose }) {
   const [cls, setCls] = useState(null), [mode, setMode] = useState('team'), [going, setGoing] = useState(false), name = CLASSES.find((c) => c[0] === cls)?.[1]
-  const deploy = () => { if (!cls || going) return; setGoing(true); useGameStore.setState((s) => ({ player: { ...s.player, job: cls } })); leave('./arctron-combat.html?class=' + cls + { team: '', solo: '&mode=solo', coop: '&coop=1' }[mode], window.closeCity) }
+  const deploy = () => { if (!cls || going) return; setGoing(true); useGameStore.setState((s) => ({ player: { ...s.player, job: cls } })); leave('./field-game.html?class=' + cls + { team: '', solo: '&mode=solo', coop: '&coop=1' }[mode], window.closeCity) }
   return <div className="dp">
     <div className="dp-head"><div><h2>Choose your class</h2><p>{HOW[mode]}</p></div><div className="dp-field"><b>Lumora Fields</b><span>Stage 1 · 4 fields + Boss</span></div></div>
     <div className="dp-cards" role="radiogroup" aria-label="Class">{CLASSES.map(([id, n, text, hp, ...bars]) => <button key={id} role="radio" aria-checked={cls === id} className={'dp-card ' + id} disabled={going} onClick={() => setCls(id)}>

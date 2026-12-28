@@ -2,7 +2,7 @@
  * A solid piece replaces all built parts of that slot, except those that `keep` holds on to. size = metres per unit [x, y, z], top = metres above the neck joint, z = metres in front of it; eye = where the art of the eyes lies on the model: [art x at the middle, art pixels per unit, art y at height 0, art pixels per unit], glow = changes to the entry of eyes.js. */
 import { ART } from './art.js'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { loadGlb } from './opt-glb.js'
 
 const ASK = new URLSearchParams(globalThis.location?.search || '').get('solid'), ON = (cls) => ASK !== '0' && (cls === 'ranger' || ASK !== null)
 /** Warrior and Technician Sets 1, 32, 42 and 55 are sculpted bodies too: on every page now, the field, city and live app included. The backups folder and ?solid=0 keep the built sets. Never copy this file: import it, so that every page follows the Mecha Lab. */
@@ -116,7 +116,7 @@ export const again = async (q, v) => { const g = await load(q.file + v); return 
 function place(p, joint) { const a = joint(p.from), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1); if (p.b) Y.copy(a).sub(joint(p.b)).normalize(); if (p.toe) { Z.copy(joint(p.toe)).sub(a).setY(0).normalize(); Z.x *= 0.3; Z.normalize() } Z.addScaledVector(Y, -Z.dot(Y)).normalize(); return new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(Y, Z), Y, Z).setPosition(a) }
 export async function solid(q, joint, art, v = FULL) {
   if (q.parts) { const g = await load(q.file + v); return { ...pics(q.file, v), lit: q.lit, pieces: q.parts.map((p) => ({ geo: g[p.node].clone(), bone: p.bone, at: p.hand ? null : place(p, joint), swing: p.swing, side: p.side, name: p.node, hand: p.hand })), ...(q.lamps && lampsOf(q, g, joint)) } }
-  const g = await new GLTFLoader().loadAsync(ART + q.file + '.glb'), src = ART + q.file + '.webp', all = []; g.scene.traverse((o) => { if (o.isMesh) all.push(o) })
+  const g = await loadGlb(ART + q.file + '.glb'), src = ART + q.file + '.webp', all = []; g.scene.traverse((o) => { if (o.isMesh) all.push(o) })
   if (q.pieces) return { src, pieces: q.pieces.map((p) => { const geo = all.find((o) => o.name === p.node).geometry, o = joint(p.from), M = new THREE.Matrix4().makeTranslation(o.x + p.at[0], o.y + p.at[1], o.z + p.at[2]); geo.computeBoundingBox()
     if (p.rot) M.multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...p.rot.map((d) => d * Math.PI / 180)))); M.multiply(new THREE.Matrix4().makeScale(...p.size))
     if (p.node !== 'body') { const c = geo.boundingBox.getCenter(new THREE.Vector3()); M.multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z)) } return { geo: geo.applyMatrix4(M), bone: p.bone } }) }

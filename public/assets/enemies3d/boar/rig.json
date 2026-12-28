@@ -1,0 +1,85 @@
+{
+  "_": "Leaf Boar on boar.glb (1.37 m tall at the withers, faces +Z, +X = its left = the field's near side n*). Twenty bones: the spine chain, the neck/head/jaw, the tail and four legs of thigh, shin and foot. Joint points measured off the textured renders and the vertex clusters (rig_enemy.py --probe / --shape, temp probes); the art landmarks in boar.js (HP / CH / NK / JH / TL / ART.f / ART.h) set which mesh joint each pivot sits on. Front leg joints sit on the cross-sections of the real limb (the elbow behind the line, rest fold 43 deg, the art has 42). Legs are gated by region: the foot and shin belong to the leg alone, the thigh fades into the body plates.",
+  "bones": [
+    { "name": "root", "parent": null, "pivot": [0.0, 0.0, 0.0] },
+    { "name": "hips", "parent": "root", "pivot": [0.0, 0.78, -0.7] },
+    { "name": "spine", "parent": "hips", "pivot": [0.0, 1.02, -0.22] },
+    { "name": "chest", "parent": "spine", "pivot": [0.0, 1.06, 0.26] },
+    { "name": "neck", "parent": "chest", "pivot": [0.0, 0.9, 0.66] },
+    { "name": "head", "parent": "neck", "pivot": [0.0, 0.78, 0.86] },
+    { "name": "jaw", "parent": "head", "pivot": [0, 0.39, 0.62] },
+    { "name": "tail", "parent": "hips", "pivot": [0.0, 0.55, -0.96] },
+    { "name": "flu", "parent": "chest", "pivot": [0.35, 0.57, 0.16] },
+    { "name": "fll", "parent": "flu", "pivot": [0.33, 0.32, 0.12] },
+    { "name": "fru", "parent": "chest", "pivot": [-0.35, 0.57, 0.16] },
+    { "name": "frl", "parent": "fru", "pivot": [-0.33, 0.32, 0.12] },
+    { "name": "blu", "parent": "hips", "pivot": [0.24, 0.62, -0.58] },
+    { "name": "bll", "parent": "blu", "pivot": [0.22, 0.32, -0.68] },
+    { "name": "bru", "parent": "hips", "pivot": [-0.24, 0.62, -0.58] },
+    { "name": "brl", "parent": "bru", "pivot": [-0.22, 0.32, -0.68] },
+    { "name": "flf", "parent": "fll", "pivot": [0.31, 0.1, 0.27] },
+    { "name": "frf", "parent": "frl", "pivot": [-0.31, 0.1, 0.27] },
+    { "name": "blf", "parent": "bll", "pivot": [0.21, 0.1, -0.68] },
+    { "name": "brf", "parent": "brl", "pivot": [-0.21, 0.1, -0.68] }
+  ],
+  "vars": {
+    "near": "sm(0.12, 0.19, x)",
+    "far": "sm(0.12, 0.19, -x)",
+    "nearH": "sm(0.05, 0.11, x)",
+    "farH": "sm(0.05, 0.11, -x)",
+    "dTail": "dseg([0.0, 0.55, -0.96], [0.09, 0.42, -1.18])",
+    "dFN": "minimum(dseg([0.35, 0.57, 0.16], [0.33, 0.32, 0.12]), dseg([0.33, 0.32, 0.12], [0.31, 0.02, 0.36]))",
+    "dHN": "minimum(dseg([0.24, 0.62, -0.58], [0.22, 0.32, -0.68]), dseg([0.22, 0.32, -0.68], [0.22, 0.02, -0.62]))",
+    "legFN": "maximum((1 - sm(0.15, 0.24, dFN)) * (1 - sm(0.40, 0.60, y)), (1 - sm(0.17, 0.25, y)) * (z > -0.02) * (1 - sm(0.52, 0.58, z))) * near",
+    "legHN": "maximum((1 - sm(0.16, 0.24, dHN)) * (1 - sm(0.46, 0.66, y)), (1 - sm(0.17, 0.25, y)) * (z < -0.42)) * nearH",
+    "dFF": "minimum(dseg([-0.35, 0.57, 0.16], [-0.33, 0.32, 0.12]), dseg([-0.33, 0.32, 0.12], [-0.31, 0.02, 0.36]))",
+    "dHF": "minimum(dseg([-0.24, 0.62, -0.58], [-0.22, 0.32, -0.68]), dseg([-0.22, 0.32, -0.68], [-0.22, 0.02, -0.62]))",
+    "legFF": "maximum((1 - sm(0.15, 0.24, dFF)) * (1 - sm(0.40, 0.60, y)), (1 - sm(0.17, 0.25, y)) * (z > -0.02) * (1 - sm(0.52, 0.58, z))) * far",
+    "legHF": "maximum((1 - sm(0.16, 0.24, dHF)) * (1 - sm(0.46, 0.66, y)), (1 - sm(0.17, 0.25, y)) * (z < -0.42)) * farH",
+    "shin": "1 - sm(0.26, 0.38, y)",
+    "foot": "1 - sm(0.07, 0.15, y)"
+  },
+  "gates": {
+    "tail": "exp(-(dTail / 0.10) ** 2) * (z < -0.90)",
+    "flu": "legFN * (1 - shin)",
+    "fll": "legFN * shin * (1 - foot)",
+    "fru": "legFF * (1 - shin)",
+    "frl": "legFF * shin * (1 - foot)",
+    "blu": "legHN * (1 - shin)",
+    "bll": "legHN * shin * (1 - foot)",
+    "bru": "legHF * (1 - shin)",
+    "brl": "legHF * shin * (1 - foot)",
+    "flf": "legFN * shin * foot",
+    "frf": "legFF * shin * foot",
+    "blf": "legHN * shin * foot",
+    "brf": "legHF * shin * foot"
+  },
+  "body": {
+    "bones": [
+      "hips",
+      "spine",
+      "chest",
+      "neck",
+      "head"
+    ],
+    "weights": {
+      "hips": "1 - sm(-0.78, -0.22, z)",
+      "spine": "sm(-0.78, -0.22, z) * (1 - sm(-0.36, 0.14, z))",
+      "chest": "sm(-0.36, 0.14, z) * (1 - sm(-0.02, 0.48, z))",
+      "neck": "sm(-0.02, 0.48, z) * (1 - sm(0.34, 0.72, z))",
+      "head": "sm(0.34, 0.72, z)"
+    }
+  },
+  "mouth": {
+    "split": "y - (0.345 + 0.05 * (z - 0.9) - 0.085 * sm(0.09, 0.14, ax) * sm(0.74, 0.82, z))",
+    "mask": "sm(0.58, 0.70, z) * (1 - sm(0.17, 0.23, ax)) * sm(0.13, 0.18, y) * (1 - sm(0.41, 0.45, y))",
+    "bone": "jaw",
+    "lip": [[0, 0.94], [0.045, 0.932], [0.09, 0.89], [0.115, 0.82], [0.125, 0.76], [0.138, 0.7], [0.133, 0.645], [0.13, 0.59]],
+    "roll": 0.014,
+    "throat": [0.34, 0.56],
+    "dome": [0.05, 0.03],
+    "tongue": [0.075, 0.045, 0.085],
+    "teeth": [6, 0.05, 0.9],
+    "row": 0.45
+  }
+}

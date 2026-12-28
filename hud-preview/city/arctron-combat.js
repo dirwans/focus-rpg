@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id), home = location.href, q = new URL
 if (!q.has('safe')) for (const [k, v] of [['wide', '1'], ['v2', '1']]) if (!q.has(k)) q.set(k, v)
 history.replaceState(null, '', location.pathname + '?' + q)
 
-const CLS = ['warrior', 'ranger', 'technician'], cls = CLS.includes(q.get('class')) ? q.get('class') : '', toCity = () => location.replace('./arctron-city.html')
+const CLS = ['warrior', 'ranger', 'technician'], cls = CLS.includes(q.get('class')) ? q.get('class') : '', toCity = () => location.replace(q.get('from') === 'sanctuary' ? './hud-preview/sanctuary/sanctuary-3d.html' : './arctron-city.html')
 const team = q.has('coop') // ?coop=1 / ?coop=CODE: demo telung pemain (coop.js)
 if (team) steadyMath()
 if (cls || team) document.body.classList.add('deploy'); else if (!team && !q.has('direct') && !q.has('safe')) { toCity(); await new Promise(() => {}) }
@@ -42,6 +42,7 @@ try {
   if (team) prepareCoop()
   await import('../../src/arcade-rig/stage-ui.js')
   await import('./combat-mecha.js')
+  await import('./combat-enemies3d.js')
 
   const game = window.STAGE = window.ArcadeStage.mount($('game')), { st } = game
   // Solo: mung class sing dipilih. Musuhe cacahe padha, dadi HP lan serangane ditambah

@@ -1,0 +1,60 @@
+{
+  "_": "Puffling bones on the puffling.glb mesh (0.72 m tall, faces +Z, +X = its left). Gates read the 3D anatomy, not the 2D art. Same numbers as rig_puffling.py, which is now only the reference.",
+  "bones": [
+    { "name": "root", "parent": null, "pivot": [0.0, 0.0, 0.0] },
+    { "name": "head", "parent": "root", "pivot": [0.0, 0.36, 0.24] },
+    { "name": "jaw", "parent": "head", "pivot": [0, 0.27, 0.33] },
+    { "name": "eL", "parent": "head", "pivot": [0.21, 0.54, 0.22] },
+    { "name": "eR", "parent": "head", "pivot": [-0.21, 0.54, 0.22] },
+    { "name": "cr", "parent": "head", "pivot": [0.0, 0.52, 0.2] },
+    { "name": "rump", "parent": "root", "pivot": [0.0, 0.1, -0.12] },
+    { "name": "t0", "parent": "rump", "pivot": [0.0, 0.18, -0.29] },
+    { "name": "t1", "parent": "t0", "pivot": [0.0, 0.16, -0.46] },
+    { "name": "hi", "parent": "rump", "pivot": [0.0, 0.25, -0.05] },
+    { "name": "chest", "parent": "root", "pivot": [0.0, 0.1, 0.22] },
+    { "name": "pL", "parent": "chest", "pivot": [0.27, 0.27, 0.36] },
+    { "name": "pR", "parent": "chest", "pivot": [-0.27, 0.27, 0.36] }
+  ],
+  "vars": {
+    "ear": "sm(0.56, 0.68, y) * sm(0.10, 0.18, ax) * sm(-0.08, 0.0, z)",
+    "tail": "clip((-0.24 - z) / 0.08, 0, 1) * (1 - sm(0.11, 0.17, ax))",
+    "tip": "clip((-0.42 - z) / 0.06, 0, 1)",
+    "paw": "(1 - sm(0.20, 0.32, y)) * sm(0.24, 0.30, z)"
+  },
+  "gates": {
+    "eL": "ear * (x > 0)",
+    "eR": "ear * (x < 0)",
+    "cr": "sm(0.50, 0.58, y) * (1 - sm(0.06, 0.11, ax)) * sm(-0.20, -0.12, z)",
+    "t1": "tail * tip",
+    "t0": "tail * (1 - tip)",
+    "pL": "sm(0.14, 0.20, x) * paw",
+    "pR": "sm(0.14, 0.20, -x) * paw",
+    "hi": "sm(0.08, 0.14, ax) * sm(-0.30, -0.24, z) * (1 - sm(0.10, 0.18, z)) * (1 - sm(0.20, 0.30, y))"
+  },
+  "body": {
+    "bones": [
+      "head",
+      "rump",
+      "chest"
+    ],
+    "weights": {
+      "head": "sm(0.20, 0.42, z + 0.55 * (y - 0.36))",
+      "rump": "1 - sm(-0.15, 0.15, z)",
+      "chest": "maximum(0.0, 1 - head - rump)"
+    }
+  },
+  "mouth": {
+    "split": "y - (0.279 + 0.02 * sm(0.0, 0.04, ax) + 0.4 * clip(z - 0.565, -0.1, 0) - 0.015 * sm(0.078, 0.088, ax) * sm(0.505, 0.52, z) * (1 - sm(0.565, 0.575, z)))",
+    "keep": "(ax > 0.05) * (ax < 0.065) * (z > 0.595) * (y < 0.27) + (ax > 0.1) * (ax < 0.112) * (z > 0.54) * (z < 0.55) * (y > 0.24) * (y < 0.25) + (ax > 0.112) * (z > 0.455) * (y > 0.2) * (y < 0.235) + (ax > 0.123)",
+    "mask": "sm(0.36, 0.46, z) * (1 - sm(0.12, 0.145, ax)) * sm(0.15, 0.19, y) * (1 - sm(0.315, 0.33, y))",
+    "bone": "jaw",
+    "lip": [[0, 0.588], [0.05, 0.574], [0.088, 0.555], [0.101, 0.52], [0.106, 0.48], [0.115, 0.45], [0.121, 0.415], [0.121, 0.38]],
+    "roll": 0.008,
+    "chin": [0.036, 0.045],
+    "throat": [0.255, 0.34],
+    "dome": [0.034, 0.02],
+    "tongue": [0.055, 0.03, 0.05],
+    "teeth": [6, 0.026, 0.7],
+    "row": 0.5
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "_": "Moss Hopper on hopper.glb (0.93 m tall, faces +Z, +X = its left = the field's near side n*). Six legs of two bones each: the field drives the foot target, so the pivots sit on hip / knee / ankle of the mesh. Joint points measured off the textured renders (rig_enemy.py --shape).",
+  "bones": [
+    { "name": "root", "parent": null, "pivot": [0.0, 0.0, 0.0] },
+    { "name": "hips", "parent": "root", "pivot": [0.0, 0.28, -0.22] },
+    { "name": "abdomen", "parent": "hips", "pivot": [0.0, 0.41, -0.16] },
+    { "name": "chest", "parent": "hips", "pivot": [0.0, 0.45, 0.08] },
+    { "name": "head", "parent": "chest", "pivot": [0.0, 0.52, 0.26] },
+    { "name": "aN", "parent": "head", "pivot": [0.05, 0.595, 0.49] },
+    { "name": "aF", "parent": "head", "pivot": [-0.05, 0.595, 0.49] },
+    { "name": "wN", "parent": "chest", "pivot": [0.09, 0.66, 0.08] },
+    { "name": "wF", "parent": "chest", "pivot": [-0.09, 0.66, 0.08] },
+    { "name": "n1u", "parent": "chest", "pivot": [0.12, 0.42, 0.27] },
+    { "name": "n1l", "parent": "n1u", "pivot": [0.28, 0.36, 0.45] },
+    { "name": "n2u", "parent": "chest", "pivot": [0.12, 0.34, -0.02] },
+    { "name": "n2l", "parent": "n2u", "pivot": [0.42, 0.26, -0.02] },
+    { "name": "n3u", "parent": "hips", "pivot": [0.13, 0.42, -0.17] },
+    { "name": "n3l", "parent": "n3u", "pivot": [0.33, 0.85, -0.45] },
+    { "name": "f1u", "parent": "chest", "pivot": [-0.12, 0.42, 0.27] },
+    { "name": "f1l", "parent": "f1u", "pivot": [-0.28, 0.36, 0.45] },
+    { "name": "f2u", "parent": "chest", "pivot": [-0.12, 0.34, -0.02] },
+    { "name": "f2l", "parent": "f2u", "pivot": [-0.42, 0.26, -0.02] },
+    { "name": "f3u", "parent": "hips", "pivot": [-0.13, 0.42, -0.17] },
+    { "name": "f3l", "parent": "f3u", "pivot": [-0.33, 0.85, -0.45] },
+    { "name": "jawL", "parent": "head", "pivot": [0.075, 0.4, 0.45] },
+    { "name": "jawR", "parent": "head", "pivot": [-0.075, 0.4, 0.45] }
+  ],
+  "extras": {
+    "wing": { "bones": ["wN", "wF"], "root": [0.09, 0.66, 0.08], "px": 0.00188 },
+    "feeler": { "bones": ["aN", "aF"], "root": [0.05, 0.595, 0.49], "length": 0.42, "radius": 0.012, "rise": 0.9 }
+  },
+  "vars": {
+    "d1uN": "dseg([0.12, 0.42, 0.27], [0.28, 0.36, 0.45])",
+    "d1lN": "dseg([0.28, 0.36, 0.45], [0.33, 0.06, 0.55])",
+    "d2uN": "dseg([0.12, 0.34, -0.02], [0.42, 0.26, -0.02])",
+    "d2lN": "dseg([0.42, 0.26, -0.02], [0.62, 0.06, 0.06])",
+    "d3uN": "dseg([0.13, 0.42, -0.17], [0.33, 0.85, -0.45])",
+    "d3lN": "dseg([0.33, 0.85, -0.45], [0.40, 0.13, -0.55])",
+    "d1uF": "dseg([-0.12, 0.42, 0.27], [-0.28, 0.36, 0.45])",
+    "d1lF": "dseg([-0.28, 0.36, 0.45], [-0.33, 0.06, 0.55])",
+    "d2uF": "dseg([-0.12, 0.34, -0.02], [-0.42, 0.26, -0.02])",
+    "d2lF": "dseg([-0.42, 0.26, -0.02], [-0.62, 0.06, 0.06])",
+    "d3uF": "dseg([-0.13, 0.42, -0.17], [-0.33, 0.85, -0.45])",
+    "d3lF": "dseg([-0.33, 0.85, -0.45], [-0.40, 0.13, -0.55])",
+    "near": "sm(0.03, 0.10, x)",
+    "far": "sm(0.03, 0.10, -x)"
+  },
+  "gates": {
+    "jawL": "sm(0.36, 0.41, z) * (1 - sm(0.375, 0.41, y)) * sm(0.24, 0.27, y) * sm(0.01, 0.02, x - 0.03 * sm(0.33, 0.35, y)) * (1 - sm(0.11, 0.14, x))",
+    "jawR": "sm(0.36, 0.41, z) * (1 - sm(0.375, 0.41, y)) * sm(0.24, 0.27, y) * sm(0.01, 0.02, -x - 0.03 * sm(0.33, 0.35, y)) * (1 - sm(0.11, 0.14, -x))",
+    "n1u": "exp(-(d1uN / 0.14) ** 2) * (d1uN <= d1lN) * near",
+    "n1l": "exp(-(d1lN / 0.11) ** 2) * (d1lN < d1uN) * near",
+    "n2u": "exp(-(d2uN / 0.14) ** 2) * (d2uN <= d2lN) * near",
+    "n2l": "exp(-(d2lN / 0.11) ** 2) * (d2lN < d2uN) * near",
+    "n3u": "exp(-(d3uN / 0.16) ** 2) * (d3uN <= d3lN) * near",
+    "n3l": "exp(-(d3lN / 0.12) ** 2) * (d3lN < d3uN) * near",
+    "f1u": "exp(-(d1uF / 0.14) ** 2) * (d1uF <= d1lF) * far",
+    "f1l": "exp(-(d1lF / 0.11) ** 2) * (d1lF < d1uF) * far",
+    "f2u": "exp(-(d2uF / 0.14) ** 2) * (d2uF <= d2lF) * far",
+    "f2l": "exp(-(d2lF / 0.11) ** 2) * (d2lF < d2uF) * far",
+    "f3u": "exp(-(d3uF / 0.16) ** 2) * (d3uF <= d3lF) * far",
+    "f3l": "exp(-(d3lF / 0.12) ** 2) * (d3lF < d3uF) * far"
+  },
+  "body": {
+    "bones": [
+      "head",
+      "abdomen",
+      "chest"
+    ],
+    "weights": {
+      "head": "sm(0.14, 0.28, z) * sm(0.20, 0.34, y)",
+      "abdomen": "1 - sm(-0.06, 0.10, z)",
+      "chest": "maximum(0.0, 1 - head - abdomen)"
+    }
+  }
+}

@@ -13,6 +13,9 @@ const HIP = { Stand: { at: [-0.22, -0.46, 0.16], dir: [0.4, -0.12, 0.9] }, Walki
 /* Axe, always two hands: at = right hand from the chest, dir = where the blade points. Slash goes through its row again and again: over the shoulder, down, back. */
 const CARRY = { at: [-0.25, -0.16, 0.3], dir: [-0.5, 0.84, -0.2] }, LEFT = -0.36
 const CHOP = [[0, CARRY.at, CARRY.dir], [0.3, [-0.2, 0.2, 0.26], [-0.45, 0.6, -0.66]], [0.45, [-0.08, 0.02, 0.44], [-0.1, 0.45, 0.89]], [0.58, [0, -0.28, 0.4], [0.35, -0.5, 0.79]], [0.7, [0, -0.28, 0.4], [0.35, -0.5, 0.79]], [1, CARRY.at, CARRY.dir]], CHOPS = 2
+/* Bow: at = left hand from the chest, dir = where the arrow points, up = upper limb, pull = the right hand is on the string. Shoot draws, holds and lets go again and again. */
+const SIDE = { at: [0.5, -0.42, 0.2], dir: [0.3, -0.5, 0.8], up: [0.12, 0.85, 0.5] }
+const BOWS = { Stand: SIDE, Walking: SIDE, Running: { at: [0.5, -0.34, 0.24], dir: [0.3, -0.7, 0.65], up: [0.12, 0.65, 0.75] }, Idle_10: { at: [0.2, -0.12, 0.56], dir: [-0.05, -0.12, 1], up: [-0.3, 1, 0], pull: 0.05 }, 'Firing Rifle': { at: [0.14, 0.12, 0.72], dir: [0, 0, 1], up: [-0.12, 1, 0], pull: 0.3 } }, SHOTS = 1
 /** rest = pose lengen saka klip nembak: titik wiwitan IK, ben puteran lengene tetep. chest = puteran asline Spine2. */
 export function holder({ bones, hero, hands, rest, chest }) {
   const at = (n) => bones[n].getWorldPosition(V()), turn = (b, q) => { const w = b.parent.getWorldQuaternion(Q()); b.quaternion.premultiply(w.clone().invert().multiply(q).multiply(w)); b.updateMatrixWorld(true) }
@@ -37,6 +40,21 @@ export function holder({ bones, hero, hands, rest, chest }) {
     // the edge looks forward
     const x = V(1, 0, 0).applyQuaternion(grip.getWorldQuaternion(Q())), e = w([0, -0.2, 1]); e.addScaledVector(dir, -e.dot(dir)); item.quaternion.setFromAxisAngle(V(0, 1, 0), Math.atan2(V().crossVectors(x, e).dot(dir), x.dot(e)))
   }
+  /** Bow in the left hand; bend of the string and the right hand follow. Returns true while the right hand is on the string. */
+  function bow(item, now, u) {
+    const g = item.gun, P = BOWS[now], rows = (d) => { const x = V(1, 0, 0).applyQuaternion(hands[d].root.getWorldQuaternion(Q())); return Math.sign(x.dot(at(d + 'HandIndex1').sub(at(d + 'HandPinky1')))) || 1 }, sl = rows('Left'); item.quaternion.copy(basis(V(0, 1, 0), V(sl, 0, 0), V(0, 0, -sl))); if (!P) { g.draw(0); return false }
+    const shoot = now === 'Firing Rifle'; for (const n in rest) if (P.pull || /^Left/.test(n)) bones[n].quaternion.copy(rest[n]); hero.updateMatrixWorld(true)
+    const yaw = hero.getWorldQuaternion(Q()), torso = bones.Spine2.getWorldQuaternion(Q()).multiply(chest.clone().invert()), body = yaw.clone().slerp(torso, shoot ? 0 : 0.6), s = hero.scale.x, w = (v) => V(...v).applyQuaternion(body), palm = (d) => hands[d].root.localToWorld(V(0, HOLD.y, HOLD.z))
+    const X = w(P.dir).normalize(), Y = w(P.up); Y.addScaledVector(X, -Y.dot(X)).normalize(); const Z = X.clone().cross(Y), T = at('Spine2').add(w(P.at).multiplyScalar(s))
+    for (let n = 0; n < 4; n++) { reach('Left', at('LeftHand').add(T).sub(palm('Left')), w([0.8, -0.6, 0])); turn(bones.LeftHand, basis(X, Y, Z).multiply(g.frame.getWorldQuaternion(Q()).invert())) }
+    if (!P.pull) { g.draw(0); return false }
+    const t = u * SHOTS % 1, k = !shoot ? 1 : t < 0.45 ? THREE.MathUtils.smoothstep(t, 0.05, 0.45) : t < 0.72 ? 1 : 0, off = shoot && t >= 0.72 ? THREE.MathUtils.smoothstep(t, 0.72, 0.8) * (1 - THREE.MathUtils.smoothstep(t, 0.86, 1)) : 0; const nock = g.draw(P.pull * k, !(shoot && t >= 0.72 && t < 0.95)).clone()
+    if (shoot && t >= 0.72) nock.x -= P.pull * (1 - THREE.MathUtils.smoothstep(t, 0.86, 1)) + 0.05 * off // the hand stays back after the shot, then comes for the next arrow
+    hero.updateMatrixWorld(true); const N = g.frame.localToWorld(nock), sr = rows('Right'), y = X.clone().addScaledVector(Z, -0.35).normalize(), x = Y.clone().multiplyScalar(sr); x.addScaledVector(y, -x.dot(y)).normalize(); const face = basis(x, y, x.clone().cross(y)), tips = () => hands.Right.root.localToWorld(V(0, HOLD.y + 0.02, HOLD.z))
+    for (let n = 0; n < 4; n++) { reach('Right', at('RightHand').add(N).sub(tips()), w([-0.9, 0.05, -0.3])); turn(bones.RightHand, face.clone().multiply(hands.Right.root.getWorldQuaternion(Q()).invert())) }
+    hold.gap = tips().distanceTo(N); return true
+  }
+  hold.bow = (...a) => bow(...a)
   hold.axe = (...a) => { axe(...a); return hold.gap }; return hold
   function hold(item, now) { const g = item.gun, P = (g.hip && HIP[now]) || POSE[now]; if (!P) return false
     for (const n in rest) bones[n].quaternion.copy(rest[n]); hero.updateMatrixWorld(true)

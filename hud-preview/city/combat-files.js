@@ -130,6 +130,10 @@ arcade-sfx/crystal.wav
 arcade-sfx/ultcharge.wav
 arcade-sfx/beam.wav
 `.trim().split('\n').map((f) => (window.ARCADE_BASE || '') + '/assets/' + f)
+/* The 3D bodies (6,7 MB) are not loaded with ?foes3d=0 (2D enemies). */
+if (new URLSearchParams(location.search).get('foes3d') !== '0') LIST.push(...['enemies3d/puffling/puffling_rig.glb',
+  'enemies3d/hopper/hopper_rig.glb', 'enemies3d/boar/boar_rig.glb', 'enemies3d/twig_imp/twig_imp.glb',
+  'enemies3d/lumora_behemoth/lumora_behemoth.glb'].map((f) => (window.ARCADE_BASE || '') + '/assets/' + f))
 /* PNG lan WAV ing dhuwur duwe salinan cilik (WebP persis padha, MP3) saka tools/pack-field.py. gear.js maca daftar iki. */
 window.ARCADE_WEBP = new Set(LIST.filter((f) => f.endsWith('.png')))
 const low = () => { try { return (new URLSearchParams(location.search).get('gfx') || localStorage.getItem('focus-rpg-gfx')) === 'low' ? '-low' : '' } catch { return '' } }
@@ -145,7 +149,7 @@ let going = null
 export const preloadField = () => going ||= (async () => {
   const todo = [...await getFiles()], get = (u) => fetch(u, { priority: 'low' }).then((r) => r.blob()).catch(() => {})
   try { // kode tarung: jeneng berkase ana hash-e, dadi diwaca saka kaca tarunge
-    const html = await (await fetch('./arctron-combat.html')).text(), main = html.match(/src="([^"]+\.js)"/)?.[1]
+    const html = await (await fetch('./field-game.html')).text(), main = html.match(/src="([^"]+\.js)"/)?.[1]
     if (main && !main.includes('hud-preview')) { const js = await (await fetch(main)).text(); todo.unshift(...new Set([...js.matchAll(/["'`](?:\.\/|\/?(?:demo-)?assets\/)([\w.-]+\.js)["'`]/g)].map((m) => main.replace(/[^/]+$/, m[1])))) }
   } catch { /* tanpa iki mung luwih suwe sithik */ }
   await Promise.all(Array.from({ length: 4 }, async () => { while (todo.length) await get(todo.shift()) }))

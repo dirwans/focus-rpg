@@ -120,8 +120,8 @@
 
   let busy = null;
   const build = (id) => busy ||= (async () => {
-    const im = new Image(); const src = BASE + '.webp'; im.src = window.optAsset?.(src) ?? src; const [at] = await Promise.all([fetch(window.optAsset?.(BASE + '.json') ?? BASE + '.json').then((r) => r.json()), im.decode()]), cut = {};
-    for (const k in at) { const a = at[k], c = mk(a.w, a.h); c.getContext('2d').drawImage(im, a.u, a.v, a.w, a.h, 0, 0, a.w, a.h); cut[k] = { canvas: c, x: a.x, y: a.y, w: a.ww, h: a.hh }; }
+    const im = new Image(); const src = BASE + '.webp'; im.src = window.optAsset?.(src) ?? src; const [at] = await Promise.all([fetch(window.optAsset?.(BASE + '.json') ?? BASE + '.json').then((r) => r.json()), im.decode()]), cut = {}, s = im.width / 2040; // koordinat .json digawe kanggo gambar amba 2040; salinan sing dicilikke (opt) kudu melu diskala
+    for (const k in at) { const a = at[k], c = mk(a.w, a.h); c.getContext('2d').drawImage(im, a.u * s, a.v * s, a.w * s, a.h * s, 0, 0, a.w, a.h); cut[k] = { canvas: c, x: a.x, y: a.y, w: a.ww, h: a.hh }; }
     const L = [], leg = (i) => L.push({ id: i, tex: cut[i], shade: LEGS[i].shade, grid: LEGS[i].grid }); leg('BL'); leg('BR'); leg('FL'); L.push({ id: 'body', tex: cut.body, grid: [28, 26] }); leg('FR');
     for (const n of ['R', 'L']) L.push({ id: 'arm' + n, tex: cut['arm' + n], grid: [18, 10] }, { id: 'hand' + n, tex: cut['hand' + n], grid: [9, 11] }, { id: 'pad' + n, tex: cut['pad' + n], grid: [9, 10] });
     return { id: id.src, def: { name: 'Lumora Behemoth', k: K, origin: O, rim: [0.3, 0.45, 0.32], reach: 380, clips: 'behemoth', high: 760, act, solve, mind, fx, soft: true, root: cut.armR }, layers: L };
@@ -400,5 +400,5 @@
     }
     st.bb(4); st.tris(_v);
   }
-  window.ArcadeBehemoth = { build, play, MOVES };
+  window.ArcadeBehemoth = { build, play, MOVES, REST };
 })();
