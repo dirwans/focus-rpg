@@ -335,11 +335,10 @@ export default function App() {
     containerBg = 'radial-gradient(120% 65% at 50% -5%, #1a1642 0%, #100e2c 50%, #07061a 100%)'
   }
 
-  // APK: once per app start, a faction with a 3D town goes there (Android back returns to this game and its menu).
-  const town = Capacitor.isNativePlatform() && user && !loading && hydrated && !loadingSave && { arctron: '/arctron-city.html', celestra: '/sanctuary-3d.html' }[race]
+  // A faction with a 3D town goes there each time the game is opened; "back" from the town returns to this game and its menu.
+  const town = user && !loading && hydrated && !loadingSave && window.location.pathname === '/' && { arctron: '/arctron-city.html', celestra: '/sanctuary-3d.html' }[race]
   useEffect(() => {
-    if (!town || sessionStorage.getItem('focus-rpg-town')) return
-    sessionStorage.setItem('focus-rpg-town', '1')
+    if (!town || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return
     syncSave(getSyncState()).finally(() => window.location.assign(town)) // a new pilot's faction is on the server before the game is left
   }, [town])
 

@@ -4,6 +4,10 @@
 
 
 
+## 2026-12-28 - [DEPLOYED] Web players also go to the 3D town
+
+- Arctron and Celestra accounts opening `/` now go to `/arctron-city.html` or `/sanctuary-3d.html` in the browser too (before: only in the APK, so the web showed the old 2D Sanctuary). "Back" returns to the old menu.
+
 ## 2026-12-28 - [DEPLOYED] Faction and class screens fit a phone held sideways
 
 - `CharacterCreate.jsx`: the portrait stack did not fit the landscape-locked app, so the class list had no height and could not be scrolled. Short landscape screens now get two columns with a scrolling list. Checked at 800x355 in the browser, not on a phone.
