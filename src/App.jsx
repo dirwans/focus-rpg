@@ -25,13 +25,11 @@ import Ascension from './screens/Ascension'
 import Inventory from './screens/Inventory'
 import AuditorRoom from './screens/AuditorRoom'
 import CombatPreview from './components/CombatPreview'
-import HQScreen from './screens/HQScreen'
 import BionexPanel from './screens/BionexPanel'
-import Sanctuary from './screens/Sanctuary'
 
 import { handleBackButtonStack } from './lib/backButtonManager'
 
-const SCREENS = { main: Main, hq: HQScreen, bionex_panel: BionexPanel, sanctuary: Sanctuary, unit: Unit, ranks: Ranks, cargo: Cargo, trade: Trade, battle: Battle, mine: Mine, premium: PremiumShop, ascension: Ascension, inventory: Inventory }
+const SCREENS = { main: Main, bionex_panel: BionexPanel, unit: Unit, ranks: Ranks, cargo: Cargo, trade: Trade, battle: Battle, mine: Mine, premium: PremiumShop, ascension: Ascension, inventory: Inventory }
 
 const snap = (gs) => JSON.stringify(gs ?? {})
 
@@ -335,29 +333,23 @@ export default function App() {
     containerBg = 'radial-gradient(120% 65% at 50% -5%, #1a1642 0%, #100e2c 50%, #07061a 100%)'
   }
 
-  // The 3D town links back here with ?menu=1 (stay in the menu) or ?logout=1.
-  const [asked] = useState(() => { const q = new URLSearchParams(window.location.search); return { now: q.has('logout') ? 'logout' : q.has('menu') ? 'menu' : '' } })
+  // The 3D town links back here with ?logout=1.
+  const [asked] = useState(() => ({ logout: new URLSearchParams(window.location.search).has('logout') }))
   useEffect(() => {
-    if (!asked.now) return
-    window.history.replaceState(null, '', '/')
+    if (asked.logout) window.history.replaceState(null, '', '/')
   }, [])
   useEffect(() => {
     if (loading) return
-    if (!user) asked.now = ''
-    else if (asked.now === 'logout') useAuthStore.getState().signOut()
+    if (user && asked.logout) useAuthStore.getState().signOut()
+    asked.logout = false
   }, [loading, user?.username])
 
   // For a faction with a 3D town the old 2D home is never shown: the town is its home. replace() keeps "back" off it too.
   const isHome = screen === 'hq' || screen === 'main' || screen === 'sanctuary' || !SCREENS[screen]
   const ready = user && !loading && hydrated && !loadingSave
-  const town = ready && isHome && asked.now !== 'menu' && window.location.pathname === '/' && { arctron: '/arctron-city.html', celestra: '/sanctuary-3d.html' }[race]
-  useEffect(() => { // ?menu=1 from the town: open the character screen
-    if (!ready || asked.now !== 'menu') return
-    if (isHome) useGameStore.getState().setScreen('unit')
-    else asked.now = ''
-  }, [ready, isHome])
+  const town = ready && isHome && !asked.logout && window.location.pathname === '/' && { arctron: '/arctron-city.html', celestra: '/sanctuary-3d.html' }[race]
   useEffect(() => {
-    if (!town || asked.now) return
+    if (!town) return
     syncSave(getSyncState()).finally(() => window.location.replace(town)) // a new pilot's faction is on the server before the game is left
   }, [town])
 
@@ -371,7 +363,7 @@ export default function App() {
     return <CombatPreview />
   }
 
-  if (loading || !hydrated || loadingSave || (town && !asked.now)) {
+  if (loading || !hydrated || loadingSave || town) {
     return (
       <div className="game-root">
         <div className={`game-container ${isLandscape ? 'landscape' : ''}`} data-faction={player?.race || ''} style={{ background: containerBg }}>
@@ -407,8 +399,7 @@ export default function App() {
 
   const getFactionHomeScreen = () => {
     if (player?.race === 'bionex') return BionexPanel
-    if (player?.race === 'celestra') return Sanctuary
-    return HQScreen
+    return Main // Arctron and Celestra never get here: their home is the 3D town
   }
 
   const Screen = (screen === 'hq' || !SCREENS[screen])

@@ -4,6 +4,11 @@
 
 
 
+## 2026-12-28 - [DEPLOYED] Old 2D home screens deleted (user: "hapus total")
+
+- Removed `src/screens/HQScreen.jsx` and `src/screens/Sanctuary.jsx`, and the `Character` buttons in the Arctron city and Celestra Sanctuary. `Log out` stays.
+- Consequence: Arctron and Celestra players have no way into CHAR, GEARS, RANKS, BATTLE, SHOP until the 3D town gets its own. The files are in git history (before this commit) if wanted back. Bionex is unchanged.
+
 ## 2026-12-28 - [DEPLOYED] The old 2D home is no longer shown to Arctron and Celestra
 
 - Their home (`hq`/`main`/`sanctuary` screens) now goes to the 3D town. The town buttons are `Character` / `Character & gear` and `Log out`. The other menu screens (CHAR, GEARS, RANKS, ...) are unchanged.
