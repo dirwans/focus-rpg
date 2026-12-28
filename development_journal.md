@@ -4,6 +4,11 @@
 
 
 
+## 2026-12-29 - [DEPLOYED] Celestra fights in Lumora as Celestra
+
+- From the Sanctuary War Gate the field shows Sentinel, Pathfinder and Oracle (or Arcanist) with the set and weapons picked there (`field-celestra.js`).
+- The fight itself (skills, skill names, effects, icons) is still the Arctron one; only the bodies, their motions and names are Celestra.
+
 ## 2026-12-28 - [DEPLOYED] Sanctuary Pathfinder holds the sculpted 3D bows
 
 - `‹ Weapon ›` for the Pathfinder: Bow 1, 32, 42, 55 (the `gen3d-test` models) instead of the wooden placeholder. The Celestra Lab itself is unchanged.

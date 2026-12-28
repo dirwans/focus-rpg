@@ -2115,6 +2115,7 @@ app.use('/hud-preview/sanctuary', (req, res, next) => (/^\/(ref|tools|assets\/so
 // The Celestra hero's weapons come from the Mecha Lab, and her staffs from gen3d-test
 app.use('/hud-preview/mecha-lab', (req, res, next) => (/\/(ref|tools|backups|source)\//.test(req.path) ? res.sendStatus(404) : next()), express.static(join(__dirname, 'hud-preview', 'mecha-lab')))
 app.use('/hud-preview/gen3d-test/weapons/try-real', express.static(join(__dirname, 'hud-preview', 'gen3d-test', 'weapons', 'try-real')))
+app.get('/hud-preview/field-alt/field-celestra.js', (_req, res) => res.sendFile(join(__dirname, 'hud-preview', 'field-alt', 'field-celestra.js')))
 app.use('/hud-preview/celestra-lab', express.static(join(__dirname, 'hud-preview', 'celestra-lab')))
 for (const dir of ['build', 'examples/jsm']) app.use('/node_modules/three/' + dir, express.static(join(__dirname, 'node_modules', 'three', ...dir.split('/')), { maxAge: '1d' }))
 app.use('/public/assets', express.static(join(__dirname, 'public', 'assets'), { maxAge: '1d' })) // the Celestra Lab names its files from the project root

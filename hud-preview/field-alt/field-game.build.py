@@ -89,5 +89,7 @@ html = re.sub(r'<title>[^<]*</title>', '<title>Lumora Fields</title><style>.boot
 # everything the first picture needs is asked for at once, while the code is still starting
 first = json.loads((here / 'field-game.first.json').read_text(encoding='utf-8'))
 html = html.replace('<title>', '<script>for (const u of ' + json.dumps(first) + ") fetch(u, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => {})</script><title>", 1)
+# the Celestra Lab's modules are served as they are (field-celestra.js): they find three.js here
+html = html.replace('<head>', '<head><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>', 1)
 (here / 'field-game.html').write_text(html, encoding='utf-8')
 print('ok')

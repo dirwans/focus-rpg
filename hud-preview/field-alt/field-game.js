@@ -1283,7 +1283,7 @@ function adopt(h) {
   const w0 = a.P.weapon // the slash layer thinks in the old camera (17 degrees); give it the place of the blade as this camera sees it
   const T = Math.tan(CAM.pitch), C17 = Math.cos(17 * DEG), S17 = Math.sin(17 * DEG), lift = (v) => (v?.isVector3 ? v.clone().setY((v.y - v.z * (T - S17)) / C17) : v)
   a.P.weapon = () => { const w = w0(); if (!slashPhase) return w; const o = { ...w }; for (const k of ['a', 'b', 'muzzle', 'guard', 'dir']) o[k] = lift(w[k]); return o }
-  const s = { a, blob: addBlob(0, 0, 1.5, 0.95, 0.34), x: 0, y: 0, z: 0, s: 1 }
+  const s = { a, floor, blob: addBlob(0, 0, 1.5, 0.95, 0.34), x: 0, y: 0, z: 0, s: 1 }
   slots.set(h, s)
   return s
 }
@@ -1300,6 +1300,24 @@ function poseHeroes() {
     st.as(h, () => { s.x = X3(st.wx); s.z = Z3(st.z); s.s = UNIT * (st.hs || 1) / PXM; s.dead = st.dead })
     s.y = terrainH(s.x, s.z)
     s.blob.position.set(s.x, 0, s.z)
+  }
+}
+/* A pilot from the Celestra Sanctuary fights as Celestra: the mecha bodies stay (the fight is theirs) but are not shown. */
+const CEL = QP.get('from') === 'sanctuary', CEL_LEAD = QP.get('cel')
+if (CEL) { // the HUD is the field's: give its three heroes their Celestra names
+  const NAMES = { Warrior: 'Sentinel', Ranger: 'Pathfinder', Technician: CEL_LEAD || 'Oracle' }
+  const rename = () => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, v = n.nodeValue.replace(/\b(Warrior|Ranger|Technician)\b/g, (k) => NAMES[k]); if (v !== n.nodeValue) n.nodeValue = v } }
+  setInterval(rename, 400)
+}
+function celPose(dt) {
+  for (const [h, s] of slots) {
+    if (!s.cel) { // the first pictures show nobody until the body is in
+      s.cel = { ready: null }
+      import(/* @vite-ignore */ new URL('/hud-preview/field-alt/field-celestra.js', location.href).href)
+        .then((m) => m.body(h.cls, h === st.lead ? CEL_LEAD : null)).then((b) => { s.a.S.add(b.group); s.cel.ready = b }).catch((e) => console.error('[celestra]', e))
+    }
+    for (const o of s.a.S.children) if (!o.isLight && o !== s.floor && !s.a.fxRoots.includes(o) && o !== s.cel.ready?.group) o.visible = false
+    if (s.cel.ready) st.as(h, () => s.cel.ready.step(s, st.mv, st.f || 0, dt))
   }
 }
 /** This camera, seen from inside one hero's own space. */
@@ -1410,6 +1428,7 @@ function draw() {
   st.camera(); st.view0 = st.sc.x; st.hor = st.sc.h ?? st.horBase
   poseHeroes()
   skills.frame(ticks)
+  if (CEL) celPose(ticks / 60)
   dressHud()
   const alive = new Set(st.foes)
   for (const [f, s] of foes) if (!alive.has(f)) { s.holder.visible = s.shadow.visible = false; spare[s.k] ||= []; spare[s.k].push(s); foes.delete(f) }
