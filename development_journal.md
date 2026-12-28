@@ -4,6 +4,10 @@
 
 
 
+## 2026-12-28 - [DEPLOYED] The Arctron city shows the player's own name, class and gear
+
+- The city reads the real save (read only); after Character/Gears closes, the hero is dressed again. Its CHAR/GEARS map places open the same real windows. City shops are still a demo (purchases are not saved).
+
 ## 2026-12-28 - [DEPLOYED] Menu in the 3D towns: Character and Gears
 
 - New page `town-menu.html` (`src/town/`) shows the real account's CHARACTER and GEARS screens in a frame over the Arctron city and Celestra Sanctuary. Buttons are inside `Menu`.

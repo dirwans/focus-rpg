@@ -20,8 +20,13 @@ function demo() {
   }
   useGameStore.setState({ screen: 'hq', showRaceSelect: false }); useAuthStore.setState({ user: { username: NAME }, loading: false }); useGameStore.getState().fetchGearCoords()
 }
+/** Put the real pilot (name, class, level, gear) in place of the sample one. */
+window.myPilot = async () => {
+  const g = await window.REAL_PLAYER?.(); if (g?.race !== 'arctron') return
+  useGameStore.setState((s) => ({ player: { ...s.player, name: g.name || g.username, gender: g.gender, job: g.job, level: g.level, resources: { ...s.player.resources, ...g.resources }, equipment: { ...s.player.equipment, ...g.equipment }, inventory: g.inventory || [] } }))
+}
 if (__PERF_TEST__) (await import('./perf-timing.js')).perfStart('city')
 await optReady
-demo(); document.documentElement.setAttribute('data-faction', 'arctron')
+demo(); await window.myPilot(); document.documentElement.setAttribute('data-faction', 'arctron')
 const app = createRoot(document.getElementById('root')); app.render(<CityApp />)
 window.closeCity = () => setTimeout(() => app.unmount(), 0)

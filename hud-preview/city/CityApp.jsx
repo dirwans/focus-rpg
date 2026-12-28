@@ -18,6 +18,8 @@ const TITLE = { trade: 'MARKET', premium: 'PREMIUM SHOP', cargo: 'CARGO', main: 
 
 class Guard extends Component { state = { e: null }; static getDerivedStateFromError(e) { return { e } } render() { return this.state.e ? <p className="ct-err">This window failed: {String(this.state.e.message)}</p> : this.props.children } }
 
+/** Armor of a player in rig ids. The city hero holds no weapon, and a gun (no rig moves yet) must not stop the armor from showing. */
+const armorOf = (p) => toRigGear({ ...p, equipment: { ...p.equipment, weapon: null, shield: null } })
 /** Set coba-coba neng kutha: mung tampilan, gear asline ora owah. null = gear sing dienggo. */
 const SETS = [['My gear', null], ['Bare', 'none'], ['Set 1', 'lv1'], ['Set 32', 'lv32'], ['Set 42', 'lv42'], ['Set 55', 'lv55']]
 
@@ -58,7 +60,8 @@ export default function CityApp() {
   const [near, setNear] = useState(null), [win, setWin] = useState(null), [load, setLoad] = useState('Loading city…'), [list, setList] = useState(false), [snd, setSnd] = useState(!window.ArcadeSfx.off), [menu, setMenu] = useState(false), [cam, setCam] = useState(() => localStorage.getItem('kutha-kamera2') || 'wide'), [mag, setMag] = useState(() => Math.min(ZOOM.max, Math.max(ZOOM.min, +localStorage.getItem('kutha-zoom3') || ZOOM.start)))
   const player = useGameStore((s) => s.player), screen = useGameStore((s) => s.screen), timer = useGameStore((s) => s.timer)
   winRef.current = win
-  const open = useCallback((p) => { city.current?.halt(); setList(false); setMenu(false); setWin({ ...p.open, title: p.tag || p.title, info: p.info, hue: p.hue }) }, [])
+  const [mine, setMine] = useState(null) // Character or Gears of the real account, in a frame (town-menu.html)
+  const open = useCallback((p) => { if (['unit', 'inventory'].includes(p.open.screen)) { city.current?.halt(); setList(false); setMenu(false); return setMine(p.open.screen) } city.current?.halt(); setList(false); setMenu(false); setWin({ ...p.open, title: p.tag || p.title, info: p.info, hue: p.hue }) }, [])
   const close = useCallback(() => { setWin(null); useGameStore.getState().setScreen('hq') }, [])
 
   // Isi app sing ngganti layar (contone NPC ngirim menyang Market) mbukak jendhela uga.
@@ -66,7 +69,7 @@ export default function CityApp() {
   useEffect(() => { if (win?.screen && useGameStore.getState().screen !== win.screen) useGameStore.getState().setScreen(win.screen) }, [win])
 
   useEffect(() => {
-    let raf = 0, last = 0, acc = 0, slow = 0, n = 0, t0 = 0, calm = Infinity, dead = false; const st = new City(cv.current, { near: (p) => { nearRef.current = p; setNear(p); if (p?.open.npc) { const ready = () => { if (dead || nearRef.current !== p) return; if (st.speed > 0.3) return setTimeout(ready, 300); st.host?.(p.open.npc).catch(() => {}) }; setTimeout(ready, 300) } }, arrive: open, wear: (c) => { const p = useGameStore.getState().player, g = toRigGear(p); c.body = BODIES[bodyOf(p.job)][0]; if (g) return c.dress(c.party[0], g) }, ready: () => { setLoad(''); window.__perfPlayable?.() }, full: () => { calm = performance.now() } }); city.current = st; window.__city = st; window.ArcadeSfx?.attach(st)
+    let raf = 0, last = 0, acc = 0, slow = 0, n = 0, t0 = 0, calm = Infinity, dead = false; const st = new City(cv.current, { near: (p) => { nearRef.current = p; setNear(p); if (p?.open.npc) { const ready = () => { if (dead || nearRef.current !== p) return; if (st.speed > 0.3) return setTimeout(ready, 300); st.host?.(p.open.npc).catch(() => {}) }; setTimeout(ready, 300) } }, arrive: open, wear: (c) => { const p = useGameStore.getState().player, g = armorOf(p); c.body = BODIES[bodyOf(p.job)][0]; if (g) return c.dress(c.party[0], g) }, ready: () => { setLoad(''); window.__perfPlayable?.() }, full: () => { calm = performance.now() } }); city.current = st; window.__city = st; window.ArcadeSfx?.attach(st)
     const size = () => { const vw = box.current.clientWidth, vh = box.current.clientHeight, w = Math.max(vw, vh * ASP); Object.assign(cv.current.style, { width: w + 'px', height: w / ASP + 'px', left: (vw - w) / 2 + 'px', top: (vh - w / ASP) * 0.5 + 'px' }); st.W = 0; st.resize() }
     const loop = (t) => { if (dead) return; raf = requestAnimationFrame(loop); const dt = Math.min(100, t - last); last = t; if (winRef.current || document.hidden) { acc = 0; t0 = 0; return } acc += dt; let k = 0; while (acc >= 15.5 && k++ < 4) { st.tick(); acc = Math.max(0, acc - 16.667) } if (k > 4) acc = 0; st.render()
       n++; if (!t0) { t0 = t; n = 0 } else if (t - t0 > 1000) { const f = n * 1000 / (t - t0); st.fps = f; if (fpsEl.current) fpsEl.current.textContent = Math.round(f) + ' fps'; n = 0; t0 = t; if (performance.now() - calm > 4000 && f > 8 && f < 48) { const min = Math.max(0.76, 1 / Math.min(2, devicePixelRatio || 1)); if (++slow > 2 && (st.q || 1) > min) { st.q = Math.max(min, (st.q || 1) * 0.87); slow = 0; size() } } else slow = 0 } } // HP lawas: gambare dicilikake sithik (ora tau ngisor piksel layar, ben ora burem). Ngisor 8 fps = tab lagi disirep browser, dudu HP lemot
@@ -84,12 +87,12 @@ export default function CityApp() {
   useEffect(() => { city.current?.zoomTo(mag); if (city.current?.sc && !city.current.T) city.current.sc.z = city.current.zoom * mag }, [])
   useEffect(() => { const st = city.current; st?.look(cam, !st.T); localStorage.setItem('kutha-kamera2', cam) }, [cam])
   // Gear sing diganti neng GEARS langsung katon neng awake.
-  const gear = JSON.stringify(toRigGear(player))
+  const gear = JSON.stringify(armorOf(player))
   useEffect(() => { const st = city.current, g = JSON.parse(gear); if (st?.ready && g) { st.dress(st.party[0], g); setKit(0) } }, [gear])
-  const [mine, setMine] = useState(null) // Character or Gears of the real account, in a frame (town-menu.html)
-  useEffect(() => { const done = (m) => { if (m.origin === location.origin && m.data === 'town-menu:close') setMine(null) }; addEventListener('message', done); return () => removeEventListener('message', done) }, [])
+  useEffect(() => { const done = (m) => { if (m.origin === location.origin && m.data === 'town-menu:close') { setMine(null); window.myPilot?.() } }; addEventListener('message', done); return () => removeEventListener('message', done) }, [])
+  useEffect(() => { const i = bodyOf(player.job); setBody(i); city.current?.setBody?.(BODIES[i][0]) }, [player.job])
   const [body, setBody] = useState(() => bodyOf(player.job)), swap = (d) => { const st = city.current; if (!st?.ready || load) return; const i = (body + d + BODIES.length) % BODIES.length; setBody(i); st.setBody(BODIES[i][0]) }
-  const [kit, setKit] = useState(0), wear = (d) => { const st = city.current; if (!st?.ready || load) return; const i = (kit + d + SETS.length) % SETS.length, id = SETS[i][1], own = toRigGear(player), g = id ? { ...own, helmet: id, armor: id, pants: id, gloves: id, boots: id } : own; if (!g) return; setKit(i); st.dress(st.party[0], g) }
+  const [kit, setKit] = useState(0), wear = (d) => { const st = city.current; if (!st?.ready || load) return; const i = (kit + d + SETS.length) % SETS.length, id = SETS[i][1], own = armorOf(player), g = id ? { ...own, helmet: id, armor: id, pants: id, gloves: id, boots: id } : own; if (!g) return; setKit(i); st.dress(st.party[0], g) }
 
   const tap = (e) => { const st = city.current; if (!st?.on || load) return; const F = fingers.current; if (e.pointerType === 'touch') { if (e.type === 'pointerdown') F.set(e.pointerId, [e.clientX, e.clientY]); else if (F.has(e.pointerId)) { const w0 = F.size === 2 ? wide() : 0; F.set(e.pointerId, [e.clientX, e.clientY]); if (w0 > 20) zoom(wide() / w0) } if (F.size > 1) { if (st.drag) st.walkTo(st.wx, st.z); st.drag = 0; return } } const r = cv.current.getBoundingClientRect(), q = st.pick2((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); if (e.type === 'pointerdown') { cv.current.setPointerCapture?.(e.pointerId); st.drag = 0; if (q.place) return st.visit(q.place); st.drag = 1; st.walkTo(q.x, q.z) } else if (st.drag && e.buttons && performance.now() - (st.dragT || 0) > 180) { st.dragT = performance.now(); st.walkTo(q.x, q.z) } }
   const lift = (e) => { fingers.current.delete(e.pointerId); if (city.current) city.current.drag = 0 }
