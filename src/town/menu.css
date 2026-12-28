@@ -1,0 +1,6 @@
+.tm-bar { display: flex; gap: 6px; padding: 6px 8px; flex: none; width: 100%; box-sizing: border-box; }
+.tm-bar button { font: 600 13px/1 system-ui, sans-serif; color: #e8ecff; background: #1a1f33; border: 1px solid #4a5480; border-radius: 8px; padding: 9px 16px; }
+.tm-bar button[aria-pressed="true"] { background: #4b3a9c; border-color: #b49cff; }
+.tm-bar .tm-close { margin-left: auto; }
+.tm-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.tm-note { margin: auto; font: 14px system-ui, sans-serif; }

@@ -86,6 +86,8 @@ export default function CityApp() {
   // Gear sing diganti neng GEARS langsung katon neng awake.
   const gear = JSON.stringify(toRigGear(player))
   useEffect(() => { const st = city.current, g = JSON.parse(gear); if (st?.ready && g) { st.dress(st.party[0], g); setKit(0) } }, [gear])
+  const [mine, setMine] = useState(null) // Character or Gears of the real account, in a frame (town-menu.html)
+  useEffect(() => { const done = (m) => { if (m.origin === location.origin && m.data === 'town-menu:close') setMine(null) }; addEventListener('message', done); return () => removeEventListener('message', done) }, [])
   const [body, setBody] = useState(() => bodyOf(player.job)), swap = (d) => { const st = city.current; if (!st?.ready || load) return; const i = (body + d + BODIES.length) % BODIES.length; setBody(i); st.setBody(BODIES[i][0]) }
   const [kit, setKit] = useState(0), wear = (d) => { const st = city.current; if (!st?.ready || load) return; const i = (kit + d + SETS.length) % SETS.length, id = SETS[i][1], own = toRigGear(player), g = id ? { ...own, helmet: id, armor: id, pants: id, gloves: id, boots: id } : own; if (!g) return; setKit(i); st.dress(st.party[0], g) }
 
@@ -103,13 +105,14 @@ export default function CityApp() {
       <div className="ct-zoom"><button aria-label="Zoom out" disabled={mag <= ZOOM.min * 1.001} onClick={() => zoom(1 / 1.2)}>−</button><span>Zoom {Math.round(mag / ZOOM.start * 100)}%</span><button aria-label="Zoom in" disabled={mag >= ZOOM.max * 0.999} onClick={() => zoom(1.2)}>+</button></div>
       <div className="ct-zoom"><button aria-label="Previous set" onClick={() => wear(-1)}>‹</button><span>{SETS[kit][0]}</span><button aria-label="Next set" onClick={() => wear(1)}>›</button></div>
       <div className="ct-zoom"><button aria-label="Previous body" onClick={() => swap(-1)}>‹</button><span>{BODIES[body][1]}</span><button aria-label="Next body" onClick={() => swap(1)}>›</button></div>
-      {menu && <div className="ct-pop"><button onClick={() => window.location.assign('/?logout=1')}>Log out</button><button onClick={() => open({ open: { modal: 'social' }, tag: 'SOCIAL', hue: 1 })}>Social</button><button onClick={() => open({ open: { modal: 'settings' }, tag: 'SETTINGS', hue: 3 })}>Settings</button><button onClick={() => open({ open: { modal: 'credits' }, tag: 'CREDITS', hue: 0 })}>Credits</button><button onClick={() => { window.ArcadeSfx.mute(snd); setSnd(!snd) }}>Sound: {snd ? 'ON' : 'OFF'}</button><button className="ct-cam2" onClick={() => setCam(nextCam)}>Camera: {CAM[cam]}</button><p ref={fpsEl} /></div>}
+      {menu && <div className="ct-pop">{[['unit', 'Character'], ['inventory', 'Gears']].map(([tab, label]) => <button key={tab} onClick={() => { setMenu(false); setMine(tab) }}>{label}</button>)}<button onClick={() => window.location.assign('/?logout=1')}>Log out</button><button onClick={() => open({ open: { modal: 'social' }, tag: 'SOCIAL', hue: 1 })}>Social</button><button onClick={() => open({ open: { modal: 'settings' }, tag: 'SETTINGS', hue: 3 })}>Settings</button><button onClick={() => open({ open: { modal: 'credits' }, tag: 'CREDITS', hue: 0 })}>Credits</button><button onClick={() => { window.ArcadeSfx.mute(snd); setSnd(!snd) }}>Sound: {snd ? 'ON' : 'OFF'}</button><button className="ct-cam2" onClick={() => setCam(nextCam)}>Camera: {CAM[cam]}</button><p ref={fpsEl} /></div>}
       {list && <div className="ct-list">{[['hall', 'Halls'], ['stall', 'NPCs'], ['post', 'Boards']].map(([k, t]) => <div key={k}><h3>{t}</h3>{MAP.PLACES.filter((p) => p.type === k).map((p) => <button key={p.id} style={{ '--h': HUE[p.hue] }} onClick={() => travel(p)}><b>{p.type === 'stall' ? p.name : p.tag}</b><span>{p.info}</span></button>)}</div>)}</div>}</div>
     <div className="ct-joy" ref={joy} aria-label="Joystick" onPointerDown={stick} onPointerMove={stick} onPointerUp={stick} onPointerCancel={stick}><i /></div>
     {!load && !win && !menu && !list && <button className="ct-deploy" onClick={() => open(MAP.PLACES.find((p) => p.id === 'gate'))}>DEPLOY</button>}
     {near && !win && !menu && <button className="ct-act" style={{ '--h': HUE[near.hue] }} onClick={() => open(near)}><span>{ACT[near.type]}<kbd>E</kbd></span><b>{near.type === 'stall' ? near.name : near.tag}</b><small>{near.info}</small></button>}
     {load && <div className="ct-load"><i className="ct-logo" /><p>{load}</p></div>}
     {win && <Win w={win} city={city.current} close={close} />}
+    {mine && <iframe title="Character and gears" src={'/town-menu.html?tab=' + mine} style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', border: 0, zIndex: 50, background: '#0a0d11' }} />}
     <div className="ct-turn"><i className="ct-logo" /><p>Rotate your phone to landscape</p><p className="ct-tapfull">or tap here</p></div>
   </div>
 }

@@ -4,6 +4,11 @@
 
 
 
+## 2026-12-28 - [DEPLOYED] Menu in the 3D towns: Character and Gears
+
+- New page `town-menu.html` (`src/town/`) shows the real account's CHARACTER and GEARS screens in a frame over the Arctron city and Celestra Sanctuary. Buttons are inside `Menu`.
+- Testing note: `.env` sets `VITE_API_URL` to the live server, so a plain local build talks to LIVE. Build with `VITE_API_URL= npm run build` for local tests.
+
 ## 2026-12-28 - [DEPLOYED] Old 2D home screens deleted (user: "hapus total")
 
 - Removed `src/screens/HQScreen.jsx` and `src/screens/Sanctuary.jsx`, and the `Character` buttons in the Arctron city and Celestra Sanctuary. `Log out` stays.

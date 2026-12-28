@@ -55,6 +55,6 @@ export default defineConfig({
     assetsInlineLimit: 0,
     copyPublicDir: false,
     // The game plus the Arctron city demo page (server.js serves it at /arctron-city.html)
-    rolldownOptions: { input: { main: 'index.html', 'arctron-city': 'hud-preview/city/arctron-city.html', 'arctron-combat': 'hud-preview/city/arctron-combat.html', 'field-game': 'hud-preview/field-alt/field-game.html' } }
+    rolldownOptions: { input: { main: 'index.html', 'town-menu': 'town-menu.html', 'arctron-city': 'hud-preview/city/arctron-city.html', 'arctron-combat': 'hud-preview/city/arctron-combat.html', 'field-game': 'hud-preview/field-alt/field-game.html' } }
   }
 })
