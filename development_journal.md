@@ -4,6 +4,10 @@
 
 
 
+## 2026-12-28 - [DEPLOYED] Faction and class screens fit a phone held sideways
+
+- `CharacterCreate.jsx`: the portrait stack did not fit the landscape-locked app, so the class list had no height and could not be scrolled. Short landscape screens now get two columns with a scrolling list. Checked at 800x355 in the browser, not on a phone.
+
 ## 2026-12-28 - [DEPLOYED] Phone field picture fixed, APK 1.2.1 opens at login and faction choice (c00518c)
 
 - Field 3D canvas was stretched 1.27x upwards on wide phones by the old 16:9 canvas rule; it now keeps the screen shape.

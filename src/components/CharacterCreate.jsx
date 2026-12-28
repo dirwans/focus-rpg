@@ -150,6 +150,9 @@ export default function CharacterCreate() {
   const currentTheme = FACTION_THEMES[focusedRace] || FACTION_THEMES.arctron
   const finalTheme = FACTION_THEMES[raceId] || FACTION_THEMES.arctron
 
+  // A phone held sideways is short: the portrait stack does not fit, so it gets two columns (CSS below).
+  const short = typeof window !== 'undefined' && window.matchMedia('(orientation: landscape) and (max-height: 560px)').matches
+
   // Sync / create character handler
   const handleCreate = async () => {
     const cleanedName = charName.trim()
@@ -218,6 +221,29 @@ export default function CharacterCreate() {
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: currentTheme.bg }}>
       
+      <style>{`
+        @media (orientation: landscape) and (max-height: 560px) {
+          .cc-top { position: absolute !important; top: 0; right: 0; padding: 8px 10px 0 !important; z-index: 10 !important; }
+          .cc-head { margin: 10px 56px 0 80px !important; }
+          .cc-name { font-size: 24px !important; }
+          .cc-faction { left: auto !important; width: 46%; max-width: 420px; padding: 14px 18px 12px !important; }
+          .cc-traits { gap: 3px !important; margin-bottom: 8px !important; }
+          .cc-faction > div:last-child { padding: 11px !important; }
+          .cc-art { right: 46%; }
+          .cc-class { display: grid !important; grid-template-columns: minmax(0, 36%) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 6px 12px !important; padding: 6px 14px 64px 80px !important; height: calc(100% - 34px) !important; }
+          .cc-preview { grid-column: 1; grid-row: 1 / -1; height: 100% !important; min-height: 0; }
+          .cc-gender { grid-column: 2; grid-row: 1; margin-right: 34px; }
+          .cc-title { grid-column: 2; grid-row: 2; font-size: 17px !important; margin: 0 !important; }
+          .cc-list { grid-column: 2; grid-row: 3; min-height: 0; touch-action: pan-y; overscroll-behavior: contain; gap: 6px !important; }
+          .cc-list > div { padding: 8px 10px !important; flex-shrink: 0; }
+          .cc-setup { padding: 6px 14px 64px 80px !important; height: calc(100% - 34px) !important; }
+          .cc-setup-info { margin-right: 34px; min-height: 0; touch-action: pan-y; overscroll-behavior: contain; gap: 8px !important; }
+          .cc-setup-info > div { flex-shrink: 0; }
+          .cc-foot { padding: 8px 14px 10px 80px !important; }
+          .cc-foot > div > * { padding: 10px !important; }
+        }
+      `}</style>
+
       {/* Drifting Embers & Twinkling Particles */}
       <div style={{ position: 'absolute', right: '10%', top: '60%', width: 3, height: 3, borderRadius: '50%', background: currentTheme.particle, boxShadow: `0 0 6px ${currentTheme.particle}`, animation: 'emberRise 4.2s ease-in infinite' }} />
       <div style={{ position: 'absolute', right: '30%', top: '52%', width: 3, height: 3, borderRadius: '50%', background: currentTheme.particle, boxShadow: `0 0 6px ${currentTheme.particle}`, animation: 'emberRise 3.4s ease-in infinite 0.8s' }} />
@@ -230,7 +256,7 @@ export default function CharacterCreate() {
       {step === 1 && (
         <>
           {LOGO_RACE_CONFIG[focusedRace] ? (
-            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2, pointerEvents: 'none' }}>
+            <div className="cc-art" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2, pointerEvents: 'none' }}>
               <div
                 className={`${focusedRace}-logo-wrap`}
                 style={{
@@ -378,7 +404,7 @@ export default function CharacterCreate() {
       </div>
 
       {/* 3. Top Right Close / Sign Out */}
-      <div style={{ position: 'relative', zIndex: 6, display: 'flex', justifyContent: 'flex-end', padding: '16px 16px 0' }}>
+      <div className="cc-top" style={{ position: 'relative', zIndex: 6, display: 'flex', justifyContent: 'flex-end', padding: '16px 16px 0' }}>
         <button 
           onClick={signOut}
           style={{ 
@@ -403,13 +429,13 @@ export default function CharacterCreate() {
       </div>
 
       {/* 4. Page Header Section */}
-      <div style={{ position: 'relative', zIndex: 6, margin: step === 2 ? '18px 0 0 82px' : '64px 0 0 82px' }}>
+      <div className="cc-head" style={{ position: 'relative', zIndex: 6, margin: step === 2 ? '18px 0 0 82px' : '64px 0 0 82px' }}>
         {step === 1 && (
           <>
             <div style={{ fontFamily: "'Share Tech Mono', monospace", fontStyle: 'italic', fontSize: 13, letterSpacing: '3px', color: '#ffffff', textTransform: 'uppercase' }}>
               Step 1 of 3 · Faction
             </div>
-            <div style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 40, fontWeight: 900, letterSpacing: '2px', color: '#fff', textShadow: `0 0 24px ${currentTheme.primary}B3, 0 4px 12px rgba(0,0,0,0.8)`, transform: 'skewX(-8deg)', marginTop: 4 }}>
+            <div className="cc-name" style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 40, fontWeight: 900, letterSpacing: '2px', color: '#fff', textShadow: `0 0 24px ${currentTheme.primary}B3, 0 4px 12px rgba(0,0,0,0.8)`, transform: 'skewX(-8deg)', marginTop: 4 }}>
               {currentTheme.name}
             </div>
             <div style={{ fontFamily: "'Share Tech Mono', monospace", fontStyle: 'italic', fontSize: 13, letterSpacing: '3px', color: currentTheme.light, marginTop: 6, fontWeight: 600 }}>
@@ -439,7 +465,7 @@ export default function CharacterCreate() {
       
       {/* ───────── STEP 2: CLASS SELECT LIST ───────── */}
       {step === 2 && (
-        <div style={{ 
+        <div className="cc-class" style={{ 
           position: 'relative', 
           zIndex: 6, 
           display: 'flex', 
@@ -450,7 +476,7 @@ export default function CharacterCreate() {
           overflow: 'hidden'
         }}>
           {/* Framed Sprite Preview Box — matches Unit.jsx layout */}
-          <div style={{ 
+          <div className="cc-preview" style={{ 
             position: 'relative',
             width: '100%', 
             height: '240px',
@@ -473,7 +499,7 @@ export default function CharacterCreate() {
                 race={raceId}
                 job={jobId}
                 gender={gender}
-                height="230px"
+                height={short ? `${Math.round(window.innerHeight * 0.55)}px` : "230px"}
                 width="auto"
               />
             </div>
@@ -487,7 +513,7 @@ export default function CharacterCreate() {
 
           {/* Gender Selector (Celestra & Bionex Only) */}
           {(raceId === 'celestra' || raceId === 'bionex') && (
-            <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+            <div className="cc-gender" style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
               {['male', 'female'].map((g) => {
                 const isSel = gender === g
                 return (
@@ -518,7 +544,7 @@ export default function CharacterCreate() {
             </div>
           )}
 
-          <div style={{ 
+          <div className="cc-title" style={{ 
             fontFamily: "'Orbitron', sans-serif", 
             fontSize: 26, 
             fontWeight: 900, 
@@ -534,7 +560,7 @@ export default function CharacterCreate() {
           </div>
 
           {/* Scrollable Class Cards wrapper */}
-          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }} className="no-scrollbar">
+          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }} className="no-scrollbar cc-list">
             {activeJobs.map((jb) => {
               const isSelected = jobId === jb.id
               const monogram = getClassMonogram(jb.id)
@@ -600,7 +626,7 @@ export default function CharacterCreate() {
 
       {/* ───────── STEP 3: PREVIEW CONTAINER ───────── */}
       {step === 3 && (
-        <div style={{ 
+        <div className="cc-setup" style={{ 
           position: 'relative', 
           zIndex: 6, 
           display: 'flex', 
@@ -624,16 +650,16 @@ export default function CharacterCreate() {
                 race={raceId}
                 job={jobId}
                 gender={gender}
-                height="270px"
+                height={short ? `${Math.round(window.innerHeight * 0.55)}px` : "270px"}
                 width="auto"
               />
             </div>
             {/* Soft ground shadow */}
-            <div style={{ position: 'absolute', top: 275, left: '50%', transform: 'translateX(-50%)', width: 140, height: 20, background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.8) 0%, transparent 70%)', zIndex: 1 }} />
+            <div style={{ position: 'absolute', top: short ? Math.round(window.innerHeight * 0.55) + 8 : 275, left: '50%', transform: 'translateX(-50%)', width: 140, height: 20, background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.8) 0%, transparent 70%)', zIndex: 1 }} />
           </div>
 
           {/* Right side: Registration Details */}
-          <div style={{ flex: 1.2, display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto' }} className="no-scrollbar">
+          <div style={{ flex: 1.2, display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto' }} className="no-scrollbar cc-setup-info">
             
             {/* Gender Static Text (Celestra & Bionex Only) */}
             {(raceId === 'celestra' || raceId === 'bionex') && (
@@ -718,7 +744,7 @@ export default function CharacterCreate() {
 
       {/* ───────── STEP 1: FACTION CONSOLE ───────── */}
       {step === 1 && (
-        <div style={{ 
+        <div className="cc-faction" style={{ 
           position: 'absolute', 
           left: 0, 
           right: 0, 
@@ -728,7 +754,7 @@ export default function CharacterCreate() {
           background: 'linear-gradient(180deg, transparent, rgba(6,5,6,0.82) 26%, rgba(6,5,6,0.96) 100%)', 
           clipPath: 'polygon(0 14px, 20px 0, 100% 0, 100% 100%, 0 100%)' 
         }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
+          <div className="cc-traits" style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
             {currentTheme.traits.map((trait) => (
               <div key={trait.name} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{ width: 84, fontFamily: "'Orbitron', sans-serif", fontSize: 13, fontWeight: 800, letterSpacing: 0.5, color: '#ffffff' }}>
@@ -785,7 +811,7 @@ export default function CharacterCreate() {
 
       {/* ───────── STEP 2: CLASS CONTINUE CONSOLE ───────── */}
       {step === 2 && (
-        <div style={{ 
+        <div className="cc-foot" style={{ 
           position: 'absolute', 
           left: 0, 
           right: 0, 
@@ -842,7 +868,7 @@ export default function CharacterCreate() {
 
       {/* ───────── STEP 3: CREATION SETUP CONSOLE ───────── */}
       {step === 3 && (
-        <div style={{ 
+        <div className="cc-foot" style={{ 
           position: 'absolute', 
           left: 0, 
           right: 0, 
