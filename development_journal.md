@@ -4,6 +4,10 @@
 
 
 
+## 2026-12-28 - [DEPLOYED] Menu and Log out in the 3D town
+
+- Sanctuary has `Menu` and `Log out` buttons at the top; the Arctron city has `Game menu` and `Log out` inside its Menu button. They go to `/?menu=1` and `/?logout=1`.
+
 ## 2026-12-28 - [DEPLOYED] Web players also go to the 3D town
 
 - Arctron and Celestra accounts opening `/` now go to `/arctron-city.html` or `/sanctuary-3d.html` in the browser too (before: only in the APK, so the web showed the old 2D Sanctuary). "Back" returns to the old menu.

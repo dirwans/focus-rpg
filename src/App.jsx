@@ -335,10 +335,22 @@ export default function App() {
     containerBg = 'radial-gradient(120% 65% at 50% -5%, #1a1642 0%, #100e2c 50%, #07061a 100%)'
   }
 
+  // The 3D town links back here with ?menu=1 (stay in the menu) or ?logout=1.
+  const [asked] = useState(() => { const q = new URLSearchParams(window.location.search); return { now: q.has('logout') ? 'logout' : q.has('menu') ? 'menu' : '' } })
+  useEffect(() => {
+    if (!asked.now) return
+    window.history.replaceState(null, '', '/')
+  }, [])
+  useEffect(() => {
+    if (loading) return
+    if (!user) asked.now = ''
+    else if (asked.now === 'logout') useAuthStore.getState().signOut()
+  }, [loading, user?.username])
+
   // A faction with a 3D town goes there each time the game is opened; "back" from the town returns to this game and its menu.
   const town = user && !loading && hydrated && !loadingSave && window.location.pathname === '/' && { arctron: '/arctron-city.html', celestra: '/sanctuary-3d.html' }[race]
   useEffect(() => {
-    if (!town || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return
+    if (!town || asked.now || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return
     syncSave(getSyncState()).finally(() => window.location.assign(town)) // a new pilot's faction is on the server before the game is left
   }, [town])
 
