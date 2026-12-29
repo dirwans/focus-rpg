@@ -4,6 +4,11 @@
 
 
 
+## 2026-12-29 - [DEPLOYED] Smaller Celestra downloads
+
+- Gear textures at 1024, faces and the Sanctuary crowd pictures as WebP, Sanctuary building textures at 512; the Sanctuary no longer preloads every set of the class.
+- Sanctuary first visit about 38 MB to 15 MB (measured locally). Originals are in git history (the crowd .png files stay in the folder).
+
 ## 2026-12-29 - [DEPLOYED] Celestra field: the whole workshop combo, no Arctron tracers
 
 - While fighting, each class plays the workshop Combo end to end (no cutting and restarting per move); animation runs on the clock, so hit-stop no longer freezes it.

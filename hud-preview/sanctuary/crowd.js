@@ -62,7 +62,7 @@ export function createCrowd({ R, S, world, camera, guide: getGuide, hero }) {
   const card3 = (source, frames) => { const t = new THREE.Texture(source); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return { frames, mat: new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.45, toneMapped: false, fog: false }) } }
   /** The saved PNG; if there is none yet, the body is brought to the studio and photographed. */
   async function picture(name, studio, motion, frames) {
-    if (!fresh && meta[name]) try { const im = await new THREE.ImageLoader().loadAsync(new URL(name + '.png', PNG).href); return { ...card3(im, frames), cycle: meta[name].cycle } } catch (e) { console.warn('photographing again:', name, e) }
+    if (!fresh && meta[name]) try { const im = await new THREE.ImageLoader().loadAsync(new URL(name + '.webp', PNG).href) /* the .png of ?bake, converted to .webp: a tenth of the size */; return { ...card3(im, frames), cycle: meta[name].cycle } } catch (e) { console.warn('photographing again:', name, e) }
     const r = await studio(), sh = await sheet(r, motion, frames), cycle = r.M.bake(r.cls.id + motion).duration
     baked[name] = { canvas: sh.canvas, frames, cycle }
     return { ...sh, cycle }

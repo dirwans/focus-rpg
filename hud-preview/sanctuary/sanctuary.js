@@ -41,11 +41,6 @@ async function dress() {
   if (G && G !== G2) G.wear([])
   G = G2; G.wear(new Set(SLOTS)); tuck(); G.reset?.()
 }
-/** The other sets of the class load behind the player's back. */
-async function preload() {
-  const mine = cls
-  for (const set of SETS_OF) { if (cls !== mine) return; await load1(set); if (!busy) G.wear(new Set(SLOTS)) }
-}
 async function arm() {
   for (const c of carried.splice(0)) c.drop()
   if (LOOK.weapon === 'own') carried.push(weapon(cls.weapon, M, S))
@@ -103,7 +98,7 @@ async function load() {
   S.traverse((o) => { if (o.isSkinnedMesh && o.geometry.attributes.ink && o.material.type === 'MeshStandardMaterial') G.tuck(o) })
   S.add(M.hero)
   for (const n of ['_Mx_Walk', '_Mx_Run', '_Stand']) M.bake(cls.id + n) // built while the body stands in the middle
-  M.hero.position.copy(pos); H.reset?.(); G.reset?.(); M.play(cls.id + '_Stand'); await arm(); ready = true; preload()
+  M.hero.position.copy(pos); H.reset?.(); G.reset?.(); M.play(cls.id + '_Stand'); await arm(); ready = true
   $('load').remove()
   await crowd.load() // the hero is in first; keepers and players follow one by one
 }
@@ -155,7 +150,6 @@ async function become(c) {
     await dress(); await arm()
     moving = 'Stand'; M.play(c.id + '_Stand')
   } finally { busy = false; $('look').classList.remove('busy') }
-  preload()
 }
 for (const c of CLASSES) { const a = document.createElement('a'); a.textContent = c.id; a.href = '?class=' + c.id; a.onclick = (e) => { e.preventDefault(); become(c) }; if (c === cls) a.className = 'on'; $('classes').append(a) }
 
