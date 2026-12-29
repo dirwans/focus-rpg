@@ -15,6 +15,29 @@ export const clearToken = () => localStorage.removeItem(TOKEN_KEY)
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
+// Warn (without blocking) if a locally served page is built pointing at a live remote API
+if (typeof window !== 'undefined' && API_BASE) {
+  const isLocalPage = /^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname)
+  const isLiveApi = /nip\.io/i.test(API_BASE) || (/^https?:\/\//i.test(API_BASE) && !/\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(API_BASE))
+  if (isLocalPage && isLiveApi) {
+    console.warn(
+      '%c⚠ LOCAL PAGE -> LIVE API %c ' + API_BASE,
+      'background:#b91c1c;color:#fff;font-weight:900;padding:2px 6px;border-radius:3px',
+      'color:#fca5a5;font-weight:700'
+    )
+    const showBanner = () => {
+      if (document.getElementById('local-live-api-banner')) return
+      const el = document.createElement('div')
+      el.id = 'local-live-api-banner'
+      el.textContent = `LOCAL PAGE -> LIVE API (${API_BASE})`
+      el.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:99999;background:#b91c1c;color:#fff;font:700 11px/1.3 system-ui,sans-serif;padding:5px 10px;border-radius:6px;border:1px solid #fecaca;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none;opacity:.92'
+      document.body.appendChild(el)
+    }
+    if (document.body) showBanner()
+    else window.addEventListener('DOMContentLoaded', showBanner, { once: true })
+  }
+}
+
 async function api(path, { method = 'GET', body } = {}) {
   const headers = { 'Content-Type': 'application/json', 'X-Client-Id': CLIENT_ID }
   const token = getToken()
