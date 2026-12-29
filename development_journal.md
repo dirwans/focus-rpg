@@ -402,6 +402,12 @@
 - Tested live with three windows on one computer: in step, about 200 ms ping.
 - Tested on this computer with three separate Chrome windows of different size and graphics level: a whole Stage 1 to the dead Behemoth (38,104 steps, 58 enemies, speeded up) with equal fingerprints on all three, one dropped connection, one page reload in the middle, Play again. At normal speed: 20 seconds, one window with the full 3D heroes. Not tested: real phones, mobile data, the APK.
 
+## 2026-12-26 - [PENDING DEPLOYMENT] Server: admin key for the admin and Auditor Room routes
+- `server.js`: the Auditor Room, save reset and Archon force-end routes now need the admin key from `data/admin_key.txt` on the server, sent as `X-Admin-Key`. The fixed PIN is gone. Only the read-only database that the in-game Library uses stays open, without the drafts.
+- Usernames may not contain slashes, backslashes or control characters, and new ones are at most 32 characters. Uploads accept only PNG, JPG, WebP and GIF. The image proxy serves only images, and only from the two rfdatabase.net hosts in the item data.
+- `AuditorRoom.jsx`: log in with the admin key; the server checks it.
+- Local dressing pages that save gear coordinates: start the local server with `LOCAL_TOOLS=1`. Never set it on the VPS.
+
 ## 2026-12-26 - [PENDING DEPLOYMENT] Warrior Tyrant 55 (sculpted, whole body) in the Mecha Lab
 - Dark red and black demon armour from a new Flow sheet (head 10% smaller, broader shoulders and chest), one Arusly run with Tripo H3.5 MV (12,153 credits, 24,474 left; 1.96 million triangles). Cut with `hud-preview/gen3d-test/tools/cut-warriortyrant55.sh` and `warrior-tyrant55/`: 47,224 triangles, Low 19,625, far 12,581. H3.5 shapes the teeth, crystals, vents and skulls itself, so nothing was modelled by hand; our own paint makes the red deeper and draws the seams.
 - `solid.js`: worn as `?class=warrior&set=tyrant55` on the workshop pages only; its hip plates follow the thigh fully. The field keeps the built Set 55. Upload with it: `public/assets/arctron/mecha/solid/warriortyrant55*`.
