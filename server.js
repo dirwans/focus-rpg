@@ -1,6 +1,5 @@
 import express from 'express'
 import { attachCoop } from './coop-server.js'
-import { hubForFaction } from './src/lib/hubs.js'
 import compression from 'compression'
 import XLSX from 'xlsx'
 import fs, { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
@@ -35,19 +34,9 @@ app.use((req, res, next) => {
 const DATA_DIR      = join(__dirname, 'data')
 const USERS_FILE    = join(DATA_DIR, 'users.json')
 const SESSIONS_FILE = join(DATA_DIR, 'sessions.json')
-const ACCOUNTS_DIR  = join(DATA_DIR, 'accounts')
-const CHARS_DIR     = join(DATA_DIR, 'chars')
-const MAX_CHARS_PER_ACCOUNT = 4
-const VALID_FACTIONS = new Set(['arctron', 'celestra', 'bionex'])
-const safeId = (raw) => String(raw || '').replace(/[^a-zA-Z0-9._-]/g, '_')
 const saveFile = (username) => join(DATA_DIR, `save_${username}.json`)
-const accountFile = (username) => join(ACCOUNTS_DIR, `${safeId(username)}.json`)
-const charDirOf = (username) => join(CHARS_DIR, safeId(username))
-const charFile = (username, charId) => join(charDirOf(username), `${safeId(charId)}.json`)
 
 try { mkdirSync(DATA_DIR, { recursive: true }) } catch {}
-try { mkdirSync(ACCOUNTS_DIR, { recursive: true }) } catch {}
-try { mkdirSync(CHARS_DIR, { recursive: true }) } catch {}
 
 // ── Users ────────────────────────────────────────────────────────────────────
 let users = []
@@ -85,31 +74,9 @@ function saveSessions() {
   for (const [token, s] of sessions) obj[token] = s
   try { writeFileSync(SESSIONS_FILE, JSON.stringify(obj)) } catch {}
 }
-const SESSION_COOKIE = 'focus_rpg_session'
-function readCookie(req, name) {
-  const raw = req.headers.cookie || ''
-  for (const part of raw.split(';')) {
-    const idx = part.indexOf('=')
-    if (idx === -1) continue
-    if (part.slice(0, idx).trim() === name) return decodeURIComponent(part.slice(idx + 1).trim())
-  }
-  return null
-}
-function isHttps(req) {
-  return Boolean(req.secure || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https')
-}
-function setSessionCookie(req, res, token) {
-  const maxAge = Math.floor(SESSION_TTL_MS / 1000)
-  const sec = isHttps(req) ? '; Secure' : ''
-  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${sec}`)
-}
-function clearSessionCookie(req, res) {
-  const sec = isHttps(req) ? '; Secure' : ''
-  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${sec}`)
-}
 function getSession(req) {
   const auth = req.headers.authorization ?? ''
-  const token = (auth.startsWith('Bearer ') ? auth.slice(7) : null) || readCookie(req, SESSION_COOKIE)
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : null
   if (!token) return null
   const s = sessions.get(token)
   if (!s) return null
@@ -132,91 +99,11 @@ function requireSession(req, res) {
 }
 loadSessions()
 
-// ── Multi-character account & save storage (dual-mode with legacy save_<username>.json) ──
-function loadAccount(username) {
-  try { return JSON.parse(readFileSync(accountFile(username), 'utf8')) } catch { return null }
-}
-function saveAccount(account) {
-  mkdirSync(ACCOUNTS_DIR, { recursive: true })
-  writeFileSync(accountFile(account.username), JSON.stringify(account, null, 2))
-}
-function ensureAccount(username) {
-  let acc = loadAccount(username)
-  if (acc) return acc
-  const u = users.find(x => x.username.toLowerCase() === String(username || '').toLowerCase()) || {}
-  acc = {
-    username: u.username || username,
-    passwordHash: u.passwordHash ?? null,
-    salt: u.salt ?? null,
-    googleId: u.googleId ?? null,
-    createdAt: u.createdAt || new Date().toISOString(),
-    characters: [],
-    lastCharId: null,
-  }
-  saveAccount(acc)
-  return acc
-}
-function loadChar(username, charId) {
-  if (!charId) return null
-  try { return JSON.parse(readFileSync(charFile(username, charId), 'utf8')) } catch { return null }
-}
-async function writeChar(username, charId, charData) {
-  mkdirSync(charDirOf(username), { recursive: true })
-  await writeFile(charFile(username, charId), JSON.stringify(charData)).catch((e) => console.error('[char] fail', e))
-}
-function getActiveCharId(username, preferredCharId = null) {
-  const acc = loadAccount(username)
-  if (!acc) return null
-  if (preferredCharId && acc.characters.includes(preferredCharId)) return preferredCharId
-  if (acc.lastCharId && acc.characters.includes(acc.lastCharId)) return acc.lastCharId
-  return acc.characters[0] || null
-}
-function listCharSummaries(username) {
-  const acc = loadAccount(username)
-  if (!acc) return []
-  return acc.characters.map((id) => {
-    const ch = loadChar(username, id)
-    if (!ch) return null
-    return {
-      id,
-      name: ch.name || username,
-      race: ch.race ? String(ch.race).toLowerCase() : null,
-      class: ch.class || ch.job || null,
-      level: ch.level || 1,
-      lastPlayedAt: ch.lastPlayedAt || (ch.savedAt ? new Date(ch.savedAt).toISOString() : null),
-    }
-  }).filter(Boolean)
-}
-function loadSave(username, preferredCharId = null) {
-  const acc = loadAccount(username)
-  if (acc) {
-    const cid = getActiveCharId(username, preferredCharId)
-    return cid ? loadChar(username, cid) : null
-  }
+// ── Save storage ──────────────────────────────────────────────────────────────
+function loadSave(username) {
   try { return JSON.parse(readFileSync(saveFile(username), 'utf8')) } catch { return null }
 }
-async function writeSave(username, gameState, preferredCharId = null) {
-  const acc = loadAccount(username)
-  if (acc) {
-    let cid = getActiveCharId(username, preferredCharId)
-    if (!cid) {
-      cid = 'c_1'
-      acc.characters.push(cid)
-      acc.lastCharId = cid
-      saveAccount(acc)
-    }
-    const prev = loadChar(username, cid) || {}
-    const nowIso = new Date().toISOString()
-    await writeChar(username, cid, {
-      ...gameState,
-      id: cid,
-      name: gameState.name || prev.name || username,
-      server: prev.server || 'default',
-      createdAt: prev.createdAt || nowIso,
-      lastPlayedAt: nowIso,
-    })
-    return
-  }
+async function writeSave(username, gameState) {
   await writeFile(saveFile(username), JSON.stringify(gameState)).catch((e) => console.error('[save] fail', e))
 }
 
@@ -444,9 +331,8 @@ app.post('/api/register', (req, res) => {
   users.push({ username, passwordHash: hashPassword(password, salt), salt, createdAt: new Date().toISOString() })
   saveUsers()
   const token = randomBytes(24).toString('hex')
-  sessions.set(token, { username, activeCharId: getActiveCharId(username), expiresAt: Date.now() + SESSION_TTL_MS })
+  sessions.set(token, { username, expiresAt: Date.now() + SESSION_TTL_MS })
   saveSessions()
-  setSessionCookie(req, res, token)
   res.json({ ok: true, token, username })
 })
 
@@ -479,9 +365,8 @@ app.post('/api/auth/google', async (req, res) => {
     }
 
     const token = randomBytes(24).toString('hex')
-    sessions.set(token, { username: user.username, activeCharId: getActiveCharId(user.username), expiresAt: Date.now() + SESSION_TTL_MS })
+    sessions.set(token, { username: user.username, expiresAt: Date.now() + SESSION_TTL_MS })
     saveSessions()
-    setSessionCookie(req, res, token)
     res.json({ ok: true, token, username: user.username })
   } catch (e) {
     console.error('[google-auth] verify fail:', e.message)
@@ -496,115 +381,21 @@ app.post('/api/login', (req, res) => {
     return res.status(401).json({ error: 'Wrong username or password' })
   }
   const token = randomBytes(24).toString('hex')
-  sessions.set(token, { username: user.username, activeCharId: getActiveCharId(user.username), expiresAt: Date.now() + SESSION_TTL_MS })
+  sessions.set(token, { username: user.username, expiresAt: Date.now() + SESSION_TTL_MS })
   saveSessions()
-  setSessionCookie(req, res, token)
   res.json({ ok: true, token, username: user.username })
 })
 
 app.get('/api/me', (req, res) => {
   const s = requireSession(req, res)
   if (!s) return
-  // Upgrade old Bearer-token sessions that do not have the session cookie yet (prevents hub redirect loops)
-  const auth = req.headers.authorization ?? ''
-  const bearer = auth.startsWith('Bearer ') ? auth.slice(7) : null
-  if (bearer && readCookie(req, SESSION_COOKIE) !== bearer) {
-    setSessionCookie(req, res, bearer)
-  }
-  const sv = loadSave(s.username, s.activeCharId)
-  const faction = sv?.race ? String(sv.race).toLowerCase() : null
-  const activeCharId = getActiveCharId(s.username, s.activeCharId)
-  const characters = listCharSummaries(s.username)
-  res.json({ username: s.username, characters, activeCharId, faction })
-})
-
-// ── Multi-character endpoints ─────────────────────────────────────────────────
-app.post('/api/chars', async (req, res) => {
-  const s = requireSession(req, res)
-  if (!s) return
-  const acc = ensureAccount(s.username)
-  if (acc.characters.length >= MAX_CHARS_PER_ACCOUNT) {
-    return res.status(400).json({ error: `Maximum ${MAX_CHARS_PER_ACCOUNT} characters per account` })
-  }
-  const rawRace = String(req.body?.race || req.body?.faction || '').trim().toLowerCase()
-  if (!VALID_FACTIONS.has(rawRace)) {
-    return res.status(400).json({ error: 'Invalid race/faction (must be arctron, celestra, or bionex)' })
-  }
-  const name = String(req.body?.name || '').trim()
-  if (!name || name.length > 24) {
-    return res.status(400).json({ error: 'Character name must be 1–24 characters' })
-  }
-  const charClass = req.body?.class || req.body?.job || null
-  let n = acc.characters.length + 1
-  let charId = `c_${n}`
-  while (acc.characters.includes(charId)) { n++; charId = `c_${n}` }
-  const nowIso = new Date().toISOString()
-  const charData = {
-    id: charId,
-    name,
-    username: s.username,
-    race: rawRace,
-    class: charClass,
-    job: charClass,
-    level: 1,
-    exp: 0,
-    server: 'default',
-    resources: { crd: 200, nxc: 10, potions: 5 },
-    upgrades: { atk: 0, def: 0, hp: 0 },
-    equipment: { weapon: null, armor: null, shield: null, helmet: null, mantle: null, gloves: null, boots: null, pants: null, amulet1: null, amulet2: null, ring1: null, ring2: null },
-    inventory: [],
-    sector: 1,
-    highestSector: 1,
-    createdAt: nowIso,
-    lastPlayedAt: nowIso,
-    savedAt: Date.now(),
-  }
-  await writeChar(s.username, charId, charData)
-  acc.characters.push(charId)
-  acc.lastCharId = charId
-  saveAccount(acc)
-  s.activeCharId = charId
-  saveSessions()
-  res.status(201).json({
-    ok: true,
-    character: charData,
-    characters: listCharSummaries(s.username),
-    activeCharId: charId,
-    hubUrl: hubForFaction(rawRace),
-  })
-})
-
-app.post('/api/chars/:id/select', async (req, res) => {
-  const s = requireSession(req, res)
-  if (!s) return
-  const acc = loadAccount(s.username)
-  const charId = req.params.id
-  if (!acc || !acc.characters.includes(charId)) {
-    return res.status(404).json({ error: 'Character not found' })
-  }
-  const ch = loadChar(s.username, charId)
-  if (!ch) return res.status(404).json({ error: 'Character save missing' })
-  ch.lastPlayedAt = new Date().toISOString()
-  await writeChar(s.username, charId, ch)
-  acc.lastCharId = charId
-  saveAccount(acc)
-  s.activeCharId = charId
-  saveSessions()
-  const faction = ch.race ? String(ch.race).toLowerCase() : null
-  res.json({
-    ok: true,
-    activeCharId: charId,
-    faction,
-    hubUrl: hubForFaction(faction),
-    character: ch,
-  })
+  res.json({ username: s.username })
 })
 
 app.post('/api/logout', (req, res) => {
   const auth = req.headers.authorization ?? ''
-  const token = (auth.startsWith('Bearer ') ? auth.slice(7) : null) || readCookie(req, SESSION_COOKIE)
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : null
   if (token) { sessions.delete(token); saveSessions() }
-  clearSessionCookie(req, res)
   res.json({ ok: true })
 })
 
@@ -625,7 +416,7 @@ app.get('/api/save', (req, res) => {
   if (!s) return
   checkChipWarReset()
   res.json({
-    game_state: loadSave(s.username, s.activeCharId),
+    game_state: loadSave(s.username),
     winnerRace: chipWarData.winnerRace || 'bionex',
     runnerUpRace: chipWarData.runnerUpRace || 'arctron',
     lastPlaceRace: chipWarData.lastPlaceRace || 'celestra'
@@ -639,18 +430,13 @@ app.post('/api/save', async (req, res) => {
   if (!gameState) return res.status(400).json({ error: 'game_state is required' })
 
   // Guard: tolak save yang LEBIH LAMA dari yang tersimpan (cegah clobber lintas device)
-  const current = loadSave(s.username, s.activeCharId)
+  const current = loadSave(s.username)
   const inTs = gameState.savedAt || 0
   const curTs = current?.savedAt || 0
 
   if (current && inTs < curTs) {
     // kirim balik state terbaru biar pengirim mengoreksi diri
     return res.json({ ok: true, stale: true, game_state: current })
-  }
-
-  // Guard: never allow a transitional/empty client save to wipe an account's faction (race)
-  if (current?.race && !gameState.race) {
-    gameState.race = current.race
   }
 
   // Server-side validation for cheating/level jumps
@@ -677,7 +463,7 @@ app.post('/api/save', async (req, res) => {
     }
   }
 
-  await writeSave(s.username, gameState, s.activeCharId)
+  await writeSave(s.username, gameState)
   const clientId = req.headers['x-client-id'] || null
   broadcast(s.username, gameState, clientId)
   res.json({
@@ -2324,37 +2110,8 @@ app.get('/field-game.html', (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache')
   res.sendFile(join(__dirname, 'dist', 'hud-preview', 'field-alt', 'field-game.html'))
 })
-function guardFactionHub(expectedFaction) {
-  return (req, res, next) => {
-    const p = req.path || '/'
-    const isHubPage = p === '/' || p.endsWith('.html')
-    if (!isHubPage) return next()
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate')
-    const s = getSession(req)
-    // Unauthenticated visitor or old Bearer-only browser bookmark: send once to '/' (login / Bearer->cookie upgrade, never loops)
-    if (!s) return res.redirect('/')
-    const faction = loadSave(s.username, s.activeCharId)?.race
-    const ownHub = hubForFaction(faction)
-    if (ownHub && String(faction).toLowerCase() !== expectedFaction) {
-      return res.redirect(ownHub)
-    }
-    return next()
-  }
-}
-app.get('/sanctuary-3d.html', (req, res) => {
-  const s = getSession(req)
-  if (!s) return res.redirect('/')
-  const own = hubForFaction(loadSave(s.username, s.activeCharId)?.race)
-  return res.redirect(own || hubForFaction('celestra'))
-})
-app.use('/hud-preview/sanctuary', (req, res, next) => (/^\/(ref|tools|assets\/source)\//.test(req.path) ? res.sendStatus(404) : next()), guardFactionHub('celestra'), express.static(join(__dirname, 'hud-preview', 'sanctuary')))
-app.get('/arctron-city-3d.html', (req, res) => {
-  const s = getSession(req)
-  if (!s) return res.redirect('/')
-  const own = hubForFaction(loadSave(s.username, s.activeCharId)?.race)
-  return res.redirect(own || hubForFaction('arctron'))
-})
-app.use('/hud-preview/city-3d', (req, res, next) => (/^\/(ref|tools|assets\/source|backups)\//.test(req.path) ? res.sendStatus(404) : next()), guardFactionHub('arctron'), express.static(join(__dirname, 'hud-preview', 'city-3d')))
+app.get('/sanctuary-3d.html', (_req, res) => res.redirect('/hud-preview/sanctuary/sanctuary-3d.html'))
+app.use('/hud-preview/sanctuary', (req, res, next) => (/^\/(ref|tools|assets\/source)\//.test(req.path) ? res.sendStatus(404) : next()), express.static(join(__dirname, 'hud-preview', 'sanctuary')))
 // The Celestra hero's weapons come from the Mecha Lab, and her staffs from gen3d-test
 app.use('/hud-preview/mecha-lab', (req, res, next) => (/\/(ref|tools|backups|source)\//.test(req.path) ? res.sendStatus(404) : next()), express.static(join(__dirname, 'hud-preview', 'mecha-lab')))
 app.use('/hud-preview/gen3d-test/weapons/try-real', express.static(join(__dirname, 'hud-preview', 'gen3d-test', 'weapons', 'try-real')))
