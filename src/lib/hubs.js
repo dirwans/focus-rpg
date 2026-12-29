@@ -1,13 +1,14 @@
 // Single source of truth for faction hub URLs (shared by server.js and src/)
 export const FACTION_HUBS = {
-  arctron: '/arctron-city.html',
+  arctron: '/hud-preview/city-3d/arctron-city-3d.html',
   celestra: '/hud-preview/sanctuary/sanctuary-3d.html',
 }
 
 export function hubForFaction(faction, job) {
   const key = String(faction || '').trim().toLowerCase()
   const hub = FACTION_HUBS[key] || null
-  // The Sanctuary picks its hero from ?class=
+  // Both 3D towns pick their hero from ?class= (Sanctuary names are capitalised, Arctron ids are not)
   const cls = String(job || '')
-  return hub && key === 'celestra' && /^[a-z]+$/.test(cls) ? `${hub}?class=${cls[0].toUpperCase()}${cls.slice(1)}` : hub
+  if (!hub || !/^[a-z]+$/.test(cls)) return hub
+  return `${hub}?class=${key === 'celestra' ? cls[0].toUpperCase() + cls.slice(1) : cls}`
 }

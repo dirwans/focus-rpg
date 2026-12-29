@@ -120,7 +120,7 @@ export default function Navmenu() {
           <button
             key={n.id}
             onClick={() => {
-              const hub = n.id === 'main' ? hubForFaction(player?.race) : null
+              const hub = n.id === 'main' ? hubForFaction(player?.race, player?.job) : null
               if (hub) window.location.href = hub
               else setScreen(targetScreen)
             }}

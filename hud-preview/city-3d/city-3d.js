@@ -24,6 +24,7 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { mecha, WORN } from '../../src/chars/mecha/mecha.js'
+import { armFor } from '../../src/chars/loadout.js'
 import { loadCityKit, UNIT } from './kit-loader.js'
 import { createSkyAndPort, flightAt } from './sky-port.js'
 import { createSkyIsle, solidArmour, EDGE, WALK, STALLS } from './sky-isle.js'
@@ -50,12 +51,13 @@ const SANC = {
 }
 
 const PLAZA_R = 8
+let deployed = false
 const RING_R = 12
 const INTERACTABLES = [
   { id: 'skydock', name: 'Skydock',  x: 0,   z: -RING_R, yaw: 0,            color: '#ff8a3d', hex: 0xff8a3d, kind: 'tower' },
   { id: 'mailbox', name: 'MAILBOX',  x: -RING_R, z: 0,   yaw: Math.PI / 2,  color: '#4de1ff', hex: 0x1acbf2, kind: 'term' },
   { id: 'ranks',   name: 'RANKS',    x: RING_R,  z: 0,   yaw: -Math.PI / 2, color: '#ffd36a', hex: 0xffc780, kind: 'term' },
-  { id: 'gate',    name: 'Exit Gate',x: 0,   z: RING_R,  yaw: Math.PI,      color: '#c978ff', hex: 0xc978ff, kind: 'gate' },
+  { id: 'gate',    name: 'War Gate',x: 0,   z: RING_R,  yaw: Math.PI,      color: '#c978ff', hex: 0xc978ff, kind: 'gate' },
 ]
 
 // Background ring — strictly outside the 12 m ring, symmetric & spaced with >= 1.5 m Box3 gap
@@ -478,11 +480,14 @@ async function build() {
     return sp
   })
 
-  // 5) Hero from Mecha Lab (Warrior Set 42) at plaza center (0, 0, 0) facing camera (+Z)
-  M3 = await mecha({ only: ['Stand', 'Walking', 'Running'], bodies: ['warrior'], first: false })
-  await M3.need('42', 'warrior')
-  for (const w of WORN) M3.on[w] = '42'
+  // 5) The player's Arctron class (?class=) from the Mecha Lab, Set 1 with its weapon, at plaza center (0, 0, 0) facing camera (+Z)
+  const asked = new URLSearchParams(location.search).get('class'), cls = ['ranger', 'technician'].includes(asked) ? asked : 'warrior', arm = armFor(cls, '1')
+  M3 = await mecha({ only: ['Stand', 'Walking', 'Running'], bodies: [cls], first: false })
+  await M3.need('1', cls)
+  if (M3.cls !== cls) M3.setBody(cls)
+  for (const w of WORN) M3.on[w] = '1'
   M3.on.weapon = false
+  for (const id of [arm.weapon, arm.shield]) if (id) await M3.wield(id)
   M3.dress()
   M3.hero.traverse((o) => {
     if (o.isMesh && o.material?.side !== THREE.BackSide) {
@@ -675,6 +680,8 @@ function updateSigns() {
     }
     b.classList.toggle('off', off)
     b.hidden = d < 1.6
+    // walking into the gate deploys to the field (once; back from the field the hero starts at the plaza again)
+    if (it.kind === 'gate' && d < 4.5 && !deployed) { deployed = true; location.assign('/field-game.html?class=' + (new URLSearchParams(location.search).get('class') || 'warrior')) }
     distEl.textContent = `${Math.round(d)} m`
     b.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`
   }

@@ -1,5 +1,10 @@
 # Focus-RPG Development Journal & Log
 
+## 2026-12-29: Hotfix: Arctron town is the 3D city again [DEPLOYED]
+
+- The creation release pointed Arctron at the 2.5D city (`/arctron-city.html`). Back to `/hud-preview/city-3d/arctron-city-3d.html`.
+- The 3D city shows the player's class (`?class=`) in Set 1 with its weapon (it was a fixed Warrior Set 42); walking into the War Gate deploys to the field.
+
 ## 2026-12-29: Char intro & creation screen [DEPLOYED]
 
 - New `src/components/CharIntro.jsx` replaces the class, hair and name steps of `CharacterCreate.jsx`: class tabs, intro and name, live Set 1 hero, stats from `jobs.json`. Flow: race > this screen > town. The hair picker is gone.
