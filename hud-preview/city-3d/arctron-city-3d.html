@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arctron City 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0914;color:#f5ece6;font:600 13px/1.35 system-ui,'Segoe UI',sans-serif;user-select:none;-webkit-user-select:none}
+#c{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:pointer}
+#id{position:fixed;left:14px;top:12px;display:flex;align-items:center;gap:10px;padding:7px 20px 7px 10px;background:rgba(12,11,14,.82);border-left:3px solid #ff6d1f;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);pointer-events:none;z-index:3}
+#id b{display:block;font-size:15px;letter-spacing:.06em}
+#id span{font-size:11px;color:#d9c8bd}
+#top-right{position:fixed;right:14px;top:12px;display:flex;gap:6px;align-items:center;z-index:3}
+button{background:rgba(12,11,14,.85);color:#f5ece6;border:1px solid rgba(255,140,80,.42);border-radius:8px;padding:6px 11px;font:inherit;cursor:pointer}
+button:hover,button.on{border-color:#ff6d1f;background:#2a1710}
+#fps{background:rgba(12,11,14,.78);padding:5px 8px;border:1px solid rgba(255,140,80,.28);border-radius:8px;font:600 11px/1.2 ui-monospace,Consolas,monospace;color:#ffd2b0}
+#signs{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.sign{position:fixed;left:0;top:0;display:grid;justify-items:center;padding:4px 10px;border:1px solid var(--c);border-radius:8px;background:rgba(16,12,24,.88);box-shadow:0 0 12px var(--c);white-space:nowrap;line-height:1.2;color:#fff4ea;pointer-events:auto;cursor:pointer;z-index:2}
+.sign b{font-size:13px;letter-spacing:.04em}
+.sign small{font-size:11px;color:var(--c)}
+.sign i{display:none;font-style:normal;color:var(--c);font-size:12px;line-height:1}
+.sign.off i{display:block}
+#stick{position:fixed;left:20px;bottom:20px;width:106px;height:106px;border-radius:50%;border:1.5px solid rgba(255,170,120,.45);background:rgba(12,11,14,.4);touch-action:none;z-index:3}
+#knob{position:absolute;left:32px;top:32px;width:42px;height:42px;border-radius:50%;background:rgba(255,226,206,.82);pointer-events:none}
+#load{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(12,11,14,.88);padding:8px 16px;border:1px solid rgba(255,140,80,.4);border-radius:6px;color:#ffd2b0;z-index:5}
+#credits{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:4;font:500 11px/1.35 system-ui,sans-serif;text-align:center;color:#d9c8bd}
+#credits summary{cursor:pointer;opacity:.72;padding:2px 8px}
+#credits summary:hover{opacity:1}
+#credits p{margin:4px 0 0;width:min(440px,80vw);max-height:40vh;overflow:auto;background:rgba(12,11,14,.94);border:1px solid rgba(255,140,80,.42);border-radius:8px;padding:10px 12px;text-align:left;color:#f5ece6}
+#credits a{color:#ffae74;text-decoration:none}
+#credits a:hover{text-decoration:underline}
+[hidden]{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="signs" hidden></div>
+<div id="id"><div><b>ARCTRON CITY 3D</b><span>Floating Dock</span></div></div>
+<div id="top-right"><button id="view" type="button">Overview</button><span id="fps">-- fps</span></div>
+<div id="stick"><div id="knob"></div></div>
+<div id="load">Loading Arctron City…</div>
+<details id="credits"><summary>Credits</summary><p>3D city kit models from Sketchfab (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), decimated, downscaled and relit: <a href="https://sketchfab.com/3d-models/86245425f3d0468eb70456528b399f90" target="_blank" rel="noopener">Top Down Scifi Industrial platforms</a> by R-LAB (rakshaan); <a href="https://sketchfab.com/3d-models/7fc4125042e341a3a2aeb50b01b0eb2d" target="_blank" rel="noopener">Sci-Fi Modular Stack Asset Pack</a> by OwenEdwards; <a href="https://sketchfab.com/3d-models/709a1916c0cc4cbebe197e7ef26964cb" target="_blank" rel="noopener">Sci-fi Dropship</a> by Pascal T. Monette; <a href="https://sketchfab.com/3d-models/78ac9439b01c45eebf0df2c5d16b04bf" target="_blank" rel="noopener">Sci-fi Terminal</a> by Tronin Dmitry.</p></details>
+<script type="module" src="./city-3d.js"></script>
+</body>
+</html>

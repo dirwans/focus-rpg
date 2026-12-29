@@ -2112,6 +2112,8 @@ app.get('/field-game.html', (_req, res) => {
 })
 app.get('/sanctuary-3d.html', (_req, res) => res.redirect('/hud-preview/sanctuary/sanctuary-3d.html'))
 app.use('/hud-preview/sanctuary', (req, res, next) => (/^\/(ref|tools|assets\/source)\//.test(req.path) ? res.sendStatus(404) : next()), express.static(join(__dirname, 'hud-preview', 'sanctuary')))
+app.get('/arctron-city-3d.html', (_req, res) => res.redirect('/hud-preview/city-3d/arctron-city-3d.html'))
+app.use('/hud-preview/city-3d', (req, res, next) => (/^\/(ref|tools|assets\/source|backups)\//.test(req.path) ? res.sendStatus(404) : next()), express.static(join(__dirname, 'hud-preview', 'city-3d')))
 // The Celestra hero's weapons come from the Mecha Lab, and her staffs from gen3d-test
 app.use('/hud-preview/mecha-lab', (req, res, next) => (/\/(ref|tools|backups|source)\//.test(req.path) ? res.sendStatus(404) : next()), express.static(join(__dirname, 'hud-preview', 'mecha-lab')))
 app.use('/hud-preview/gen3d-test/weapons/try-real', express.static(join(__dirname, 'hud-preview', 'gen3d-test', 'weapons', 'try-real')))
