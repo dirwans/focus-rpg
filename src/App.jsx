@@ -373,7 +373,7 @@ export default function App() {
   const activeFaction = serverFaction || race
   const shouldShowSelect = ready && isHome && !asked.logout && window.location.pathname === '/' && userChars.length >= 1 && !charChosen
   const shouldShowCreate = ready && !asked.logout && ((userChars.length === 0 && !serverFaction) || (shouldShowSelect && creatingChar))
-  const town = ready && isHome && !asked.logout && window.location.pathname === '/' && isLegacyUnmigrated && hubForFaction(activeFaction, player?.job)
+  const town = ready && isHome && !asked.logout && !shouldShowSelect && !shouldShowCreate && (isLegacyUnmigrated || charChosen) && hubForFaction(activeFaction, player?.job)
   useEffect(() => {
     if (!town) return
     const go = () => { readyRef.current = false; window.location.replace(town) }
