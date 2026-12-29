@@ -6,6 +6,7 @@ import { useVisibility } from './hooks/useVisibility'
 import { useIsLandscape } from './hooks/useIsLandscape'
 import { loadSave, syncSave, subscribeSave } from './lib/saveSync'
 import { apiGetArchon, apiChipWar } from './lib/api'
+import { hubForFaction } from './lib/hubs'
 import { t } from './lib/translate'
 import { App as CapApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
@@ -298,10 +299,10 @@ export default function App() {
     return unsub
   }, [user?.username])
 
-  // Sync saat tab ditutup
+  // Sync saat tab ditutup — ONLY if server save has finished loading! (otherwise transitional race:null wipes server save)
   useEffect(() => {
     if (!user) return
-    const onUnload = () => syncSave(getSyncState())
+    const onUnload = () => { if (readyRef.current) syncSave(getSyncState()) }
     window.addEventListener('beforeunload', onUnload)
     return () => window.removeEventListener('beforeunload', onUnload)
   }, [user?.username])
@@ -344,14 +345,19 @@ export default function App() {
     asked.logout = false
   }, [loading, user?.username])
 
-  // For a faction with a 3D town the old 2D home is never shown: the town is its home. replace() keeps "back" off it too.
+  // Redirect to own faction hub immediately using /api/me (server truth) — or after CharacterCreate picks a race.
   const isHome = screen === 'hq' || screen === 'main' || screen === 'sanctuary' || !SCREENS[screen]
   const ready = user && !loading && hydrated && !loadingSave
-  const town = ready && isHome && !asked.logout && window.location.pathname === '/' && { arctron: '/arctron-city.html', celestra: '/sanctuary-3d.html' }[race]
+  const serverFaction = (user?.faction || '').toLowerCase()
+  const activeFaction = serverFaction || race
+  const town = ready && isHome && !asked.logout && window.location.pathname === '/' && hubForFaction(activeFaction)
   useEffect(() => {
     if (!town) return
-    syncSave(getSyncState()).finally(() => window.location.replace(town)) // a new pilot's faction is on the server before the game is left
-  }, [town])
+    // Only sync if this client just created a new pilot whose faction wasn't on /api/me yet.
+    const go = () => { readyRef.current = false; window.location.replace(town) }
+    if (!serverFaction && race) syncSave(getSyncState()).finally(go)
+    else go()
+  }, [town, serverFaction, race])
 
   // Secret Auditor Route (bisa lewat path atau subdomain)
   if (window.location.pathname === '/rahasia-auditor' || window.location.hostname.startsWith('audit')) {

@@ -1,5 +1,6 @@
 import express from 'express'
 import { attachCoop } from './coop-server.js'
+import { hubForFaction } from './src/lib/hubs.js'
 import compression from 'compression'
 import XLSX from 'xlsx'
 import fs, { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
@@ -74,9 +75,31 @@ function saveSessions() {
   for (const [token, s] of sessions) obj[token] = s
   try { writeFileSync(SESSIONS_FILE, JSON.stringify(obj)) } catch {}
 }
+const SESSION_COOKIE = 'focus_rpg_session'
+function readCookie(req, name) {
+  const raw = req.headers.cookie || ''
+  for (const part of raw.split(';')) {
+    const idx = part.indexOf('=')
+    if (idx === -1) continue
+    if (part.slice(0, idx).trim() === name) return decodeURIComponent(part.slice(idx + 1).trim())
+  }
+  return null
+}
+function isHttps(req) {
+  return Boolean(req.secure || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https')
+}
+function setSessionCookie(req, res, token) {
+  const maxAge = Math.floor(SESSION_TTL_MS / 1000)
+  const sec = isHttps(req) ? '; Secure' : ''
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${sec}`)
+}
+function clearSessionCookie(req, res) {
+  const sec = isHttps(req) ? '; Secure' : ''
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${sec}`)
+}
 function getSession(req) {
   const auth = req.headers.authorization ?? ''
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : null
+  const token = (auth.startsWith('Bearer ') ? auth.slice(7) : null) || readCookie(req, SESSION_COOKIE)
   if (!token) return null
   const s = sessions.get(token)
   if (!s) return null
@@ -333,6 +356,7 @@ app.post('/api/register', (req, res) => {
   const token = randomBytes(24).toString('hex')
   sessions.set(token, { username, expiresAt: Date.now() + SESSION_TTL_MS })
   saveSessions()
+  setSessionCookie(req, res, token)
   res.json({ ok: true, token, username })
 })
 
@@ -367,6 +391,7 @@ app.post('/api/auth/google', async (req, res) => {
     const token = randomBytes(24).toString('hex')
     sessions.set(token, { username: user.username, expiresAt: Date.now() + SESSION_TTL_MS })
     saveSessions()
+    setSessionCookie(req, res, token)
     res.json({ ok: true, token, username: user.username })
   } catch (e) {
     console.error('[google-auth] verify fail:', e.message)
@@ -383,19 +408,29 @@ app.post('/api/login', (req, res) => {
   const token = randomBytes(24).toString('hex')
   sessions.set(token, { username: user.username, expiresAt: Date.now() + SESSION_TTL_MS })
   saveSessions()
+  setSessionCookie(req, res, token)
   res.json({ ok: true, token, username: user.username })
 })
 
 app.get('/api/me', (req, res) => {
   const s = requireSession(req, res)
   if (!s) return
-  res.json({ username: s.username })
+  // Upgrade old Bearer-token sessions that do not have the session cookie yet (prevents hub redirect loops)
+  const auth = req.headers.authorization ?? ''
+  const bearer = auth.startsWith('Bearer ') ? auth.slice(7) : null
+  if (bearer && readCookie(req, SESSION_COOKIE) !== bearer) {
+    setSessionCookie(req, res, bearer)
+  }
+  const sv = loadSave(s.username)
+  const faction = sv?.race ? String(sv.race).toLowerCase() : null
+  res.json({ username: s.username, faction })
 })
 
 app.post('/api/logout', (req, res) => {
   const auth = req.headers.authorization ?? ''
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : null
+  const token = (auth.startsWith('Bearer ') ? auth.slice(7) : null) || readCookie(req, SESSION_COOKIE)
   if (token) { sessions.delete(token); saveSessions() }
+  clearSessionCookie(req, res)
   res.json({ ok: true })
 })
 
@@ -437,6 +472,11 @@ app.post('/api/save', async (req, res) => {
   if (current && inTs < curTs) {
     // kirim balik state terbaru biar pengirim mengoreksi diri
     return res.json({ ok: true, stale: true, game_state: current })
+  }
+
+  // Guard: never allow a transitional/empty client save to wipe an account's faction (race)
+  if (current?.race && !gameState.race) {
+    gameState.race = current.race
   }
 
   // Server-side validation for cheating/level jumps
@@ -2110,10 +2150,37 @@ app.get('/field-game.html', (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache')
   res.sendFile(join(__dirname, 'dist', 'hud-preview', 'field-alt', 'field-game.html'))
 })
-app.get('/sanctuary-3d.html', (_req, res) => res.redirect('/hud-preview/sanctuary/sanctuary-3d.html'))
-app.use('/hud-preview/sanctuary', (req, res, next) => (/^\/(ref|tools|assets\/source)\//.test(req.path) ? res.sendStatus(404) : next()), express.static(join(__dirname, 'hud-preview', 'sanctuary')))
-app.get('/arctron-city-3d.html', (_req, res) => res.redirect('/hud-preview/city-3d/arctron-city-3d.html'))
-app.use('/hud-preview/city-3d', (req, res, next) => (/^\/(ref|tools|assets\/source|backups)\//.test(req.path) ? res.sendStatus(404) : next()), express.static(join(__dirname, 'hud-preview', 'city-3d')))
+function guardFactionHub(expectedFaction) {
+  return (req, res, next) => {
+    const p = req.path || '/'
+    const isHubPage = p === '/' || p.endsWith('.html')
+    if (!isHubPage) return next()
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate')
+    const s = getSession(req)
+    // Unauthenticated visitor or old Bearer-only browser bookmark: send once to '/' (login / Bearer->cookie upgrade, never loops)
+    if (!s) return res.redirect('/')
+    const faction = loadSave(s.username)?.race
+    const ownHub = hubForFaction(faction)
+    if (ownHub && String(faction).toLowerCase() !== expectedFaction) {
+      return res.redirect(ownHub)
+    }
+    return next()
+  }
+}
+app.get('/sanctuary-3d.html', (req, res) => {
+  const s = getSession(req)
+  if (!s) return res.redirect('/')
+  const own = hubForFaction(loadSave(s.username)?.race)
+  return res.redirect(own || hubForFaction('celestra'))
+})
+app.use('/hud-preview/sanctuary', (req, res, next) => (/^\/(ref|tools|assets\/source)\//.test(req.path) ? res.sendStatus(404) : next()), guardFactionHub('celestra'), express.static(join(__dirname, 'hud-preview', 'sanctuary')))
+app.get('/arctron-city-3d.html', (req, res) => {
+  const s = getSession(req)
+  if (!s) return res.redirect('/')
+  const own = hubForFaction(loadSave(s.username)?.race)
+  return res.redirect(own || hubForFaction('arctron'))
+})
+app.use('/hud-preview/city-3d', (req, res, next) => (/^\/(ref|tools|assets\/source|backups)\//.test(req.path) ? res.sendStatus(404) : next()), guardFactionHub('arctron'), express.static(join(__dirname, 'hud-preview', 'city-3d')))
 // The Celestra hero's weapons come from the Mecha Lab, and her staffs from gen3d-test
 app.use('/hud-preview/mecha-lab', (req, res, next) => (/\/(ref|tools|backups|source)\//.test(req.path) ? res.sendStatus(404) : next()), express.static(join(__dirname, 'hud-preview', 'mecha-lab')))
 app.use('/hud-preview/gen3d-test/weapons/try-real', express.static(join(__dirname, 'hud-preview', 'gen3d-test', 'weapons', 'try-real')))

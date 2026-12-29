@@ -1,4 +1,5 @@
 import { useGameStore } from '../store/gameStore'
+import { hubForFaction } from '../lib/hubs'
 import { getFactionTheme } from '../styles/factionThemes'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
@@ -118,7 +119,11 @@ export default function Navmenu() {
         return (
           <button
             key={n.id}
-            onClick={() => setScreen(targetScreen)}
+            onClick={() => {
+              const hub = n.id === 'main' ? hubForFaction(player?.race) : null
+              if (hub) window.location.href = hub
+              else setScreen(targetScreen)
+            }}
             style={{
               flex:           1,
               minWidth:       0,
