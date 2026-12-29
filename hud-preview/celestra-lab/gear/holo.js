@@ -1,15 +1,14 @@
 /* See-through cloth on a set: the back panels (one drawing, mirrored) and the front cloth, each one a loose panel that moves as cloth (cloth.js).
  * Lit like the rest of the set: the vines are the same polished gold as the engraving of the armor, the thin cloth is bright and even. Nothing runs or flickers over it. */
 import * as THREE from 'three'
-import { ASSET_BASE } from '../../config.js'
 
-const GEAR = ASSET_BASE + 'celestra/gear/', { lerp } = THREE.MathUtils
+const HERE = new URL('.', import.meta.url), { lerp } = THREE.MathUtils
 /** Per set: picture and outline of the panels; both are made by celestra-pathfinder-55/tools/panels.py. */
 const LIST = { pathfinder55: 'pathfinder55-holo' }
 /** -> [{ mesh, panel }]: panel goes to cloth(), then the mesh is bound to the skeleton that comes back. */
 export async function holo(set) {
   const o = LIST[set]; if (!o) return []
-  const [map, J] = await Promise.all([new THREE.TextureLoader().loadAsync(GEAR + o + '.webp'), fetch(GEAR + o + '.json').then((r) => r.json())]); map.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8
+  const [map, J] = await Promise.all([new THREE.TextureLoader().loadAsync(new URL(o + '.webp', HERE).href), fetch(new URL(o + '.json', HERE)).then((r) => r.json())]); map.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8
   const mat = new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 2, transparent: true, side: THREE.DoubleSide, depthWrite: false }); mat.userData.metalwork = true // look.js: the gold mirrors the studio
   mat.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader
     .replace('#include <map_fragment>', `#include <map_fragment>

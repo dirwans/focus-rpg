@@ -8,7 +8,7 @@
  *       const mirror = turn.step(stage, tilt)  once per drawn frame instead of P.apply(); true = draw the picture mirrored (use it in place of stage.dir < 0)
  * Angles on screen, in degrees: 0 = toward the camera, 90 = right, -90 = left, 180 = away. */
 import * as THREE from 'three'
-import { WEAPONS } from '../../src/chars/mecha/weapons/library.js'
+import { WEAPONS } from '../mecha-lab/weapons/library.js'
 
 const D = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), UP = V(0, 1, 0), turnY = (a) => Q().setFromAxisAngle(UP, a * D)
 const { clamp, lerp } = THREE.MathUtils, soft = (t) => t * t * (3 - 2 * t), wrap = (a) => ((a % 360) + 540) % 360 - 180

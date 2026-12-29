@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { mecha } from '../../src/chars/mecha/mecha.js'
+import { mecha } from './mecha.js'
 import { NPCS, register, finish, hands, clear } from './npcs.js'
 
 const $ = (i) => document.getElementById(i), cv = $('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true })

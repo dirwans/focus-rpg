@@ -1,5 +1,5 @@
 /* Piranti kanggo nyusun awak NPC (dienggo npc-<id>.js). Kabeh angka = piksel gambar; y ing tabel ngarep/mburi = y gambar. */
-import { kneeLinks } from '../../src/chars/mecha/gear3d.js'
+import { kneeLinks } from './gear3d.js'
 export function kit({ C = 540, N, S, E, W, H, K, A }, { dark, iron }) {
   const down = { A: [C, N], B: [C, N + 100] }, R = { n: 24, crease: 0.5, slab: 0.7 }, sym = (p) => [...p, ...p.slice().reverse().map(([x, y]) => [2 * C - x, y])], L = (P, Q) => Math.hypot(P[0] - Q[0], P[1] - Q[1]), rel = (rows, y) => typeof rows === 'number' ? rows : rows.map(([a, z]) => [a - y, z])
   const fb = (y, f, r) => ({ front: rel(f, y), rear: rel(r, y) }), at = (x, y, z) => [x - C, N - y, z], tex = (a, b = a) => ({ sd: { ax: [a - 200, b - 200], tex: true } })

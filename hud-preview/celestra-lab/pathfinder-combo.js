@@ -1,6 +1,6 @@
 /* The five taps of the Pathfinder, after the user's sheet: snap shot, cross-step shot, spin fan shot, backflip shot, finisher. Own keyed motions.
  * Seconds, release and cancel are the sheet's. Each tap is written from its own starting place; the combo chains them at the cancel times and carries place, spin and flip on. */
-import { POSE, LOOK_AT, through, but, PN, PD, PR } from '../../src/chars/celestra/poses.js'
+import { POSE, LOOK_AT, through, but, PN, PD, PR } from './poses.js'
 
 const K = (base, o = {}) => but({ ...structuredClone(base), root: [0, 0, 0], flip: 0, look: 1 }, o), at = (p, x, z, yaw = 0, flip = 0) => ({ ...p, root: [p.root[0] + x, p.root[1] + z, p.root[2] + yaw], flip: p.flip + flip })
 // ready: low, wide, side on

@@ -1,10 +1,10 @@
 /* Warga (NPC) Arctron 3D. Formate padha kabeh: siji berkas npc-<id>.js, gambare mecha/npc/<sheet>_front|side|back.webp (digawe make-npc-art.py), balungan lan gerakan nunut mecha.js.
  * Saben NPC duwe awak lan rai dhewe, ora nunut Warrior/Ranger/Technician. */
 import * as THREE from 'three'
-import { ART } from '../../src/chars/mecha/art.js'
-import { BODY } from '../../src/chars/mecha/bare.js'
+import { ART } from './art.js'
+import { BODY } from './bare.js'
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
-import { ink, pace } from '../../src/chars/mecha/gear3d.js'
+import { ink, pace } from './gear3d.js'
 import craft from './npc-craft.js'
 import guild from './npc-guild.js'
 import premium from './npc-premium.js'

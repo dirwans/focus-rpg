@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id), home = location.href, q = new URL
 if (!q.has('safe')) for (const [k, v] of [['wide', '1'], ['v2', '1']]) if (!q.has(k)) q.set(k, v)
 history.replaceState(null, '', location.pathname + '?' + q)
 
-const CLS = ['warrior', 'ranger', 'technician'], cls = CLS.includes(q.get('class')) ? q.get('class') : '', toCity = () => location.replace(q.get('from') === 'sanctuary' ? './hud-preview/sanctuary/sanctuary-3d.html' : './hud-preview/city-3d/arctron-city-3d.html' + (cls ? '?class=' + cls : ''))
+const CLS = ['warrior', 'ranger', 'technician'], cls = CLS.includes(q.get('class')) ? q.get('class') : '', toCity = () => location.replace(q.get('from') === 'sanctuary' ? './hud-preview/sanctuary/sanctuary-3d.html' : './arctron-city.html')
 const team = q.has('coop') // ?coop=1 / ?coop=CODE: demo telung pemain (coop.js)
 if (team) steadyMath()
 if (cls || team) document.body.classList.add('deploy'); else if (!team && !q.has('direct') && !q.has('safe')) { toCity(); await new Promise(() => {}) }

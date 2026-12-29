@@ -1,13 +1,13 @@
 /* The finished weapons of the Mecha Lab in the hands of Celestra. Nothing is copied: the models come live from mecha-lab/weapons/library.js, so a change there shows here too.
  * Here is only how they sit in her smaller hand. low, high = two points [x, y] in the middle of the part she holds, r = its thickness (radius), size = scale, room = [from x, how much]: the finger guard is bent out that far, only on her copy; all measured on the model in metres. */
-import { STAFF as HELD } from '../../src/chars/celestra/poses.js'
+import { STAFF as HELD } from './poses.js'
 import * as THREE from 'three'
-import { WEAPONS } from '../../src/chars/mecha/weapons/library.js'
-import { HOLD as MECHA } from '../../src/chars/mecha/hand3d.js'
-import { HOLD, handle } from '../../src/chars/celestra/fingers.js'
-import { outlineOf } from '../../src/chars/celestra/steer.js'
-import { edgeOf } from '../../src/chars/celestra/sentinel-combo.js'
-import { makeSculpted } from '../../src/chars/mecha/weapons/sculpted.js'
+import { WEAPONS } from '../mecha-lab/weapons/library.js'
+import { HOLD as MECHA } from '../mecha-lab/hand3d.js'
+import { HOLD, handle } from './fingers.js'
+import { outlineOf } from './steer.js'
+import { edgeOf } from './sentinel-combo.js'
+import { makeSculpted } from '../mecha-lab/weapons/sculpted.js'
 
 const S = 0.82, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const FIT = {
@@ -32,7 +32,7 @@ const STAFF = { staff1a: { name: 'Staff 1A' }, staff1b: { name: 'Staff 1B' }, st
 export const ARMS = { Sentinel: Object.keys(WEAPONS).filter((id) => FIT[id] || WEAPONS[id].kind === 'shield'), Oracle: Object.keys(STAFF) }
 export const armOf = (id) => STAFF[id] ? { name: STAFF[id].name, kind: 'staff' } : { name: WEAPONS[id].name, kind: WEAPONS[id].kind }
 
-const ready = {}, get = (id) => ready[id] ||= STAFF[id] ? makeSculpted(id, { from: new URL(/* @vite-ignore */ '/hud-preview/gen3d-test/weapons/try-real/', import.meta.url).href, line: false, glow: 1.15 }) : WEAPONS[id].make().then((o) => { const room = FIT[id]?.room; if (room) o.traverse((m) => { if (!m.isMesh) return; const P = m.geometry.attributes.position, ss = THREE.MathUtils.smoothstep; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); P.setX(i, x + room[1] * ss(x, room[0], room[0] + 0.01) * ss(y, -0.055, -0.015) * (1 - ss(y, 0.12, 0.2))) } P.needsUpdate = true; m.geometry.computeBoundingSphere() }); return o })
+const ready = {}, get = (id) => ready[id] ||= STAFF[id] ? makeSculpted(id, { from: new URL('../gen3d-test/weapons/try-real/', import.meta.url).href, line: false, glow: 1.15 }) : WEAPONS[id].make().then((o) => { const room = FIT[id]?.room; if (room) o.traverse((m) => { if (!m.isMesh) return; const P = m.geometry.attributes.position, ss = THREE.MathUtils.smoothstep; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); P.setX(i, x + room[1] * ss(x, room[0], room[0] + 0.01) * ss(y, -0.055, -0.015) * (1 - ss(y, 0.12, 0.2))) } P.needsUpdate = true; m.geometry.computeBoundingSphere() }); return o })
 /** Puts one weapon into her hand and closes the fingers around it. */
 export async function wield(id, M) {
   if (STAFF[id]) return staff(await get(id), id, M)

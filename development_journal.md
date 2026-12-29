@@ -1,58 +1,5 @@
 # Focus-RPG Development Journal & Log
 
-## 2026-12-29: Hotfix: Arctron town is the 3D city again [DEPLOYED]
-
-- The creation release pointed Arctron at the 2.5D city (`/arctron-city.html`). Back to `/hud-preview/city-3d/arctron-city-3d.html`.
-- The 3D city shows the player's class (`?class=`) in Set 1 with its weapon (it was a fixed Warrior Set 42); walking into the War Gate deploys to the field.
-
-## 2026-12-29: Char intro & creation screen [DEPLOYED]
-
-- New `src/components/CharIntro.jsx` replaces the class, hair and name steps of `CharacterCreate.jsx`: class tabs, intro and name, live Set 1 hero, stats from `jobs.json`. Flow: race > this screen > town. The hair picker is gone.
-- Arctron town is now `/arctron-city.html` (`hubs.js`); Celestra opens the Sanctuary with `?class=`. Dev server maps `/arctron-city.html` to its source.
-- `server.js` serves `/src/chars` (without it the Sanctuary stayed on "Summoning hero").
-- Login always starts on the home screen, not the 2D screen left open last time.
-- New characters are Set 1 in armour and weapon on the creation screen and in both towns (`src/chars/loadout.js`). Demo switchers: set 1/32/42/55, weapon and shield on the creation screen; weapon row in Arctron City.
-- Creation screen: full-screen 3D stage behind a see-through HUD (nothing clipped), each class holds its weapon in its idle, ATTACK plays the normal combo (Arctron sword combo / firing, Celestra class combo with its effects), swipe or mouse drag turns the hero. Landscape phone, tablet and desktop.
-- Creation screen fixes: one framing for the four Celestra classes, the view follows a travelling combo and backs off for a leap, blade glows no longer paint black boxes, the Arctron Warrior stands as a knight (sword out, shield strapped flat to the forearm in front of the left side, face clear), the Sentinel holds her shield the same way, the Pathfinder's bow stays in her hand, a new class starts straight in its idle.
-- `mecha.js` (lab source): a light `only` load can now wield a weapon. `arms.js`: staff model URL works in the built app.
-
-## 2026-12-29 - [DEPLOYED] Character create: class step shows Set 1 gear + idle, Celestra appearance step
-- Flow re-ordered: faction -> class (preview already in Set 1 gear, class idle, never the bare body) -> appearance (Celestra only) -> confirm + name. Arctron/Bionex stay 3 steps; Celestra 4. Bionex keeps the 2D pilot sprite (no 3D body yet).
-- New `src/components/CharStage3D.jsx`: per-race cached 3D stage (dynamic imports, module CACHE). Mecha branch plays `Stand` with Set 1 gear; Celestra branch builds face/build/hair/gear and swaps hair style/color live. Hair options split into `src/chars/celestra/hair-data.js` so the creation screens never pull the celestra simulation chain.
-- Fixed a NaN latch found headless: `mecha.js` `pose()` eases `ground` toward `lifts[now]`, so with `now` unset the first frame latches `hero.position.y = NaN` forever (blank preview, 131k tris drawn off-screen). CharStage3D now calls `play('Stand')` before the animation loop starts and keeps the BUILDING overlay until the first dressing lands, so the class step also never flashes the bare body.
-- `server.js` POST /api/chars accepts an optional `appearance` ({hair <=32 chars, hairColor #rrggbb, gearSet <=32}); invalid or missing keeps old characters working unchanged. Accounts/chars structure untouched.
-- Verified headless (Edge CDP, fresh users): all three races end to end. Arctron 0 console errors, Celestra only the pre-existing Vite-dev `props.js` 500 + favicon 404; Celestra redirects to sanctuary-3d.html, Arctron to arctron-city-3d.html, Bionex stays in the SPA. Server saves show `appearance` on the Celestra/Arctron test chars and none on Bionex. Screenshots in `%TEMP%/qoder-cc-flow-shots/`.
-- Deferred on purpose: bare->Set 1 transformation animation (phase 2); CharacterSelect responsive/3D rework still queued. No commit, no push, no deploy.
-
-## 2026-12-29 - [DEPLOYED] 3D character chains moved into src/chars/ (mecha + celestra + gear + hair)
-- `hud-preview/mecha-lab` and `hud-preview/celestra-lab` code closures moved with `git mv` into `src/chars/mecha/` and `src/chars/celestra/` (gear/ included); the labs now import from `src/chars/`. Celestra 3D data (body, ears, faces, clips.json, gear/) moved to `public/assets/celestra/`; bake tools updated to the new paths.
-- Every hardcoded `/public/assets/...` replaced by one `ASSET_BASE` constant in `src/chars/config.js` (`/public/assets/` on the 4177 workshop / ARCADE_BASE builds, `/assets/` in Vite dev and production).
-- Sizes re-measured after the move: arctron `mecha_base.glb` 3,620,292 B / 4,218 tris, `mecha_city.glb` 621,560 B / 4,218 tris, 33 GLBs under `public/assets/arctron/mecha` totalling 15.14 MB / 470,351 tris. Celestra `body-female` 22,659 verts / 45,294 tris (bin 815,580 B, fix 1,087,632 B), `clips.json` 1,350,256 B; Set 1 gear bins: sentinel 1,623 KB, pathfinder 1,032 KB, oracle 1,660 KB, arcanist 1,571 KB.
-- Verified: lab server 4177 and Vite dev all asset 200; both lab pages render in headless Edge with only pre-existing favicon / opt-manifest 404s; no new console errors after the move.
-- Known leftovers, not touched: `hud-preview/gen3d-test/body.mjs` still points at old paths; production `server.js` has no `/src` route yet (deploy-time follow-up); Vite dev cannot serve `hud-preview/sanctuary/props.js` (import.meta.url glob) - pre-existing, works in production. No commit, no push.
-
-## 2026-12-29 - [PENDING DEPLOYMENT] Bionex body: hand rig refit and arm weights repainted
-
-- `hud-preview/bionex-lab/tools/fix-hand-rig.py` (new) turns `gear/body-male-headfix.glb` into `gear/body-male-handfix.glb` (source untouched). It moves the Hand and finger/thumb joints onto the mesh's own wrist and finger centrelines and recomputes the inverse bind matrices; rest pose renders the same and the retarget in `bionex.js` is unchanged.
-- Weights: hand, fingers and the whole arm surface are repainted by inverse distance to the bone segments, fading into the old weights at the deltoid (5-12 cm from the shoulder joint) and radially at the arm surface (tube 15.5 cm at the elbow down to 6 cm at the wrist). The old weights put ForeArm up to 0.5 on the fingertips, most finger flesh on the tip markers, and Hips/Spine/UpLeg bleed down the forearm and arm. The forearm segment stops 2.5 cm short of the wrist, and the 4th finger bones (tip markers) carry no weight.
-- `bionex.js` loads `gear/body-male-handfix.glb?v=handfix11` (revert: `body-male-headfix.glb`).
-- Headless check (all 44 clips x 5 frames): 0 console errors, no NaN, no bone NaN. Before, hands shattered (fingers 30-40x stretched); now the worst hand-zone edge is the pinky-base web, 9.9 mm -> 29 mm in the strongest fist; forearm zone bad triangles 752 -> 14; hands hold fists/relaxed poses in Run, Ready, Shoot, Bolt.
-- Known, still open (pre-existing, untouched): chest/armpit skin sheet stretches when the arm lifts forward (old Spine/RightArm 50/50 weights on chest verts near the armpit, e.g. [-0.12, 1.274, 0.045]); visible in Marksman Shoot. Fixing it means a shoulder/chest weight repaint, next step after this.
-
-## 2026-12-29 - [DEPLOYED] 3D Arctron city: floating dock, open sky, NPCs, outlines
-- `hud-preview/city-3d/city-3d-old.html`: the walkable area grew from 23 x 23 m to about 74 x 56 m, a floating dock with a lit rail. Past the rail are a sunset cloud sea, giant ships and small dropships flying by.
-- 12 shopkeepers (with name signs) from the sheets the 2.5D city already has, and 4 strolling pilots as real 3D Mecha Lab models. Contact shadows under all of them. Shops do not open yet.
-- Thin, soft outlines on the shopkeeper pictures (gold). The 3D hero and pilots keep only the Mecha Lab's own dark ink: a white rim tried on them showed through thin armour as white patches. Their armour is now drawn from both sides.
-- Checked headless on the laptop: 60 fps, walking to three shops by their signs. Not tried on a phone.
-
-## 2026-12-29 - [DEPLOYED] Arctron City camera matched to Celestra Sanctuary
-
-- Normal and zoom-in views use Sanctuary angle (43 deg pitch down, hero feet at NDC -0.29 / 64.5% from top, ~7.3 m vertical span, ~22% hero height, no horizon/sky); camera centered on hero without walk lead.
-- Zoom-out (from ZOOM.start 1.40 down to ZOOM.min 0.58) smoothsteps back to the wide sunset view (camh 2800, feet -0.53, horizon at NDC +0.09 with sky, giant ships, and towers). Saved zoom key bumped to kutha-zoom4; redundant Camera Wide/High/Normal button removed.
-- Sky/horizon/port/distant ships are skipped when the horizon is above the screen; floor top vertex clamped to 1.02; hero card and ?bake tilt match real pitch (43 deg) and ground blob shadow ellipse scales with pitch; __PERF_TEST__ defined in hud-preview/city/vite.config.mjs.
-- Still pending: pre-baked NPC/crowd .webp sheets in public/assets/arctron/mecha/people/ were still photographed at 0.3 rad (re-bake after user verdict), and real phone touch/pinch has not been tested.
-
-
 
 
 

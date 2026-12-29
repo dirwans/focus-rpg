@@ -21,7 +21,7 @@ async function boot() {
     puffM, hopM, boarM, impM, bossM, { makeFieldFx }] = await Promise.all([
     import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js'),
     import('three/addons/environments/RoomEnvironment.js'), import('../enemies-lab/hit-flash.js'),
-    import('../../src/chars/mecha/opt-assets.js'), import('./enemies3d-pose.js'),
+    import('../mecha-lab/opt-assets.js'), import('./enemies3d-pose.js'),
     import('../enemies-lab/puffling-motion.js'), import('../enemies-lab/hopper-motion.js'),
     import('../enemies-lab/leafboar-motion.js'), import('../enemies-lab/twigimp-motion.js'),
     import('../enemies-lab/behemoth-motion.js'), import('./combat-enemies3d-fx.js'),

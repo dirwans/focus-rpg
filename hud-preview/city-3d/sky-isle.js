@@ -2,7 +2,7 @@
  * and the city's own NPCs and walkers (PNG sheets already photographed at 43 degrees by the 2.5D city). */
 import * as THREE from 'three'
 import { carrier, freighter } from './sky-port.js'
-import { mecha, WORN } from '../../src/chars/mecha/mecha.js'
+import { mecha, WORN } from '../mecha-lab/mecha.js'
 
 export const EDGE = { x0: -38, x1: 38, z0: -33, z1: 25 }
 export const WALK = { x0: EDGE.x0 + 0.9, x1: EDGE.x1 - 0.9, z0: EDGE.z0 + 0.9, z1: EDGE.z1 - 0.9 }

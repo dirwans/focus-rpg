@@ -5,12 +5,12 @@
  * Ora ngganggu City (city-mecha.js), lan file bengkel-3d / motion-lab tetep utuh. */
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { mecha, SETS, WORN } from '../../src/chars/mecha/mecha.js'
-import { WEAPONS } from '../../src/chars/mecha/weapons/library.js'
+import { mecha, SETS, WORN } from '../mecha-lab/mecha.js'
+import { WEAPONS } from '../mecha-lab/weapons/library.js'
 import { labHold } from '../mecha-lab/lab-hold.js'
 import { combatPose } from '../motion-lab/combat-pose.js'
 import { combatFx, tint } from '../motion-lab/combat-fx.js'
-import { inkWidth } from '../../src/chars/mecha/gear3d.js'
+import { inkWidth } from '../mecha-lab/gear3d.js'
 
 const { Stage } = window.ArcadeStage
 const ASP = window.ArcadeCity?.ASP || 16 / 9

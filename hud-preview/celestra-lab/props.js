@@ -1,7 +1,7 @@
 /* Simple training weapons, only stand-ins so the hands of a pose have something to hold: a longsword and a bow with a string that follows the hand. */
 import * as THREE from 'three'
-import { POSE, STRING } from '../../src/chars/celestra/poses.js'
-import { handle } from '../../src/chars/celestra/fingers.js'
+import { POSE, STRING } from './poses.js'
+import { handle } from './fingers.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0)
 const steel = new THREE.MeshStandardMaterial({ color: 0xaeb6c4, roughness: 0.38, metalness: 0.35 }), dark = new THREE.MeshStandardMaterial({ color: 0x5b6070, roughness: 0.5, metalness: 0.3 }), leather = new THREE.MeshStandardMaterial({ color: 0x4a3328, roughness: 0.85 }), wood = new THREE.MeshStandardMaterial({ color: 0x8a6242, roughness: 0.7 }), thread = new THREE.MeshStandardMaterial({ color: 0xe8e2d2, roughness: 0.8 })

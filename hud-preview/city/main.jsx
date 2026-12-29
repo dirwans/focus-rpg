@@ -6,7 +6,7 @@ import gears from '../../src/data/arctron_gears.json'
 import { useGameStore } from '../../src/store/gameStore'
 import { useAuthStore } from '../../src/store/authStore'
 import CityApp from './CityApp.jsx'
-import { optReady } from '../../src/chars/mecha/opt-assets.js'
+import { optReady } from '../mecha-lab/opt-assets.js'
 
 /* Pemain conto: ora ana login lan ora ana server. Simpenan browser lan /api dipisah saka game asli dening skrip ing arctron-city.html. */
 const NAME = 'CITY-DEMO'; let uid = 900100

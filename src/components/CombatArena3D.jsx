@@ -213,7 +213,7 @@ export default function CombatArena3D({ player, fallback }) {
 
     Promise.all([
       import('../arcade-rig/index.js'),
-      import('../chars/mecha/mecha.js'),
+      import('../../hud-preview/mecha-lab/mecha.js'),
       import('../../hud-preview/motion-lab/combat-pose.js'),
       import('../../hud-preview/motion-lab/combat-fx.js'),
     ]).then(async ([{ Rig }, { mecha }, { combatPose }, { combatFx, tint }]) => {

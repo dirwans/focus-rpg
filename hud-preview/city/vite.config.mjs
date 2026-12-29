@@ -15,11 +15,8 @@ const API = { // liyane dijawab ing arctron-city.html
 
 export default defineConfig({
   // envDir dhewe: .env proyek nunjuk server asli, bengkel iki ora oleh nyenggol kono
-  define: { __PERF_TEST__: 'false' },
   root: ROOT, envDir: join(ROOT, 'hud-preview/city'), configFile: false, cacheDir: join(ROOT, 'node_modules/.vite-city'),
   plugins: [react(), { name: 'kutha', enforce: 'pre', transform: (code, id) => { const f = id.split('?')[0]; if (!f.includes('node_modules')) stamp.set(f, mtime(f)); return null }, configureServer(s) {
-    // file sing lagi dikunci program liya (EBUSY) ora oleh mateni server
-    s.watcher.on('error', (e) => console.warn('[kutha] watch:', e.code, e.path))
     s.middlewares.use((q, r, next) => {
       const u = q.url.split('?')[0]; if (OLD.includes(u)) { r.statusCode = 302; r.setHeader('Location', PAGE); return r.end() }
       // pangawas berkas kadhang kelangan owahan: saben mbukak kaca, mung berkas sing jam-e malih sing diolah maneh (sadurunge kabeh, suwe banget)

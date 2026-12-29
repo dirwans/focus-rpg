@@ -535,16 +535,6 @@ app.post('/api/chars', async (req, res) => {
     return res.status(400).json({ error: 'Character name must be 1–24 characters' })
   }
   const charClass = req.body?.class || req.body?.job || null
-  // Optional appearance from the creation flow (hair + gear set); old characters keep working without it.
-  const rawLook = req.body?.appearance
-  let appearance
-  if (rawLook && typeof rawLook === 'object' && !Array.isArray(rawLook)) {
-    appearance = {}
-    if (typeof rawLook.hair === 'string' && rawLook.hair) appearance.hair = rawLook.hair.slice(0, 32)
-    if (typeof rawLook.hairColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(rawLook.hairColor)) appearance.hairColor = rawLook.hairColor
-    if (typeof rawLook.gearSet === 'string' && rawLook.gearSet) appearance.gearSet = rawLook.gearSet.slice(0, 32)
-    if (!Object.keys(appearance).length) appearance = undefined
-  }
   let n = acc.characters.length + 1
   let charId = `c_${n}`
   while (acc.characters.includes(charId)) { n++; charId = `c_${n}` }
@@ -556,7 +546,6 @@ app.post('/api/chars', async (req, res) => {
     race: rawRace,
     class: charClass,
     job: charClass,
-    ...(appearance ? { appearance } : {}),
     level: 1,
     exp: 0,
     server: 'default',
@@ -581,7 +570,7 @@ app.post('/api/chars', async (req, res) => {
     character: charData,
     characters: listCharSummaries(s.username),
     activeCharId: charId,
-    hubUrl: hubForFaction(rawRace, charClass),
+    hubUrl: hubForFaction(rawRace),
   })
 })
 
@@ -606,7 +595,7 @@ app.post('/api/chars/:id/select', async (req, res) => {
     ok: true,
     activeCharId: charId,
     faction,
-    hubUrl: hubForFaction(faction, ch.job),
+    hubUrl: hubForFaction(faction),
     character: ch,
   })
 })
@@ -2355,14 +2344,14 @@ function guardFactionHub(expectedFaction) {
 app.get('/sanctuary-3d.html', (req, res) => {
   const s = getSession(req)
   if (!s) return res.redirect('/')
-  const sv = loadSave(s.username, s.activeCharId), own = hubForFaction(sv?.race, sv?.job)
+  const own = hubForFaction(loadSave(s.username, s.activeCharId)?.race)
   return res.redirect(own || hubForFaction('celestra'))
 })
 app.use('/hud-preview/sanctuary', (req, res, next) => (/^\/(ref|tools|assets\/source)\//.test(req.path) ? res.sendStatus(404) : next()), guardFactionHub('celestra'), express.static(join(__dirname, 'hud-preview', 'sanctuary')))
 app.get('/arctron-city-3d.html', (req, res) => {
   const s = getSession(req)
   if (!s) return res.redirect('/')
-  const sv = loadSave(s.username, s.activeCharId), own = hubForFaction(sv?.race, sv?.job)
+  const own = hubForFaction(loadSave(s.username, s.activeCharId)?.race)
   return res.redirect(own || hubForFaction('arctron'))
 })
 app.use('/hud-preview/city-3d', (req, res, next) => (/^\/(ref|tools|assets\/source|backups)\//.test(req.path) ? res.sendStatus(404) : next()), guardFactionHub('arctron'), express.static(join(__dirname, 'hud-preview', 'city-3d')))
@@ -2371,7 +2360,6 @@ app.use('/hud-preview/mecha-lab', (req, res, next) => (/\/(ref|tools|backups|sou
 app.use('/hud-preview/gen3d-test/weapons/try-real', express.static(join(__dirname, 'hud-preview', 'gen3d-test', 'weapons', 'try-real')))
 app.get('/hud-preview/field-alt/field-celestra.js', (_req, res) => res.sendFile(join(__dirname, 'hud-preview', 'field-alt', 'field-celestra.js')))
 app.use('/hud-preview/celestra-lab', express.static(join(__dirname, 'hud-preview', 'celestra-lab')))
-app.use('/src/chars', express.static(join(__dirname, 'src', 'chars'))) // character code and models the plain pages import
 for (const dir of ['build', 'examples/jsm']) app.use('/node_modules/three/' + dir, express.static(join(__dirname, 'node_modules', 'three', ...dir.split('/')), { maxAge: '1d' }))
 app.use('/public/assets', express.static(join(__dirname, 'public', 'assets'), { maxAge: '1d' })) // the Celestra Lab names its files from the project root
 

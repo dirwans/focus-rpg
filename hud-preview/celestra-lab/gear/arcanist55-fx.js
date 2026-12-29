@@ -1,7 +1,6 @@
 /* The light of the Arcanist Set 55, made in code so it moves: a turning halo behind the head, floating crystal blades behind the shoulders
  * and holographic rings round the forearms (design: gen3d-test/celestra-arcanist-55/art/flow-S55-B.png). */
 import * as THREE from 'three'
-import { ASSET_BASE } from '../../config.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const metal = () => new THREE.MeshStandardMaterial({ color: 0xaab3c4, roughness: 0.32, metalness: 0.85 })
@@ -59,7 +58,7 @@ function glass(R, tall, map) {
 }
 /** The mechanical ring round each forearm: Meshy Community model by Ev3rM0r3 (CC0), lightened by tools/ring.mjs, its lights turned orange by tools/ringpaint.py. */
 export async function loadRing() {
-  const at = (f) => ASSET_BASE + 'celestra/gear/arcanist55-ring' + f, [J, bin, map, orm, normal, lights] = await Promise.all([fetch(at('.json')).then((r) => r.json()), fetch(at('.bin')).then((r) => r.arrayBuffer()), ...['-color', '-orm', '-normal', '-glow'].map((n) => new THREE.TextureLoader().loadAsync(at(n + '.webp')))])
+  const at = (f) => new URL('./arcanist55-ring' + f, import.meta.url).href, [J, bin, map, orm, normal, lights] = await Promise.all([fetch(at('.json')).then((r) => r.json()), fetch(at('.bin')).then((r) => r.arrayBuffer()), ...['-color', '-orm', '-normal', '-glow'].map((n) => new THREE.TextureLoader().loadAsync(at(n + '.webp')))])
   for (const t of [map, orm, normal, lights]) { t.flipY = false; t.anisotropy = 8 } map.colorSpace = lights.colorSpace = THREE.SRGBColorSpace
   const n = J.verts, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bin, 0, n * 3), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(bin, n * 12, n * 3), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(bin, n * 24, n * 2), 2)); geo.setIndex(new THREE.BufferAttribute(new Uint32Array(bin, n * 32, J.tris * 3), 1))
   const mat = new THREE.MeshStandardMaterial({ map, normalMap: normal, roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1, color: 0x8a8d99, emissive: 0xffffff, emissiveMap: lights, emissiveIntensity: 1.3, side: THREE.DoubleSide }); mat.userData.metalwork = true; mat.envMapIntensity = 0.45

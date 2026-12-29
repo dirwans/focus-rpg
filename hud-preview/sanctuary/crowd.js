@@ -2,10 +2,10 @@
    and drawn as a flat card, so a full square stays light on a phone. Only the NPC in an open panel is live 3D.
    The bodies come from the Celestra Lab (imported, never copied). The NPC looks are stand-ins until their own designs are approved. */
 import * as THREE from 'three'
-import { celestra } from '../../src/chars/celestra/celestra.js'
-import { hair, HAIR_COLORS } from '../../src/chars/celestra/hair.js'
-import { CLASSES } from '../../src/chars/celestra/poses.js'
-import { gear, SLOTS } from '../../src/chars/celestra/gear/gear.js'
+import { celestra } from '../celestra-lab/celestra.js'
+import { hair, HAIR_COLORS } from '../celestra-lab/hair.js'
+import { CLASSES } from '../celestra-lab/poses.js'
+import { gear, SLOTS } from '../celestra-lab/gear/gear.js'
 import { keeper } from './npc3d.js'
 
 const TAU = Math.PI * 2, DIRS = 12, CW = 160, CH = 240, PITCH = 43 * Math.PI / 180

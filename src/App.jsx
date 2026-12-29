@@ -13,7 +13,6 @@ import { Capacitor } from '@capacitor/core'
 import Navmenu from './components/Navmenu'
 import races from './data/races.json'
 import CharacterCreate from './components/CharacterCreate'
-import CharacterSelect from './components/CharacterSelect'
 import Auth from './screens/Auth'
 import Main from './screens/Main'
 import Unit from './screens/Unit'
@@ -54,8 +53,6 @@ export default function App() {
 
   const [hydrated, setHydrated] = useState(() => useGameStore.persist.hasHydrated())
   const [loadingSave, setLoadingSave] = useState(false)
-  const [creatingChar, setCreatingChar] = useState(false)
-  const [charChosen, setCharChosen] = useState(false)
   const [backExitToast, setBackExitToast] = useState(false)
   const lastBackPressRef = useRef(0)
 
@@ -190,25 +187,9 @@ export default function App() {
     }).catch(() => {})
   }, [user])
 
-  // Reset character-select transient flags on account switch / logout
-  useEffect(() => {
-    setCreatingChar(false)
-    setCharChosen(false)
-    // A screen left open last time (gear, ranks...) must not stand between login and the town
-    useGameStore.getState().setScreen('main')
-  }, [user?.username])
-
   // Login + hydrated → server jadi sumber kebenaran. Ada save server → pakai itu.
-  // For multi-char accounts, wait until user picks a character (or legacy unmigrated account).
   useEffect(() => {
     if (!user || !hydrated) return
-    const chars = Array.isArray(user.characters) ? user.characters : []
-    const hasLegacyFaction = chars.length === 0 && Boolean(user.faction)
-    if (!hasLegacyFaction && !charChosen) {
-      readyRef.current = false
-      setLoadingSave(false)
-      return
-    }
     readyRef.current = false
     // Immediately wipe stale state from previous user so nothing bleeds through during load
     useGameStore.setState((s) => ({
@@ -223,7 +204,7 @@ export default function App() {
         applySyncState(correctedCloud)
         lastSyncRef.current = snap(correctedCloud)
       } else {
-        // Do NOT auto-sync an empty race:null save here (would create a bogus slot on multichar accounts)
+        // New user — reset to fresh state with correct username, do NOT use stale local state
         const freshState = {
           name: user.username,
           username: user.username,
@@ -253,13 +234,14 @@ export default function App() {
           savedAt: Date.now(),
           language: 'en',
         }
-        useGameStore.setState(() => ({ player: freshState }))
+        useGameStore.setState((s) => ({ player: freshState }))
+        syncSave({ ...freshState })
         lastSyncRef.current = snap(freshState)
       }
       setTimeout(() => { 
         readyRef.current = true 
         setLoadingSave(false)
-      }, 250)
+      }, 600)
     })
     
     // Load archon data early to apply Auras & Mantles
@@ -268,7 +250,7 @@ export default function App() {
         useGameStore.getState().setArchons(res.archons)
       }
     }).catch(e => console.error('[Archon] fetch error', e))
-  }, [user?.username, hydrated, charChosen])
+  }, [user?.username, hydrated])
 
   // Sync player username to user.username from auth store
   useEffect(() => {
@@ -363,25 +345,19 @@ export default function App() {
     asked.logout = false
   }, [loading, user?.username])
 
-  // Redirect to own faction hub only for legacy unmigrated accounts (characters=[] with faction set)
-  // or after the user explicitly chooses a character. Multi-char accounts always land on CharacterSelect first.
+  // Redirect to own faction hub immediately using /api/me (server truth) — or after CharacterCreate picks a race.
   const isHome = screen === 'hq' || screen === 'main' || screen === 'sanctuary' || !SCREENS[screen]
   const ready = user && !loading && hydrated && !loadingSave
-  const userChars = Array.isArray(user?.characters) ? user.characters : []
   const serverFaction = (user?.faction || '').toLowerCase()
-  const isLegacyUnmigrated = userChars.length === 0 && Boolean(serverFaction)
   const activeFaction = serverFaction || race
-  const shouldShowSelect = ready && isHome && !asked.logout && window.location.pathname === '/' && userChars.length >= 1 && !charChosen
-  const shouldShowCreate = ready && !asked.logout && ((userChars.length === 0 && !serverFaction) || (shouldShowSelect && creatingChar))
-  // A chosen or new character goes to its own town from CharacterSelect / CharacterCreate, which know its race and class.
-  // Redirecting here too used the account's faction and sent an Arctron character to the Celestra side.
-  const strayed = userChars.length >= 1 && !charChosen && window.location.pathname !== '/' && window.location.pathname !== '/rahasia-auditor' // wrong address: never the old 2D home
-  const town = ready && isHome && !asked.logout && (strayed ? '/' : window.location.pathname === '/' && isLegacyUnmigrated && hubForFaction(activeFaction, player?.job))
+  const town = ready && isHome && !asked.logout && window.location.pathname === '/' && hubForFaction(activeFaction)
   useEffect(() => {
     if (!town) return
+    // Only sync if this client just created a new pilot whose faction wasn't on /api/me yet.
     const go = () => { readyRef.current = false; window.location.replace(town) }
-    go()
-  }, [town])
+    if (!serverFaction && race) syncSave(getSyncState()).finally(go)
+    else go()
+  }, [town, serverFaction, race])
 
   // Secret Auditor Route (bisa lewat path atau subdomain)
   if (window.location.pathname === '/rahasia-auditor' || window.location.hostname.startsWith('audit')) {
@@ -396,7 +372,7 @@ export default function App() {
   if (loading || !hydrated || loadingSave || town) {
     return (
       <div className="game-root">
-        <div className="game-container landscape" data-faction={player?.race || ''} style={{ background: containerBg }}>
+        <div className={`game-container ${isLandscape ? 'landscape' : ''}`} data-faction={player?.race || ''} style={{ background: containerBg }}>
           <div style={styles.center}>
             <div style={{ fontSize: 48 }}>⚡</div>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: 16, color: '#00e5ff', letterSpacing: 3, marginTop: 12 }}>LOADING...</div>
@@ -409,42 +385,8 @@ export default function App() {
   if (!user) {
     return (
       <div className="game-root">
-        <div className="game-container landscape" data-faction={player?.race || ''} style={{ background: containerBg }}>
+        <div className={`game-container ${isLandscape ? 'landscape' : ''}`} data-faction={player?.race || ''} style={{ background: containerBg }}>
           <Auth />
-        </div>
-      </div>
-    )
-  }
-
-  // Create character flow (new account with 0 chars, or "+ Create New Character" from CharacterSelect)
-  if (shouldShowCreate) {
-    return (
-      <div className="game-root">
-        <div className="game-container landscape" data-faction={player?.race || ''} style={{ background: containerBg }}>
-          <CharacterCreate
-            onBack={userChars.length >= 1 ? () => setCreatingChar(false) : undefined}
-            onCreated={() => {
-              setCreatingChar(false)
-              setCharChosen(true)
-            }}
-          />
-        </div>
-      </div>
-    )
-  }
-
-  // Character selection screen for accounts with 1–4 characters
-  if (shouldShowSelect) {
-    return (
-      <div className="game-root">
-        <div className="game-container landscape" data-faction={player?.race || ''} style={{ background: containerBg }}>
-          <CharacterSelect
-            onCreateNew={() => setCreatingChar(true)}
-            onSelectLocal={async () => {
-              await useAuthStore.getState().refreshMe()
-              setCharChosen(true)
-            }}
-          />
         </div>
       </div>
     )

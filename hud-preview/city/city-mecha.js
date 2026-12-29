@@ -2,10 +2,10 @@
  * NPC lan warga: mecha sing padha dipotret sepisan saka pirang-pirang arah dadi lembar, ben entheng ing HP. */
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { mecha, BODY, WORN } from '../../src/chars/mecha/mecha.js'
-import { ART } from '../../src/chars/mecha/art.js'
-import { optUrl } from '../../src/chars/mecha/opt-assets.js'
-import { inkWidth, pace } from '../../src/chars/mecha/gear3d.js'
+import { mecha, BODY, WORN } from '../mecha-lab/mecha.js'
+import { ART } from '../mecha-lab/art.js'
+import { optUrl } from '../mecha-lab/opt-assets.js'
+import { inkWidth, pace } from '../mecha-lab/gear3d.js'
 import { NPCS, register, finish, hands, clear } from '../mecha-lab/npcs.js'
 
 const { City, MAP: M, ASP } = window.ArcadeCity, City0 = { load: City.prototype.load, stride: City.prototype.stride, arrive: City.prototype.arrive }
@@ -47,15 +47,14 @@ const upload = (gl, t, cv, mip) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelS
 Object.assign(City.prototype, {
   async load() {
     const st = this.st = studio(); this.yaw = 0.45; this.hero3 = await mecha({ only: ['Stand', 'Walking', 'Running'], bodies: [], first: false }); for (const s in this.hero3.on) this.hero3.on[s] = false
-    this.hero3.play('Stand'); this.tex3 = this.gl.createTexture(); this.gl.bindTexture(this.gl.TEXTURE_2D, this.tex3); this.params(this.gl.LINEAR); st.aim(43 * PI / 180); return City0.load.call(this)
+    this.hero3.play('Stand'); this.tex3 = this.gl.createTexture(); this.gl.bindTexture(this.gl.TEXTURE_2D, this.tex3); this.params(this.gl.LINEAR); st.aim(0.3); return City0.load.call(this)
   },
   /** equip = kode set saben slot; class = awak. Set digawe dhisik, lagi diganti, dadi ora ana kedhip. */
   async dress(h, equip) {
     if (h !== this.lead) return; const m = this.hero3, c = this.body || 'warrior', job = this.job = (this.job || 0) + 1, on = Object.fromEntries(WORN.map((s) => [s, setOf(equip[s])]))
     this.wearing = equip; await Promise.all([...new Set(Object.values(on).filter(Boolean))].map((id) => m.need(id, c)).concat(Object.values(on).every(Boolean) ? [] : m.needBare(c))); if (job !== this.job) return
-    h.cls = c; m.cls = c; Object.assign(m.on, on); await m.wield(false); for (const id of this.arm || []) if (id) { await m.wield(id); if (job !== this.job) return } if (!this.arm?.[0]) m.on.weapon = false; m.dress()
+    h.cls = c; m.cls = c; Object.assign(m.on, on, { weapon: false }); m.dress()
   },
-  setArm(a) { this.arm = a; return this.wearing ? this.dress(this.lead, this.wearing) : Promise.resolve() },
   setBody(c) { this.body = c; return this.wearing ? this.dress(this.lead, this.wearing) : Promise.resolve() },
   idlePose() { return this.set.guard }, // tick mesin njaluk pose; sing digambar dudu iki
   stride(mx, mz) { const x = this.wx, z = this.z; City0.stride.call(this, mx, mz); const dx = this.wx - x, dz = (this.z - z) / 0.85, d = Math.hypot(dx, dz); this.speed = lerp(this.speed || 0, d, 0.35); if (d > 0.8) this.yaw3 = Math.atan2(dx, -dz); this.yaw = turn(this.yaw, this.yaw3 ?? this.yaw, 0.3) },
@@ -71,7 +70,7 @@ Object.assign(City.prototype, {
     this.shot3 = st; const need = k * H * ASP * this.H / 2, size = Math.min(1280, Math.ceil(need * 1.15 / 64) * 64), dt = Math.min(0.1, (this.T - (this.T3 ?? this.T)) / 60); this.T3 = this.T
     const v = this.speed * 60 / UNIT, clip = v < 0.18 ? 'Stand' : this.fast > 0.5 && v > 1.9 ? 'Running' : 'Walking'; m.play(clip); m.act.timeScale = PACE[clip] ? clamp(v / PACE[clip], 0.45, 1.6) : 1; m.mix.update(dt); m.hero.rotation.y = this.yaw; m.pose()
     const L = this.lampAt(this.wx, this.z - 60), lit = this.lit = (this.lit || L).map((q, i) => lerp(q, L[i], 0.45)), sp = this.spotAt(this.wx, this.z), g = lampSides(this.wx, this.z, sp), c = this.shine = (this.shine || [1, 1, 1]).map((o, i) => lerp(o, sp.reduce((a, s) => a + s.c[i] * s.k * 0.05, 1), 0.55)); st.glow.forEach((l, i) => ['r', 'g', 'b'].forEach((q, j) => { l.color[q] = lerp(l.color[q], g[i][j], 0.55) }))
-    st.aim(Math.atan(this.camh / Math.max(600, 2400 + this.z - this.cz))); st.ink(size); const w = Math.round(size * BOX.w / H); if (st.w !== w || st.h !== size) st.R.setSize(st.w = w, st.h = size, false); st.draw(m); upload(this.gl, this.tex3, st.R.domElement)
+    st.aim(Math.atan(this.camh / 3400) * 0.55); st.ink(size); const w = Math.round(size * BOX.w / H); if (st.w !== w || st.h !== size) st.R.setSize(st.w = w, st.h = size, false); st.draw(m); upload(this.gl, this.tex3, st.R.domElement)
   },
 
   /* ---------- NPC ing njero toko ---------- */
@@ -124,7 +123,7 @@ Object.assign(City.prototype, {
   },
   /** Potret siji sandhangan: nd arah (0 = madhep kamera .. 180 = geger, sisih liyane dicerminake) x n gambar. */
   shoot(m, name, clip, nd, n, size) {
-    const { R } = this.st, gl = this.gl, h = size, w = Math.round(h * BOX.w / H), t = gl.createTexture(), was = m.hero.rotation.y; R.setSize(w * nd, h * n, false); this.st.w = 0; this.st.glow.forEach((l) => l.color.setRGB(0, 0, 0)); this.st.aim(43 * PI / 180); this.st.ink(h); R.autoClear = false; R.setScissorTest(false); R.clear(); m.hold = true
+    const { R } = this.st, gl = this.gl, h = size, w = Math.round(h * BOX.w / H), t = gl.createTexture(), was = m.hero.rotation.y; R.setSize(w * nd, h * n, false); this.st.w = 0; this.st.glow.forEach((l) => l.color.setRGB(0, 0, 0)); this.st.aim(0.3); this.st.ink(h); R.autoClear = false; R.setScissorTest(false); R.clear(); m.hold = true
     for (let j = 0; j < n; j++) for (let i = 0; i < nd; i++) { m.hero.rotation.y = i / (nd - 1) * PI; m.snap(clip, clip === 'Stand' ? j * 0.5 : j / n); R.setViewport(i * w, h * (n - 1 - j), w, h); R.clearDepth(); this.st.draw(m) }
     const c = this.baked[name] = document.createElement('canvas'); c.width = w * nd; c.height = h * n; c.getContext('2d').drawImage(R.domElement, 0, 0); upload(gl, t, R.domElement, true); this.params(gl.LINEAR_MIPMAP_LINEAR); R.setViewport(0, 0, w, h); R.autoClear = true; m.hero.rotation.y = was; return { t, nd, n }
   },

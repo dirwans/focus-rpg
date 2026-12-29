@@ -10,9 +10,8 @@ import { trunkGuard } from './guard.js'
 import { neckFlow } from './neck.js'
 import { steer } from './steer.js'
 import { fingers, handle } from './fingers.js'
-import { ASSET_BASE } from '../config.js'
 
-const DATA = ASSET_BASE + 'celestra/', CLIPS = ASSET_BASE + 'arctron/mecha/mecha_base.glb'
+const HERE = new URL('.', import.meta.url), CLIPS = '/public/assets/arctron/mecha/mecha_base.glb'
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), strip = (n) => n.replace(/^mixamorig:?/, '')
 /** Dark line around the figure: the mesh again, inside out, a little thicker and 12 mm further away, so folds of the skin stay clean. */
 export const inkScale = { value: 1 }, inkList = [] // one width for all outlines (look.js)
@@ -22,49 +21,37 @@ export function outline(mesh, size, color = 0x14121a) {
   m.customProgramCacheKey = () => 'ink' + size + tips
   const o = new THREE.SkinnedMesh(mesh.geometry, m); o.bind(mesh.skeleton, mesh.bindMatrix); o.frustumCulled = false; return o
 }
-/** Stand-in for fingers() on a body with its own finger bones: the middle, ring and little finger curl as the first one does. */
-const copies = (follow, bones) => ({ extra: [], hands: {}, grip() {}, update() { for (const k in follow) if (follow[k]) bones[k].quaternion.copy(bones[follow[k]].quaternion) } })
-/** other = another body on the same motion system (Bionex): { geo, bones: [{ name, parent, at }], materials, follow: { bone: source bone or null } }.
- * Its rest bones carry no rotation and stand in her rest pose; bones in follow are not part of the motions. */
-export async function celestra(which = 'female', other = null) {
-  const [mx, info, bin, g] = await Promise.all([fetch(DATA + 'clips.json').then((r) => r.json()), other ? { bones: other.bones } : fetch(DATA + `body-${which}.json`).then((r) => r.json()), other ? null : fetch(DATA + `body-${which}.bin`).then((r) => r.arrayBuffer()), new GLTFLoader().loadAsync(CLIPS)])
-  let n, geo
-  if (other) { geo = other.geo; n = geo.attributes.position.count }
-  else {
-  n = info.verts; geo = new THREE.BufferGeometry()
+export async function celestra(which = 'female') {
+  const [mx, info, bin, g] = await Promise.all([fetch(new URL('clips.json', HERE)).then((r) => r.json()), fetch(new URL(`body-${which}.json`, HERE)).then((r) => r.json()), fetch(new URL(`body-${which}.bin`, HERE)).then((r) => r.arrayBuffer()), new GLTFLoader().loadAsync(CLIPS)])
+  const n = info.verts, geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bin, 0, n * 3), 3)); geo.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(bin, n * 16, n * 4), 4)); geo.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bin, n * 12, n * 4), 4, true))
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(bin, n * 20, n * 4), 4, true)); geo.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, n * 24, info.tris * 3), 1))
   // shape fixes for legs opened sideways: [left place, left normal, right place, right normal]
-  { const f = await fetch(DATA + `body-${which}-fix.bin`).then((r) => r.arrayBuffer()), part = (i) => new THREE.BufferAttribute(new Float32Array(f, i * n * 12, n * 3), 3); 
+  { const f = await fetch(new URL(`body-${which}-fix.bin`, HERE)).then((r) => r.arrayBuffer()), part = (i) => new THREE.BufferAttribute(new Float32Array(f, i * n * 12, n * 3), 3); 
     const joint = Object.fromEntries(info.bones.map((b) => [b.name, new THREE.Vector3(...b.at)])), [grow, bend] = lean(geo, info.bones, joint) // third shape: lean muscle
     geo.morphAttributes.position = [part(0), part(2), new THREE.BufferAttribute(grow, 3)]; geo.morphAttributes.normal = [part(1), part(3), new THREE.BufferAttribute(bend, 3)]; geo.morphTargetsRelative = true }
   let at = 0; info.groups.forEach((c, i) => { geo.addGroup(at, c, i); at += c })
-  }
   const rest = {}, bones = {}, up = {}; for (const b of info.bones) { rest[b.name] = new THREE.Vector3(...b.at); bones[b.name] = Object.assign(new THREE.Bone(), { name: b.name }); up[b.name] = b.parent }
   const hero = new THREE.Group(); for (const k in bones) { const p = up[k]; (p ? bones[p] : hero).add(bones[k]); bones[k].position.copy(rest[k]); if (p) bones[k].position.sub(rest[p]) }
-  const guard = trunkGuard(geo, info.bones, bones, rest), soft = softArms(geo, info.bones, bones, rest), blade = steer(bones, rest), hands = other ? copies(other.follow, bones) : fingers(geo, info.bones, soft.extra.length, bones, rest), place = hero.updateMatrixWorld; hero.updateMatrixWorld = function (f) { blade.undo(); place.call(this, f); guard.update(); blade.update(); soft.update(); hands.update(); place.call(this, f) }
+  const guard = trunkGuard(geo, info.bones, bones, rest), soft = softArms(geo, info.bones, bones, rest), blade = steer(bones, rest), hands = fingers(geo, info.bones, soft.extra.length, bones, rest), place = hero.updateMatrixWorld; hero.updateMatrixWorld = function (f) { blade.undo(); place.call(this, f); guard.update(); blade.update(); soft.update(); hands.update(); place.call(this, f) }
   hero.updateMatrixWorld(true)
-  let skin, face = async () => {}
-  if (other) { skin = new THREE.SkinnedMesh(geo, other.materials); skin.bind(new THREE.Skeleton([...info.bones.map((b) => bones[b.name]), ...soft.extra])); skin.castShadow = true; skin.receiveShadow = true; skin.frustumCulled = false; hero.add(skin) }
-  else {
-  const faces = {}
   const mat = (color, roughness) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0 })
   const SKIN = '#debdb1', p = geo.attributes.position, uv = new Float32Array(n * 2); for (let i = 0; i < n; i++) { uv[i * 2] = p.getZ(i) > 0 ? (p.getX(i) + 0.09) / 0.18 : p.getX(i) > 0 ? 2 : -1; uv[i * 2 + 1] = p.getZ(i) > 0 ? (p.getY(i) - 1.65) / 0.18 : 1.5 } geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
-  const flesh = mat(0xf6dccd, 0.62); face = async (id) => { faces[id] ??= new THREE.TextureLoader().loadAsync(DATA + `face-${id}.png`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }); flesh.map = await faces[id] }; await face(which); const light = mat(0x9fd8ff, 0.4); light.emissive.set(0x4aa8ff); light.emissiveIntensity = 0.9
-  skin = new THREE.SkinnedMesh(geo, [flesh, mat(0x23252d, 0.8), mat(0xc3cad6, 0.42), mat(0x4a4f63, 0.7), light]); skin.bind(new THREE.Skeleton([...info.bones.map((b) => bones[b.name]), ...soft.extra, ...hands.extra])); skin.castShadow = true; skin.receiveShadow = true; skin.frustumCulled = false
+  const flesh = mat(0xf6dccd, 0.62); const faces = {}, face = async (id) => { faces[id] ??= new THREE.TextureLoader().loadAsync(new URL(`face-${id}.png`, HERE)).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }); flesh.map = await faces[id] }; await face(which); const light = mat(0x9fd8ff, 0.4); light.emissive.set(0x4aa8ff); light.emissiveIntensity = 0.9
+  const skin = new THREE.SkinnedMesh(geo, [flesh, mat(0x23252d, 0.8), mat(0xc3cad6, 0.42), mat(0x4a4f63, 0.7), light]); skin.bind(new THREE.Skeleton([...info.bones.map((b) => bones[b.name]), ...soft.extra, ...hands.extra])); skin.castShadow = true; skin.receiveShadow = true; skin.frustumCulled = false
   // no drawn line on the head where the ear grows out of it, or the two look like separate pieces
   const near = (v, a, b, f) => THREE.MathUtils.smoothstep(v, a - f, a) * (1 - THREE.MathUtils.smoothstep(v, b, b + f)), ink = new Float32Array(n); for (let i = 0; i < n; i++) ink[i] = 1 - near(Math.abs(p.getX(i)), 0.05, 0.2, 0.01) * near(p.getY(i), 1.722, 1.80, 0.012) * near(p.getZ(i), -0.075, 0.05, 0.015) - near(Math.abs(p.getX(i)), -1, 0.13, 0.02) * near(p.getY(i), 1.475, 1.62, 0.012) * near(p.getZ(i), -0.02, 1, 0.01); for (const k of ['Left', 'Right']) { const c = rest[k + 'Arm'].clone().lerp(rest[k + 'ForeArm'], 0.16); for (let i = 0; i < n; i++) ink[i] *= THREE.MathUtils.smoothstep(Math.hypot(p.getX(i) - c.x, p.getY(i) - c.y, p.getZ(i) - c.z), 0.1, 0.15) } geo.setAttribute('ink', new THREE.BufferAttribute(ink, 1))
   const edge = outline(skin, 0.0016); hero.add(skin, edge); skin.morphTargetInfluences = edge.morphTargetInfluences = [0, 0, 0]
   const dir = new THREE.Vector3(), open = () => ['Left', 'Right'].forEach((s, i) => { dir.set(0, -1, 0).applyQuaternion(bones[s + 'UpLeg'].quaternion); skin.morphTargetInfluences[i] = THREE.MathUtils.smoothstep(Math.asin(THREE.MathUtils.clamp(dir.x * (i ? -1 : 1), -1, 1)), 0.3, 1.5) }); skin.onBeforeRender = edge.onBeforeRender = open
   // elf ears, melted into the head by tools/ear.py: one skin, no seam
-  { const [ei, eb] = await Promise.all([fetch(DATA + `ears-${which}.json`).then((r) => r.json()), fetch(DATA + `ears-${which}.bin`).then((r) => r.arrayBuffer())]), m = ei.verts, nn = new Int8Array(eb, m * 12, m * 4), eg = new THREE.BufferGeometry(), col = new Float32Array(m * 3), si = new Uint8Array(m * 4).fill(info.bones.findIndex((b) => b.name === 'Head')), sw = new Uint8Array(m * 4), pale = new THREE.Color(SKIN), deep = new THREE.Color(0xb9665c), tone = new THREE.Color()
+  { const [ei, eb] = await Promise.all([fetch(new URL(`ears-${which}.json`, HERE)).then((r) => r.json()), fetch(new URL(`ears-${which}.bin`, HERE)).then((r) => r.arrayBuffer())]), m = ei.verts, nn = new Int8Array(eb, m * 12, m * 4), eg = new THREE.BufferGeometry(), col = new Float32Array(m * 3), si = new Uint8Array(m * 4).fill(info.bones.findIndex((b) => b.name === 'Head')), sw = new Uint8Array(m * 4), pale = new THREE.Color(SKIN), deep = new THREE.Color(0xb9665c), tone = new THREE.Color()
     for (let i = 0; i < m; i++) { tone.lerpColors(pale, deep, nn[i * 4 + 3] / 127).toArray(col, i * 3); sw[i * 4] = 255 }
     eg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(eb, 0, m * 3), 3)); eg.setAttribute('normal', new THREE.BufferAttribute(nn, 4, true)); eg.setAttribute('color', new THREE.BufferAttribute(col, 3)); eg.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); eg.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); eg.setIndex(new THREE.BufferAttribute(new Uint16Array(eb, m * 16, ei.tris * 3), 1))
     const ears = new THREE.SkinnedMesh(eg, Object.assign(mat(0xf6dccd, 0.62), { vertexColors: true })); ears.bind(skin.skeleton, skin.bindMatrix); ears.castShadow = true; ears.receiveShadow = true; ears.frustumCulled = false; hero.add(ears, outline(ears, 0.0012)) }
-  }
+
   // ---- motions: the turn of every bone away from its rest pose is copied, so both skeletons may have other sizes
   let src; g.scene.traverse((o) => { if (o.isSkinnedMesh) src = o }); src.skeleton.pose(); g.scene.updateMatrixWorld(true)
-  const from = Object.fromEntries(src.skeleton.bones.map((b) => [strip(b.name), b])), P0 = {}, R0 = {}, fix = {}, keys = Object.keys(bones).filter((k) => !(other && k in other.follow))
+  const from = Object.fromEntries(src.skeleton.bones.map((b) => [strip(b.name), b])), P0 = {}, R0 = {}, fix = {}, keys = Object.keys(bones)
   const half = { LeftHip: 'LeftUpLeg', RightHip: 'RightUpLeg' }, own = keys.filter((k) => !half[k]) // the in-between hip bones have no motion of their own
   for (const k of own) { P0[k] = from[k].getWorldPosition(V()); R0[k] = from[k].getWorldQuaternion(Q()).invert(); fix[k] = Q() }
   for (const s of ['Left', 'Right']) { for (const [a, b] of [['Arm', 'ForeArm'], ['ForeArm', 'Hand'], ['UpLeg', 'Leg'], ['Leg', 'Foot']]) fix[s + a].setFromUnitVectors(rest[s + b].clone().sub(rest[s + a]).normalize(), P0[s + b].clone().sub(P0[s + a]).normalize()); for (const k of keys) if (k.startsWith(s + 'Hand')) fix[k].copy(fix[s + 'ForeArm']) }
@@ -124,5 +111,5 @@ export async function celestra(which = 'female', other = null) {
   let act, now; function play(name, fade = 0.25) { const old = act, a = act = mix.clipAction(bake(name)); now = name; if (old === a) return; a.reset().play(); if (old) a.crossFadeFrom(old, fade); return a }
   // a motion made of numbers has changed: build it again, at the same place in time
   const rebake = (n) => { if (!baked[n]) return; const at = now === n && act ? act.time : null; mix.stopAllAction(); mix.uncacheClip(baked[n]); delete baked[n]; const back = now; act = null; now = undefined; play(back, 0); if (at !== null) act.time = at % baked[back].duration }
-  return { rebake, hands, blade, guard, flow, update, hero, bones, rest, skin, face, build: (v = 0) => { if (skin.morphTargetInfluences) skin.morphTargetInfluences[2] = v }, play, bake, mix, names: ['Stand', ...Object.keys(POSE), ...Object.keys(SPLIT), ...Object.keys(mx.clips), ...Object.keys(source).sort()], get now() { return now }, get act() { return act }, snap(name, u) { flow.reset(); mix.stopAllAction(); act = null; play(name, 0); act.time = bake(name).duration * u; mix.update(0); hero.updateMatrixWorld(true) } }
+  return { rebake, hands, blade, guard, flow, update, hero, bones, rest, skin, face, build: (v = 0) => { skin.morphTargetInfluences[2] = v }, play, bake, mix, names: ['Stand', ...Object.keys(POSE), ...Object.keys(SPLIT), ...Object.keys(mx.clips), ...Object.keys(source).sort()], get now() { return now }, get act() { return act }, snap(name, u) { flow.reset(); mix.stopAllAction(); act = null; play(name, 0); act.time = bake(name).duration * u; mix.update(0); hero.updateMatrixWorld(true) } }
 }
