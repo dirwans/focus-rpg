@@ -373,7 +373,10 @@ export default function App() {
   const activeFaction = serverFaction || race
   const shouldShowSelect = ready && isHome && !asked.logout && window.location.pathname === '/' && userChars.length >= 1 && !charChosen
   const shouldShowCreate = ready && !asked.logout && ((userChars.length === 0 && !serverFaction) || (shouldShowSelect && creatingChar))
-  const town = ready && isHome && !asked.logout && !shouldShowSelect && !shouldShowCreate && (isLegacyUnmigrated || charChosen) && hubForFaction(activeFaction, player?.job)
+  // A chosen or new character goes to its own town from CharacterSelect / CharacterCreate, which know its race and class.
+  // Redirecting here too used the account's faction and sent an Arctron character to the Celestra side.
+  const strayed = userChars.length >= 1 && !charChosen && window.location.pathname !== '/' && window.location.pathname !== '/rahasia-auditor' // wrong address: never the old 2D home
+  const town = ready && isHome && !asked.logout && (strayed ? '/' : window.location.pathname === '/' && isLegacyUnmigrated && hubForFaction(activeFaction, player?.job))
   useEffect(() => {
     if (!town) return
     const go = () => { readyRef.current = false; window.location.replace(town) }
