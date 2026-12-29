@@ -43,7 +43,7 @@ async function dress() {
 }
 async function arm() {
   for (const c of carried.splice(0)) c.drop()
-  if (LOOK.weapon === 'own') carried.push(weapon(cls.weapon, M, S))
+  if (LOOK.weapon === 'own') carried.push(weapon(cls.weapon, M, me))
   if (BOWS.includes(LOOK.weapon)) { // the Lab's bow holds her hand; its wooden shape and string give way to the sculpted bow
     const held = weapon('bow', M, new THREE.Group()), bow = bows[LOOK.weapon] ||= await makeSculpted(LOOK.weapon, { from: new URL('../gen3d-test/weapons/try-real/', import.meta.url).href, line: false, glow: 1.15 })
     for (const c of held.group.children) c.visible = false
@@ -86,19 +86,26 @@ function controls() {
 controls()
 
 const hero = () => M.hero, pos = new THREE.Vector3(0, 0, 3.2), air = { speed: 0, wind: 0.5, soft: 1 }
+/** The hero stands in her own group: she is loaded first and shown while the buildings are still coming. */
+const me = new THREE.Group(); S.add(me)
+let standing = false
+async function loadHero() {
+  M = await celestra('female'); await M.face(cls.face); M.build(cls.build)
+  H = hair(cls.hair, M, me, cls.color)
+  G = await load1(LOOK.set); G.wear(new Set(SLOTS)); tuck()
+  M.bake(cls.id + '_Stand'); M.hero.position.copy(pos); M.play(cls.id + '_Stand'); M.update(0)
+  me.add(M.hero); H.reset?.(); G.reset?.(); await arm(); standing = true
+}
 async function load() {
+  await loadHero()
+  $('load').textContent = 'Building the sanctuary…'
   props = await buildProps(S, world.time, world.moving)
   crowd = createCrowd({ R, S, world, camera: cam, guide: () => guide, hero: () => pos }) // its posts must be there for the floor plan
   crowd.visit = (id) => travel(world.spots.find((s) => s.id === id))
-  world.seal(R)   // collision from what is really there, before the hero stands in it
+  me.visible = false; world.seal(R); me.visible = true   // collision from what is really there, before the hero stands in it
   guide = createGuide({ world, camera: cam, cam, pos, travel }); S.add(guide.trail)
-  M = await celestra('female'); await M.face(cls.face); M.build(cls.build)
-  H = hair(cls.hair, M, S, cls.color)
-  G = await load1(LOOK.set); G.wear(new Set(SLOTS))
-  S.traverse((o) => { if (o.isSkinnedMesh && o.geometry.attributes.ink && o.material.type === 'MeshStandardMaterial') G.tuck(o) })
-  S.add(M.hero)
-  for (const n of ['_Mx_Walk', '_Mx_Run', '_Stand']) M.bake(cls.id + n) // built while the body stands in the middle
-  M.hero.position.copy(pos); H.reset?.(); G.reset?.(); M.play(cls.id + '_Stand'); await arm(); ready = true
+  for (const n of ['_Mx_Walk', '_Mx_Run']) M.bake(cls.id + n)
+  M.play(cls.id + '_Stand'); ready = true
   $('load').remove()
   await crowd.load() // the hero is in first; keepers and players follow one by one
 }
@@ -146,7 +153,7 @@ async function become(c) {
     G.wear([]); G = null; H.drop(); cls = c; controls()
     history.replaceState(null, '', '?class=' + c.id)
     await M.face(c.face); M.build(c.build)
-    H = hair(c.hair, M, S, c.color); H.reset?.()
+    H = hair(c.hair, M, me, c.color); H.reset?.()
     await dress(); await arm()
     moving = 'Stand'; M.play(c.id + '_Stand')
   } finally { busy = false; $('look').classList.remove('busy') }
@@ -192,6 +199,7 @@ function frame(now, step) {
     move(dt); fadeTrees(props.trees, pos, dt); M.update(dt); for (const c of carried) c.update?.(M.now, M.act.time); H.update(dt, air); G?.update?.(dt, air)
     const found = world.spots.find((s) => Math.hypot(s.x - pos.x, s.z - pos.z) < 1.6) || null
     if (found !== near) { near = found; $('use').hidden = !near; if (near) $('use').textContent = 'Enter ' + near.name; else $('panel').hidden = true }
+  } else if (standing) { M.update(dt); for (const c of carried) c.update?.(M.now, M.act.time); H.update(dt, air); G?.update?.(dt, air)
   }
   // camera: fixed isometric angle that follows the hero; a narrow screen stands further back
   shown += ((overview ? 6.6 : zoom) - shown) * Math.min(1, dt * 4)

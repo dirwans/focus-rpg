@@ -4,6 +4,11 @@
 
 
 
+## 2026-12-29 - [DEPLOYED] Faster to enter the Sanctuary
+
+- The hero is loaded and shown before the buildings.
+- Art and data files are kept by the browser for a day (then reused while being checked, up to 30 days), so a second visit does not fetch them again. After an art update players can see the old art for up to a day.
+
 ## 2026-12-29 - [DEPLOYED] Smaller Celestra downloads
 
 - Gear textures at 1024, faces and the Sanctuary crowd pictures as WebP, Sanctuary building textures at 512; the Sanctuary no longer preloads every set of the class.

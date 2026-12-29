@@ -2111,6 +2111,11 @@ app.get('/field-game.html', (_req, res) => {
   res.sendFile(join(__dirname, 'dist', 'hud-preview', 'field-alt', 'field-game.html'))
 })
 app.get('/sanctuary-3d.html', (_req, res) => res.redirect('/hud-preview/sanctuary/sanctuary-3d.html'))
+// Heroes, gear, buildings and pictures are kept by the browser / APK: a day without asking, then shown from the copy while it is checked. Code is still checked on every visit.
+app.use(['/hud-preview', '/node_modules/three'], (req, res, next) => {
+  if (/\.(bin|glb|webp|png|jpg|ktx2|ogg|mp3)$|\/(clips|meta|body-[a-z]+|ears-[a-z]+)\.json$|\/gear\/[^/]+\.json$|\/three\//.test(req.baseUrl + req.path)) res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=2592000')
+  next()
+})
 app.use('/hud-preview/sanctuary', (req, res, next) => (/^\/(ref|tools|assets\/source)\//.test(req.path) ? res.sendStatus(404) : next()), express.static(join(__dirname, 'hud-preview', 'sanctuary')))
 // The Celestra hero's weapons come from the Mecha Lab, and her staffs from gen3d-test
 app.use('/hud-preview/mecha-lab', (req, res, next) => (/\/(ref|tools|backups|source)\//.test(req.path) ? res.sendStatus(404) : next()), express.static(join(__dirname, 'hud-preview', 'mecha-lab')))
