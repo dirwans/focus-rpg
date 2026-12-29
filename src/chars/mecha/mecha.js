@@ -1,5 +1,6 @@
 /* Mecha 3D Arctron: awak, gear, tangan lan gerakane. Dienggo bareng bengkel (lab.js) lan kutha (city-mecha.js); ora ngerti layar utawa tombol. */
 import { ART } from './art.js'
+import { ASSET_BASE } from '../config.js'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -24,7 +25,7 @@ export async function mecha({ only = null, use = null, bodies = Object.keys(BODY
   const strip = (n) => n.replace(/^mixamorig:?/, ''), SLOT_OF = (b) => /^(Head|Neck)/.test(b) ? 'helmet' : /ForeArm|Hand/.test(b) ? 'gloves' : /^Spine|Shoulder|Arm/.test(b) ? 'armor' : /^Hips|UpLeg/.test(b) ? 'pants' : 'boots'
   const HIDE = (b) => /^(Head|HeadTop_End)$|^Spine|Foot|Toe|Leg$|ForeArm|Shoulder|Arm$/.test(b) // tangan bawaan ora tau digambar, diganti hand3d.js; sing iki ketutup wutuh dening gear, ora perlu digambar
   const city = only?.every((n) => /^(Stand|Walking|Running)$/.test(n)), core = use && !city && CORE['glb/core'], gltf = new GLTFLoader(); gltf.setMeshoptDecoder(MeshoptDecoder)
-  const src = core ? (ART.startsWith('/public/') ? '/public/assets/' : '/assets/') + core : optUrl(ART + (city ? 'mecha/mecha_city.glb' : 'mecha/mecha_base.glb'))
+  const src = core ? ASSET_BASE + core : optUrl(ART + (city ? 'mecha/mecha_city.glb' : 'mecha/mecha_base.glb'))
   const g = await gltf.loadAsync(src), hero = new THREE.Group(); hero.position.y = 1; hero.add(g.scene)
   let skin; g.scene.traverse((o) => { if (o.isSkinnedMesh) skin = o }); skin.castShadow = true; skin.frustumCulled = false; skin.skeleton.pose(); g.scene.updateMatrixWorld(true)
   const bones = Object.fromEntries(skin.skeleton.bones.map((b) => [strip(b.name), b]))
@@ -58,9 +59,11 @@ export async function mecha({ only = null, use = null, bodies = Object.keys(BODY
   
   const mix = new THREE.AnimationMixer(g.scene), clips = Object.fromEntries(g.animations.map((a) => [a.name, a])); let hold2, shot; const guns = {}
   // klip nembak (Mixamo Firing Rifle) mung kanggo bengkel; kutha ora perlu ngundhuh
-  if (!only) { const c = await (await fetch(optUrl(ART + 'mecha/weapons/clips/firing-rifle.json'))).json(), node = (n) => bones[n].name; clips['Firing Rifle'] = new THREE.AnimationClip('Firing Rifle', c.duration, [...Object.entries(c.q).map(([n, v]) => new THREE.QuaternionKeyframeTrack(node(n) + '.quaternion', c.times, v)), new THREE.VectorKeyframeTrack(node('Hips') + '.position', c.times, c.hips)])
-    const q = (n) => new THREE.Quaternion().fromArray(c.q[n]); for (const n in bones) bones[n].quaternion.copy(open[n]); hero.updateMatrixWorld(true); const chest = bones.Spine2.getWorldQuaternion(new THREE.Quaternion()), rest = Object.fromEntries(['LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand'].map((n) => [n, q(n)]))
-    hold2 = async () => { const H = await import('./weapons/hold.js'); shot = H.POSE['Firing Rifle']; return H.holder({ bones, hero, hands, rest, chest }) } }
+  // the light load (city, creation screen) fetches it the first time a weapon is taken in hand
+  const prepare = async () => { const c = await (await fetch(optUrl(ART + 'mecha/weapons/clips/firing-rifle.json'))).json(), node = (n) => bones[n].name; clips['Firing Rifle'] = new THREE.AnimationClip('Firing Rifle', c.duration, [...Object.entries(c.q).map(([n, v]) => new THREE.QuaternionKeyframeTrack(node(n) + '.quaternion', c.times, v)), new THREE.VectorKeyframeTrack(node('Hips') + '.position', c.times, c.hips)])
+    const q = (n) => new THREE.Quaternion().fromArray(c.q[n]), faced = hero.rotation.y; hero.rotation.y = 0; for (const n in bones) bones[n].quaternion.copy(open[n]); hero.updateMatrixWorld(true); const chest = bones.Spine2.getWorldQuaternion(new THREE.Quaternion()), rest = Object.fromEntries(['LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand'].map((n) => [n, q(n)]))
+    hold2 = async () => { const H = await import('./weapons/hold.js'); shot = H.POSE['Firing Rifle']; return H.holder({ bones, hero, hands, rest, chest }) }; hero.rotation.y = faced }
+  if (!only) await prepare()
   /** Nyekel senjata saka library (weapons/library.js); false = tangan kosong. Tameng mlebu on.shield, tower mlebu on.tower, dadi ora nggusur senjata tangan tengen. */
   /** Titik pundhak, lengen lan bracer kiwa sing cedhak tameng, ing kerangka donya. */
   const specks = new WeakMap(); let near = new Float32Array(9e4); function shoulder(shield) {
@@ -69,7 +72,7 @@ export async function mecha({ only = null, use = null, bodies = Object.keys(BODY
       for (let i = 0; i < p.length && n < 9e4 - 3; i += 3) { const x = p[i], y = p[i + 1], z = p[i + 2], X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Z = e[2] * x + e[6] * y + e[10] * z + e[14]; if ((X - c.x) ** 2 + (Y - c.y) ** 2 + (Z - c.z) ** 2 < 0.8) { near[n++] = X; near[n++] = Y; near[n++] = Z } } }
     return near.subarray(0, n)
   }
-  let hold1; async function wield(id) { const c = cls; if (id && !WEAPONS[id].classes.includes(c)) return; if (id && WEAPONS[id].make && !guns[id]?.gun) { hold1 ||= await hold2(); if (WEAPONS[id].kind === 'shield') dust ||= (await import('./weapons/shields.js')).dust; const o = await (guns[id] ||= WEAPONS[id].make()); if (!o.parent) { guns[id] = o; if (o.gun.tower) { o.position.set(1.25, 0, -0.25); hero.parent.add(o) } else { if (o.gun.bow) o.position.set(0, HOLD.y, HOLD.z); (o.gun.shield || o.gun.bow ? hands.Left.root : grip).add(o) } } } if (cls !== c) return; const slot = { shield: 'shield', tower: 'tower' }[WEAPONS[id]?.kind] || 'weapon'; on[slot] = id; if (!id) on.shield = on.tower = false; dress() }
+  let hold1; async function wield(id) { const c = cls; if (id && !WEAPONS[id].classes.includes(c)) return; if (id && WEAPONS[id].make && !guns[id]?.gun) { if (!hold2) await prepare(); hold1 ||= await hold2(); if (WEAPONS[id].kind === 'shield') dust ||= (await import('./weapons/shields.js')).dust; const o = await (guns[id] ||= WEAPONS[id].make()); if (!o.parent) { guns[id] = o; if (o.gun.tower) { o.position.set(1.25, 0, -0.25); hero.parent.add(o) } else { if (o.gun.bow) o.position.set(0, HOLD.y, HOLD.z); (o.gun.shield || o.gun.bow ? hands.Left.root : grip).add(o) } } } if (cls !== c) return; const slot = { shield: 'shield', tower: 'tower' }[WEAPONS[id]?.kind] || 'weapon'; on[slot] = id; if (!id) on.shield = on.tower = false; dress() }
   let act, now, hold = false, hand = 'Auto', palm = 1
   // jupuk pose driji nggegem saka klip mlayu, dienggo ing klip sing tangane mbukak
   const fist = {}; for (const t of clips.Running.tracks) { const n = strip(t.name.split('.')[0]); if (/Hand(Index|Middle|Ring|Pinky|Thumb)/.test(n) && t.name.endsWith('quaternion')) fist[n] = new THREE.Quaternion().fromArray(t.values) }

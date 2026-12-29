@@ -57,6 +57,8 @@ export const apiLogin    = (username, password) => api('/login',    { method: 'P
 export const apiGoogleAuth = (credential) => api('/auth/google',  { method: 'POST', body: { credential } })
 export const apiMe       = () => api('/me')
 export const apiLogout   = () => api('/logout', { method: 'POST' })
+export const apiCreateChar = (payload) => api('/chars', { method: 'POST', body: payload })
+export const apiSelectChar = (charId) => api(`/chars/${encodeURIComponent(charId)}/select`, { method: 'POST' })
 export const apiLoadSave = () => api('/save').then((d) => {
   if (d.winnerRace) {
     try {

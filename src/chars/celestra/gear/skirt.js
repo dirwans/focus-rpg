@@ -12,7 +12,7 @@ export function fan(M, list) {
     { bone: s + 'UpLeg', a: up.clone().add(V(0, 0, 0.005)), b: knee.clone().add(V(0, 0, 0.005)), ra: 0.1, rb: 0.072 }, { bone: s + 'Leg', a: knee.clone().add(V(0, 0, -0.012)), b: foot.clone(), ra: 0.082, rb: 0.06 }] })
     .map((s) => ({ ...s, la: s.a.clone().sub(rest[s.bone]), lb: s.b.clone().sub(rest[s.bone]), a1: V(), b1: V() }))
   const thigh = { 1: rest.LeftLeg.clone().sub(rest.LeftUpLeg).normalize(), [-1]: rest.RightLeg.clone().sub(rest.RightUpLeg).normalize() }
-  const J = { 1: rest.LeftUpLeg.clone(), [-1]: rest.RightUpLeg.clone() }, panels = list.filter((o) => !o.belt).map((o) => {
+  const J = { 1: rest.LeftUpLeg.clone(), [-1]: rest.RightUpLeg.clone() }, panels = list.filter((o) => !o.belt && !o.front).map((o) => {
     const at = o.geo.attributes.position, n = at.count, C = o.cols, P = Array.from({ length: n }, (_, i) => V().fromBufferAttribute(at, i)), ang = P.map((p) => Math.atan2(Math.max(0, p.x * o.side), p.z + AXIS)) /* a point a hair over the middle still belongs to this side, not to -180 degrees */
     const sorted = ang.slice().sort((a, b) => a - b), a0 = sorted[Math.floor(n * 0.01)], a1 = sorted[Math.floor(n * 0.99)], ribs = []
     for (let c = 0; c < C; c++) { const a = lerp(a0, a1, c / (C - 1)), near = P.filter((_, i) => Math.abs(ang[i] - a) < 0.16), r = (y0, y1) => { const L = near.filter((p) => p.y >= y0 && p.y <= y1); return L.length ? L.reduce((s, p) => s + Math.hypot(p.x, p.z + AXIS), 0) / L.length : null }
@@ -35,12 +35,36 @@ export function fan(M, list) {
     for (let i = 0; i < n; i++) { const p = V().fromBufferAttribute(at, i), [first, k] = from[p.x >= 0 ? 1 : -1], C = k.ribs.length, a = Math.atan2(p.x * k.side, p.z + AXIS), f = clamp((a - k.a0) / (k.a1 - k.a0), 0, 1) * (C - 1), c = Math.min(C - 2, Math.floor(f)), g = f - c, w = (1 - ss(p.y, k.top, k.top + RISE)) * (k.hold ? ss(a, k.hold, k.hold + 0.12) /* the front plate hangs here: the belt stays still */ : ss(a, k.a0 - 0.35, k.a0))
       si.set([0, first + c, first + c + 1, 0], i * 4); sw.set([1 - w, w * (1 - g), w * g, 0], i * 4) }
     o.geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); o.geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return { ...o, hip, skeleton: new THREE.Skeleton(B, inv) } })
+  // the front plate stays one straight board, hinged at the belt; the shorts beside it take its turn over at the joint and fade into their own ribs, so the joint cannot open. What runs through between the legs stays on the hips
+  const thick = (d, x) => 0.09 - 0.012 * x + 0.02 * Math.sqrt(Math.max(0, 1 - d.x * d.x / (d.lengthSq() || 1))) // her thigh, measured: fuller in front than at the sides
+  const fronts = list.filter((o) => o.front).map((o) => { const at = o.geo.attributes.position, n = at.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), hip = new THREE.Bone(), plate = new THREE.Bone(), hinge = V(0, o.top, o.front), p = V(), g = V()
+    const inv = [new THREE.Matrix4().makeTranslation(-rest.Hips.x, -rest.Hips.y, -rest.Hips.z), new THREE.Matrix4().makeTranslation(-hinge.x, -hinge.y, -hinge.z)], under = (z) => 1 - ss(z, 0.03, 0.07); hero.add(hip, plate)
+    for (let i = 0; i < n; i++) { const u = under(at.getZ(i)); si.set([0, 1, 0, 0], i * 4); sw.set([u, 1 - u, 0, 0], i * 4) }
+    o.geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); o.geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4))
+    for (const k of panels) { const a = k.geo.attributes.position, I = k.geo.attributes.skinIndex.array, W = k.geo.attributes.skinWeight.array, B0 = k.skeleton.bones, first = B0.length, edge = []
+      for (let i = 0; i < n; i++) if (Math.abs(at.getX(i)) > 0.02 || at.getZ(i) < 0.07) edge.push(at.getX(i), at.getY(i), at.getZ(i))
+      for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i); if (p.z < -0.06 || Math.abs(p.x) > 0.16) continue; let most = 1, z = 0; for (let e = 0; e < edge.length; e += 3) { const d2 = (p.x - edge[e]) ** 2 + (p.y - edge[e + 1]) ** 2 + (p.z - edge[e + 2]) ** 2; if (d2 < most) { most = d2; z = edge[e + 2] } }
+        const t = (1 - ss(Math.sqrt(most), 0.002, 0.055)) * ss(p.z, -0.06, -0.02); if (!t) continue; const u = under(z), all = [[first, t * u], [first + 1, t * (1 - u)]]; for (let q = 0; q < 4; q++) all.push([I[i * 4 + q], W[i * 4 + q] * (1 - t)])
+        all.sort((x, y) => y[1] - x[1]).length = 4; const sum = all.reduce((x, y) => x + y[1], 0); all.forEach(([b, w], q) => { I[i * 4 + q] = b; W[i * 4 + q] = w / sum }) }
+      k.skeleton = new THREE.Skeleton([...B0, hip, plate], [...k.skeleton.boneInverses, ...inv]) }
+    // the points of the board that must stay in front of the thighs, as far as they are at rest
+    const watch = []; for (let i = 0; i < n; i += 5) { p.fromBufferAttribute(at, i); if (p.z < 0.07 || p.y > o.top - 0.1) continue; watch.push([p.clone().sub(hinge), [0, 2].map((q) => { const s = S[q]; g.copy(s.b).sub(s.a); const x = clamp(p.clone().sub(s.a).dot(g) / g.lengthSq(), 0, 1); const d = p.clone().sub(s.a).addScaledVector(g, -x); return Math.min(0, d.length() - 0.001 - thick(d, x)) })]) }
+    return { ...o, hip, plate, hinge, watch, lift: 0, skeleton: new THREE.Skeleton([hip, plate], inv) } })
+  /** the least turn that keeps the board in front of both thighs */
+  function board(o, dt) { const A = [0, 2].map((q) => { const s = S[q], a = s.a1.clone().sub(h1).applyQuaternion(hi), b = s.b1.clone().sub(h1).applyQuaternion(hi).sub(a); return [a, b, b.lengthSq()] }), root = o.hinge.clone().sub(rest.Hips), x = V(1, 0, 0), m = V(), c = V()
+    const deep = (a) => { let most = -1; half.setFromAxisAngle(x, -a); // positive: that far inside a thigh
+      for (const [v, least] of o.watch) { m.copy(v).applyQuaternion(half).add(root); A.forEach(([from, e, l], q) => { c.copy(m).sub(from); const t = clamp(c.dot(e) / l, 0, 1); c.addScaledVector(e, -t); most = Math.max(most, least[q] + thick(c, t) - c.length()) }) } return most }
+    const most = clamp(Math.max(...A.map(([, e], q) => Math.atan2(e.z, Math.max(0.05, -e.y)) - Math.atan2(S[q * 2].b.z - S[q * 2].a.z, S[q * 2].a.y - S[q * 2].b.y))), 0, 1.5) // never steeper than the thigh it lies on
+    let a = 0, was = deep(0); while (was > 0 && a < most) { const now = deep(a + 0.1); if (now <= 0) { a += 0.1 * was / (was - now); break } a += 0.1; was = now } a = Math.min(a, most)
+    o.lift = fresh ? a : o.lift + (a - o.lift) * (1 - Math.exp(-dt * (a > o.lift ? 40 : 12)))
+    o.plate.position.copy(root).applyQuaternion(hq).add(h1); hero.worldToLocal(o.plate.position); o.plate.quaternion.setFromAxisAngle(x, -o.lift).premultiply(hq).premultiply(inv) }
   const h1 = V(), hq = Q(), hi = Q(), inv = Q(), tq = Q(), q = Q(), half = Q(), t = V(), d = V(), e = V(), p = V(), out = V(), w = V(), way = V(), old = V(), swing = { 1: { q: Q(), h: V() }, [-1]: { q: Q(), h: V() } }
   let fresh = true, time = 0
   /** pushes the rib from P along u out of the legs, then up from the floor */
+  const room = (k, o) => o.gap + (o.near && k.L < 0.42 ? 0.018 : 0) // trousers have folds that lie deeper than the rib
   function clear(k, P, u, o) {
     for (let it = 0; it < 3; it++) { for (const f of [0.2, 0.3, 0.45, 0.6, 0.75, 0.9, 1]) for (const s of S) {
-      p.copy(P).addScaledVector(u, f * k.L); e.copy(s.b1).sub(s.a1); const x = clamp(d.copy(p).sub(s.a1).dot(e) / e.lengthSq(), 0, 1); d.addScaledVector(e, -x); const r = lerp(s.ra, s.rb, x) * lerp(0.45, 1, clamp((f - 0.15) / 0.3, 0, 1)) + o.gap, l = d.length(); if (l >= r) continue
+      p.copy(P).addScaledVector(u, f * k.L); e.copy(s.b1).sub(s.a1); const x = clamp(d.copy(p).sub(s.a1).dot(e) / e.lengthSq(), 0, 1); d.addScaledVector(e, -x); const r = lerp(s.ra, s.rb, x) * lerp(o.near && k.L < 0.42 ? o.near : 0.45, 1, clamp((f - 0.15) / 0.3, 0, 1)) /* near: short ribs, trousers rather than skirt, keep clear of the thigh right from the belt */ + room(k, o), l = d.length(); if (l >= r) continue
       const side = d.dot(k.way) / (l || 1); if (side < 0.3) d.addScaledVector(k.way, (0.3 - side) * r); d.setLength(r); p.copy(s.a1).addScaledVector(e, x).add(d); u.copy(p).sub(P).normalize() }
       const off = u.angleTo(k.want); if (off > 0.55) u.lerp(k.want, 1 - 0.55 / off).normalize() // never flung up from where the leg takes it
       floor(k, P, u) } }
@@ -57,7 +81,7 @@ export function fan(M, list) {
         else if (!j) { g.d.copy(k.u); g.v.set(0, 0, 0) } else for (let i = 0; i < steps; i++) { sag.copy(g.t).sub(g.d).multiplyScalar(230 - 150 * f).addScaledVector(g.v, -(22 - 10 * f)); g.v.addScaledVector(sag, h); g.d.addScaledVector(g.v, h) }
         g.d.normalize(); g.x.copy(at).addScaledVector(g.d, k.L / N); at = g.x }) }
     for (let j = 1; j < N; j++) { for (let c = 0; c < C; c++) { const a = ribs[Math.max(0, c - 1)].seg[j].d, b = ribs[Math.min(C - 1, c + 1)].seg[j].d; ribs[c].seg[j].t.copy(ribs[c].seg[j].d).multiplyScalar(2).add(a).add(b).normalize() } // neighbours stay together
-      for (const k of ribs) { const g = k.seg[j], from = k.seg[j - 1].x; g.x.copy(from).addScaledVector(g.t, k.L / N); old.copy(g.x); outOf(g.x, k, o.gap); g.d.copy(g.x).sub(from).normalize(); g.x.copy(from).addScaledVector(g.d, k.L / N); if (old.distanceToSquared(g.x) > 1e-6) g.v.multiplyScalar(0.7) } }
+      for (const k of ribs) { const g = k.seg[j], from = k.seg[j - 1].x; g.x.copy(from).addScaledVector(g.t, k.L / N); old.copy(g.x); outOf(g.x, k, room(k, o)); g.d.copy(g.x).sub(from).normalize(); g.x.copy(from).addScaledVector(g.d, k.L / N); if (old.distanceToSquared(g.x) > 1e-6) g.v.multiplyScalar(0.7) } }
   }
   /** supple skirt with a middle panel: left and right half bend alike, link by link, and lean out together until both are clear of the legs */
   function middle() { const T = panels.flatMap((o) => (o.N && o.tail ? o.ribs.filter((k) => k.a > o.tail).map((k) => [k, o]) : [])); if (!T.length) return
@@ -105,8 +129,9 @@ export function fan(M, list) {
       else ribs.forEach((k, c) => { d.copy(k.dir).applyQuaternion(hq); k.q.setFromUnitVectors(d, k.u).multiply(hq); half.copy(k.rq).slerp(k.q, 0.5); k.P1.copy(k.dir).applyQuaternion(half).multiplyScalar(BEND / 2).add(k.P0)
         ;[[k.P0, k.rq], [k.P1, k.q]].forEach(([at, turn], l) => { const b = o.B[c * 2 + l]; b.position.copy(at); hero.worldToLocal(b.position); b.quaternion.copy(turn).premultiply(inv) }) }) }
     middle(); for (const o of panels) if (o.N) place(o)
-    for (const o of belts) { o.hip.position.copy(h1); hero.worldToLocal(o.hip.position); o.hip.quaternion.copy(hq).premultiply(inv) }
+    for (const o of fronts) board(o, dt)
+    for (const o of [...belts, ...fronts]) { o.hip.position.copy(h1); hero.worldToLocal(o.hip.position); o.hip.quaternion.copy(hq).premultiply(inv) }
     fresh = false
   }
-  return { panels: list.map((o) => (o.belt ? belts : panels).find((k) => k.geo === o.geo)), solids: S, update, reset() { fresh = true } }
+  return { panels: list.map((o) => (o.belt ? belts : o.front ? fronts : panels).find((k) => k.geo === o.geo)), solids: S, update, reset() { fresh = true } }
 }

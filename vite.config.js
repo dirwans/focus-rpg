@@ -22,6 +22,13 @@ export default defineConfig({
       },
     },
     {
+      // In dev the Arctron town lives under its source folder; server.js serves the built page at this address
+      name: 'arctron-city-dev',
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => { req.url = req.url.replace(/^\/arctron-(city|combat)\.html/, '/hud-preview/city/arctron-$1.html'); next() })
+      }
+    },
+    {
       // /vite-proxy?url=<encoded> — fetch any external URL server-side (no CORS)
       // Used by animation-3D-lab.html to load GLBs from Tripo CDN
       name: 'vite-fetch-proxy',

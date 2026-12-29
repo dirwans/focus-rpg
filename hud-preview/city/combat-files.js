@@ -1,5 +1,5 @@
 /* Isi field Lumora: diunduh meneng-meneng nalika pemain isih ing kutha, dadi Deploy langsung mlebu. */
-import { optUrl, optReady } from '../mecha-lab/opt-assets.js'
+import { optUrl, optReady } from '../../src/chars/mecha/opt-assets.js'
 
 const aset = (u) => u.endsWith('/arctron/mecha/mecha_base.glb') ? optUrl((window.ARCADE_BASE || '') + '/assets/glb/core') : optUrl(u)
 const LIST = `

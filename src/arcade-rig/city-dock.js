@@ -91,7 +91,7 @@
     const shade = (y, half, a) => { const f = c.fly; if (!f || f.gone || a < 0.02) return; const v = [], r = half, P = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const q = at(f.x + i * r, y, Math.max(f.z + j * r * 0.95, c.cz - 900)); return [q[0], q[1], i, j]; }); for (const p of P) v.push(...p, 0.015, 0.01, 0.02, a); c.card(2); c.tris(v, true); };
     const spread = (h) => 430 + h * 0.2, dark = (h) => 0.82 / (1 + h / 900);
     fx(M.HALL + 29, () => { const f = c.fly; if (f && Math.abs(f.z - PAD.z) < 700) shade(PAD.y + 9, Math.min(560, spread(f.y - PAD.y)), dark(f.y - PAD.y)); });
-    c.under = () => { const f = c.fly, hz = c.ground(0, c.cz + 6500)[1]; c.lume(0, hz, 2.2, 0.085, [0.95, 0.42, 0.2], 0.42); if (f && f.i === 4 && f.z < 4700) shade(2, spread(f.y) * 0.9, 0.42); };
+    c.under = () => { const f = c.fly, hz = c.ground(0, c.cz + 6500)[1]; if (hz < 1.1) c.lume(0, hz, 2.2, 0.085, [0.95, 0.42, 0.2], 0.42); if (f && f.i === 4 && f.z < 4700) shade(2, spread(f.y) * 0.9, 0.42); };
     const glow = () => {
       const f = c.fly; if (!f || f.gone || ship.skip) return; const p = f.power * (0.88 + 0.12 * S(c.T * 1.7)), rows = JETS.map((j) => [f.x + j[0], f.y + j[1] + j[2] * f.nose + j[0] * f.bank, f.z + j[2]]);
       if (p > 0.02) for (const [x, y, z] of rows) if (!hid(x, y, z)) { const [X, Y, k] = at(x, y, z), len = 210 * p * (0.9 + 0.1 * S(c.T * 2.3 + x)); c.lume(X, Y, 190 * k * p, 190 * k * p, [1, 0.45, 0.14], 0.5 * p); c.lume(X, Y - len * 0.5 * k * ASP, 40 * k, len * k, [1, 0.62, 0.28], 0.85 * p); c.lume(X, Y, 46 * k, 46 * k, [1, 0.95, 0.85], p); }

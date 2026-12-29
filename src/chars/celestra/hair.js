@@ -9,9 +9,10 @@ const skull = (phi, el, off) => V(Math.sin(phi * RAD) * Math.cos(el * RAD) * (E.
 /** Fringe shared by all styles: one pointed lock in the middle, then locks swept from the parting out to the temples. low: how far the side locks hang. */
 const fringe = (low = 0) => { const L = [{ phi: [0, 0], el: 30, to: [0, 1.774, 0.112], w: 0.056, n: 3, off: 0.0155, full: 0.62, loose: 1, root: 0.12 }], y = (v) => Math.max(v, low); for (const s of [1, -1]) L.push(
   { phi: [s * 9, s * 40], el: 25, to: [s * 0.074, y(1.752), 0.074], w: 0.04, n: 3, off: 0.0165, full: 0.55, loose: 1 }, { phi: [s * 20, s * 54], el: 20, to: [s * 0.088, y(1.705), 0.056], w: 0.042, n: 4, off: 0.015, full: 0.55, loose: 1 }, { phi: [s * 40, s * 67], el: 14, to: [s * 0.094, y(1.655), 0.036], w: 0.04, n: 4, off: 0.0135, full: 0.55, loose: 1 }); return L }
-/** The hair slots a player can pick from; the first one is the default. A new style = one entry here and one in STYLE. */
-export const HAIR = [['long', 'Long'], ['short', 'Short'], ['bob', 'Bob'], ['ponytail', 'Ponytail'], ['twin', 'Twin tails'], ['windswept', 'Windswept']]
-export const HAIR_COLORS = [['Silver', '#c6cedf'], ['Black', '#3a3c48'], ['Brown', '#8a5f45'], ['Gold', '#e0aa4a'], ['Red', '#c8453f'], ['Pink', '#eda3bd'], ['Purple', '#9a80d8'], ['Blue', '#6fa2e6'], ['Green', '#55a56c']]
+/* Hair slots a player can pick from and their colors live in hair-data.js (shared with the creation screens,
+ * which must not import this simulation). Re-exported here so every existing import keeps working. */
+import { HAIR, HAIR_COLORS } from './hair-data.js'
+export { HAIR, HAIR_COLORS }
 /** Locks. phi: direction from the crown in degrees (0 = face, 180 = back), [start, end]; el: where it leaves the skull; to: end point; w: width; n: moving bones. */
 const STYLE = {
   long: () => { const L = fringe(); for (const s of [1, -1]) {

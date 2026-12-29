@@ -1,3 +1,4 @@
+import { LOADOUT, armFor, nameOf, turn } from '../../src/chars/loadout.js'
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import './city.css'
 import { useGameStore } from '../../src/store/gameStore'
@@ -8,7 +9,7 @@ import { handleBackButtonStack } from '../../src/lib/backButtonManager'
 import ShopPanel, { SHOPS } from './ShopPanel'
 import NpcLive from './NpcLive'
 import { preloadField } from './combat-files'
-import { optUrl } from '../mecha-lab/opt-assets.js'
+import { optUrl } from '../../src/chars/mecha/opt-assets.js'
 import '../../src/arcade-rig/city-kit.js'
 import '../../src/arcade-rig/city-dock.js'
 const SCREENS = { main: lazy(() => import('../../src/screens/Main')), unit: lazy(() => import('../../src/screens/Unit')), ranks: lazy(() => import('../../src/screens/Ranks')), cargo: lazy(() => import('../../src/screens/Cargo')), trade: lazy(() => import('../../src/screens/Trade')), battle: lazy(() => import('../../src/screens/Battle')), mine: lazy(() => import('../../src/screens/Mine')), premium: lazy(() => import('../../src/screens/PremiumShop')), ascension: lazy(() => import('../../src/screens/Ascension')), inventory: lazy(() => import('../../src/screens/Inventory')) }
@@ -52,12 +53,10 @@ function MiniMap({ city, go }) {
   return <div className="ct-mini" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); go((e.clientX - r.left) / r.width * MAP.X1, (1 - (e.clientY - r.top) / r.height) * MAP.Z1) }}><canvas ref={cv} width={W * 2} height={H * 2} /><i ref={me} /></div>
 }
 
-const CAM = { wide: 'Wide', high: 'High', low: 'Normal' }, nextCam = (q) => ({ wide: 'high', high: 'low' }[q] || 'wide')
-
 export default function CityApp() {
   useTimer()
   const box = useRef(null), cv = useRef(null), city = useRef(null), joy = useRef(null), fpsEl = useRef(null), nearRef = useRef(null), winRef = useRef(null)
-  const [near, setNear] = useState(null), [win, setWin] = useState(null), [load, setLoad] = useState('Loading city…'), [list, setList] = useState(false), [snd, setSnd] = useState(!window.ArcadeSfx.off), [menu, setMenu] = useState(false), [cam, setCam] = useState(() => localStorage.getItem('kutha-kamera2') || 'wide'), [mag, setMag] = useState(() => Math.min(ZOOM.max, Math.max(ZOOM.min, +localStorage.getItem('kutha-zoom3') || ZOOM.start)))
+  const [near, setNear] = useState(null), [win, setWin] = useState(null), [load, setLoad] = useState('Loading city…'), [list, setList] = useState(false), [snd, setSnd] = useState(!window.ArcadeSfx.off), [menu, setMenu] = useState(false), [mag, setMag] = useState(() => Math.min(ZOOM.max, Math.max(ZOOM.min, +localStorage.getItem('kutha-zoom4') || ZOOM.start)))
   const player = useGameStore((s) => s.player), screen = useGameStore((s) => s.screen), timer = useGameStore((s) => s.timer)
   winRef.current = win
   const [mine, setMine] = useState(null) // Character or Gears of the real account, in a frame (town-menu.html)
@@ -75,17 +74,16 @@ export default function CityApp() {
       n++; if (!t0) { t0 = t; n = 0 } else if (t - t0 > 1000) { const f = n * 1000 / (t - t0); st.fps = f; if (fpsEl.current) fpsEl.current.textContent = Math.round(f) + ' fps'; n = 0; t0 = t; if (performance.now() - calm > 4000 && f > 8 && f < 48) { const min = Math.max(0.76, 1 / Math.min(2, devicePixelRatio || 1)); if (++slow > 2 && (st.q || 1) > min) { st.q = Math.max(min, (st.q || 1) * 0.87); slow = 0; size() } } else slow = 0 } } // HP lawas: gambare dicilikake sithik (ora tau ngisor piksel layar, ben ora burem). Ngisor 8 fps = tab lagi disirep browser, dudu HP lemot
     size(); addEventListener('resize', size); st.load().catch((e) => { console.error(e); setLoad('The city failed to load: ' + e.message) }); raf = requestAnimationFrame(loop)
     const K = { Shift: 'run', ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r', ArrowUp: 'u', w: 'u', ArrowDown: 'd', s: 'd' }, typing = (e) => /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
-    const key = (e) => { const v = e.type === 'keydown'; if (v && e.key === 'Escape') { if (winRef.current) { if (!handleBackButtonStack()) close() } setList(false); setMenu(false); return } if (typing(e) || winRef.current) return; const k = K[e.key] || K[e.key.toLowerCase?.()]; if (k) { st.key[k] = v; e.preventDefault() } else if (v && !e.ctrlKey && (e.key === '+' || e.key === '=' || e.key === '-')) zoom(e.key === '-' ? 1 / 1.15 : 1.15); else if (v && !e.repeat && e.key.toLowerCase() === 'c' && !e.ctrlKey) setCam(nextCam); else if (v && !e.repeat && (e.key === 'e' || e.key === 'E' || (e.key === 'Enter' && e.target === document.body)) && nearRef.current) open(nearRef.current) }
+    const key = (e) => { const v = e.type === 'keydown'; if (v && e.key === 'Escape') { if (winRef.current) { if (!handleBackButtonStack()) close() } setList(false); setMenu(false); return } if (typing(e) || winRef.current) return; const k = K[e.key] || K[e.key.toLowerCase?.()]; if (k) { st.key[k] = v; e.preventDefault() } else if (v && !e.ctrlKey && (e.key === '+' || e.key === '=' || e.key === '-')) zoom(e.key === '-' ? 1 / 1.15 : 1.15); else if (v && !e.repeat && (e.key === 'e' || e.key === 'E' || (e.key === 'Enter' && e.target === document.body)) && nearRef.current) open(nearRef.current) }
     const blur = () => st.halt(); addEventListener('keydown', key); addEventListener('keyup', key); addEventListener('blur', blur)
     return () => { dead = true; cancelAnimationFrame(raf); removeEventListener('resize', size); removeEventListener('keydown', key); removeEventListener('keyup', key); removeEventListener('blur', blur) }
   }, [])
   useEffect(() => { if (!load) { const id = setTimeout(preloadField, 800); return () => clearTimeout(id) } }, [load]) // field diunduh saiki, dadi Deploy cepet
   // zoom: rodha mouse, jiwit rong driji, tombol + -
-  const zoom = useCallback((f) => { const st = city.current; if (!st) return; const m = st.zoomTo(st.mag * f); setMag(m); localStorage.setItem('kutha-zoom3', m) }, [])
+  const zoom = useCallback((f) => { const st = city.current; if (!st) return; const m = st.zoomTo(st.mag * f); setMag(m); localStorage.setItem('kutha-zoom4', m) }, [])
   const fingers = useRef(new Map()), wide = () => { const [a, b] = [...fingers.current.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) }
   useEffect(() => { const el = box.current, f = (e) => { if (e.target.closest('.ct-list,.ct-win')) return; e.preventDefault(); zoom(Math.exp(-Math.max(-120, Math.min(120, e.deltaMode ? e.deltaY * 33 : e.deltaY)) * 0.0014)) }; el.addEventListener('wheel', f, { passive: false }); return () => el.removeEventListener('wheel', f) }, [])
-  useEffect(() => { city.current?.zoomTo(mag); if (city.current?.sc && !city.current.T) city.current.sc.z = city.current.zoom * mag }, [])
-  useEffect(() => { const st = city.current; st?.look(cam, !st.T); localStorage.setItem('kutha-kamera2', cam) }, [cam])
+  useEffect(() => { const st = city.current; if (!st) return; st.zoomTo(mag); if (st.sc && !st.T) { st.sc.z = st.zoom * mag; st.look('wide', true) } }, [])
   // Gear sing diganti neng GEARS langsung katon neng awake.
   const gear = JSON.stringify(armorOf(player))
   useEffect(() => { const st = city.current, g = JSON.parse(gear); if (st?.ready && g) { st.dress(st.party[0], g); setKit(0) } }, [gear])
@@ -93,6 +91,10 @@ export default function CityApp() {
   useEffect(() => { const i = bodyOf(player.job); setBody(i); city.current?.setBody?.(BODIES[i][0]) }, [player.job])
   const [body, setBody] = useState(() => bodyOf(player.job)), swap = (d) => { const st = city.current; if (!st?.ready || load) return; const i = (body + d + BODIES.length) % BODIES.length; setBody(i); st.setBody(BODIES[i][0]) }
   const [kit, setKit] = useState(0), wear = (d) => { const st = city.current; if (!st?.ready || load) return; const i = (kit + d + SETS.length) % SETS.length, id = SETS[i][1], own = armorOf(player), g = id ? { ...own, helmet: id, armor: id, pants: id, gloves: id, boots: id } : own; if (!g) return; setKit(i); st.dress(st.party[0], g) }
+  // Weapon in hand: follows the set on screen (a new pilot starts with set 1), the arrows pick another one live.
+  const armCls = BODIES[body][0], armTier = SETS[kit][1]?.replace(/\D/g, '') || '1', armKey = armCls + armTier
+  const [pick, setPick] = useState(null), arm = pick?.key === armKey ? pick : { key: armKey, ...armFor(armCls, armTier) }
+  useEffect(() => { city.current?.setArm?.([arm.weapon, arm.shield]) }, [arm.weapon, arm.shield, armCls])
 
   const tap = (e) => { const st = city.current; if (!st?.on || load) return; const F = fingers.current; if (e.pointerType === 'touch') { if (e.type === 'pointerdown') F.set(e.pointerId, [e.clientX, e.clientY]); else if (F.has(e.pointerId)) { const w0 = F.size === 2 ? wide() : 0; F.set(e.pointerId, [e.clientX, e.clientY]); if (w0 > 20) zoom(wide() / w0) } if (F.size > 1) { if (st.drag) st.walkTo(st.wx, st.z); st.drag = 0; return } } const r = cv.current.getBoundingClientRect(), q = st.pick2((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); if (e.type === 'pointerdown') { cv.current.setPointerCapture?.(e.pointerId); st.drag = 0; if (q.place) return st.visit(q.place); st.drag = 1; st.walkTo(q.x, q.z) } else if (st.drag && e.buttons && performance.now() - (st.dragT || 0) > 180) { st.dragT = performance.now(); st.walkTo(q.x, q.z) } }
   const lift = (e) => { fingers.current.delete(e.pointerId); if (city.current) city.current.drag = 0 }
@@ -104,11 +106,11 @@ export default function CityApp() {
     <div className="ct-id"><i className="ct-logo" /><div><b>{player.name}</b><span>Lv.{player.level}<em>{(player.resources?.crd ?? 0).toLocaleString('en-US')} CRD</em>{focus && <em>FOCUS</em>}</span></div></div>
     <div className="ct-right"><MiniMap city={city} go={(x, z) => city.current?.walkTo(x, z)} />
       <div className="ct-bar"><button aria-expanded={list} onClick={() => { setList(!list); setMenu(false) }}>City map</button><button aria-expanded={menu} onClick={() => { setMenu(!menu); setList(false) }}>Menu</button></div>
-      <button className="ct-cam" onClick={() => setCam(nextCam)}>Camera: {CAM[cam]}<kbd>C</kbd></button>
       <div className="ct-zoom"><button aria-label="Zoom out" disabled={mag <= ZOOM.min * 1.001} onClick={() => zoom(1 / 1.2)}>−</button><span>Zoom {Math.round(mag / ZOOM.start * 100)}%</span><button aria-label="Zoom in" disabled={mag >= ZOOM.max * 0.999} onClick={() => zoom(1.2)}>+</button></div>
       <div className="ct-zoom"><button aria-label="Previous set" onClick={() => wear(-1)}>‹</button><span>{SETS[kit][0]}</span><button aria-label="Next set" onClick={() => wear(1)}>›</button></div>
       <div className="ct-zoom"><button aria-label="Previous body" onClick={() => swap(-1)}>‹</button><span>{BODIES[body][1]}</span><button aria-label="Next body" onClick={() => swap(1)}>›</button></div>
-      {menu && <div className="ct-pop">{[['unit', 'Character'], ['inventory', 'Gears']].map(([tab, label]) => <button key={tab} onClick={() => { setMenu(false); setMine(tab) }}>{label}</button>)}<button onClick={() => window.location.assign('/?logout=1')}>Log out</button><button onClick={() => open({ open: { modal: 'social' }, tag: 'SOCIAL', hue: 1 })}>Social</button><button onClick={() => open({ open: { modal: 'settings' }, tag: 'SETTINGS', hue: 3 })}>Settings</button><button onClick={() => open({ open: { modal: 'credits' }, tag: 'CREDITS', hue: 0 })}>Credits</button><button onClick={() => { window.ArcadeSfx.mute(snd); setSnd(!snd) }}>Sound: {snd ? 'ON' : 'OFF'}</button><button className="ct-cam2" onClick={() => setCam(nextCam)}>Camera: {CAM[cam]}</button><p ref={fpsEl} /></div>}
+      <div className="ct-zoom"><button aria-label="Previous weapon" onClick={() => setPick({ ...arm, weapon: turn(LOADOUT[armCls].weapon, arm.weapon, -1) })}>‹</button><span>{arm.weapon ? nameOf(arm.weapon) : 'No weapon'}</span><button aria-label="Next weapon" onClick={() => setPick({ ...arm, weapon: turn(LOADOUT[armCls].weapon, arm.weapon, 1) })}>›</button></div>
+      {menu && <div className="ct-pop">{[['unit', 'Character'], ['inventory', 'Gears']].map(([tab, label]) => <button key={tab} onClick={() => { setMenu(false); setMine(tab) }}>{label}</button>)}<button onClick={() => window.location.assign('/?logout=1')}>Log out</button><button onClick={() => open({ open: { modal: 'social' }, tag: 'SOCIAL', hue: 1 })}>Social</button><button onClick={() => open({ open: { modal: 'settings' }, tag: 'SETTINGS', hue: 3 })}>Settings</button><button onClick={() => open({ open: { modal: 'credits' }, tag: 'CREDITS', hue: 0 })}>Credits</button><button onClick={() => { window.ArcadeSfx.mute(snd); setSnd(!snd) }}>Sound: {snd ? 'ON' : 'OFF'}</button><p ref={fpsEl} /></div>}
       {list && <div className="ct-list">{[['hall', 'Halls'], ['stall', 'NPCs'], ['post', 'Boards']].map(([k, t]) => <div key={k}><h3>{t}</h3>{MAP.PLACES.filter((p) => p.type === k).map((p) => <button key={p.id} style={{ '--h': HUE[p.hue] }} onClick={() => travel(p)}><b>{p.type === 'stall' ? p.name : p.tag}</b><span>{p.info}</span></button>)}</div>)}</div>}</div>
     <div className="ct-joy" ref={joy} aria-label="Joystick" onPointerDown={stick} onPointerMove={stick} onPointerUp={stick} onPointerCancel={stick}><i /></div>
     {!load && !win && !menu && !list && <button className="ct-deploy" onClick={() => open(MAP.PLACES.find((p) => p.id === 'gate'))}>DEPLOY</button>}

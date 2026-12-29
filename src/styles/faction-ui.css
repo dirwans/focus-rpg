@@ -1,0 +1,125 @@
+/* Shared faction UI tokens & styles matching CharacterCreate.jsx */
+
+.fui-kicker {
+  font-family: 'Share Tech Mono', monospace;
+  font-style: italic;
+  font-size: 15px;
+  letter-spacing: 3px;
+  color: #ffffff;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.fui-faction-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #ffffff;
+  transform: skewX(-8deg);
+  transform-origin: left center;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+.fui-tagline {
+  font-family: 'Share Tech Mono', monospace;
+  font-style: italic;
+  font-size: 15px;
+  letter-spacing: 3px;
+  font-weight: 600;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.fui-traits {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fui-trait-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fui-trait-name {
+  width: 96px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.fui-trait-stars {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.fui-star {
+  font-size: 17px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.12);
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.fui-star.is-active {
+  color: #ffd700;
+  text-shadow: 0 0 10px #ffd700, 0 0 5px #ffaa00;
+}
+
+.fui-cta-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 16px 24px;
+  text-align: center;
+  overflow: hidden;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
+}
+
+.fui-cta-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.fui-cta-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.fui-cta-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.fui-cta-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -70%;
+  width: 50%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: energySweep 3.2s linear infinite;
+  pointer-events: none;
+}
+
+.fui-particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  pointer-events: none;
+}

@@ -1,7 +1,7 @@
 /* Effects of the Summoner's five taps: bolts that leave the tip of the staff and fly to a far stand-in enemy, a magic circle over the raised staff and the blast of the finisher.
  * Everything follows the time of the motion, so it repeats and slows down with it. Same face as sentinel-fx.js. */
 import * as THREE from 'three'
-import { SHOTS, BLAST, CIRCLE, SPIN, second, range } from './oracle-combo.js'
+import { SHOTS, BLAST, CIRCLE, SPIN, second, range } from '../../src/chars/celestra/oracle-combo.js'
 import { burst, wave } from './trails.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ss = THREE.MathUtils.smoothstep, clamp = THREE.MathUtils.clamp

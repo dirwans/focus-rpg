@@ -1,13 +1,14 @@
 /* Celestra Sanctuary page: isometric camera, the hero of the Celestra Lab (imported, never copied), tap or stick to move. */
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { celestra } from '../celestra-lab/celestra.js'
-import { hair } from '../celestra-lab/hair.js'
-import { CLASSES } from '../celestra-lab/poses.js'
-import { gear, SLOTS } from '../celestra-lab/gear/gear.js'
+import { celestra } from '../../src/chars/celestra/celestra.js'
+import { hair } from '../../src/chars/celestra/hair.js'
+import { CLASSES } from '../../src/chars/celestra/poses.js'
+import { gear, SLOTS } from '../../src/chars/celestra/gear/gear.js'
 import { ARMS, armOf, wield } from '../celestra-lab/arms.js'
 import { weapon } from '../celestra-lab/props.js'
-import { makeSculpted } from '../mecha-lab/weapons/sculpted.js'
+import { makeSculpted } from '../../src/chars/mecha/weapons/sculpted.js'
+import { armFor } from '../../src/chars/loadout.js'
 import { buildWorld, sky } from './world.js'
 import { buildProps, fadeTrees } from './props.js'
 import { createGuide } from './guide.js'
@@ -15,7 +16,7 @@ import { createCrowd } from './crowd.js'
 
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search)
 let cls = CLASSES.find((c) => c.id === Q.get('class')) || CLASSES.find((c) => c.id === 'Arcanist')
-const SET = { Sentinel: 'sentinel55', Pathfinder: 'pathfinder55', Arcanist: 'arcanist55', Oracle: 'oracle32' }
+const SET = { Sentinel: 'sentinel1', Pathfinder: 'pathfinder1', Arcanist: 'arcanist1', Oracle: 'oracle1' } // everyone starts in set 1; the panel changes it live
 
 const canvas = $('c'), R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }) // alpha: the crowd photographs itself through it
 R.setPixelRatio(Math.min(1.75, devicePixelRatio)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.95; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap
@@ -72,12 +73,12 @@ function controls() {
   KINDS = { weapon: ['', ...ARM.filter((id) => armOf(id).kind !== 'shield')], shield: ['', ...ARM.filter((id) => armOf(id).kind === 'shield')] }
   if (cls.weapon === 'bow') KINDS.weapon = ['', ...BOWS]
   else if (!ARM.length && cls.weapon) KINDS.weapon = ['', 'own'] // the class's own, on or off
-  LOOK = { set: SET[cls.id], weapon: '', shield: '' }
+  LOOK = { set: SET[cls.id], ...armFor(cls.id, '1') }
   try { Object.assign(LOOK, JSON.parse(localStorage.getItem('sanctuary-look-' + cls.id))) } catch {}
   for (const k in KINDS) if (!KINDS[k].includes(LOOK[k])) LOOK[k] = ''
   $('look').replaceChildren()
   const sets = $('look').appendChild(document.createElement('div'))
-  for (const [i, set] of SETS_OF.entries()) Object.assign(sets.appendChild(document.createElement('button')), { textContent: 'Set ' + TIERS[i], onclick: () => change({ set }, ['set']) }).dataset.set = set
+  for (const [i, set] of SETS_OF.entries()) Object.assign(sets.appendChild(document.createElement('button')), { textContent: 'Set ' + TIERS[i], onclick: () => change({ set, ...armFor(cls.id, TIERS[i]) }, ['set', 'arm']) }).dataset.set = set
   for (const [key, title] of [['weapon', 'Weapon'], ['shield', 'Shield']]) {
     const list = KINDS[key]
     if (list.length < 2) continue

@@ -2,8 +2,8 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { mecha, SETS, WORN } from '../mecha-lab/mecha.js'
-import { WEAPONS, weaponsOf } from '../mecha-lab/weapons/library.js'
+import { mecha, SETS, WORN } from '../../src/chars/mecha/mecha.js'
+import { WEAPONS, weaponsOf } from '../../src/chars/mecha/weapons/library.js'
 import { combatPose, TUNE } from './combat-pose.js'
 import { combatFx, tint } from './combat-fx.js'
 

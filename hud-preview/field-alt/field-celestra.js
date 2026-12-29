@@ -1,13 +1,13 @@
 /* A Celestra pilot in Lumora (field-game.html?from=sanctuary): the fight is the field's own, only the bodies are the Celestra Lab's.
  * Served as it is, NOT bundled (the lab names its files from its own address), so three.js comes through the page's importmap. */
 import * as THREE from 'three'
-import { celestra } from '../celestra-lab/celestra.js'
-import { hair } from '../celestra-lab/hair.js'
-import { CLASSES } from '../celestra-lab/poses.js'
-import { gear, SLOTS } from '../celestra-lab/gear/gear.js'
+import { celestra } from '../../src/chars/celestra/celestra.js'
+import { hair } from '../../src/chars/celestra/hair.js'
+import { CLASSES } from '../../src/chars/celestra/poses.js'
+import { gear, SLOTS } from '../../src/chars/celestra/gear/gear.js'
 import { ARMS, wield } from '../celestra-lab/arms.js'
 import { weapon } from '../celestra-lab/props.js'
-import { makeSculpted } from '../mecha-lab/weapons/sculpted.js'
+import { makeSculpted } from '../../src/chars/mecha/weapons/sculpted.js'
 import '../celestra-lab/pathfinder-combo.js'
 import { finisherFx } from '../celestra-lab/finisher-fx.js'
 import { sentinelFx } from '../celestra-lab/sentinel-fx.js'
@@ -15,7 +15,7 @@ import { oracleFx } from '../celestra-lab/oracle-fx.js'
 import { arcanistFx } from '../celestra-lab/arcanist-fx.js'
 
 const AS = { warrior: 'Sentinel', ranger: 'Pathfinder', technician: 'Oracle' }, SET = { Sentinel: 'sentinel55', Pathfinder: 'pathfinder55', Arcanist: 'arcanist55', Oracle: 'oracle32' }
-const ARMED = { Sentinel: ['sword32', 'shield1'], Pathfinder: ['bow32'], Oracle: ['staff1a'], Arcanist: [] }
+const ARMED = { Sentinel: ['sword1a', 'shield1'], Pathfinder: ['bow1'], Oracle: ['staff1a'], Arcanist: [] }
 const BOWS = ['bow1', 'bow32', 'bow42', 'bow55']
 
 async function hold(M, group, id) {
@@ -30,7 +30,7 @@ export async function body(cls, own) {
   const name = own || AS[cls], c = CLASSES.find((q) => q.id === name), group = new THREE.Group()
   let look = {}; try { look = JSON.parse(localStorage.getItem('sanctuary-look-' + name)) || {} } catch {}
   const M = await celestra('female'); await M.face(c.face); M.build(c.build)
-  const H = hair(c.hair, M, group, c.color), G = await gear(look.set || SET[name], M); G.wear(new Set(SLOTS))
+  const H = hair(c.hair, M, group, c.color), G = await gear(look.set || name.toLowerCase() + '1', M); G.wear(new Set(SLOTS))
   group.add(M.hero)
   M.hero.traverse((o) => { if (o.isSkinnedMesh && o.geometry.attributes.ink && o.material.type === 'MeshStandardMaterial') G.tuck(o) })
   const carried = [], picked = [look.weapon, look.shield].filter((id) => BOWS.includes(id) || (ARMS[name] || []).includes(id))

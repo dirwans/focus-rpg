@@ -1,7 +1,7 @@
 /* Effects of the Pathfinder's five taps: arrows of light, trails of the spin and the salto, hits on a stand-in enemy, the small blast and the throw of the finisher, short freezes and shakes.
  * Everything follows the time of the motion, so it repeats and slows down with it. */
 import * as THREE from 'three'
-import { LOOK_AT } from './poses.js'
+import { LOOK_AT } from '../../src/chars/celestra/poses.js'
 import { START, SHOTS } from './pathfinder-combo.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), ss = THREE.MathUtils.smoothstep, clamp = THREE.MathUtils.clamp

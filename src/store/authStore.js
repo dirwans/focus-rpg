@@ -5,16 +5,23 @@ const clearStaleSessionState = () => {
   localStorage.removeItem('focus-rpg-save')
 }
 
+const normalizeMe = (me, fallbackUsername = null) => ({
+  username: me?.username || fallbackUsername,
+  faction: me?.faction ?? null,
+  characters: Array.isArray(me?.characters) ? me.characters : [],
+  activeCharId: me?.activeCharId ?? null,
+})
+
 export const useAuthStore = create((set) => ({
-  user: null,      // { username, faction }
+  user: null,      // { username, faction, characters, activeCharId }
   loading: true,
   error: null,
 
   init: async () => {
     if (!getToken()) { set({ user: null, loading: false }); return }
     try {
-      const { username, faction } = await apiMe()
-      set({ user: { username, faction: faction ?? null }, loading: false })
+      const me = await apiMe()
+      set({ user: normalizeMe(me), loading: false })
     } catch {
       clearToken()
       clearStaleSessionState()
@@ -25,8 +32,8 @@ export const useAuthStore = create((set) => ({
   refreshMe: async () => {
     if (!getToken()) return null
     try {
-      const { username, faction } = await apiMe()
-      const next = { username, faction: faction ?? null }
+      const me = await apiMe()
+      const next = normalizeMe(me)
       set({ user: next })
       return next
     } catch {
@@ -40,8 +47,8 @@ export const useAuthStore = create((set) => ({
       clearStaleSessionState()
       const { token, username: u } = await apiRegister(username, password)
       setToken(token)
-      const me = await apiMe().catch(() => ({ username: u, faction: null }))
-      set({ user: { username: me.username || u, faction: me.faction ?? null }, loading: false })
+      const me = await apiMe().catch(() => ({ username: u, faction: null, characters: [], activeCharId: null }))
+      set({ user: normalizeMe(me, u), loading: false })
       return true
     } catch (e) {
       set({ error: e.message, loading: false })
@@ -55,8 +62,8 @@ export const useAuthStore = create((set) => ({
       clearStaleSessionState()
       const { token, username: u } = await apiLogin(username, password)
       setToken(token)
-      const me = await apiMe().catch(() => ({ username: u, faction: null }))
-      set({ user: { username: me.username || u, faction: me.faction ?? null }, loading: false })
+      const me = await apiMe().catch(() => ({ username: u, faction: null, characters: [], activeCharId: null }))
+      set({ user: normalizeMe(me, u), loading: false })
       return true
     } catch (e) {
       set({ error: e.message, loading: false })
@@ -70,8 +77,8 @@ export const useAuthStore = create((set) => ({
       clearStaleSessionState()
       const { token, username } = await apiGoogleAuth(credential)
       setToken(token)
-      const me = await apiMe().catch(() => ({ username, faction: null }))
-      set({ user: { username: me.username || username, faction: me.faction ?? null }, loading: false })
+      const me = await apiMe().catch(() => ({ username, faction: null, characters: [], activeCharId: null }))
+      set({ user: normalizeMe(me, username), loading: false })
       return true
     } catch (e) {
       set({ error: e.message, loading: false })

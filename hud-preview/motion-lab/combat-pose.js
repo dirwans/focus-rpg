@@ -2,8 +2,8 @@
  * Same angles, same frames, so hits, sounds and hitstop of the fight stay valid. The 3D workshop files are only used, never changed.
  * World here: x+ = toward the enemy, y+ = up, z+ = toward the camera. The near arm of the 2D rig is the right arm. */
 import * as THREE from 'three'
-import { HOLD } from '../mecha-lab/hand3d.js'
-import { WEAPONS } from '../mecha-lab/weapons/library.js'
+import { HOLD } from '../../src/chars/mecha/hand3d.js'
+import { WEAPONS } from '../../src/chars/mecha/weapons/library.js'
 
 const D = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), M4 = new THREE.Matrix4()
 const S = (a) => Math.sin(a * D), C = (a) => Math.cos(a * D), { clamp, lerp } = THREE.MathUtils

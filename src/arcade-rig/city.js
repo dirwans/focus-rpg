@@ -4,7 +4,7 @@
   const { Rig } = window.ArcadeRig, { Stage } = window.ArcadeStage, M = window.ArcadeCityMap, B = window.ArcadeCityBuild, BASE = (window.ARCADE_BASE || '') + '/assets/';
   const S = Math.sin, C = Math.cos, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a);
   const CYCLE = 483, RUNLEN = window.ArcadeRig.RUNLEN; // adohe siji puteran langkah mlaku (rong langkah), cocog karo WALK neng engine.js
-  const VIEW = 2900, ASP = 16 / 9, FOCAL = 2400, CAMS = { wide: { h: 2000, zoom: 0.76, feet: -0.62 }, low: { h: 1750, zoom: 0.86, feet: -0.44 }, high: { h: 2750, zoom: 0.76, feet: -0.52 } }, ZOOM = { min: 0.58, start: 0.78, max: 3 }, DEEP = 1000, FOG = [0.135, 0.075, 0.06], FAR = 6500; // DEEP = adohe jagoan saka bidang ngarep, CAMS = dhuwure kamera, zoom, lan papan telapak neng layar
+  const VIEW = 2900, ASP = 16 / 9, FOCAL = 2400, PITCH43 = Math.tan(43 * Math.PI / 180), CAMS = { wide: { h: 2000, zoom: 0.76, feet: -0.29 }, low: { h: 2000, zoom: 0.76, feet: -0.29 }, high: { h: 2000, zoom: 0.76, feet: -0.29 } }, ZOOM = { min: 0.58, start: 1.40, max: 3 }, WIDE_CAM = { h: 2800, feet: -0.53 }, DEEP = 1000, FOG = [0.135, 0.075, 0.06], FAR = 6500; // PITCH43 = sudut Sanctuary 43 deg; ZOOM.start = pandangan normal (tanpa langit), ZOOM.min = pandangan amba karo langit lan kapal
   const LX = M.X0 - 512, LZ = M.Z0 - 1536, LG = 64, LW = 220, LH = 128;
   const HUES = [[1, 0.42, 0.1], [0.1, 0.8, 0.95], [1, 0.14, 0.09], [1, 0.78, 0.5], [0.85, 0.35, 1], [0.25, 1, 0.5]], v3 = (a) => `vec3(${a.map((q) => q.toFixed(3)).join()})`;
 
@@ -102,8 +102,10 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,FOG*c.a,fog
       const prog = (vs, fs) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } if (vs === PASS) ['p', 't', 'c'].forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); gl.useProgram(p); const u = new Proxy({}, { get: (o, n) => o[n] ??= gl.getUniformLocation(p, n) }); gl.uniform1i(u.lm, 2); gl.uniform1i(u.logo, 3); return { p, u }; };
       this.Z = { floor: prog(PASS, FS_FLOOR), mesh: prog(VS_3D, FS_3D), card: prog(PASS, FS_CARD) }; this.prog = prog;
     }
-    /** Kamera: 'low' = biyasa, 'high' = luwih dhuwur. now = langsung, tanpa alus. */
-    look(k, now) { const c = this.view3 = CAMS[k] || CAMS.wide; this.zoom = c.zoom; if (now) { this.camh = c.h + 800 * this.far01; this.feet = c.feet + 0.09 * this.far01; } }
+    /** Kamera: sudut tetap 43 deg koyo Celestra Sanctuary ing normal/zoom-in; alon-alon ndangak nyang pandangan amba (langit + kapal) nalika zoom-out. */
+    look(k, now) { const c = this.view3 = CAMS[k] || CAMS.wide; this.zoom = c.zoom; if (now) { const { camh, feet } = this.camGoal(); this.camh = camh; this.feet = feet; } }
+    /** Target dhuwur kamera lan papan telapak miturut zoom saiki. */
+    camGoal() { const f = this.far01, s = f * f * (3 - 2 * f), z = this.z ?? M.SPAWN.z, cz = this.cz ?? this.czAt(z), D = Math.max(600, FOCAL + z - cz); return { camh: lerp(PITCH43 * D, WIDE_CAM.h, s), feet: lerp(this.view3.feet, WIDE_CAM.feet, s) }; }
     async load() {
       const gl = this.gl, [panel, logo] = await Promise.all([loadImg(BASE + 'arctron/arctron_panel_bg.webp'), loadImg(BASE + 'arctron/arctron_logo_512.webp'), document.fonts?.load('800 62px Oxanium').catch(() => {})]);
       const t = this.panel = this.texture(panel), ext = gl.getExtension('EXT_texture_filter_anisotropic'); gl.bindTexture(gl.TEXTURE_2D, t); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.MIRRORED_REPEAT); if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
@@ -143,7 +145,7 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,FOG*c.a,fog
     start() {
       Object.assign(this, { on: true, auto: false, foes: [], cur: null, wave: -1, lock: null, more: [], marks: [], leaves: [], gusts: [], slashes: [], over: 0, wipe: 0, ask: null, T: 0, rum: null, puffs: [], vx: 0, vz: 0, stuck: 0 });
       this.me = this.lead; this.reset(); Object.assign(this, { tgt: null, enemy: null, dir: 1, walk: 0, gait: 0, queue: [], dead: 0, blend: 0, x: 0, ox: M.SPAWN.x, z: M.SPAWN.z, hp: 1, max: 1 }); this.stay = this.x; this.aimAt(null);
-      this.sc = { x: M.SPAWN.x, z: this.zoom * this.mag }; this.cz = this.czAt(M.SPAWN.z); this.lens0();
+      this.sc = { x: M.SPAWN.x, z: this.zoom * this.mag }; this.cz = this.czAt(M.SPAWN.z); this.look('wide', true); this.lens0();
       this.embers = Array.from({ length: 40 }, () => [rnd(-1.1, 1.1), rnd(-1, 1), rnd(0.4, 1), rnd(0, 6.28)]); this.ships = Array.from({ length: 5 }, (_, i) => ({ p: Math.random(), y: 0.42 + i * 0.1, v: rnd(0.0004, 0.0011) * (i % 2 ? 1 : -1), h: [0, 1, 3][i % 3] }));
     }
     get lim() { return [M.X0, M.X1]; }
@@ -185,17 +187,18 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,FOG*c.a,fog
     /* ---------- kamera ---------- */
     czAt(z) { return clamp(z - DEEP / this.zoom * 0.86, -620, M.Z1 - 1500); }
     camera() {
-      if (this.quiet) return; const c = this.sc, m = this.mag, n = this.near01, hw = VIEW / 2 / this.zoom / m / 0.72; c.z = lerp(c.z, this.zoom * m, 0.12); this.camh = lerp(this.camh, lerp(this.view3.h, 1500, n) + 800 * this.far01, 0.12); this.feet = lerp(this.feet, lerp(this.view3.feet, -0.66, n) + 0.09 * this.far01, 0.12); c.x = lerp(c.x, clamp(this.wx + this.vx * 420 / m, M.X0 - 420 + hw * 0.92, M.X1 + 420 - hw * 0.92), 0.06); this.cz = lerp(this.cz, this.czAt(this.z + this.vz * 220), 0.06); this.roll = 0; this.lens0();
+      if (this.quiet) return; const c = this.sc, m = this.mag, hw = VIEW / 2 / this.zoom / m / 0.72, g = this.camGoal(); c.z = lerp(c.z, this.zoom * m, 0.12); this.camh = lerp(this.camh, g.camh, 0.12); this.feet = lerp(this.feet, g.feet, 0.12); c.x = lerp(c.x, clamp(this.wx, M.X0 - 420 + hw * 0.92, M.X1 + 420 - hw * 0.92), 0.085); this.cz = lerp(this.cz, this.czAt(this.z), 0.085); this.roll = 0; this.lens0();
     }
-    lens0() { this.fz = lerp(this.fz ?? this.far01, this.far01, 0.12); const n = this.nz = lerp(this.nz ?? this.near01, this.near01, 0.12); this.view0 = this.sc.x; this.hor = this.sc.h = this.feet + this.camh * lerp(FOCAL / (FOCAL + DEEP), this.proj(this.z), Math.min(1, n * 3)) * this.K * ASP; } // cedhak: horison nututi jagoan, ben ora metu layar neng pinggir kutha
-    /** Zoom pemain: ZOOM.start = biasa, min = paling amba, max = cedhak banget. */
+    lens0() { this.fz = lerp(this.fz ?? this.far01, this.far01, 0.12); this.nz = lerp(this.nz ?? this.near01, this.near01, 0.12); this.view0 = this.sc.x; this.hor = this.sc.h = this.feet + this.camh * this.proj(this.z) * this.K * ASP; } // telapak tetep ing `feet` ing kabeh panggonan lan zoom
+    /** Zoom pemain: ZOOM.start = normal (Sanctuary 43 deg), min = paling amba (langit + kapal), max = cedhak banget. */
     zoomTo(m) { return this.mag = clamp(m, ZOOM.min, ZOOM.max); }
-    get near01() { return Math.max(0, (this.mag - 1) / 2); }
-    /** 0 = biasa, 1 = paling amba: kamera melu munggah, ben lemah lan langite tetep imbang. */
-    get far01() { return clamp((1 - this.mag) / (1 - ZOOM.min), 0, 1); }
+    get near01() { return clamp((this.mag - ZOOM.start) / (ZOOM.max - ZOOM.start), 0, 1); }
+    /** 0 = normal/cedhak (43 deg), 1 = paling amba (2800 / feet -0.53). */
+    get far01() { return clamp((ZOOM.start - this.mag) / (ZOOM.start - ZOOM.min), 0, 1); }
     get reach() { return 2600 / Math.min(1, this.mag); }
     proj(z) { return FOCAL / Math.max(300, FOCAL + z - this.cz); }
     ground(X, z) { const q = this.proj(z); return [(X - this.view0) * q * this.K, this.hor - this.camh * q * this.K * ASP]; }
+    blob(X, z, rx, a) { const [nx, ny] = this.ground(X, z), k = this.K * this.proj(z), u = VIEW / 2, D = Math.max(600, FOCAL + z - this.cz), flat = clamp(Math.sin(Math.atan(this.camh / D)) * 0.7, 0.27, 0.56); this.cam.x = 0; this.cam.y = 0; this.cam.z = 1; this.mir = 0; this.disc(nx * u, -ny * u / ASP, rx * k * u, rx * k * u * flat, [0.01, 0.03, 0.04], a * (1 - this.dark * 0.6)); }
 
     /* ---------- gambar ---------- */
     card(mode, tex, fog = 0) { const gl = this.gl, P = this.Z.card; gl.useProgram(P.p); gl.uniform1i(P.u.mode, mode); gl.uniform1f(P.u.fog, fog); gl.uniform1f(P.u.time, this.T / 60); if (tex) gl.bindTexture(gl.TEXTURE_2D, tex); }
@@ -220,14 +223,17 @@ void main(){ if(mode==0){ vec4 c=texture(s,v); c.rgb=mix(c.rgb*k.rgb,FOG*c.a,fog
     render() {
       if (!this.ready) return; this.shown = (this.shown || 0) + 1; this.me = this.lead; const gl = this.gl, fc = FOG; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.W, this.H); gl.disable(gl.SCISSOR_TEST); gl.depthMask(true); gl.clearColor(...fc, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       for (const [i, t] of [[2, this.lampTex], [3, this.logoTex]]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); } gl.activeTexture(gl.TEXTURE0);
-      const top = this.ground(0, this.cz + FAR)[1], one = [1, 1, 1, 1]; this.card(0, this.texture(this.sky[0])); this.quad(-1, top - 0.05, 1, Math.max(1.02, top + 0.9), [0, 0, 1, 1], one);
-      // lapis langit: [gambar, dhuwur, geser saben langkah, geser saben wektu, ngisor]
-      const band = (i, h, w, p, y, flip = 1) => { const o = this.view0 * p, i0 = Math.floor((o - 1) / (2 * w)); this.card(0, this.texture(this.sky[i])); for (let j = i0; j < i0 + 5; j++) { const x = j * 2 * w - o; if (x > 1.01) break; this.quad(x, y, x + 2 * w + 0.002, y + h, j & 1 && flip ? [1, 0, 0, 1] : [0, 0, 1, 1], one); } }, z = 1 + this.near01 * 0.5 - this.fz * 0.14;
-      this.lume(0.34 - (this.view0 - M.CORE.x) * 0.000012, top + 0.2, 0.62, 0.36, [1, 0.62, 0.3], 0.5); band(1, 0.92, 1.5, 0.000012 + this.T * 1e-9, top + 0.02, 0);
-      this.port?.(top, z);
-      for (const [i, h, p] of [[2, 0.52, 0.000024], [3, 0.42, 0.000042], [4, 0.34, 0.000075]]) band(i, h * z, h * z * 4 / ASP * 0.8, p, top - 0.02);
-      this.distant?.(top);
-      { const P = this.Z.floor, u = P.u; gl.useProgram(P.p); gl.uniform4f(u.cam, this.view0, this.K, this.hor, this.camh * this.K * ASP); gl.uniform1f(u.cz, this.cz); gl.uniform1f(u.time, this.T / 60); this.pools?.(u); gl.uniform4f(u.mk, this.mark[0], this.mark[1], this.mark[3] < 1 ? this.mark[2] : 0, this.mark[3]); gl.bindTexture(gl.TEXTURE_2D, this.panel); this.tris([-1, -1, -1, -1, 1, 1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, -1, top, -1, top, 1, 1, 1, 1, 1, top, 1, top, 1, 1, 1, 1], true); } this.under?.();
+      const top = this.ground(0, this.cz + FAR)[1], ftop = Math.min(1.02, top), one = [1, 1, 1, 1];
+      if (top < 1.05) { // langit, kapal raksasa & menara adoh mung digambar yen cakrawala mlebu layar
+        this.card(0, this.texture(this.sky[0])); this.quad(-1, top - 0.05, 1, Math.max(1.02, top + 0.9), [0, 0, 1, 1], one);
+        // lapis langit: [gambar, dhuwur, geser saben langkah, geser saben wektu, ngisor]
+        const band = (i, h, w, p, y, flip = 1) => { const o = this.view0 * p, i0 = Math.floor((o - 1) / (2 * w)); this.card(0, this.texture(this.sky[i])); for (let j = i0; j < i0 + 5; j++) { const x = j * 2 * w - o; if (x > 1.01) break; this.quad(x, y, x + 2 * w + 0.002, y + h, j & 1 && flip ? [1, 0, 0, 1] : [0, 0, 1, 1], one); } }, z = 1 + this.near01 * 0.5 - this.fz * 0.14;
+        this.lume(0.34 - (this.view0 - M.CORE.x) * 0.000012, top + 0.2, 0.62, 0.36, [1, 0.62, 0.3], 0.5); band(1, 0.92, 1.5, 0.000012 + this.T * 1e-9, top + 0.02, 0);
+        this.port?.(top, z);
+        for (const [i, h, p] of [[2, 0.52, 0.000024], [3, 0.42, 0.000042], [4, 0.34, 0.000075]]) band(i, h * z, h * z * 4 / ASP * 0.8, p, top - 0.02);
+        this.distant?.(top);
+      }
+      { const P = this.Z.floor, u = P.u; gl.useProgram(P.p); gl.uniform4f(u.cam, this.view0, this.K, this.hor, this.camh * this.K * ASP); gl.uniform1f(u.cz, this.cz); gl.uniform1f(u.time, this.T / 60); this.pools?.(u); gl.uniform4f(u.mk, this.mark[0], this.mark[1], this.mark[3] < 1 ? this.mark[2] : 0, this.mark[3]); gl.bindTexture(gl.TEXTURE_2D, this.panel); this.tris([-1, -1, -1, -1, 1, 1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, -1, ftop, -1, ftop, 1, 1, 1, 1, 1, ftop, 1, ftop, 1, 1, 1, 1], true); } this.under?.();
       const L = [{ z: this.z, h: 1 }, ...(this.npcs || []).map((n) => ({ z: n.z, n })), ...(this.crowd || []).map((q) => ({ z: q.z, q }))].filter((a) => a.z > this.cz - 600).sort((a, b) => b.z - a.z); let i = 0; const D = this.things, until = (z) => { for (; i < D.length && D[i].key >= z; i++) this.mesh3(D[i]); };
       for (const a of L) { until(a.z); if (a.h) { this.off = [0, 0]; this.drawHero(); } else this.person(a.n || a.q); }
       until(-1e9);

@@ -1,5 +1,5 @@
 /* Craft Master: awak tungku, tanpa endhas (jendhela las ing ndhuwur dhadha), cerobong loro, lengen palu. Piksel = mecha/npc/craft-master_front.webp, sisih kiwa. */
-import { kneeLinks } from './gear3d.js'
+import { kneeLinks } from '../../src/chars/mecha/gear3d.js'
 const C = 540, N = 438, S = [262, 490], E = [182, 675], W = [150, 945], H = [368, 850], K = [345, 1075], A = [345, 1285]
 const DARK = [540, 775], IRON = [431, 501], down = { A: [C, N], B: [C, N + 100] }, R = { n: 24, crease: 0.5, slab: 0.7 }, sym = (p) => [...p, ...p.slice().reverse().map(([x, y]) => [2 * C - x, y])], L = (P, Q) => Math.hypot(P[0] - Q[0], P[1] - Q[1])
 const T = (rows) => rows.map(([y, z]) => [y - N, z]), tex = (a, b) => ({ sd: { ax: [a - 200, b - 200], tex: true } })

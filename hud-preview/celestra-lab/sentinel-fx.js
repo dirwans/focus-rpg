@@ -1,7 +1,7 @@
 /* Effects of the Sentinel's five taps: crescents behind the blade, golden light behind the shield, needles at a hit, broken ground and waves of the finisher, a stand-in enemy that is driven back hit by hit, short freezes and shakes.
  * Everything follows the time of the motion, so it repeats and slows down with it. Same face as finisher-fx.js. */
 import * as THREE from 'three'
-import { IMPACT, LIGHT, AEGIS, second, range, glow } from './sentinel-combo.js'
+import { IMPACT, LIGHT, AEGIS, second, range, glow } from '../../src/chars/celestra/sentinel-combo.js'
 import { trail, burst, wave, cracks } from './trails.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ss = THREE.MathUtils.smoothstep, clamp = THREE.MathUtils.clamp

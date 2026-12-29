@@ -23,7 +23,7 @@
  */
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { mecha, WORN } from '../mecha-lab/mecha.js'
+import { mecha, WORN } from '../../src/chars/mecha/mecha.js'
 import { loadCityKit, UNIT } from './kit-loader.js'
 import { createSkyAndPort, flightAt } from './sky-port.js'
 import { createSkyIsle, solidArmour, EDGE, WALK, STALLS } from './sky-isle.js'
